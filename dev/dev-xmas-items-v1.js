@@ -384,6 +384,11 @@
  /* the driver stays visible, sitting in the sleigh */
  {const u0=update;update=function(dt){const r=u0.apply(this,arguments);try{if(mode=='drive'&&dr&&dr.i===SI&&P.mesh){P.mesh.visible=true;P.mesh.rotation.y=dr.h;P.mesh.position.set(dr.x+Math.sin(dr.h)*.1,.42,dr.z+Math.cos(dr.h)*.1)}}catch(e){}return r}}
  {const c0=carList;carList=function(i,cc,fixed){if(i===SI&&!fixed&&cc===undefined)return sleighBoxes();return c0.apply(this,arguments)}}
+ /* the four reindeer are solid: circles along the heading, in front of the sleigh, block walls, props and traffic like the sleigh itself does */
+ window.FW_CAR_EXTRA=function(x,z,h){if(typeof dr=='undefined'||!dr||dr.i!==SI)return[];const k=(dr.m&&dr.m.scale&&dr.m.scale.x)||1.5,sx=Math.sin(h),cz=Math.cos(h);
+  return POS.map(p=>{const f=p[1]*k,l=p[0]*k;return[x+sx*f+cz*l,z+cz*f-sx*l,.4*k]})};
+ {const d0=drvFree;drvFree=function(x,z,h){if(!d0.apply(this,arguments))return false;if(typeof dr=='undefined'||!dr||dr.i!==SI)return true;
+  for(const q of window.FW_CAR_EXTRA(x,z,h===undefined?dr.h:h))if(hit(q[0],q[1],q[2]))return false;return true}}
 
 
  /* ================================================================ REINDEER TEAM ================================================================ */
