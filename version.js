@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.58';
+const GAME_VERSION='v56.0.59';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.59',n:'Held dev: redeem code Disbimpcustomcar2911 gives the Disbimp car, works for one player ever (Firestore redeem/ document, new rules v56.0.59)'},
  {v:'v56.0.58',n:'Cars you take out of the garage now always appear at the same spot just outside the garage door, facing out, next to any car already parked there'},
  {v:'v56.0.57',n:'Reindeer team is solid: hitbox on the sleigh\'s reindeer (dev)'},
  {v:'v56.0.56',n:'Mobile: compact HUD (smaller stats, minimap, one-line Big Vee goal chip, progress bar above joystick) and the goal card, Big Vee bubble and touch buttons no longer draw over Pause and other menus'},
