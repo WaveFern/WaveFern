@@ -12,6 +12,9 @@
 /* det = small props hidden: any solid prop whose longest side is under that many world units is not drawn (0 = all drawn). v55.11: every step is cheaper than the one above it. shi = shadow redraw gap in ms (shadows are redrawn at most that often). Battery is the lightest and also draws at 30 fps. */
 const GFX_PRE={best:{px:2,fps:0,crowd:4,wx:2,far:1,bg:0,blur:1,sh:4,shd:1,shi:14,cg:1,det:0},high:{px:3,fps:60,crowd:4,wx:2,far:1,bg:0,blur:1,sh:3,shd:1,shi:33,cg:1,det:0},med:{px:3,fps:60,crowd:2,wx:1,far:1,bg:0,blur:1,sh:1,shd:0,shi:100,cg:1,det:0.15},low:{px:5,fps:60,crowd:1,wx:0,far:0,bg:0,blur:0,sh:0,shd:0,shi:100,cg:0,det:0.6},bat:{px:5,fps:30,crowd:1,wx:0,far:0,bg:1,blur:0,sh:0,shd:0,shi:100,cg:0,det:0.6}};
 const GFX_LV=['best','high','med','low'];
+/* v56.x mobile: phones and tablets draw fewer shadows, props and people per frame (pixel size is already CSS-pixel based, so fill rate is not the cost) (target 50+ fps). Same four levels, lighter values; desktop presets are untouched. */
+const GFX_MOB=/android|iphone|ipad|ipod|mobile|oculus|quest/i.test(navigator.userAgent||'')||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent||''))||(matchMedia&&matchMedia('(pointer:coarse)').matches&&innerWidth<1100);
+if(GFX_MOB){Object.assign(GFX_PRE.best,{px:2,sh:2,shd:0,shi:50,crowd:2,det:.15});Object.assign(GFX_PRE.high,{px:3,sh:1,shd:0,shi:100,crowd:2,wx:1,det:.15});Object.assign(GFX_PRE.med,{px:3,sh:0,shd:0,crowd:2,wx:1,cg:0,det:.3});Object.assign(GFX_PRE.low,{px:4,det:.6})}
 const GFX_DEF={p:'auto',al:'high',px:3,fps:60,crowd:4,wx:2,far:1,bg:0,blur:1,sh:3,shd:1,shi:33,det:0,cg:1,pp:0,dv:0};let GFX=Object.assign({},GFX_DEF);
 try{const g=JSON.parse(localStorage.getItem('fw_gfx')||'null');if(g&&typeof g=='object')Object.assign(GFX,g)}catch(e){}
 if(!GFX_PRE[GFX.al])GFX.al='high';
@@ -21,13 +24,13 @@ function gfxDetect(){let lv=2;try{let r='';try{const gl=renderer.getContext(),e=
  const soft=/swiftshader|llvmpipe|software|basic render|microsoft basic|softpipe/.test(r),weak=/mali-4|mali-t|adreno[^0-9]*[2-4]\d\d|powervr|videocore|vivante|intel.*(gma|hd graphics [2-5]\d{2,3}\b)/.test(r),mid=/adreno[^0-9]*5\d\d|mali-g[3-6]\d\b|mali-g7[0-2]\b/.test(r),dgpu=/geforce|nvidia|rtx|gtx|quadro|radeon rx|radeon pro|apple m\d|intel.*arc/.test(r);
  /* v55.46: a normal GPU starts on High and a desktop-class one on Best; only software or very old chips start low, only mid-range phone chips on Medium. Auto then steps down by itself if the game runs slowly (the old rule put every integrated chip, phone and 4 GB machine on Medium, and Auto never went above High). */
  if(dgpu&&!mob&&cores>=4)lv=3;
- if(mob)lv=Math.min(lv,2);
+ if(mob)lv=Math.min(lv,1);
  if(soft||weak)lv=0;else if(mid)lv=Math.min(lv,1);
  if(cores<=2||(mem&&mem<=2))lv-=1;
  const px=GFX_PRE[GFX_LV[3-Math.max(0,Math.min(3,lv))]].px;
  if(innerWidth*innerHeight/(px*px)>(lv>2?1200000:900000)&&lv>1)lv-=1}catch(e){}
  return GFX_LV[3-Math.max(0,Math.min(3,lv))]}
-if(GFX.p=='auto'&&!(GFX.dv>=2)){GFX.al=gfxDetect();GFX.dv=2;try{localStorage.setItem('fw_gfx',JSON.stringify(GFX))}catch(e){}}
+if(GFX.p=='auto'&&!(GFX.dv>=(GFX_MOB?3:2))){GFX.al=gfxDetect();GFX.dv=GFX_MOB?3:2;try{localStorage.setItem('fw_gfx',JSON.stringify(GFX))}catch(e){}}
 if(GFX.p!='auto'&&GFX.p!='custom'&&!GFX_PRE[GFX.p])GFX.p='auto';
 /* shadows: sh 0 off, 1-4 = 512/1024/2048/4096 map (3 = the long-standing look); shd 0 near, 1 normal, 2 far; cg: colour grade and vignette */
 for(const k in GFX_DEF)if(k!='p'&&k!='al'&&typeof GFX[k]!='number')GFX[k]=GFX_DEF[k];
@@ -67,11 +70,11 @@ GFA.pz=0;
 GFA.w=0;GFA.g=[];GFA.dn=0;GFA.up=0;GFA.cool=0;GFA.lock=0;GFA.wn=0;GFA.lastUp=0;
 function gfxAuto(gap,cap){if(GFX.p!='auto'||document.hidden||PAUSED||(mode!='play'&&mode!='drive')){GFA.n=GFA.sum=0;GFA.g.length=0;GFA.w=0;return}
  if(GFA.w<180){GFA.w++;return}
- if(!(gap>0)||gap>250)return;GFA.g.push(gap);if(GFA.g.length<240)return;
+ if(!(gap>0)||gap>250)return;GFA.g.push(gap);if(GFA.g.length<(GFX_MOB?150:240))return;
  const g=GFA.g.sort((a,b)=>a-b),p75=g[Math.floor(g.length*.75)],p90=g[Math.floor(g.length*.9)];GFA.g=[];GFA.wn++;
  const i=GFX_LV.indexOf(GFX.al),set=l=>{GFX.al=GFX_LV[l];gfxSv();gfxApply();GFA.w=0;GFA.dn=GFA.up=0;GFA.cool=4};
  if(GFA.cool>0){GFA.cool--;return}
- if(p75>26){GFA.dn++;GFA.up=0;if(GFA.dn>=2&&i<GFX_LV.length-1){if(GFA.lastUp&&GFA.wn-GFA.lastUp<=10)GFA.lock=GFA.wn+75;set(i+1)}}
+ if(p75>(GFX_MOB?22:26)){GFA.dn++;GFA.up=0;if(GFA.dn>=(GFX_MOB?1:2)&&i<GFX_LV.length-1){if(GFA.lastUp&&GFA.wn-GFA.lastUp<=10)GFA.lock=GFA.wn+75;set(i+1)}}
  else if(p90<20&&(cap===0||cap>=45)){GFA.dn=0;GFA.up++;if(GFA.up>=3&&i>0&&GFA.wn>=GFA.lock){GFA.lastUp=GFA.wn;set(i-1)}}
  else{GFA.dn=0;GFA.up=0}}
 
@@ -115,8 +118,8 @@ gfxApply();
 /* Settings > Graphics */
 {const s0=settings;settings=function(){const r=s0.apply(this,arguments);const t=$('stt');
   if(t&&!t.querySelector('[data-t=gfx]')){const b=document.createElement('button');b.dataset.t='gfx';b.textContent='Graphics';b.onclick=()=>{STAB='gfx';stDraw()};const g=t.querySelector('[data-t=game]');g?g.after(b):t.appendChild(b);if(STAB=='gfx')stDraw()}return r}}
-function gfxReset(){const f=GFX.fpsOn;GFX=Object.assign({},GFX_DEF);if(f)GFX.fpsOn=f;GFX.al=gfxDetect();GFX.dv=2;gfxSv();gfxApply();stDraw();say('Graphics reset')}
-function gfxSet(k,v){if(k=='p'){GFX.p=v;if(v=='auto'){GFX.al=gfxDetect();GFX.dv=2}}else{if(GFX.p!='custom')Object.assign(GFX,gfxCur());GFX.p='custom';GFX[k]=v}gfxSv();gfxApply();stDraw()}
+function gfxReset(){const f=GFX.fpsOn;GFX=Object.assign({},GFX_DEF);if(f)GFX.fpsOn=f;GFX.al=gfxDetect();GFX.dv=GFX_MOB?3:2;gfxSv();gfxApply();stDraw();say('Graphics reset')}
+function gfxSet(k,v){if(k=='p'){GFX.p=v;if(v=='auto'){GFX.al=gfxDetect();GFX.dv=GFX_MOB?3:2}}else{if(GFX.p!='custom')Object.assign(GFX,gfxCur());GFX.p='custom';GFX[k]=v}gfxSv();gfxApply();stDraw()}
 const gfxH=t=>`<div class=so style="border:0;padding-bottom:0"><b style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.7">${t}</b></div>`;
 const gfxRow=(l,k,opts,n)=>{const c=k=='p'?GFX.p:gfxCur()[k];if(k=='fps'&&gfxHz)opts=opts.filter(o=>o[0]==c||(o[0]?o[0]<=gfxHz+6:gfxHz>66));return`<div class=so><span>${l}${n?`<small class=m>${n}</small>`:''}</span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${opts.map(([v,t])=>`<button class="${c==v?'go':''}" onclick="gfxSet('${k}',${typeof v=='string'?`'${v}'`:v})">${t}</button>`).join('')}</span></div>`};
 {const b0=stBody;stBody=function(){if(STAB!='gfx')return b0.apply(this,arguments);
