@@ -32,5 +32,31 @@ body.tch #hud .hb.pr{bottom:calc(var(--tsb) + 6px)}}
 body:has(#ui>.box,#pzm) :is(#fsgoal,#glc,#tdlg,#tbub,#tch,#hkbar,#khint,#gpl){display:none!important}
 body:has(#ph) :is(#fsgoal,#glc,#tdlg,#tbub,#tch,#hkbar){display:none!important}
 `;document.head.appendChild(s);
+/* Gphone fit (compact bezel on short screens, edge-to-edge on phones). CSS only, wins by loading last. */
+const g=document.createElement('style');g.id='phfitcss';g.textContent=`
+#ph{max-width:calc(100vw - var(--sal,0px) - var(--sar,0px) - 12px)}
+@media(max-height:560px){
+#ph{top:max(6px,var(--sat,0px))!important;bottom:max(6px,var(--sab,0px))!important;right:max(6px,var(--sar,0px))!important;height:auto!important;width:min(350px,calc(100vw - 12px - var(--sal,0px) - var(--sar,0px)))!important;padding:5px 5px 5px!important;border-radius:18px!important;box-shadow:inset 0 0 0 2px #364439,3px 3px 0 #0008!important}
+#ph .phsb,#ph .phnt{display:none!important}
+#ph .phscr{border-width:2px!important;border-radius:12px!important}
+#ph .phs{padding:3px 10px!important;font-size:10px!important;min-height:0!important}
+#ph .pha{padding:3px 6px!important}#ph .pha h2{font-size:12px!important}#ph .pha button{min-width:34px;min-height:30px;padding:2px 8px!important}
+#ph .phn{padding:3px 0 4px!important}#ph .phn button{height:6px!important}
+#ph .phh{padding:6px 10px!important}
+#ph .phk{margin:0 0 8px!important;display:flex;align-items:baseline;justify-content:center;gap:10px}#ph .phk .tm{font-size:22px!important;text-shadow:2px 2px 0 #000!important}#ph .phk .dt{margin:0!important;font-size:11px!important}
+#ph .phg2{gap:8px 2px!important}
+#ph .phi .t{width:44px!important;height:44px!important}#ph .phi .t img{width:30px!important;height:30px!important}
+#ph .phc,#ph .phs2{padding:8px!important;gap:8px!important}#ph .pcd,#ph .pnx{padding:6px 8px!important}#ph .pnx{margin-top:10px!important}
+#ph .pcd .big{font-size:18px!important}
+}
+@media(max-width:640px){
+#ph{top:0!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;max-width:none!important;height:100dvh!important;padding:max(0px,var(--sat,0px)) var(--sar,0px) max(0px,var(--sab,0px)) var(--sal,0px)!important;border:0!important;border-radius:0!important;box-shadow:none!important;animation:none!important}
+#ph .phsb,#ph .phnt{display:none!important}
+#ph .phscr{border:0!important;border-radius:0!important}
+#ph .phs{padding:6px 14px!important}
+#ph .pha button{min-width:40px;min-height:36px}
+}
+@media(max-width:640px) and (min-height:561px){#ph .phi .t{width:60px;height:60px}#ph .phi .t img{width:40px;height:40px}}
+`;document.head.appendChild(g);
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('#fsgoal,#glc');if(g&&document.body.classList.contains('tch'))g.classList.toggle('open')},true);
 })();
