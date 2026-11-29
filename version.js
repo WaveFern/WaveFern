@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.55';
+const GAME_VERSION='v56.0.56';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.56',n:'Mobile: compact HUD (smaller stats, minimap, one-line Big Vee goal chip, progress bar above joystick) and the goal card, Big Vee bubble and touch buttons no longer draw over Pause and other menus'},
  {v:'v56.0.55',n:'Mobile performance: phones and tablets now start on lighter graphics (fewer shadows, props, crowds), Auto steps down sooner, so 50+ fps'},
  {v:'v56.0.54',n:'Rage beats now vary more: 4 modes, 5 kick patterns, claps, hats, pad sounds and lead sounds, wider tempo'},
  {v:'v56.0.53',n:'Santa\'s voice: high, friendly marimba and flute'},
