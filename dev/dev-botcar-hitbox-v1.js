@@ -33,6 +33,7 @@
   const S=(typeof CSPEC!='undefined'&&CSPEC[dr.i])||{L:2.4,W:1},k=(dr.m&&dr.m.scale&&dr.m.scale.x)||1.5,hl=S.L*k/2,hw=S.W*k/2*.88,
    sx=Math.sin(dr.h),cz=Math.cos(dr.h),e=hl-hw,n=Math.max(1,Math.ceil(e/(hw*.9))),out=[];
   for(let i=-n;i<=n;i++){const o=e*i/n;out.push([x+sx*o,z+cz*o,hw])}
+  if(window.FW_CAR_EXTRA)try{for(const q of window.FW_CAR_EXTRA(x,z,dr.h))out.push(q)}catch(e){}
   return out;
  }
  const near=(c,x,z)=>c.e&&c.m.visible&&Math.abs((c.rx??c.x)-x)<7&&Math.abs((c.rz??c.z)-z)<7;
