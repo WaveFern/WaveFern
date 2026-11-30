@@ -7,31 +7,35 @@
 (function(){
 if(!window.FW_DEV)return;
 const safe=(f,t)=>{try{return f()}catch(e){if(!safe[t]){safe[t]=1;console.warn('songbook '+t,e)}}};
-/* [songs, min quality, different genres, one song of at least this quality (0 = none)] */
-const V=[[2,45,1,0],[2,45,1,0],[2,45,1,0],[2,55,2,0],[2,55,2,0],[2,55,2,0],[3,55,2,0],[3,55,2,0],[3,55,2,0],[3,65,2,0],[3,65,2,0],[3,60,2,80]];
+/* [songs, min quality, different genres, one song of at least this quality (0 = none), songs in the Christmas genre (dev-christmas-genre-v1.js; ignored when that genre is off)] */
+const V=[[2,45,1,0,0],[2,45,1,0,0],[2,45,1,0,0],[2,55,2,0,1],[2,55,2,0,1],[2,55,2,0,1],[3,55,2,0,1],[3,55,2,0,1],[3,55,2,0,1],[3,65,2,0,2],[3,65,2,0,2],[3,60,2,80,2]];
 const FM=typeof Intl!='undefined'?new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}):null;
 const clock=()=>{try{return window.FW_ADVENT&&window.FW_ADVENT.now?window.FW_ADVENT.now():Date.now()}catch(e){return Date.now()}};
 const dayKey=()=>FM?FM.format(new Date(clock())):new Date(clock()).toISOString().slice(0,10);
 const root=()=>{const S0=window.S||(typeof S!='undefined'?S:null);if(!S0||typeof S0!='object')return null;if(!S0.lodge||typeof S0.lodge!='object')S0.lodge={};return S0.lodge};
 function st(){const o=root();if(!o)return null;let b=o.sb;if(!b||typeof b!='object')b=o.sb={};
- for(const k of['on','v','n','top','ts','got'])if(typeof b[k]!='number')b[k]=0;if(!Array.isArray(b.g))b.g=[];if(typeof b.dk!='string')b.dk='';if(typeof b.vd!='string')b.vd='';
- const k=dayKey();if(b.dk!==k){b.dk=k;b.n=0;b.g=[];b.top=0}return b}
-const need=b=>V[Math.min(b.v,V.length-1)];
+ for(const k of['on','v','n','top','ts','got','x'])if(typeof b[k]!='number')b[k]=0;if(!Array.isArray(b.g))b.g=[];if(typeof b.dk!='string')b.dk='';if(typeof b.vd!='string')b.vd='';
+ const k=dayKey();if(b.dk!==k){b.dk=k;b.n=0;b.g=[];b.top=0;b.x=0}return b}
+const xmOn=()=>{try{return !!(window.FW_XMASMUSIC&&FW_XMASMUSIC.on())}catch(e){return false}};
+const need=b=>{const o=V[Math.min(b.v,V.length-1)].slice();if(!xmOn())o[4]=0;return o};
 const sv=()=>{try{autoSave()}catch(e){}};
 function progress(){const b=st();if(!b)return null;const o=need(b),fin=b.v>=V.length,doneToday=b.vd===b.dk;
- return{on:!!b.on,v:b.v,total:V.length,fin,got:!!b.got,doneToday,n:b.n,needN:o[0],q:o[1],g:b.g.length,needG:o[2],top:b.top,needTop:o[3],ts:b.ts,
-  met:b.n>=o[0]&&b.g.length>=o[2]&&(!o[3]||b.top>=o[3])}}
-const ping=t=>{safe(()=>{if(typeof toast=='function')toast(t)},'toast')};
+ return{on:!!b.on,v:b.v,total:V.length,fin,got:!!b.got,doneToday,n:b.n,needN:o[0],q:o[1],g:b.g.length,needG:o[2],top:b.top,needTop:o[3],x:b.x,needX:o[4],ts:b.ts,
+  met:b.n>=o[0]&&b.g.length>=o[2]&&(!o[3]||b.top>=o[3])&&b.x>=o[4]}}
+/* a small banner at the top of the screen (no per-frame work: one element, removed after 4.5 s) */
+let pingEl=null,pingT=0;
+const ping=t=>safe(()=>{if(!pingEl){pingEl=document.createElement('div');pingEl.setAttribute('role','status');pingEl.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:120;max-width:min(560px,92vw);padding:9px 14px;background:#0c0c0c;border:3px solid #000;box-shadow:inset 0 0 0 2px #e6b422,4px 4px 0 #000a;color:#ffe08a;font:700 12px/1.4 Silkscreen,ui-monospace,monospace;letter-spacing:1px;text-align:center;pointer-events:none;transition:opacity .3s';document.body.appendChild(pingEl)}
+ pingEl.textContent=t;pingEl.style.opacity='1';clearTimeout(pingT);pingT=setTimeout(()=>{if(pingEl)pingEl.style.opacity='0'},4500)},'ping');
 function verseDone(b){b.v++;b.vd=b.dk;sv();const fin=b.v>=V.length;
  safe(()=>{snd('chime');setTimeout(()=>snd('cash'),150)},'snd');
  ping(fin?"SANTA'S SONGBOOK COMPLETE! Go and see Santa for your sleigh!":"SANTA'S SONGBOOK: verse "+b.v+" of "+V.length+" done! Next verse tomorrow.");
  try{window.dispatchEvent(new CustomEvent('fw-songbook',{detail:{v:b.v}}))}catch(e){}}
 /* a song was uploaded: does it count? */
 function record(s){const b=st();if(!b||!b.on||b.v>=V.length||b.vd===b.dk)return;const o=need(b),q=+s.q||0,g=String(s.g||s.genre||'');
- b.ts++;if(q>=o[1]){b.n++;if(g&&!b.g.includes(g))b.g.push(g);if(q>b.top)b.top=q;}
+ b.ts++;if(q>=o[1]){b.n++;if(g&&!b.g.includes(g))b.g.push(g);if(q>b.top)b.top=q;if(g=='Christmas')b.x++}
  sv();const p=progress();
  if(p&&p.met)verseDone(b);
- else if(q>=o[1])ping("Santa's Songbook: "+Math.min(b.n,o[0])+"/"+o[0]+" songs today"+(o[2]>1?' · '+b.g.length+'/'+o[2]+' genres':'')+(o[3]?' · best '+Math.round(b.top)+'/'+o[3]:''));
+ else if(q>=o[1])ping("Santa's Songbook: "+Math.min(b.n,o[0])+"/"+o[0]+" songs today"+(o[2]>1?' · '+b.g.length+'/'+o[2]+' genres':'')+(o[3]?' · best '+Math.round(b.top)+'/'+o[3]:'')+(o[4]?' · Christmas '+Math.min(b.x,o[4])+'/'+o[4]:''));
  else ping("Santa's Songbook: that one was under quality "+o[1]+", so it doesn't count today")}
 safe(()=>{if(typeof upl=='function'){const u0=upl;upl=function(id){const n0=S.songs.length,r=u0.apply(this,arguments);try{if(S.songs.length>n0)record(S.songs[S.songs.length-1])}catch(e){console.warn('songbook',e)}return r}}},'wrap');
 /* Santa's Sleigh in CARS (made in dev-xmas-items-v1.js) */
@@ -41,6 +45,6 @@ window.FW_SONGBOOK={V,progress,sleigh,
  canClaim(){const b=st();return !!b&&b.v>=V.length&&!b.got},
  /* the lodge calls this once the sleigh card has been claimed */
  claimed(){const b=st();if(b){b.got=1;sv()}},
- cheat(){const b=st();if(!b||b.v>=V.length)return false;b.on=1;b.n=99;b.g=['A','B'];b.top=100;b.vd='';verseDone(b);return true},
+ cheat(){const b=st();if(!b||b.v>=V.length)return false;b.on=1;b.n=99;b.g=['A','B'];b.top=100;b.x=9;b.vd='';verseDone(b);return true},
  reset(){const o=root();if(o)o.sb=null;sv()}};
 })();
