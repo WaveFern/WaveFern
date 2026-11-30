@@ -3,9 +3,11 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.71';
+const GAME_VERSION='v56.0.73';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.73',n:'Santa\'s treats spaced out (15 spots, 40+ apart); voice clips 2 and 3 fixed'},
+ {v:'v56.0.72',n:'Fix Santa\'s voice clips 2 and 3 that were silent (dev Lodge)'},
  {v:'v56.0.71',n:'Christmas lights and advent calendar unlock at midnight British time for everyone, and switch on/off live'},
  {v:'v56.0.70',n:'Santa\'s voice uses James\'s recorded voice clips (dev Lodge)'},
  {v:'v56.0.69',n:'Santa\'s burp uses James\'s recorded burp sound (dev Lodge)'},

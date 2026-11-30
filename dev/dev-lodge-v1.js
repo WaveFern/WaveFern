@@ -527,19 +527,22 @@ const SPOTS=[
  [575,30],[590,60],[620,48],[560,0],[640,40]
 ];
 const COOLDOWN=150;/* seconds until a picked treat is back */
-let ACTIVE=[];const COLL=new THREE.Group();COLL.name='lodgeTreats';WORLD.add(COLL);
+let ACTIVE=[],SPOTN=0;const COLL=new THREE.Group();COLL.name='lodgeTreats';WORLD.add(COLL);
 const beamTex=(()=>{const cv=document.createElement('canvas');cv.width=8;cv.height=64;const c=cv.getContext('2d'),g=c.createLinearGradient(0,0,0,64);g.addColorStop(0,'rgba(255,225,140,0)');g.addColorStop(.7,'rgba(255,225,140,.55)');g.addColorStop(1,'rgba(255,240,190,.9)');c.fillStyle=g;c.fillRect(0,0,8,64);return new THREE.CanvasTexture(cv)})();
 const beamMat=new THREE.MeshBasicMaterial({map:beamTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false});beamMat.userData.xms=1;
 const beamGeo=new THREE.PlaneGeometry(1.1,5);
 const ringGeo=new THREE.RingGeometry(.55,.72,16),ringMat=new THREE.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:.55,depthWrite:false,side:THREE.DoubleSide});
 const shGeo=new THREE.CircleGeometry(.5,10),shMat=new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.25,depthWrite:false});
 function spawnSpots(){COLL.children.slice().forEach(o=>COLL.remove(o));ACTIVE=[];
- SPOTS.forEach((p,i)=>{let ok=true;try{ok=!hit(p[0],p[1],.7)}catch(e){}if(!ok)return;
+ /* v56.0.72: treats are spread out: a spot is skipped if an earlier one is within GAP units (ids stay the original index, so saved cooldowns still match) */
+ const GAP=40,kept=[];
+ SPOTS.forEach((p,i)=>{let ok=true;try{ok=!hit(p[0],p[1],.7)}catch(e){}if(!ok)return;if(kept.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<GAP))return;kept.push(p);
   const kind=i%2?'cane':'cookie',g=new THREE.Group();g.position.set(p[0],0,p[1]);const it=new THREE.Group();it.add(newModel(kind));it.scale.setScalar(kind=='cookie'?1.5:1.35);g.add(it);
   const b1=new THREE.Mesh(beamGeo,beamMat),b2=new THREE.Mesh(beamGeo,beamMat);b1.position.y=2.6;b2.position.y=2.6;b2.rotation.y=Math.PI/2;g.add(b1);g.add(b2);
   const ring=new THREE.Mesh(ringGeo,ringMat);ring.rotation.x=-Math.PI/2;ring.position.y=.06;g.add(ring);
   const sh=new THREE.Mesh(shGeo,shMat);sh.rotation.x=-Math.PI/2;sh.position.y=.03;g.add(sh);
   COLL.add(g);ACTIVE.push({id:i,kind,x:p[0],z:p[1],g,it,ring,sh,beams:[b1,b2],ph:Math.random()*6,state:'idle',t:0})});
+SPOTN=kept.length;
  refreshSpots()}
 function refreshSpots(){const s=st(),now=Date.now();ACTIVE.forEach(a=>{/* a cooldown further away than the cooldown itself (a clock that was set wrong when it was saved) counts as ready */if((s.cd[a.id]||0)>now+COOLDOWN*1000+5000)s.cd[a.id]=0;const rd=(s.cd[a.id]||0)<=now;if(rd&&a.state=='gone'){a.state='idle';a.g.visible=true;a.it.scale.setScalar(.01);a.t=0;a.pop=1;a.beams.forEach(b=>b.visible=true)}else if(!rd&&a.state=='idle'){a.state='gone';a.g.visible=false}})}
 function collect(a){if(a.state!='idle')return;const s=st();a.state='fly';a.t=0;s.c[a.kind]=(s.c[a.kind]||0)+1;s.cd[a.id]=Date.now()+COOLDOWN*1000;sv();
@@ -788,7 +791,7 @@ function menu(first,pre){const s=st(),f=s.f,el=ensureDlg(),carry=s.c.cookie+s.c.
   if(s.pr&&!s.pr.done){btn(bt,'OPEN THE PRESENT',()=>{closeDlg();openPresent()},'go');btn(bt,'LATER',()=>closeDlg())}
   else{btn(bt,`FEED A COOKIE <b>x${s.c.cookie}</b>`,()=>feed('cookie'),'go',icon('cookie'),s.c.cookie<1);btn(bt,`FEED A CANDY CANE <b>x${s.c.cane}</b>`,()=>feed('cane'),'go',icon('cane'),s.c.cane<1);btn(bt,'WHERE ARE THEY?',()=>where());btn(bt,'BYE',()=>{bubble(pk(['Ho ho ho! Merry Christmas!','Come back soon!','Bring me more treats!']),2.6);closeDlg()})}
   if(DLG.el)DLG.el.querySelector('.lhint').style.visibility='hidden'})}
-function where(){const n=ACTIVE.filter(a=>a.state=='idle').length;sayLines(["Look for tall glowing sparkly beams out in the meadows, the park, along the streets and even in the city. My elves hid "+SPOTS.length+" treats.","Tiny dots on your little map show the ones near you. Pick one up by walking into it.","Picked ones come back after a few minutes. "+(n?n+" are out there right now!":"They're all taken just now. Give the elves a moment!")],()=>menu(),null);DLG.afterLines=1}
+function where(){const n=ACTIVE.filter(a=>a.state=='idle').length;sayLines(["Look for tall glowing sparkly beams out in the meadows, the park, along the streets and even in the city. My elves hid "+(ACTIVE.length||SPOTS.length)+" treats.","Tiny dots on your little map show the ones near you. Pick one up by walking into it.","Picked ones come back after a few minutes. "+(n?n+" are out there right now!":"They're all taken just now. Give the elves a moment!")],()=>menu(),null);DLG.afterLines=1}
 function talk(){const s=st();if(SANTA.busy||DLG.open)return;if(!inside(P.x,P.z))return;if(!openDlg())return;SANTA.open=0;
  if(!s.seen){s.seen=1;sv();sayLines(["Ho ho ho! Well, look who found my lodge!","I'm Santa, and I am SO hungry. My naughty elves hid cookies and candy canes all over town!","Find them out there, bring them back here and feed me. I'll gobble them up!","Feed me 5 treats and something special happens. Ho ho ho!"],()=>menu(true),null);DLG.el.querySelector('.lbt').innerHTML='';return}
  menu(true)}
@@ -1063,7 +1066,7 @@ function sync(){syncSanta(true);const s=st();if(s.pr&&!s.pr.done)placePresent(tr
  if(!SPAWNED&&CLOCK>1.5&&lastS){SPAWNED=true;safe(spawnSpots,'spawn')}
  sec1-=dt;if(sec1<0){sec1=1;safe(refreshSpots,'refresh');
   /* the treats are never allowed to stay missing: if the spawn found fewer than half the spots (the world was still loading, or a save swapped in) or the group lost its place in the world, put them back */
-  if(SPAWNED&&lastS&&(ACTIVE.length<SPOTS.length*.5||!COLL.parent)){if(++HEAL<=6||HEAL%20==0)safe(()=>{if(!COLL.parent)WORLD.add(COLL);spawnSpots()},'heal')}else HEAL=0}
+  if(SPAWNED&&lastS&&(ACTIVE.length<(SPOTN||SPOTS.length)*.5||!COLL.parent)){if(++HEAL<=6||HEAL%20==0)safe(()=>{if(!COLL.parent)WORLD.add(COLL);spawnSpots()},'heal')}else HEAL=0}
  return t0(dt)}}
 function testFeed(kind){const s=st();if((s.c[kind]||0)<1)s.c[kind]=1;feed(kind)}
 Object.assign(window.FW_LODGE,{icon,newModel,applySanta,SANTA,PRES,ACTIVE:()=>ACTIVE,SPOTS,st,feed,testFeed,talk,openPresent,burp,deflate,setStage,syncSanta,collect,spawnSpots,rollPrize,inside,presentTalk,presentClosed,floorAt,sync,
