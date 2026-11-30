@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.94';
+const GAME_VERSION='v56.0.95';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.95',n:'Santa\'s Lodge: the give-me-all-prizes test grant only runs on /dev/, no longer for every player on the live site'},
  {v:'v56.0.94',n:'Lodge cutscene: windows built in after the roof, people and sack to scale, clean end text'},
  {v:'v56.0.93',n:'Santa\'s lodge dialogue, present card and day 25 door get a flat pixel-art look (no soft gradients or glows, stepped motion)'},
  {v:'v56.0.92',n:'Santa\'s Songbook quality bars scale with your fame tier (60% for a new artist up to full at tier 8)'},

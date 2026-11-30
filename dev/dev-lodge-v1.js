@@ -1182,7 +1182,7 @@ safe(()=>{const box=document.getElementById('fwdvb');if(!box)return;const msg=t=
    does not bring them back; the dev panel button gives the full set again. Flag S.lodge.all (2 = the set with the extra pets). */
 function giveAll(){const LI=window.FW_LODGE_ITEMS,g=window.FW_ADVENT.crate.grant;if(!LI||typeof S=='undefined'||!S)return 0;let n=0;
  LI.list.forEach(o=>{const r={t:o.t,k:o.k,n:o.n,rar:o.tier};if(o.t=='f')r.key=o.key;else r.i=o.i;if(safe(()=>g(r),'giveAll'))n++});st().all=2;sv();return n}
-setInterval(()=>{try{if(mode_()=='play'&&typeof S!='undefined'&&S&&!(st().all>=2))giveAll()}catch(e){soft(e,'giveAll')}},2000);
+setInterval(()=>{try{if(window.FW_DEV&&mode_()=='play'&&typeof S!='undefined'&&S&&!(st().all>=2))giveAll()}catch(e){soft(e,'giveAll')}},2000);
 safe(()=>{const box=document.getElementById('fwdvb');if(!box)return;const b=document.createElement('button');b.textContent="Give me all of Santa's prizes";
  b.onclick=()=>{const n=giveAll(),e=document.getElementById('fwdvs');if(e)e.textContent=n+" Santa prizes given (cars by your house, Pip in your pets, the rest in Storage)"};box.appendChild(b)},'panel2');
 window.FW_LODGE.giveAll=giveAll;
