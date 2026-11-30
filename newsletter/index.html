@@ -89,6 +89,8 @@ aside section{margin-bottom:28px}
 .art h1{font-size:clamp(28px,5vw,44px);line-height:1.12;margin:12px 0 22px}
 .art .shot{aspect-ratio:auto;margin-bottom:28px}.art .shot::after{display:none}.art .shot img{height:auto}
 .art .body p{margin:0 0 16px;font-size:16px;line-height:1.8}
+.art .body h2{font-family:'Silkscreen',monospace;color:var(--g);font-size:clamp(18px,3vw,24px);line-height:1.2;margin:40px 0 14px}
+.art .body .fig{margin:26px 0}.art .body .fig img{display:block;width:100%;height:auto;aspect-ratio:16/9;border:2px solid var(--g);background:#0a1410}.art .body figcaption{font-size:13px;opacity:.7;margin-top:8px;text-align:center}
 .art .body p:first-child::first-letter{font-family:'Silkscreen',monospace;color:var(--g);font-size:1.5em;line-height:1}
 .pn{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:44px;border-top:1px solid var(--line);padding-top:22px;font-size:13px}
 .pn a{display:block;color:var(--t)}.pn a small{display:block;color:var(--m);font-size:11px;margin-bottom:4px}.pn a:hover{color:var(--g);text-decoration:none}.pn .nx{text-align:right}
@@ -164,8 +166,11 @@ footer{padding:36px 0 0;color:var(--m);font-size:13px}
  var FERN=['......o......','.....ooo.....','....oo#oo....','..ooo.#.ooo..','.o..oo#oo..o.','....o.#.o....','..ooo.#.ooo..','.o..oo#oo..o.','....o.#.o....','...oo.#.oo...','..o...#...o..','......#......','.....###.....'];
  function fern(){var r='';FERN.forEach(function(row,y){for(var x=0;x<row.length;x++){var c=row[x];if(c=='#'||c=='o')r+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+(c=='#'?'#1fa864':'#2fe68a')+'"/>'}});
   var n=document.createElementNS('http://www.w3.org/2000/svg','svg');n.setAttribute('viewBox','0 0 13 13');n.setAttribute('class','fern');n.setAttribute('shape-rendering','crispEdges');n.setAttribute('aria-hidden','true');n.innerHTML=r;return n}
+ /* articles dated in the future stay hidden until that day in Britain (midnight London), so one can be merged early. Add ?preview to the address to see them. */
+ var PREVIEW=/[?&]preview/.test(location.search);
+ function today(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}}
  function all(){
-  var seen={},o=[];NEWSLETTER.concat(S.cloud).forEach(function(a){if(!seen[a.id]){seen[a.id]=1;o.push(a)}});
+  var seen={},o=[],td=today();NEWSLETTER.concat(S.cloud).forEach(function(a){if(!seen[a.id]&&(a.date<=td||PREVIEW)){seen[a.id]=1;o.push(a)}});
   return o.sort(function(x,y){return x.date<y.date?1:x.date>y.date?-1:(y.c||0)-(x.c||0)});
  }
  function loaded(){return all().filter(function(a){return !S.more||!S.ordered||a.date>=S.horizon||!S.horizon})}
@@ -275,7 +280,11 @@ footer{padding:36px 0 0;color:var(--m);font-size:13px}
   w.appendChild(el('h1','',a.title));
   if(a.img){var s=el('div','shot'),i=el('img');i.src=a.img;i.alt=a.alt||a.title;s.appendChild(i);w.appendChild(s)}
   if(a.cd)w.appendChild(countdown(a.cd));
-  var b=el('div','body');a.body.forEach(function(t){b.appendChild(el('p','',t))});w.appendChild(b);
+  var b=el('div','body');a.body.forEach(function(t){
+   /* body lines: '## Heading' makes a heading, '!img:file.webp|alt text|caption' a lazy-loaded screenshot, anything else a paragraph */
+   if(t.slice(0,3)=='## '){b.appendChild(el('h2','',t.slice(3)));return}
+   if(t.slice(0,5)=='!img:'){var q=t.slice(5).split('|'),f=el('figure','fig'),m=el('img');m.src=q[0];m.alt=q[1]||'';m.loading='lazy';m.decoding='async';m.width=960;m.height=540;f.appendChild(m);if(q[2])f.appendChild(el('figcaption','',q[2]));b.appendChild(f);return}
+   b.appendChild(el('p','',t))});w.appendChild(b);
   if(a.cloud&&isAdmin()){var x=el('button','lk del','Delete this article');x.onclick=function(){if(x.dataset.s!='1'){x.dataset.s='1';x.textContent='Click again to delete';return}del(a.id)};w.appendChild(x)}
   var l=all(),k=l.indexOf(a),pn=el('div','pn'),nw=l[k-1],od=l[k+1];
   function nb(o,lab,c){var d=el('a',c);if(o){d.href='#'+o.id;d.appendChild(el('small','',lab));d.appendChild(document.createTextNode(o.title))}else d.style.visibility='hidden';return d}
