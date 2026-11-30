@@ -798,22 +798,23 @@ function talk(){const s=st();if(SANTA.busy||DLG.open)return;if(!inside(P.x,P.z))
 
 /* ---------- the tour: shown once on the first visit (Esc or SKIP TOUR ends it), replayed from the HOW IT WORKS button.
    It reuses the dialogue card (sayLines, btn) and adds a picture strip above the text (.ltour) with the step dots and a chip row. ---------- */
-const TCHIP=(img,a,b,c)=>`<span class="tch ${c||''}">${img?`<img src="${img}" alt="">`:''}<b>${a}</b>${b?`<em>${b}</em>`:''}</span>`;
+const PXI=n=>{try{return pxIcon(n)}catch(e){return ''}};/* the game's pixel icons (00-pixel-icons.js) */
+const TCHIP=(img,a,b,c)=>`<span class="tch ${c||''}">${img?(img[0]=='<'?img:`<img src="${img}" alt="">`):''}<b>${a}</b>${b?`<em>${b}</em>`:''}</span>`;
 const TOURS=[
- {lines:["Ho ho ho! Well, look who found my lodge!","I'm Santa, and I am SO hungry. My naughty elves hid treats all over town!","Let me show you how it works. It only takes a minute."],fx:()=>{wave(1.5);laugh(2)}},
- {lines:["Cookies and candy canes float around the map inside tall glowing beams.","Walk into one to pick it up. Little dots on your minimap show the ones near you.","Picked ones grow back after a few minutes."],show:()=>TCHIP(icon('cookie'),'COOKIE')+TCHIP(icon('cane'),'CANDY CANE')+TCHIP('','MINIMAP DOTS','near you')},
- {lines:["Bring them here, stand next to me and press E to feed me.","Every treat makes me a bit bigger. Feed me 5 and something special happens..."],show:()=>`<span class=tpp>${[0,1,2,3,4].map(i=>`<i style="animation-delay:${i*.12}s"></i>`).join('')}</span>`+TCHIP('','PRESS E','next to Santa'),fx:()=>safe(()=>bellyBounce(.3),'tb')},
- {lines:["BUUUURP! A present shoots out of my mouth and bounces on the rug.","Press E on it to open it. First it spins how rare it is, then what is inside."],show:()=>TCHIP('','RARE','55%','r2')+TCHIP('','EPIC','32%','r3')+TCHIP('','LEGENDARY','13%','r4'),fx:()=>safe(()=>burpSound(0),'tb')},
- {lines:["Inside are things you can only get from me: cars, pets and Christmas furniture.","Cars park by your house, pets join you and furniture goes in your Storage."],show:()=>{const LI=window.FW_LODGE_ITEMS,n=t=>LI?LI.list.filter(o=>o.t==t).length:0;return TCHIP('','CARS',n('c')||'')+TCHIP('','PETS',n('p')||'')+TCHIP('','FURNITURE',n('f')||'')},fx:()=>laugh(2)},
- {lines:["Here, a starter snack from the elves. Press E next to me to feed me!","Forgot something? Talk to me and pick HOW IT WORKS any time."],show:()=>TCHIP(icon('cookie'),'x1')+TCHIP(icon('cane'),'x1'),last:1}];
+ {h:"MEET SANTA",ic:"gift",lines:["Ho ho ho! Well, look who found my lodge!","I'm Santa, and I am SO hungry. My naughty elves hid treats all over town!","Let me show you how it works. It only takes a minute."],fx:()=>{wave(1.5);laugh(2)}},
+ {h:"FIND TREATS",ic:"map",lines:["Cookies and candy canes float around the map inside tall glowing beams.","Walk into one to pick it up. Little dots on your minimap show the ones near you.","Picked ones grow back after a few minutes."],show:()=>TCHIP(icon('cookie'),'COOKIE')+TCHIP(icon('cane'),'CANDY CANE')+TCHIP(PXI('map'),'MINIMAP DOTS','near you')},
+ {h:"FEED SANTA",ic:"spark",lines:["Bring them here, stand next to me and press E to feed me.","Every treat makes me a bit bigger. Feed me 5 and something special happens..."],show:()=>`<span class=tpp>${[0,1,2,3,4].map(i=>`<i style="animation-delay:${i*.12}s"></i>`).join('')}</span>`+TCHIP(PXI('bolt'),'PRESS E','next to Santa'),fx:()=>safe(()=>bellyBounce(.3),'tb')},
+ {h:"THE BURP",ic:"gem",lines:["BUUUURP! A present shoots out of my mouth and bounces on the rug.","Press E on it to open it. First it spins how rare it is, then what is inside."],show:()=>TCHIP('','RARE','55%','r2')+TCHIP('','EPIC','32%','r3')+TCHIP('','LEGENDARY','13%','r4'),fx:()=>safe(()=>burpSound(0),'tb')},
+ {h:"PRIZES",ic:"keys",lines:["Inside are things you can only get from me: cars, pets and Christmas furniture.","Cars park by your house, pets join you and furniture goes in your Storage."],show:()=>{const LI=window.FW_LODGE_ITEMS,n=t=>LI?LI.list.filter(o=>o.t==t).length:0;return TCHIP(PXI('keys'),'CARS','x'+n('c'))+TCHIP(PXI('spark'),'PETS','x'+n('p'))+TCHIP(PXI('box'),'FURNITURE','x'+n('f'))},fx:()=>laugh(2)},
+ {h:"YOUR TURN",ic:"cup",lines:["Here, a starter snack from the elves. Press E next to me to feed me!","Forgot something? Talk to me and pick HOW IT WORKS any time."],show:()=>TCHIP(icon('cookie'),'x1')+TCHIP(icon('cane'),'x1'),last:1}];
 function tourClean(){if(!DLG.el)return;DLG.el.classList.remove('tour');const t=DLG.el.querySelector('.ltour');if(t)t.remove()}
 function tourEnd(skipped){const s=st();let gift=false;if(!skipped&&!s.tg){s.tg=1;s.c.cookie++;s.c.cane++;gift=true;sv();hudSync(1)}
  tourClean();closeDlg();bubble(skipped?'Ho ho! Come and chat any time.':gift?'Go on, feed me! Ho ho ho!':'Go find me some treats! Ho ho ho!',3)}
 function tour(i){const T=TOURS[i];if(!T)return;{const q=st();if(!q.tour){q.tour=1;sv()}}const el=ensureDlg(),bt=el.querySelector('.lbt');if(!DLG.open&&!openDlg())return;SANTA.open=0;
  el.classList.add('tour');let tr=el.querySelector('.ltour');if(!tr){tr=document.createElement('div');tr.className='ltour';el.querySelector('.ltx').before(tr)}
- tr.innerHTML=`<div class=ltd>${TOURS.map((_,k)=>`<i class="${k<i?'dn':k==i?'on':''}"></i>`).join('')}<small>HOW IT WORKS ${i+1}/${TOURS.length}</small></div>`+(T.show?`<div class=tsh>${T.show()}</div>`:'');
+ tr.innerHTML=`<div class=tbn><span class=tic>${PXI(T.ic)}</span><b>${T.h}</b><small>STEP ${i+1}/${TOURS.length}</small></div><div class=ltd>${TOURS.map((_,k)=>`<i class="${k<i?'dn':k==i?'on':''}"></i>`).join('')}</div>`+(T.show?`<div class=tsh>${T.show()}</div>`:'');
  el.querySelector('.lhint').style.visibility='hidden';safe(()=>T.fx&&T.fx(),'tourfx');if(i&&!(window.FW_LSFX&&(LS('sparkle',2),1)))sn('pop');
- sayLines(T.lines,null,b=>{if(i)btn(b,'BACK',()=>tour(i-1));btn(b,T.last?"LET'S GO!":'NEXT',()=>T.last?tourEnd():tour(i+1),'go');if(!T.last)btn(b,'SKIP TOUR',()=>tourEnd(1))})}
+ sayLines(T.lines,null,b=>{if(i)btn(b,'BACK',()=>tour(i-1));btn(b,T.last?"LET'S GO! &#9654;":'NEXT &#9654;',()=>T.last?tourEnd():tour(i+1),'go');if(!T.last)btn(b,'SKIP TOUR',()=>tourEnd(1))})}
 addEventListener('keydown',e=>{if(!DLG.open)return;
  if(e.key=='Escape'){e.preventDefault();e.stopImmediatePropagation();if(!SANTA.busy)closeDlg()}
  else if((e.key=='Enter'||e.key==' ')&&DLG.open){e.preventDefault();e.stopImmediatePropagation();skipText()}},true);
@@ -1083,6 +1084,25 @@ body.lodgefilm #hud,body.lodgefilm #fsgoal,body.lodgefilm #khint,body.lodgefilm 
 #lodged .tpp{display:inline-flex;gap:7px}#lodged .tpp i{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c8,#ffd75e 45%,#c8921a);border:2px solid #000;box-shadow:0 0 8px #ffd75e;animation:lodgepop .35s both}
 #lodged.tour .lcard{grid-template-rows:auto auto auto 1fr auto}#lodged.tour .lpf{grid-row:1/6}#lodged.tour .lpips{display:none}
 @media (max-width:560px){#lodged .ltd i{width:14px}#lodged .tch{padding:4px 7px}#lodged .tch img{width:22px;height:22px}}
+#lodged.tour .lcard{box-shadow:inset 0 0 0 3px #e6b422,6px 6px 0 #000a;animation:none}
+#lodged .tbn{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+#lodged .tbn .tic{display:grid;place-items:center;width:38px;height:38px;background:#ffd75e;color:#3a0a10;border:3px solid #000;box-shadow:inset 0 -4px 0 #c8921a,3px 3px 0 #000a;animation:tbob .6s steps(2,jump-none) infinite alternate}
+#lodged .tbn .tic svg{width:24px;height:24px}
+@keyframes tbob{to{transform:translateY(-3px)}}
+#lodged .tbn b{font:700 20px Silkscreen,ui-monospace,monospace;letter-spacing:3px;color:#fff;text-shadow:3px 3px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+#lodged .tbn small{margin-left:auto;padding:3px 8px;background:#000;color:#ffd75e;font:700 10px Silkscreen,ui-monospace,monospace;letter-spacing:2px;box-shadow:inset 0 0 0 2px #e6b42266}
+#lodged .ltd{margin-bottom:9px}#lodged .ltd i{flex:1;height:9px}
+#lodged .tch{box-shadow:inset 0 -4px 0 #0008,3px 3px 0 #000a;border-width:3px;background:#2a0a10}#lodged .tch svg{width:20px;height:20px;color:#ffd75e}
+#lodged .tch.r2{background:#10284a}#lodged .tch.r3{background:#2a1248}#lodged .tch.r4{background:#4a3408}
+#lodged.tour .lbt button{font-size:13px;padding:11px 18px;box-shadow:inset 0 -5px 0 #200408,4px 4px 0 #000a}#lodged.tour .lbt button.go{box-shadow:inset 0 -5px 0 #14502c,4px 4px 0 #000a;animation:tnx 1s steps(2,jump-none) infinite}
+#lodged.tour .lbt button:active:not(:disabled){transform:translate(3px,3px);box-shadow:inset 0 -3px 0 #200408,1px 1px 0 #000a}
+@keyframes tnx{50%{filter:brightness(1.18)}}
+#lodged.tour .ltx{border-width:3px;box-shadow:inset 0 0 0 2px #e6b42233;font-size:15px}
+#lodged.tour .ltx{min-height:44px;padding:8px 12px;font:700 13px/1.5 Silkscreen,ui-monospace,monospace;letter-spacing:.5px;background:repeating-conic-gradient(#0000 0 25%,#ffffff06 0 50%) 0 0/4px 4px,#0008;-webkit-font-smoothing:none}
+#lodged.tour .lcard{padding-top:18px;padding-bottom:8px}#lodged.tour .lbt{margin-top:8px}#lodged.tour .lhint{margin-top:4px}
+#lodged.tour .lpf{width:116px;height:116px;grid-row:1/5}#lodged.tour .lcard{grid-template-rows:auto auto auto 1fr auto}
+#lodged .tbn{margin-bottom:6px}#lodged .ltd{margin-bottom:6px}
+#lodged .tch,#lodged .tbn .tic,#lodged .tbn small,#lodged.tour .lbt button{clip-path:polygon(0 3px,3px 3px,3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px))}
 body:has(#lodged.tour.on) #fsgoal,body:has(#lodged.tour.on) #tdlg{display:none!important}
 @keyframes lodgefade{from{opacity:0}to{opacity:1}}@keyframes lodgepop{from{transform:translateY(14px) scale(.94);opacity:0}to{transform:none;opacity:1}}
 `;document.head.appendChild(css2);
