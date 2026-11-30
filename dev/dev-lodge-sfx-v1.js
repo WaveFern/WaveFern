@@ -22,7 +22,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 const BUF={};
 const VQ=()=>'?v='+(typeof GAME_VERSION=='string'?GAME_VERSION:'');
 function load(p){if(BUF[p]!==undefined)return;BUF[p]=null;try{ac();fetch(p+VQ()).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(d=>{BUF[p]=d}).catch(e=>{BUF[p]=false})}catch(e){BUF[p]=false}}
-const S={burp:'audio/sfx/lodge-burp.mp3',thud:'audio/sfx/lodge-impact.mp3',land:'audio/sfx/lodge-land.mp3',hit:'audio/sfx/lodge-hit.mp3',crunch:'audio/sfx/lodge-kill.mp3',boom:'audio/sfx/lodge-big_kill.mp3',coin:'audio/sfx/lodge-coin.mp3',step:'audio/sfx/lodge-step.mp3',
+const S={vc1:'audio/sfx/lodge-voice-1.mp3',vc2:'audio/sfx/lodge-voice-2.mp3',vc3:'audio/sfx/lodge-voice-3.mp3',burp:'audio/sfx/lodge-burp.mp3',thud:'audio/sfx/lodge-impact.mp3',land:'audio/sfx/lodge-land.mp3',hit:'audio/sfx/lodge-hit.mp3',crunch:'audio/sfx/lodge-kill.mp3',boom:'audio/sfx/lodge-big_kill.mp3',coin:'audio/sfx/lodge-coin.mp3',step:'audio/sfx/lodge-step.mp3',
  g72:'audio/inst/glock/72.mp3',g79:'audio/inst/glock/79.mp3',g84:'audio/inst/glock/84.mp3',g91:'audio/inst/glock/91.mp3',g96:'audio/inst/glock/96.mp3',
  ch52:'audio/inst/choir/52.mp3',ch72:'audio/inst/choir/72.mp3',t43:'audio/inst/tbone/43.mp3',t47:'audio/inst/tbone/47.mp3',t51:'audio/inst/tbone/51.mp3',t55:'audio/inst/tbone/55.mp3',u28:'audio/inst/upright/28.mp3',u32:'audio/inst/upright/32.mp3',u36:'audio/inst/upright/36.mp3',
  c80:'audio/inst/celesta/80.mp3',c90:'audio/inst/celesta/90.mp3',ch48:'audio/inst/choir/48.mp3',fl72:'audio/inst/flute/72.mp3',fl76:'audio/inst/flute/76.mp3',fl80:'audio/inst/flute/80.mp3',mr67:'audio/inst/marimba/67.mp3',mr71:'audio/inst/marimba/71.mp3',mr77:'audio/inst/marimba/77.mp3',mr84:'audio/inst/marimba/84.mp3',ch56:'audio/inst/choir/56.mp3',ch60:'audio/inst/choir/60.mp3',ch64:'audio/inst/choir/64.mp3',ch68:'audio/inst/choir/68.mp3'};
@@ -174,5 +174,9 @@ C.vburp=(big)=>{const d=big?1.45:.55,m=big?36:42;const a=inVox(TB.slice(0,2),m,d
  if(!a&&!b)return false;
  smp('hit',{v:.3,rate:.6,lp:700});noise(big?.7:.3,{f:900,f2:200,q:.8,v:big?.16:.08,up:.05,rev:.1});if(big)smp('boom',{v:.35,rate:.6,lp:600});return true};
 function cue(n,...a){if(!on())return false;const f=C[n];if(!f)return false;return safe(()=>f(...a),'cue '+n)}
+/* v56.0.70: Santa's voice is James's own recording (three clips, audio/sfx/lodge-voice-1..3.mp3). Mumbles and "ho ho ho" play short cuts of it; falls back to the marimba/flute voice until the files load. */
+{const vo=C.vsyl,vh=C.vho;
+ C.vsyl=()=>{const k='vc'+(1+Math.floor(Math.random()*3));return smp(k,{v:.8,rate:rnd(1.05,1.3),dur:rnd(.14,.22),att:.01,rev:.08})||vo()};
+ C.vho=(i)=>{i=i||0;const k='vc'+(1+Math.min(2,i));return smp(k,{v:.85,rate:i?1:1.03,dur:.55,rev:.15})||vh(i)}}
 window.FW_LSFX={cue,preload,vox,has:k=>!!BUF[S[k]],S,BUF};
 })();
