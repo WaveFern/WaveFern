@@ -1186,5 +1186,7 @@ setInterval(()=>{try{if(window.FW_DEV&&mode_()=='play'&&typeof S!='undefined'&&S
 safe(()=>{const box=document.getElementById('fwdvb');if(!box)return;const b=document.createElement('button');b.textContent="Give me all of Santa's prizes";
  b.onclick=()=>{const n=giveAll(),e=document.getElementById('fwdvs');if(e)e.textContent=n+" Santa prizes given (cars by your house, Pip in your pets, the rest in Storage)"};box.appendChild(b)},'panel2');
 window.FW_LODGE.giveAll=giveAll;
+/* live players get no console cheats: free items, test feeding and the like exist on /dev/ only */
+if(!window.FW_DEV){['give','giveAll','testFeed','reset'].forEach(k=>{try{delete window.FW_LODGE[k]}catch(e){}})}
 /*END*/
 })();
