@@ -83,4 +83,5 @@ window.FW_SONGBOOK={V,progress,sleigh,
  claimed(){const b=st();if(b){b.got=1;sv()}},
  cheat(){const b=st();if(!b||b.v>=V.length)return false;b.on=1;b.n=99;b.g=['A','B'];b.top=100;b.x=9;b.vd='';verseDone(b);return true},
  reset(){const o=root();if(o)o.sb=null;sv()}};
+if(!window.FW_DEV){try{delete window.FW_SONGBOOK.cheat;delete window.FW_SONGBOOK.reset}catch(e){}}
 })();
