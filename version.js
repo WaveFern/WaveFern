@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.73';
+const GAME_VERSION='v56.0.74';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.74',n:'Santa model: fix z-fighting on belt buckle, fur collar, beard and chin'},
  {v:'v56.0.73',n:'Santa\'s treats spaced out (15 spots, 40+ apart); voice clips 2 and 3 fixed'},
  {v:'v56.0.72',n:'Removed the start-up pop-ups (must-read notice and What\'s new)'},
  {v:'v56.0.71',n:'Christmas lights and advent calendar unlock at midnight British time for everyone, and switch on/off live'},

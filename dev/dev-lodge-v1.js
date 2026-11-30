@@ -412,9 +412,9 @@ const SANTA=(()=>{
  part(belly,.22,.62,.06,FUR,0,.68,.79);A.btn=[.62,.84].map(y=>part(belly,.1,.1,.05,GLD,0,y,.83));
  /* the belt, following every layer of the belly, and a big gold buckle */
  part(belly,1.22,.17,.92,BLK,0,.4,0);part(belly,1.04,.17,.28,BLK,0,.4,.52);part(belly,.82,.17,.18,BLK,0,.4,.69);part(belly,.2,.17,.76,BLK,-.65,.4,0);part(belly,.2,.17,.76,BLK,.65,.4,0);
- part(belly,.36,.27,.05,GLD,0,.4,.8);part(belly,.2,.12,.06,BLK,0,.4,.81);part(belly,.06,.12,.07,'#fff3b0',-.05,.4,.82);
+ part(belly,.36,.27,.05,GLD,0,.4,.815);part(belly,.2,.12,.06,BLK,0,.4,.825);part(belly,.06,.12,.07,'#fff3b0',-.05,.4,.835);
  /* chest, shoulders and a fur collar */
- const chest=A.chest=grp(body,0,1.62,0);part(chest,1.0,.4,.76,REDC,0,0,0);part(chest,1.28,.24,.7,REDC,0,.1,0);part(chest,1.3,.06,.72,REDD,0,.23,0);part(chest,.9,.14,.7,FUR,0,.25,.02);
+ const chest=A.chest=grp(body,0,1.62,0);part(chest,1.0,.4,.76,REDC,0,0,0);part(chest,1.28,.24,.7,REDC,0,.1,0);part(chest,1.3,.06,.72,REDD,0,.23,0);part(chest,.9,.14,.68,FUR,0,.25,.03);
  /* arms: shoulder pivots; sleeve, elbow, fur cuff, mitten with a thumb */
  A.arm=[-1,1].map(s=>{const a=grp(body,s*.7,1.78,0);part(a,.32,.38,.36,REDC,0,-.16,0);part(a,.3,.34,.34,REDC,0,-.48,.03);part(a,.38,.14,.42,FUR,0,-.69,.03);
   part(a,.3,.26,.32,BLK,0,-.87,.04);part(a,.1,.15,.12,BLK,-s*.13,-.82,.18);return a});
@@ -438,10 +438,10 @@ const SANTA=(()=>{
  /* the jaw is only the chin (it swings open); the long beard hangs from its own pivot and just drops a little, so talking never
     swings the whole beard into his belly. Widths differ from the upper beard so no two faces sit in the same plane (no flicker). */
  const jaw=A.jaw=grp(head,0,.06,.16);
- part(jaw,.82,.3,.5,FUR,0,-.12,.1);part(jaw,.22,.05,.1,'#e06a78',0,-.0,.3);
+ part(jaw,.82,.3,.5,FUR,0,-.12,.1);part(jaw,.22,.05,.1,'#e06a78',0,.02,.31);
  /* the beard flows forward over the chest and rests on the belly */
  const brd=A.beard=grp(head,0,.06,.16);
- part(brd,.78,.28,.64,FUR,0,-.38,.3);part(brd,.66,.26,.52,FUR,0,-.6,.5);part(brd,.48,.22,.38,FUR,0,-.8,.62);part(brd,.28,.16,.24,FUR,0,-.95,.68);
+ part(brd,.76,.28,.64,FUR,0,-.38,.3);part(brd,.66,.26,.52,FUR,0,-.6,.5);part(brd,.48,.22,.38,FUR,0,-.8,.62);part(brd,.28,.16,.24,FUR,0,-.95,.68);
  part(brd,.3,.06,.04,FURD,-.14,-.36,.63);part(brd,.24,.06,.04,FURD,.12,-.58,.77);part(brd,.16,.05,.04,FURD,-.06,-.78,.82);
  /* hat: fur brim, a red cone that flops back and to the side, a pom-pom on a wobbly tip */
  const hat=A.hat=grp(head,0,HATY,0);part(hat,.92,.22,.86,FUR,0,0,0);part(hat,.74,.26,.68,REDC,0,.22,-.02);part(hat,.62,.24,.56,REDC,0,.44,-.07);part(hat,.5,.22,.46,REDD,0,.63,-.13);
