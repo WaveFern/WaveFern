@@ -1,4 +1,4 @@
-/* ===== v56.0.58: compact mobile HUD, closer mobile camera, menu cover-up fix =====
+/* ===== v56.0.59: compact mobile HUD, closer mobile camera, menu cover-up fix =====
    Phones and small windows only: body.fwc is set when body.tch (154-touch-controls.js) is on, or the window is narrow (<=640 px)
    or short (<=560 px in landscape). Desktop-sized windows never get it, so desktop is unchanged. No state, nothing saved.
    - Landscape: one slim stats panel (day, money, two thin bars side by side), a slim fame panel, a 56 px minimap, no Near/City/Car text,
