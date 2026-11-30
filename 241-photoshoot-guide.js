@@ -82,7 +82,8 @@ const POP=[
  ['lobby',()=>roomIs('hq_lobby')&&act(),()=>card('The HQ lobby','Step 3 of 4',['The <span class=bgk>photo studio</span> is the door on the left. Walk to "Go to Photo studio" (marked with the beam) and press the action button.','Ask reception if you get lost.'])],
  ['studio',()=>roomIs('brand')&&act()&&!BRD.shootOn,()=>card('The photo studio','Step 4 of 4',['Walk to the camera by the lights: the <span class=bgk>"Start the photoshoot"</span> prompt (marked with the beam).','Press the action button on it. A 3D studio opens where you pose, light and shoot the campaign.'])]
 ];
-setInterval(()=>{try{if(!first()||!S.brands||busy())return;
+/* v56.0.73: the automatic step-by-step popups are off; BRD.guide() and the ? button still open the help */
+setInterval(()=>{try{if(true||!first()||!S.brands||busy())return;
  const p=POP.find(q=>!seen(q[0])&&q[1]());if(!p)return;mark(p[0]);try{snd('ping')}catch(e){}modal(p[2]())}catch(e){}},1200);
 
 /* ---------- inside the 3D shoot ---------- */
@@ -97,5 +98,5 @@ function overlay(){const r=document.getElementById('b3');if(!r||r.querySelector(
  r.appendChild(d);d.querySelector('#b3gdok').onclick=()=>d.remove()}
 {const b0=BRD.begin;BRD.begin=function(o){const r=b0.apply(this,arguments);
  try{setTimeout(()=>{const hd=document.querySelector('#b3 .b3hd');if(hd&&!hd.querySelector('#b3q')){const q=document.createElement('button');q.id='b3q';q.textContent='?';q.title='How it works';q.onclick=overlay;hd.appendChild(q)}
-  if(first()&&!seen('shoot')){mark('shoot');overlay()}},60)}catch(e){}return r}}
+  /* v56.0.73: no automatic first-shoot overlay */},60)}catch(e){}return r}}
 })();
