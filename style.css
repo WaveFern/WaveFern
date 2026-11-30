@@ -346,3 +346,12 @@ body.tch #ui>.box.modal .cards~button.go{position:sticky;bottom:0;z-index:2;widt
 #fbem .fbtc,#fbem .fbnote{margin:12px 0 0;text-align:center}#fbem .fbnote{padding-top:12px;border-top:1px solid #2a352e}
 #fbem button,#fbem .fbor span,#fbem .fbsw a,#fbem .fbfp a{font-family:'Silkscreen',ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase}
 #fbem button.fbx{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:0;text-transform:none}#fbem .fbor span{font-size:11px}#fbem .fbsw a,#fbem .fbfp a{font-size:12px}
+/* v56.0.29: pause menu on a phone held sideways (touch + landscape only). Two columns, Resume across the top, small buttons, so every item fits with no scroll bar, and padding top and bottom (plus the notch safe areas) so the card never touches a screen edge. The FPS counter hides while paused so it cannot cover the card. Portrait and desktop are unchanged. */
+@media(orientation:landscape) and (max-height:560px){
+ body.tch #pzm{width:min(560px,calc(100vw - 32px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));max-height:calc(100vh - 28px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 28px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));box-sizing:border-box;overflow:hidden;padding:10px 14px 12px;display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;align-content:center}
+ body.tch #pzm h2{grid-column:1/-1;margin:0;padding-bottom:4px;font-size:18px}
+ body.tch #pzm>p{display:none}
+ body.tch #pzm button{margin:0;padding:7px 8px;font-size:12px;letter-spacing:1px;min-height:34px}
+ body.tch #pzm button.go{grid-column:1/-1}
+ body.tch.fwpz .fpsc{display:none!important}
+}
