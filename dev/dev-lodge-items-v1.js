@@ -13,7 +13,7 @@
    Saves: cars and the pet are indices in CARS / PETS (appended after the advent ones), furniture keys lx_* in S.inv. Never reorder.
    HOOK window.FW_LODGE_ITEMS = {list, byTier(t), CAR1, CAR2, ELF}. */
 (function(){
-if(!window.FW_DEV||/[?&]nolodge/.test(location.search))return;
+if(!(window.FW_LODGE_LIVE&&window.FW_LODGE_LIVE())||/[?&]nolodge/.test(location.search))return;
 if(typeof THREE=='undefined'||typeof F=='undefined'||typeof CARS=='undefined'||typeof PETS=='undefined'||typeof ptGeo!='function'||typeof carList!='function')return;
 const safe=(f,t)=>{try{return f()}catch(e){if(!safe[t]){safe[t]=1;console.warn('lodge items '+t,e)}}};
 const RED='#d23a3a',WHT='#f6f6f6',GRN='#2f9e4f',DKG='#1f6e36',GOLD='#e8b923',BRN='#8d5a2b',INK='#1a1a1a';
