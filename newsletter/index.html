@@ -99,6 +99,7 @@ aside section{margin-bottom:28px}
 .cd .cu b{display:block;font-family:'Silkscreen',monospace;font-size:clamp(26px,7vw,40px);line-height:1.1;color:var(--g);text-shadow:0 0 14px #2fe68a66}
 .cd .cu small{font-size:10px;letter-spacing:.12em;color:var(--m)}
 .cd .cs{margin-top:14px;font-size:13px;color:var(--m)}
+.cd.live .cl{color:var(--g)}.cd.live{border-color:var(--amb)}
 .cd.on{border-color:var(--amb);animation:cdp 1.6s ease-in-out infinite}
 .cd.on .cl{color:var(--g);font-size:15px}.cd.on .cg{display:none}.cd.on .cs{color:var(--t)}
 @keyframes cdp{50%{box-shadow:6px 6px 0 #000,0 0 26px #e6b42277}}
@@ -252,14 +253,18 @@ footer{padding:36px 0 0;color:var(--m);font-size:13px}
  var T0=document.title,CDT=0;
  /* live countdown block: ticks every second to a.cd (ISO time), then switches to an 'it is here' state */
  function countdown(iso){
-  clearInterval(CDT);var end=new Date(iso).getTime(),w=el('div','cd'),l=el('div','cl','SOMETHING ARRIVES IN'),g=el('div','cg'),n={},s=el('div','cs','Midnight, London time, 1 December.');
+  clearInterval(CDT);var end=new Date(iso).getTime(),fin=new Date('2027-01-01T00:00:00Z').getTime(),w=el('div','cd'),l=el('div','cl','SOMETHING ARRIVES IN'),g=el('div','cg'),n={},s=el('div','cs','Midnight, London time, 1 December.');
   w.setAttribute('role','timer');w.appendChild(l);w.appendChild(g);w.appendChild(s);
   [['d','DAYS'],['h','HOURS'],['m','MINS'],['s','SECS']].forEach(function(u){var c=el('div','cu'),b=el('b','','00');c.appendChild(b);c.appendChild(el('small','',u[1]));g.appendChild(c);n[u[0]]=b});
   function p(x){return (x<10?'0':'')+x}
+  function show(r){var t=Math.floor(r/1000);n.d.textContent=p(Math.floor(t/86400));n.h.textContent=p(Math.floor(t%86400/3600));n.m.textContent=p(Math.floor(t%3600/60));n.s.textContent=p(t%60)}
   function tick(){
-   var r=Math.max(0,end-Date.now());
-   if(r<=0){clearInterval(CDT);w.classList.add('on');l.textContent='IT IS HERE.';s.textContent='The advent calendar and the lights are live. Go and look.';return}
-   var t=Math.floor(r/1000);n.d.textContent=p(Math.floor(t/86400));n.h.textContent=p(Math.floor(t%86400/3600));n.m.textContent=p(Math.floor(t%3600/60));n.s.textContent=p(t%60)}
+   var now=Date.now();
+   if(now<end){show(end-now);return}
+   /* live: day N of the event, and time left until New Year's Day */
+   if(now>=fin){clearInterval(CDT);w.classList.add('on');l.textContent='THE EVENT HAS ENDED.';s.textContent='Thanks for celebrating with us. See you next year.';g.style.display='none';return}
+   var day=Math.min(31,Math.floor((now-end)/86400000)+1);
+   w.classList.add('live');l.textContent='IT IS HERE. DAY '+day+' OF 31';s.textContent='Event ends at midnight on New Year\'s Day. Time left:';show(fin-now)}
   tick();CDT=setInterval(tick,1000);return w}
  function page(a){
   var P=$('page');P.textContent='';
