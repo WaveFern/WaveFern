@@ -13,7 +13,7 @@
    Everything plays through the game's master gain MG (so the effects volume applies) and its room reverb RV, and does nothing
    while effects are muted. HOOK window.FW_LSFX = {cue(name,...), preload(), vox(spec)} */
 (function(){
-if(!window.FW_DEV||/[?&]nolodge/.test(location.search))return;
+if(!(window.FW_LODGE_LIVE&&window.FW_LODGE_LIVE())||/[?&]nolodge/.test(location.search))return;
 const safe=(f,t)=>{try{return f()}catch(e){if(!safe[t]){safe[t]=1;console.warn('lodge sfx '+t,e)}}};
 const on=()=>{try{return typeof FX!='undefined'&&FX>0&&ac()&&AC.state!='closed'}catch(e){return false}};
 const rnd=(a,b)=>a+Math.random()*(b-a);

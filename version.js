@@ -3,10 +3,12 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.85';
+const GAME_VERSION='v56.0.87';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v56.0.85',n:'Advent day 25 Legendary present (3 Legendary items); sleigh now comes from Santa\'s Songbook (12 daily verses of song orders, Christmas genre) instead of door 24'},
+ {v:'v56.0.87',n:'Advent day 25 Legendary present (3 Legendary items); the sleigh now comes from Santa\'s Songbook (12 daily verses of song orders, Christmas genre), no longer door 24'},
+ {v:'v56.0.86',n:'Santa\'s Lodge goes live at midnight 1 December (British time) for everyone; one shared gate FW_LODGE_LIVE'},
+ {v:'v56.0.85',n:'Christmas music: 20 styles with orchestral, jazz, gospel, island and retro sounds, key changes and richer arrangements'},
  {v:'v56.0.84',n:'Snow all day every day for the whole Christmas event; house Christmas lights sit on the roof edge instead of floating'},
  {v:'v56.0.83',n:'Santa\'s Lodge yard: picket fence with gate, mailbox, reindeer, snow banks, window light on the snow, richer map picture (still dev-only)'},
  {v:'v56.0.82',n:'Profile picture borders: pick a career, wear a border unlocked in it, everyone sees it on your profile'},
