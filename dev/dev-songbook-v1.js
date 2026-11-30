@@ -1,6 +1,6 @@
 /* WaveFern dev: SANTA'S SONGBOOK (Christmas event). Loads right before dev-lodge-v1.js. The sleigh challenge, built on the game's real song making.
    Santa asks for 12 verses of a Christmas album: one verse can be finished per real day (British date, same as the advent calendar).
-   Each day the verse has a small song order (release N songs of at least quality Q, sometimes in 2 different genres, the last one needs a 80+ hit).
+   Quality bars scale with fame tier (60 % of the table for a new artist, 100 % from tier 8). Each day the verse has a small song order (release N songs of at least quality Q, sometimes in 2 different genres, the last one needs a 80+ hit).
    Missing a day costs nothing but time, so most players finish around day 20 of December. Done = Santa gives the sleigh (CARS "Santa's Sleigh").
    Tracking wraps upl() (a song uploaded from Drafts). Saved in S.lodge.sb = {on, v, dk (date key), n, g[], top, vd (day the last verse was finished), got, ts}.
    Hook: window.FW_SONGBOOK (the lodge file draws the dialogue). Test: FW_SONGBOOK.cheat() finishes the current verse. */
@@ -17,7 +17,10 @@ function st(){const o=root();if(!o)return null;let b=o.sb;if(!b||typeof b!='obje
  for(const k of['on','v','n','top','ts','got','x'])if(typeof b[k]!='number')b[k]=0;if(!Array.isArray(b.g))b.g=[];if(typeof b.dk!='string')b.dk='';if(typeof b.vd!='string')b.vd='';
  const k=dayKey();if(b.dk!==k){b.dk=k;b.n=0;b.g=[];b.top=0;b.x=0}return b}
 const xmOn=()=>{try{return !!(window.FW_XMASMUSIC&&FW_XMASMUSIC.on())}catch(e){return false}};
-const need=b=>{const o=V[Math.min(b.v,V.length-1)].slice();if(!xmOn())o[4]=0;return o};
+/* the quality bars follow how far you are in the game: fame tier 0 (new artist) asks for 60 % of the table, tier 8 and above for all of it */
+const prog=()=>{try{return Math.max(0,Math.min(1,(typeof fameLv=='function'?fameLv():0)/8))}catch(e){return 0}};
+const bar=(q,f)=>q?Math.max(20,Math.round(q*f/5)*5):0;
+const need=b=>{const o=V[Math.min(b.v,V.length-1)].slice(),f=.6+.4*prog();o[1]=bar(o[1],f);o[3]=bar(o[3],f);if(!xmOn())o[4]=0;return o};
 const sv=()=>{try{autoSave()}catch(e){}};
 function progress(){const b=st();if(!b)return null;const o=need(b),fin=b.v>=V.length,doneToday=b.vd===b.dk;
  return{on:!!b.on,v:b.v,total:V.length,fin,got:!!b.got,doneToday,n:b.n,needN:o[0],q:o[1],g:b.g.length,needG:o[2],top:b.top,needTop:o[3],x:b.x,needX:o[4],ts:b.ts,
