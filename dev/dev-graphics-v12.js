@@ -54,11 +54,12 @@
  /* flag meshes that should cast / receive shadows: solid lit (Lambert) meshes only; glass, sky, beams and glow stay out */
  const done=new WeakSet();
  /* v50.7.0: the whole scene (about 32,000 objects) was walked every 20 frames to flag new meshes, a 2 ms hitch about 3 times a second; now it only runs after something was added to a scene object */
- let markDirty=1;{const add0=THREE.Object3D.prototype.add;THREE.Object3D.prototype.add=function(){markDirty=1;return add0.apply(this,arguments)}}
+ /* v56.x: even that was a full ~35,000-object walk (10-30 ms) after every single add (a spawned person or car, a puff, a pop-up mesh), so a busy street made it a recurring hitch. It now walks only the objects that were added (a full walk only when more than 400 piled up or on a graphics change). */
+let markDirty=1;const markNew=[];{const add0=THREE.Object3D.prototype.add;THREE.Object3D.prototype.add=function(){markDirty=1;if(markNew.length<=400)for(let i=0;i<arguments.length;i++)markNew.push(arguments[i]);return add0.apply(this,arguments)}}
  const FLAT=new WeakMap(),FB=new THREE.Box3();
  function mark(all){
-  const on=shOn;
-  scene.traverse(o=>{
+  const on=shOn,part=!all&&markNew.length&&markNew.length<=400?markNew.slice():null;markNew.length=0;
+  (part?{traverse:f=>part.forEach(n=>{n&&n.traverse&&n.traverse(f)})}:scene).traverse(o=>{
    if(!o.isMesh)return;
    if(!all&&done.has(o))return;done.add(o);
    const m=o.material;
