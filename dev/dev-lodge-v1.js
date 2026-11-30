@@ -12,7 +12,7 @@
    STATE     S.lodge={f:feedings this round, t:total feedings, n:presents opened, c:{cookie,cane}, seen, cd:{spot:readyAt}, pr:prize waiting} (lazy).
    HOOK      window.FW_LODGE (test hook, bottom of file). */
 (function(){
-if(!window.FW_DEV||/[?&]nolodge/.test(location.search))return;
+if(!(window.FW_LODGE_LIVE&&window.FW_LODGE_LIVE())||/[?&]nolodge/.test(location.search))return;
 if(typeof THREE=='undefined'||typeof WORLD=='undefined'||typeof S=='undefined'||typeof renderer=='undefined'||typeof cam=='undefined'||typeof P=='undefined'||!window.FW_ADVENT||!window.FW_ADVENT.crate)return;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,rr=(a,b)=>a+Math.random()*(b-a),pk=a=>a[Math.floor(Math.random()*a.length)];
 const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
@@ -214,6 +214,34 @@ function buildProps(){
  X('ext',.9,.7,.9,C.log2,HW+1.8,.5,3.6);X('ext',.12,.12,1.0,C.iron,HW+1.8,.95,3.6,0,0,.3)
 }
 buildProps();
+
+/* ---------- yard polish: picket fence with a candy-cane gate, mailbox, reindeer by the sleigh, snow banks, window light on the snow ---------- */
+function buildYard(){
+ const FZ=24.2,GX=2.9;
+ /* front fence in two runs either side of the gate, short returns at the ends, snow on every rail */
+ const run=(x0,x1,z,alongX)=>{const n=Math.max(1,Math.round(Math.abs(x1-x0)/.5)),L=Math.abs(x1-x0),m=(x0+x1)/2;
+  if(alongX){X('ext',L,.14,.12,C.pine,m,.42,z);X('ext',L,.14,.12,C.pine,m,.82,z);X('ext',L,.08,.2,C.snow,m,.93,z);solid(Math.min(x0,x1),z-.2,Math.max(x0,x1),z+.2)}
+  else{X('ext',.12,.14,L,C.pine,z,.42,m);X('ext',.12,.14,L,C.pine,z,.82,m);X('ext',.2,.08,L,C.snow,z,.93,m);solid(z-.2,Math.min(x0,x1),z+.2,Math.max(x0,x1))}
+  for(let i=0;i<=n;i++){const a=x0+(x1-x0)*i/n,h=.8+((i*7)%3)*.04;if(alongX){X('ext',.2,h,.1,C.white,a,.07+h/2+.12,z+.0);X('ext',.22,.08,.12,C.snow,a,.2+h+.04,z)}else{X('ext',.1,h,.2,C.white,z,.07+h/2+.12,a);X('ext',.12,.08,.22,C.snow,z,.2+h+.04,a)}}};
+ run(-18,-GX-.4,FZ,true);run(GX+.4,18,FZ,true);run(FZ-12,FZ,-18,false);run(FZ-12,FZ,18,false);
+ /* gate posts: striped, with a gold cap, a green wreath and a red bow */
+ [-GX,GX].forEach(x=>{stripedPost('ext',x,FZ,2.1);X('ext',.7,.16,.7,C.snow,x,2.5,FZ);X('ext',.6,.6,.12,C.greenD,x,1.5,FZ+.3);X('ext',.3,.3,.14,C.redL,x,1.5,FZ+.36);solid(x-.3,FZ-.3,x+.3,FZ+.3)});
+ /* a mailbox with a snow cap and a flag */
+ {const mx=-GX-1.6,mz=FZ+.9;X('ext',.18,1.1,.18,C.logD,mx,.7,mz);X('ext',.6,.42,.9,C.red,mx,1.45,mz);X('ext',.64,.1,.94,C.snow,mx,1.7,mz);X('ext',.06,.34,.06,C.goldL,mx+.36,1.65,mz-.2)}
+ /* a pair of reindeer by the sleigh: body, legs, neck, head, antlers, the front one has a glowing red nose */
+ [[-15.2,12.6,.5,0],[-12.9,13.4,.2,1]].forEach(([x,z,ry,nose])=>{const c=Math.cos(ry),sn=Math.sin(ry),P=(a,y,b)=>[x+a*c+b*sn,y,z-a*sn+b*c];
+  const B_=(w,h,d,col,a,y,b)=>X('ext',w,h,d,col,...P(a,y,b),ry);
+  B_(.7,.7,1.5,'#9a6a3e',0,1.25,0);B_(.72,.2,.9,'#e9dcc0',0,.95,.1);[[-.22,-.5],[.22,-.5],[-.22,.5],[.22,.5]].forEach(([a,b])=>B_(.2,.95,.2,'#6d4527',a,.5,b));
+  B_(.34,.9,.4,'#9a6a3e',0,1.9,.75);B_(.5,.45,.7,'#a8733f',0,2.45,1.0);B_(.2,.14,.2,nose?C.red:C.iron,0,2.4,1.4);
+  [-1,1].forEach(s=>{B_(.08,.9,.08,'#e9dcc0',s*.22,3.0,.95);B_(.4,.08,.08,'#e9dcc0',s*.4,3.2,.95);B_(.08,.4,.08,'#e9dcc0',s*.58,3.3,.95)});
+  B_(.2,.2,.5,'#e9dcc0',0,1.5,-.85);if(nose)X('glow',.18,.18,.18,'#ff4a3a',...P(0,2.4,1.5),ry);solidC(x,z,.7)});
+ /* snow banks piled against the north and west walls and at the foot of the fence (low, so they never poke through a wall) */
+ for(let i=0;i<9;i++){const x=-HW+i*3,len=2.8+((i*5)%3)*.5;X('yard',len,.34+((i*3)%3)*.08,1.3,i%2?C.snow:C.snowD,x+1.2,.2,-HD-1.5-.2*((i*3)%3),((i*7)%5-2)*.04)}
+ for(let i=0;i<6;i++){const z=-HD+i*3.4;X('yard',1.3,.34+((i*5)%3)*.08,2.9,i%2?C.snowD:C.snow,-HW-1.6,.2,z+1)}
+ for(let i=0;i<10;i++){const x=-17+i*3.8;if(Math.abs(x)<GX+1.5)continue;X('yard',2.4,.3,1.0,i%2?C.snow:C.snowD,x,.2,FZ+.9)}
+ /* warm window light spilled on the snow (a pale yellow patch under the side windows) */
+ [-8.2,8.2].forEach(x=>X('yard',2.7,.02,2.2,'#f8efc9',x,.095,HD+1.9));[-3.2,3.2].forEach(z=>X('yard',2.2,.02,2.7,'#f8efc9',HW+1.6,.095,z))}
+buildYard();
 
 /* ---------- inside: rug, fireplace, tree, shelf, window, armchair, table, toys, garland ---------- */
 const TRK={x:4.9,z:3.0,rx:2.3,rz:1.7};/* the toy train's oval track */
@@ -615,6 +643,14 @@ try{if(!POIS.some(q=>q[2]=="Santa's Lodge"))POIS.push([LX+2,LZ+14,"Santa's Lodge
   R(0,5,34,36,'#e9f0f6');R(.5,.5,25,19,'rgba(0,0,0,.25)');R(0,0,25,19,'#7c4d2c');R(0,-4.2,25,10.6,'#b83a30');R(0,4.2,25,10.6,'#a8302a');R(0,-4.2,25,3,'#f6f8fb');R(0,0,25,.6,'#f6f8fb');
   R(0,12,5,6,'#c58f55');R(0,17,3,10,'#8e9399');if(fine){R(-9,10,1.4,1.4,'#e04b3c');R(9,10,1.4,1.4,'#e04b3c');R(0,-17,1,1,'#2e8b4e')}
   [[-19,-14],[19,-14],[-21,-2],[21,4]].forEach(([a,b])=>{x.fillStyle='#2e8b4e';x.beginPath();x.arc(a,b,2.6,0,6.283);x.fill()});
+  /* richer plan: shingle rows, snow ridge, chimney, dormer, porch roof, stepping stones, fence, gate, tree, snowman, window glow */
+  x.fillStyle='rgba(0,0,0,.18)';for(let i=1;i<5;i++){x.fillRect(-12.5,-9.5+i*2.1,25,.35);x.fillRect(-12.5,.6+i*2.1,25,.35)}
+  R(0,.3,25.6,1.6,'#f6f8fb');R(-6,5.6,5,2.4,'#f6f8fb');R(6.5,-5.2,2.4,2.2,'#8e9399');R(6.5,-5.2,1.2,1.1,'#33373d');
+  R(0,12.5,12,5,'#8f2722');R(0,12.5,12,1.2,'#f6f8fb');
+  if(fine){for(let i=0;i<5;i++)R(0,19+i*3.4,2.4,1.5,i%2?'#7b8189':'#a4a9ae');
+   R(-10.2,27,15,.5,'#c58f55');R(10.2,27,15,.5,'#c58f55');R(-3,27,.9,.9,'#e04b3c');R(3,27,.9,.9,'#e04b3c');
+   R(-8.2,10.5,2.6,2,'rgba(255,230,140,.55)');R(8.2,10.5,2.6,2,'rgba(255,230,140,.55)');R(13.5,-3.2,2,2.6,'rgba(255,230,140,.55)');R(13.5,3.2,2,2.6,'rgba(255,230,140,.55)');
+   x.fillStyle='#e8f2fb';x.beginPath();x.arc(-11.8,13.4,1.2,0,6.283);x.fill();x.fillStyle='#2e8b4e';x.beginPath();x.arc(11.6,13.2,1.7,0,6.283);x.fill();x.fillStyle='#e04b3c';x.fillRect(-16.8,7.2,3.4,1.8)}
   /* treats still out there, as little dots, on the minimap only */
   if(mini){x.setTransform(1,0,0,1,0,0);ACTIVE.forEach(a=>{if(a.state!='idle')return;const X=sx(a.x),Z=sz(a.z);if(X<4||Z<4||X>146||Z>146)return;x.fillStyle=a.kind=='cookie'?'#e6a24a':'#ffffff';x.strokeStyle='#000';x.lineWidth=1;x.beginPath();x.arc(X,Z,3,0,6.283);x.fill();x.stroke();if(a.kind=='cane'){x.fillStyle='#d8322c';x.fillRect(X-1,Z-1,2,2)}})}
   x.restore()}catch(e){try{x.restore()}catch(e2){}}return r}}

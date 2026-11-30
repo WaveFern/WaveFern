@@ -37,7 +37,7 @@ Previously: None. v56.0.0 (2026-11-26) released everything that was held: News a
 
 | Feature | File | Gate |
 |---|---|---|
-| Santa's Lodge (feed Santa treats, burp present) | `dev/dev-lodge-v1.js` | `FW_DEV` |
+| Santa's Lodge (feed Santa treats, burp present) | `dev/dev-lodge-v1.js` | `FW_LODGE_LIVE()` (`dev/dev-lodge-gate-v1.js`): FW_DEV, or live from 1 Dec 2026 00:00 London |
 | Disbimp car (detailed hypercar, DISBIMP livery, Cars shop) | `dev/dev-disbimp-car-v1.js` | `FW_DEV` |
 
 ## Avoiding merge pain
