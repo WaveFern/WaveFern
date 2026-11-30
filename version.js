@@ -7,6 +7,7 @@ const GAME_VERSION='v56.0.59';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
  {v:'v56.0.59',n:'Mobile: much smaller landscape HUD, closer phone camera, cleaner portrait HUD'},
+ {v:'v56.0.59',n:'Gphone fits short screens and phones: compact bezel, edge-to-edge on portrait, full-height dock in landscape'},
  {v:'v56.0.58',n:'Phone landscape: the pause menu is now two columns and fits the screen with no scrolling, with padding top and bottom; the FPS counter hides while paused'},
  {v:'v56.0.57',n:'Reindeer team is solid: hitbox on the sleigh\'s reindeer (dev)'},
  {v:'v56.0.56',n:'Mobile: compact HUD (smaller stats, minimap, one-line Big Vee goal chip, progress bar above joystick) and the goal card, Big Vee bubble and touch buttons no longer draw over Pause and other menus'},
