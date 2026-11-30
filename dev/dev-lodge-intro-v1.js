@@ -158,8 +158,8 @@ function elf(x,y,dir,o){/* o: hat colour index, walk phase, arm angle (hammer) o
  else{R(x-5,y-12,2,5,'#f3c9a0');R(x+3,y-12,2,5,'#f3c9a0')}}
 /* keyframes: [t,x,dy,jump height] eased between neighbours, dy = how far above the ground line */
 const KF=[
- [[.8,-16,0],[2.5,84,0],[5.6,84,0],[6.1,90,-50,10],[8.8,90,-50],[9.3,100,0,8],[11.2,100,0],[11.4,100,0]],
- [[1.0,336,0],[2.5,228,0],[5.7,228,0],[6.2,222,-50,10],[8.8,222,-50],[9.3,220,0,8],[11.2,220,0]],
+ [[.8,-16,0],[2.5,96,0],[5.6,96,0],[6.1,95,-50,10],[8.8,95,-50],[9.3,100,0,8],[11.2,100,0],[11.4,100,0]],
+ [[1.0,336,0],[2.5,224,0],[5.7,224,0],[6.2,225,-50,10],[8.8,225,-50],[9.3,220,0,8],[11.2,220,0]],
  [[.7,-30,0],[2.3,64,0],[9.3,64,0],[10.0,126,0],[11.2,126,0]],
  [[.9,350,0],[2.4,252,0],[9.3,252,0],[10.0,194,0],[11.2,194,0]]];
 function kf(a,t){if(t<=a[0][0])return[a[0][1],a[0][2],0,0];let i=0;while(i<a.length-1&&t>a[i+1][0])i++;if(i>=a.length-1){const l=a[a.length-1];return[l[1],l[2],0,0]}
@@ -260,13 +260,13 @@ function init3(){
  Q.tree=pine3(SC,13,2.2,9,1.4,0);Q.tbulbs=[];for(let i=0;i<14;i++){Q.tbulbs.push(bx(Q.tree,.3,.3,.3,BC[(i+1)&3],Math.sin(i*2.3)*(1.8-i*.1),1+i*.55,1.2-(i%3)*.5,1))}Q.tstar=bx(Q.tree,.4,.4,.4,'#ffd75e',0,8.9,0,1);
  pine3(SC,-13,2.5,8,1.3,0);pine3(SC,-17,1,5,1,0);pine3(SC,18,0,6,1.1,0);
  /* scaffolds */
- Q.sc=[];for(const sx of[-1,1]){const s=grp(SC,sx*8.6,0,0);bx(s,2.6,.3,2.4,'#b47a44',0,5,0);bx(s,.25,5,.25,'#7a4a28',-1.1,2.5,.9);bx(s,.25,5,.25,'#7a4a28',1.1,2.5,.9);bx(s,.25,5,.25,'#7a4a28',-1.1,2.5,-.9);bx(s,.25,5,.25,'#7a4a28',1.1,2.5,-.9);bx(s,2.4,.2,.2,'#7a4a28',0,2,.9);bx(s,.2,5,.2,'#9a6a3c',sx*1.6,2.5,.4);Q.sc.push(s)}
+ Q.sc=[];for(const sx of[-1,1]){const s=grp(SC,sx*7,0,0);bx(s,2.6,.3,2.4,'#b47a44',0,5,0);bx(s,.25,5,.25,'#7a4a28',-1.1,2.5,.9);bx(s,.25,5,.25,'#7a4a28',1.1,2.5,.9);bx(s,.25,5,.25,'#7a4a28',-1.1,2.5,-.9);bx(s,.25,5,.25,'#7a4a28',1.1,2.5,-.9);bx(s,2.4,.2,.2,'#7a4a28',0,2,.9);bx(s,.2,5,.2,'#9a6a3c',sx*1.6,2.5,.4);Q.sc.push(s)}
  /* people */
  Q.el=[elf3(SC,'#c0392b','#2f9a4d'),elf3(SC,'#1f7a3a','#c0392b'),elf3(SC,'#c0392b','#2f9a4d'),elf3(SC,'#1f7a3a','#c0392b'),elf3(SC,'#2a2a38','#7a1e2a')];
  Q.santa=santa3(SC);Q.santa.position.set(0,0,5.3);Q.santa.visible=false;
  /* the sack, the bomb, the treats, the blast */
  const sk=Q.sack=grp(SC,wx(SKX),0,4.8);Q.sackB=bx(sk,2.2,2.2,2,'#c49a5e',0,1.1,0);bx(sk,1.6,.9,1.4,'#b48a52',0,2.5,0);bx(sk,1.9,.3,1.7,'#d7263d',0,2.1,0);bx(sk,.5,.5,.5,'#d7263d',-.5,2.8,0);bx(sk,.5,.5,.5,'#d7263d',.5,2.8,0);bx(sk,.5,.2,.2,'#fff',.4,3.2,0);bx(sk,.5,.5,.1,'#e8b45a',-.4,1.2,1.02);bx(sk,.5,.5,.1,'#e8b45a',.5,.9,1.02);sk.visible=false;
- const bm=Q.bomb=grp(SC,wx(SKX)+1.4,0,4.9);const bs=new THREE.Mesh(new THREE.SphereGeometry(.7,8,6),mat('#1c1c24'));bs.position.y=.7;bm.add(bs);bx(bm,.4,.3,.4,'#55556a',0,1.4,0);Q.fuse=bx(bm,.12,.9,.12,'#c8a060',0,1.8,0);Q.spark=bx(bm,.3,.3,.3,'#ffd75e',0,2.3,0,1);bm.visible=false;
+ const bm=Q.bomb=grp(SC,wx(SKX)+1.4,0,4.9);const bs=new THREE.Mesh(new THREE.SphereGeometry(.7,8,6),mat('#1c1c24'));bs.position.y=.7;bm.add(bs);bm.scale.setScalar(.6);bx(bm,.4,.3,.4,'#55556a',0,1.4,0);Q.fuse=bx(bm,.12,.9,.12,'#c8a060',0,1.8,0);Q.spark=bx(bm,.3,.3,.3,'#ffd75e',0,2.3,0,1);bm.visible=false;
  Q.tr=[];for(let i=0;i<16;i++){const g=i%3==0?cane3():cookie3();g.visible=false;SC.add(g);Q.tr.push(g)}
  Q.blast=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),new THREE.MeshBasicMaterial({color:'#ffb347',transparent:true,opacity:0,fog:false}));Q.blast.position.set(wx(SKX)+1,1.5,4.8);Q.blast.visible=false;SC.add(Q.blast);
  Q.smoke=[];for(let i=0;i<9;i++){const m=new THREE.Mesh(BOXG,new THREE.MeshBasicMaterial({color:i&1?'#6a6a7a':'#8a8a96',transparent:true,opacity:0}));m.visible=false;SC.add(m);Q.smoke.push(m)}
@@ -285,7 +285,7 @@ function draw(t){
  Q.chim.visible=t>=T_CHIM;Q.chim.position.y=6.6-dropK(T_CHIM)*1.5;
  const sc=sm(5.2,5.7,t)*(1-sm(9.0,9.4,t));Q.sc.forEach(s=>{s.visible=sc>.02;s.position.y=-(1-sc)*5});
  Q.door.visible=t>=T_DOOR;const oz=sm(T_SANTA-.4,T_SANTA,t);Q.dp.rotation.y=-oz*1.7;Q.hole.visible=oz>0;Q.wreath.visible=t>=T_DOOR&&oz<.5;
- const wk=t>=T_WIN;Q.win.forEach(w=>{w.userData.p.material=wk?mat('#ffd36a',1):mat('#1c2236',1)});
+ const wk=t>=T_WIN;Q.win.forEach(w=>{const b=t>=T_DOOR+.1;w.visible=b;w.position.y=2.9+(b?(1-sm(T_DOOR+.1,T_DOOR+.3,t))*1.2:0);w.userData.p.material=wk?mat('#ffd36a',1):mat('#1c2236',1)});
  WL.intensity=(wk?sm(T_WIN,T_WIN+.6,t)*.9:0)*(1+.06*Math.sin(t*9));
  /* chimney smoke */
  for(let k=0;k<Q.cs.length;k++){const m=Q.cs[k];if(t<T_CHIM+.2){m.visible=false;continue}const age=fr((t-T_CHIM-.2)/3.2+k/7)*3.2,u=age/3.2,s=.5+u*.9;m.visible=true;m.position.set(3.2+Math.sin(age*2+k)*.3+age*.3,8.2+age*1.4,-1);m.scale.set(s,s,s);m.material.opacity=(1-u)*.6*sm(0,.3,age)}
@@ -305,19 +305,19 @@ function draw(t){
   else if(e>1&&t<9.3&&t>1.2){A.armL.rotation.x=A.armR.rotation.x=-2.5;bob=Math.sin(t*5+e)>.6?.1:0}
   if(!work&&t>T_CHEER&&t<T_SACK+.3){A.armL.rotation.x=A.armR.rotation.x=-3;bob=Math.abs(Math.sin(((t-T_CHEER)*3+e*.3)*Math.PI))*.6}
   if(moving)bob=Math.abs(Math.sin(t*16))*.12;A.body.position.y=bob;A.legL.position.y=A.legR.position.y=.9+bob;A.pom.position.x=-.1+Math.sin(t*8+e)*.1;
-  A.g.scale.setScalar(1)}
+  A.g.scale.setScalar(.4)}
  {/* the bomb elf */
   const A=Q.el[4];A.g.visible=t>=T_BOMBIN&&t<T_BOOM+.1;const k=clamp((t-T_BOMBIN)/(T_PLACE-T_BOMBIN),0,1),go=t>T_FUSE+.15,xp=go?lerp(SKX+22,W+30,sm(T_FUSE+.15,T_BOOM,t)):lerp(W+16,SKX+22,k);
-  A.g.position.set(wx(xp),0,5.2);const mv=(t<T_PLACE)||go;A.g.rotation.y=go?Math.PI/2:-Math.PI/2;A.legL.rotation.x=mv?Math.sin(t*(go?24:16))*.8:0;A.legR.rotation.x=-A.legL.rotation.x;
+  A.g.scale.setScalar(.4);A.g.position.set(wx(xp),0,5.2);const mv=(t<T_PLACE)||go;A.g.rotation.y=go?Math.PI/2:-Math.PI/2;A.legL.rotation.x=mv?Math.sin(t*(go?24:16))*.8:0;A.legR.rotation.x=-A.legL.rotation.x;
   A.body.position.y=mv?Math.abs(Math.sin(t*(go?24:16)))*.15:0;A.armL.rotation.x=A.armR.rotation.x=t<T_PLACE?-1.2:(go?-2.8:-1.2);A.hammer.visible=false;A.carry.visible=false}
  /* Santa */
- Q.santa.visible=t>T_SANTA-.1;if(Q.santa.visible){const k=sm(T_SANTA-.1,T_SANTA+.35,t);Q.santa.scale.setScalar(.01+k);Q.santa.position.y=Math.abs(Math.sin(t*4))*.12;Q.santa.userData.wave.rotation.z=2.4+Math.sin(t*10)*.5}
+ Q.santa.visible=t>T_SANTA-.1;if(Q.santa.visible){const k=sm(T_SANTA-.1,T_SANTA+.35,t);Q.santa.scale.setScalar((.01+k)*.55);Q.santa.position.y=Math.abs(Math.sin(t*4))*.12;Q.santa.userData.wave.rotation.z=2.4+Math.sin(t*10)*.5}
  /* the sack, bomb, blast */
- const su=clamp((t-T_SACK)/.6,0,1);Q.sack.visible=t>=T_SACK&&t<T_BOOM;Q.sack.position.y=su<1?(1-su)*(1-su)*9:0;const sq=su>=1&&t<T_SACK+.9?Math.sin((t-T_SACK-.6)/.3*Math.PI)*.15:0;Q.sack.scale.set(1+sq*.6,1-sq,1+sq*.6);
- const bom=t>=T_BOMBIN&&t<T_BOOM;Q.bomb.visible=bom;if(bom){const placed=t>=T_PLACE;if(!placed){Q.bomb.position.set(Q.el[4].g.position.x-1.1,2.1+(Math.abs(Math.sin(t*10))>.8?.1:0),5.9)}else Q.bomb.position.set(wx(SKX)+1.6,0,5.4);
+ const su=clamp((t-T_SACK)/.6,0,1);Q.sack.visible=t>=T_SACK&&t<T_BOOM;Q.sack.position.y=su<1?(1-su)*(1-su)*9:0;const sq=su>=1&&t<T_SACK+.9?Math.sin((t-T_SACK-.6)/.3*Math.PI)*.15:0;Q.sack.scale.set((1+sq*.6)*.7,(1-sq)*.7,(1+sq*.6)*.7);
+ const bom=t>=T_BOMBIN&&t<T_BOOM;Q.bomb.visible=bom;if(bom){const placed=t>=T_PLACE;if(!placed){Q.bomb.position.set(Q.el[4].g.position.x-.7,1.2+(Math.abs(Math.sin(t*10))>.8?.1:0),5.7)}else Q.bomb.position.set(wx(SKX)+1.2,0,5.4);
   const fz=t>=T_FUSE,kk=fz?clamp((T_BOOM-t)/(T_BOOM-T_FUSE),0,1):1;Q.fuse.scale.y=.9*kk+.05;Q.fuse.position.y=1.4+.45*kk;Q.spark.visible=fz;Q.spark.position.y=1.4+.9*kk+.15;Q.spark.scale.setScalar(.28+(Math.sin(t*40)>0?.18:0));FL3.intensity=fz?(Math.sin(t*40)>0?.7:.4):0;FL3.position.set(Q.bomb.position.x,2.2,5.6)}else FL3.intensity=0;
  const u=t-T_BOOM,bo=t>=T_BOOM;Q.blast.visible=bo&&u<.5;if(Q.blast.visible){const r=1+u*26;Q.blast.scale.setScalar(r);Q.blast.material.opacity=(1-u/.5)*.9;FL3.intensity=6*(1-u/.5);FL3.position.set(wx(SKX)+1,3,6.5)}
- for(let i=0;i<Q.tr.length;i++){const m=Q.tr[i],q=TREATS[i];m.visible=bo&&u<3;if(m.visible){m.position.set(wx(SKX)+1+q[0]*u*.1,1.5+q[1]*-1*u*.1*-1+(-q[1])*0+q[1]*u*.1*-1*-1,5+Math.abs(q[2])*u*.5);m.position.y=1.8-(q[1]*u*.1)*-1*-1+0;const py=1.8+(-q[1])*u*.1-26*u*u*.1*10*.1;m.position.y=Math.max(-3,1.8+(-q[1])*u*.1-14*u*u);m.rotation.set(u*6+i,u*8+q[2],u*5);m.scale.setScalar(1.4)}}
+ for(let i=0;i<Q.tr.length;i++){const m=Q.tr[i],q=TREATS[i];m.visible=bo&&u<3;if(m.visible){m.position.set(wx(SKX)+1+q[0]*u*.1,1.5+q[1]*-1*u*.1*-1+(-q[1])*0+q[1]*u*.1*-1*-1,5+Math.abs(q[2])*u*.5);m.position.y=1.8-(q[1]*u*.1)*-1*-1+0;const py=1.8+(-q[1])*u*.1-26*u*u*.1*10*.1;m.position.y=Math.max(-3,1.8+(-q[1])*u*.1-14*u*u);m.rotation.set(u*6+i,u*8+q[2],u*5);m.scale.setScalar(.9)}}
  for(let k=0;k<Q.smoke.length;k++){const m=Q.smoke[k];m.visible=bo&&u<2.6;if(m.visible){const v=clamp(u/2.6,0,1),s=1.2+v*3+hs(k+9)*1.5;m.position.set(wx(SKX)+1+(hs(k)-.5)*4*(1+v),1+v*3.4+hs(k+3)*1.4,5.2+hs(k+5));m.scale.set(s,s,s);m.rotation.y=k;m.material.opacity=(1-v)*.55}}
  /* snow */
  for(let i=0;i<FP.length;i++){const f=FP[i];Q.fp[i*3]=f[0]+Math.sin(t*1.3+f[4])*.8+t*.5;Q.fp[i*3+1]=((f[1]-t*f[3])%20+20)%20;Q.fp[i*3+2]=f[2]}for(let i=0;i<FP.length;i++){let x=Q.fp[i*3];Q.fp[i*3]=((x+22)%44+44)%44-22}Q.fg.attributes.position.needsUpdate=true;
@@ -333,16 +333,17 @@ const CSS=`#lodgeintro{position:fixed;inset:0;z-index:100100;background:#000;dis
 #lodgeintro.on{opacity:1}#lodgeintro.out{opacity:0;transition:opacity .5s}
 #lodgeintro .lis{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;overflow:hidden;--u:calc(min(100vw,calc(100vh*16/9))/320);box-shadow:0 0 0 3px #000,0 0 0 5px #e6b42266}
 #lodgeintro canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
-#lodgeintro .lic,#lodgeintro .lit{position:absolute;left:0;right:0;text-align:center;color:#fff;pointer-events:none;text-shadow:calc(var(--u)*1) calc(var(--u)*1) 0 #000,calc(var(--u)*-1) calc(var(--u)*-1) 0 #000,calc(var(--u)*1) calc(var(--u)*-1) 0 #000,calc(var(--u)*-1) calc(var(--u)*1) 0 #000}
-#lodgeintro .lic{top:5%;font-size:max(10px,calc(var(--u)*7));letter-spacing:.14em;opacity:0;transition:opacity .35s,transform .35s;transform:translateY(-6px)}
-#lodgeintro .lic.on{opacity:1;transform:none}
-#lodgeintro .lit{top:0;bottom:3.5%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:calc(var(--u)*2)}
-#lodgeintro .lit b{position:absolute;top:5%;left:0;right:0;font-size:max(18px,calc(var(--u)*17));letter-spacing:.08em;color:#ffd75e;opacity:0;transform:scale(2.2);transition:opacity .12s,transform .28s cubic-bezier(.2,1.6,.4,1)}
-#lodgeintro .lit b.on{opacity:1;transform:none}
-#lodgeintro .lit i{font-style:normal;font-size:max(12px,calc(var(--u)*9));letter-spacing:.3em;color:#7dff9b;padding:calc(var(--u)*1) calc(var(--u)*5);border:calc(var(--u)*1.5) solid #7dff9b;background:#0007;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s}
-#lodgeintro .lit i.on{opacity:1;transform:none}
-#lodgeintro .lit p{margin:0;font-size:max(9px,calc(var(--u)*5.5));letter-spacing:.08em;opacity:0;transition:opacity .4s}
-#lodgeintro .lit p.on{opacity:1}#lodgeintro .lit p.pin{color:#ffd75e}
+#lodgeintro .lic,#lodgeintro .lit{position:absolute;left:0;right:0;text-align:center;color:#fff;pointer-events:none;text-shadow:2px 2px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000}
+#lodgeintro .lic{top:5%;font-size:max(10px,calc(var(--u)*7));letter-spacing:.14em;opacity:0;transition:opacity .35s}
+#lodgeintro .lic.on{opacity:1}
+#lodgeintro .lit{top:0;bottom:0}
+#lodgeintro .lit b{position:absolute;top:4%;left:0;right:0;font-size:max(18px,calc(var(--u)*16));letter-spacing:.08em;color:#ffd75e;opacity:0;transition:opacity .3s;white-space:nowrap}
+#lodgeintro .lit b.on{opacity:1}
+#lodgeintro .lit .sb{position:absolute;left:50%;bottom:3.5%;transform:translateX(-50%);width:max-content;max-width:94%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 14px;background:#000a;border:2px solid #000;box-shadow:inset 0 0 0 1px #e6b42266;opacity:0;transition:opacity .35s}
+#lodgeintro .lit .sb.on{opacity:1}
+#lodgeintro .lit i{font-style:normal;font-size:max(12px,calc(var(--u)*8));letter-spacing:.3em;color:#7dff9b;line-height:1.3}
+#lodgeintro .lit p{margin:0;font-size:max(9px,calc(var(--u)*5));letter-spacing:.06em;line-height:1.4;opacity:1}
+#lodgeintro .lit p.pin{color:#ffd75e;opacity:0;transition:opacity .4s}#lodgeintro .lit p.pin.on{opacity:1}
 #lodgeintro .lib{position:absolute;left:50%;top:48%;transform:translate(-50%,0) scale(.6);padding:calc(var(--u)*2) calc(var(--u)*5);background:#fff;color:#c8202e;border:calc(var(--u)*1.5) solid #000;font-size:max(10px,calc(var(--u)*7));letter-spacing:.1em;opacity:0;transition:opacity .15s,transform .25s cubic-bezier(.2,1.6,.4,1);white-space:nowrap}
 #lodgeintro .lib.on{opacity:1;transform:translate(-50%,0) scale(1)}
 #lodgeintro .lisk{position:absolute;right:max(10px,2vw);bottom:max(10px,2vh);z-index:2;min-height:40px;padding:8px 14px;background:#3a0a10;color:#f6e6e0;border:3px solid #000;box-shadow:inset 0 -3px 0 #200408,inset 0 0 0 1px #e6b42233;font:700 12px Silkscreen,ui-monospace,monospace;letter-spacing:1px;cursor:pointer;opacity:.85}
@@ -353,16 +354,16 @@ const sw=(el,k,v)=>{if(FLAGS[k]!==v){FLAGS[k]=v;el.classList.toggle('on',v)}};
 function dom(t){const o=ON;if(!o)return;
  sw(o.c1,'c1',t>.5&&t<3.5);sw(o.c2,'c2',t>6.0&&t<8.6);
  sw(o.bub,'bub',t>T_SANTA+.3&&t<T_SANTA+2.2);
- sw(o.t1,'t1',t>=T_TITLE);sw(o.t2,'t2',t>=T_OPEN);sw(o.t3,'t3',t>=T_FINE);sw(o.t4,'t4',t>=T_FINE+.9);
+ sw(o.t1,'t1',t>=T_TITLE);sw(o.t2,'t2',t>=T_OPEN);sw(o.t4,'t4',t>=T_FINE+.5);
  if(t>=T_OUT&&!FLAGS.out){FLAGS.out=1;o.root.classList.add('out');o.root.classList.remove('on')}}
 function build(){
  if(!document.getElementById('lodgeintrocss')){const s=document.createElement('style');s.id='lodgeintrocss';s.textContent=CSS;document.head.appendChild(s)}
  const r=document.createElement('div');r.id='lodgeintro';r.setAttribute('role','dialog');r.setAttribute('aria-label','Santa\'s Lodge');
- r.innerHTML='<div class=lis><div class=lic></div><div class=lic id=lic2></div><div class=lib>HO HO HO!</div><div class=lit><b>SANTA\'S LODGE</b><i>NOW OPEN</i><p>Feed Santa treats. Win cars, pets and gifts!</p><p class=pin>Find the lodge on your map, south of Central Park</p></div></div><button class=lisk type=button>SKIP &#9654;<small>Esc</small></button>';
+ r.innerHTML='<div class=lis><div class=lic></div><div class=lic id=lic2></div><div class=lib>HO HO HO!</div><div class=lit><b>SANTA\'S LODGE</b><div class=sb><i>NOW OPEN</i><p>Feed Santa treats. Win cars, pets and gifts!</p><p class=pin>Find the lodge on your map, south of Central Park</p></div></div></div><button class=lisk type=button>SKIP &#9654;<small>Esc</small></button>';
  const st=r.querySelector('.lis');st.insertBefore(cv,st.firstChild);
  const c=r.querySelectorAll('.lic');c[0].textContent='SOMETHING IS BEING BUILT...';c[1].textContent='ALMOST THERE!';
  const p=r.querySelectorAll('.lit p');
- ON.root=r;ON.c1=c[0];ON.c2=c[1];ON.bub=r.querySelector('.lib');ON.t1=r.querySelector('.lit b');ON.t2=r.querySelector('.lit i');ON.t3=p[0];ON.t4=p[1];
+ ON.root=r;ON.c1=c[0];ON.c2=c[1];ON.bub=r.querySelector('.lib');ON.t1=r.querySelector('.lit b');ON.t2=r.querySelector('.lit .sb');ON.t4=p[1];
  r.querySelector('.lisk').addEventListener('click',e=>{e.stopPropagation();skip()});
  document.body.appendChild(r);requestAnimationFrame(()=>{if(ON&&ON.root===r)r.classList.add('on')})}
 
