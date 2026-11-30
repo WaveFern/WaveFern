@@ -6,7 +6,7 @@
 const GAME_VERSION='v56.0.83';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v56.0.83',n:'Snow all day every day for the whole Christmas event; Christmas lights on houses now sit on the roof edge instead of floating'},
+ {v:'v56.0.83',n:'Santa\'s Lodge yard: picket fence with gate, mailbox, reindeer, snow banks, window light on the snow, richer map picture (still dev-only)'},
  {v:'v56.0.82',n:'Profile picture borders: pick a career, wear a border unlocked in it, everyone sees it on your profile'},
  {v:'v56.0.81',n:'Lodge tour restyled in the pixel game style'},
  {v:'v56.0.80',n:'Advent: wooden pixel look restored, all curves and glows made pixel-square'},
