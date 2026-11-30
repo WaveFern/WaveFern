@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.62';
+const GAME_VERSION='v56.0.63';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.63',n:'Redeem code no longer works in the save-code box, only in Settings > Save > Redeem code'},
  {v:'v56.0.62',n:'Settings > Save: Redeem code box (held with the Disbimp redeem code)'},
  {v:'v56.0.61',n:'Cars taken out of the garage appear at one spot outside the door; held dev redeem code Disbimpcustomcar2911 (one player ever, Firestore rules v56.0.59)'},
  {v:'v56.0.60',n:'Mobile: much smaller landscape HUD, closer phone camera, cleaner portrait HUD'},
