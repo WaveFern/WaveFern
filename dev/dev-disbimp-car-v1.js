@@ -11,7 +11,8 @@
    Save: the car is an index in CARS, appended after the lodge cars. Never reorder.
    HOOK window.FW_DISBIMP = {i, geo(col), decals(), spec}. */
 (function(){
-if(!window.FW_DEV||/[?&]nodisbimp/.test(location.search))return;
+if(/[?&]nodisbimp/.test(location.search))return;
+const DEV=!!window.FW_DEV; /* live since v56.0.66: only reachable through Settings > Save > Redeem code (dev-redeem-v1.js); the shop card and the free car stay dev-only */
 if(typeof THREE=='undefined'||typeof CARS=='undefined'||typeof carList!='function'||typeof carBuild!='function')return;
 
 const BODY='#d3202c',ACC='#141519',LED='#fff3e8',GLOW='#ff3b47',INK='#121318',CARB='#24262c',CHR='#c9ced6',RUB='#17171a',DISC='#7d828a';
@@ -119,7 +120,8 @@ const geoOf=col=>CG[col]||(CG[col]=disGeo(col));
   a.forEach=function(cb){const m=cb([1,1,1,'#fff',0,0,0]);if(m&&m.isMesh){m.geometry=geoOf(col);m.material=carMats();m.scale.set(1,1,1);m.add(decals())}};return a}}
 
 /* the Cars shop: dev-xmas-items hides every car after the sleigh, so add this one's card back in */
-if(typeof PA=='object'&&PA&&PA.cars&&typeof cardOf=='function'){const p0=PA.cars;PA.cars=function(){const h=String(p0.apply(this,arguments));
+if(!DEV&&typeof PA=='object'&&PA&&PA.cars){const p0=PA.cars;PA.cars=function(){if(CARS[CARS.length-1]!==CARS[I]||CARS.length-1!==I)return p0.apply(this,arguments);const c=CARS.pop();try{return p0.apply(this,arguments)}finally{CARS.push(c)}}}
+if(DEV&&typeof PA=='object'&&PA&&PA.cars&&typeof cardOf=='function'){const p0=PA.cars;PA.cars=function(){const h=String(p0.apply(this,arguments));
  try{if(h.includes("book('car',"+I+")")||h.includes('data-pv="c:'+I+'"'))return h;const c=CARS[I],own=(S.cars||[]).includes(I);
   const card=cardOf('c:'+I,c.n,'Top speed '+c.mph+' mph · DISBIMP livery',own?'<small class=m>Owned</small>':`<button class=go ${S.money<c.p?'disabled':''} onclick="book('car',${I})">Book · ${$$(c.p)}</button>`);
   const k=h.indexOf('<div class=cards>');return k<0?h+card:h.slice(0,k+17)+card+h.slice(k+17)}catch(e){console.warn('disbimp shop',e);return h}}}
@@ -132,7 +134,7 @@ function place(){try{if(typeof S!='object'||!S||typeof mode=='undefined'||mode!=
  const j=S.cars.indexOf(I);if(!S.cpk||typeof S.cpk!='object'||Array.isArray(S.cpk))S.cpk={};
  if(!S.cpk[j]){const c=pcSpawn(j);if(c){S.cpk[j]=[c.x,c.z,0];ch=1}}
  if(ch)parkCars()}catch(e){console.warn('disbimp place',e)}}
-setInterval(place,3000);
+if(DEV)setInterval(place,3000);
 
 window.FW_DISBIMP={i:I,geo:geoOf,decals,spec:SP};
 })();
