@@ -6,7 +6,7 @@
 const GAME_VERSION='v56.0.86';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v56.0.86',n:'Santa\'s Lodge login cutscene: elves build the lodge, a bomb elf scatters Santa\'s treats (dev-gated, plays once)'},
+ {v:'v56.0.86',n:'Santa\'s Lodge goes live at midnight 1 December (British time) for everyone; one shared gate FW_LODGE_LIVE'},
  {v:'v56.0.85',n:'Christmas music: 20 styles with orchestral, jazz, gospel, island and retro sounds, key changes and richer arrangements'},
  {v:'v56.0.84',n:'Snow all day every day for the whole Christmas event; house Christmas lights sit on the roof edge instead of floating'},
  {v:'v56.0.83',n:'Santa\'s Lodge yard: picket fence with gate, mailbox, reindeer, snow banks, window light on the snow, richer map picture (still dev-only)'},

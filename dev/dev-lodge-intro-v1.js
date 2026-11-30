@@ -1,5 +1,5 @@
-/* WaveFern dev: SANTA'S LODGE LOGIN CUTSCENE ("The elves build the lodge", 19 s). Same gate as the lodge: only runs on /dev/ (window.FW_DEV),
-   loads right after dev-lodge-v1.js, ?nolodge or ?nointro skips it. On release day remove the FW_DEV check here in the same commit as the lodge's.
+/* WaveFern dev: SANTA'S LODGE LOGIN CUTSCENE ("The elves build the lodge", 19 s). Same gate as the lodge (FW_LODGE_LIVE(): /dev/ always, the real site from
+   00:00 1 Dec 2026 London), loads right after dev-lodge-v1.js, ?nolodge or ?nointro skips it.
 
    WHEN      Once per player, on the first login after the lodge exists: the first time the game is in the open world (not the title screen,
              not paused, no What's new / must-read notice open) for 1.5 s in a row. Saved as S.lodge.intro plus localStorage fw_lodge_intro (so a
@@ -16,7 +16,7 @@
    HOOK      window.FW_LODGE_INTRO = {play(opts), skip(), seen(), reset(), seek(t), draw(t), AUD, DUR, on()}. play({force:1}) replays it,
              play({force:1,manual:1}) shows it without a clock so seek(t) steps it (used to render the video). */
 (function(){
-if(!window.FW_DEV||/[?&]nolodge/.test(location.search)||/[?&]nointro/.test(location.search))return;
+if(!(window.FW_LODGE_LIVE&&window.FW_LODGE_LIVE())||/[?&]nolodge/.test(location.search)||/[?&]nointro/.test(location.search))return;
 if(typeof S=='undefined'||!window.FW_LODGE)return;
 const W=320,H=180,DUR=20,KEY='fw_lodge_intro',GY=138;/* canvas size, length in s, ground line */
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
