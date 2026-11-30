@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.89';
+const GAME_VERSION='v56.0.90';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.90',n:'Santa\'s Lodge login cutscene is now a 3D voxel scene rendered pixelated'},
  {v:'v56.0.89',n:'Advent day 25 Legendary present (3 Legendary items); the sleigh now comes from Santa\'s Songbook (12 daily verses of song orders, Christmas genre), no longer door 24'},
  {v:'v56.0.88',n:'Profile borders are square frames; change them from the pause menu profile pencil, not while playing'},
  {v:'v56.0.87',n:'Santa\'s Lodge login cutscene: elves build the lodge, a bomb elf scatters Santa\'s treats (same date gate as the lodge, plays once)'},
