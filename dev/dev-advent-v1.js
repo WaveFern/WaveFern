@@ -433,55 +433,17 @@
 `;
  document.head.appendChild(css);
 
- /* ---------- v56.0.74 restyle: a painted wooden cabinet with real doors, string lights and brass, in the game's pixel style ---------- */
+ /* v56.0.75: the calendar uses the game's own look (flat dark panels, black borders, green accent, Silkscreen); only the daily chip, ready pulse and roll flapper are new */
  const css2=document.createElement('style');
  css2.textContent=`
-#advw{background:radial-gradient(ellipse at 50% 30%,#1a2a44cc 0,#050a14ee 100%)}
-#advw .advf{background:repeating-linear-gradient(90deg,#2a190e 0 58px,#1c0f07 58px 60px,#32200f 60px 118px,#1c0f07 118px 120px);border:3px solid #000;box-shadow:inset 0 0 0 3px #6b4423,inset 0 0 0 5px #000,inset 0 0 0 7px #3b2412,6px 6px 0 #000a}
-#advw .advf:before{height:12px;background:repeating-linear-gradient(135deg,#c0392b 0 8px,#f4f4f4 8px 16px);border-bottom:3px solid #000;box-shadow:0 3px 0 #0005}
-#advw .advf:after{content:'';position:absolute;left:10px;right:10px;top:15px;height:14px;pointer-events:none;z-index:1;
- background:radial-gradient(circle at 7px 7px,#ff4b4b 0 4px,#0000 4.5px) 0 0/72px 14px,radial-gradient(circle at 25px 9px,#ffd75e 0 4px,#0000 4.5px) 0 0/72px 14px,radial-gradient(circle at 43px 7px,#46e083 0 4px,#0000 4.5px) 0 0/72px 14px,radial-gradient(circle at 61px 9px,#5ab4ff 0 4px,#0000 4.5px) 0 0/72px 14px;animation:advlt 1.4s steps(1) infinite}
-@keyframes advlt{50%{filter:brightness(.55)}}
-#advw .hd{margin-top:12px}
-#advw .hd h2{display:inline-block;padding:5px 14px 4px;background:#7a1420;border:3px solid #000;box-shadow:inset 0 0 0 2px #e6b422,3px 3px 0 #000a;color:#fff6c8;text-shadow:2px 2px 0 #000}
-#advw .hd h2 b{color:#ffd75e}
-#advw .sub p{color:#d8c6a6}
 #advw .dly{display:inline-block;margin-right:6px;padding:1px 7px;background:#2fe68a;color:#04120a;border:2px solid #000;font:700 10px Silkscreen,ui-monospace,monospace;letter-spacing:2px;animation:advdly 1s steps(2,jump-none) infinite alternate}
 @keyframes advdly{from{background:#2fe68a}to{background:#9ff7c8}}
-#advw .bar{width:min(300px,100%);height:16px;gap:2px;padding:2px;background:#120a05;border:2px solid #000;box-shadow:inset 0 0 0 2px #4a2f1c}
-#advw .bar i{background:#2a1a10;border-radius:50%;box-shadow:inset 0 -2px #0006}
-#advw .bar i.on{background:#ff4b4b;box-shadow:inset 0 2px #fff6,0 0 5px #ff4b4b}
-#advw .bar i.on:nth-child(3n+2){background:#ffd75e;box-shadow:inset 0 2px #fff6,0 0 5px #ffd75e}
-#advw .bar i.on:nth-child(3n){background:#46e083;box-shadow:inset 0 2px #fff6,0 0 5px #46e083}
-#advw .st{color:#d8c6a6}
-#advw .gw{background:#0d0703;border:3px solid #000;box-shadow:inset 0 0 0 3px #6b4423,inset 0 0 0 5px #000}
-#advw .grid{gap:9px}
-#advw .ft{color:#b9a37c}
-.advd .in{background:radial-gradient(ellipse at 50% 85%,#ffb84a55 0,#0000 70%),#1b0e06;box-shadow:inset 0 0 0 3px #4a2f1c,inset 0 8px 0 #0008,inset 0 -6px 0 #0006}
-.advd .fr{box-shadow:inset 0 0 0 3px #ffffff26,inset 0 -6px 0 #0000004d}
-.advd .fr:before{height:9px;background:radial-gradient(circle at 5px 2px,#fff 0 5px,#0000 5.5px) 0 0/10px 9px repeat-x,linear-gradient(#fff,#fff) 0 0/100% 4px no-repeat;border-bottom:0;filter:drop-shadow(0 2px 0 #0006);z-index:2}
-.advd .fr:after{content:'';position:absolute;left:14%;right:14%;top:20%;bottom:12%;border:2px solid #0005;box-shadow:inset 2px 2px 0 #0004,2px 2px 0 #fff2;pointer-events:none}
-.advd.b22 .fr:after,.advd.b12 .fr:after{left:12%;right:12%}
-.advd .fr .hg{position:absolute;left:0;width:6px;height:14%;background:#e6b422;border:2px solid #000;border-left:0;z-index:2}
-.advd .fr .hg.a{top:16%}.advd .fr .hg.b{bottom:16%}
-.advd .knob{width:9px;height:9px;right:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c8 0 2px,#e6b422 3px);border:2px solid #000;z-index:2}
-.advd .n{text-shadow:3px 3px 0 #000,-1px -1px 0 #0008;-webkit-text-stroke:0}
-.advd.cane{--bg:#a8232b}
-.advd.cane .fr{background:repeating-linear-gradient(135deg,#d9d2c4 0 6px,#b5282f 6px 14px)}
-.advd.cane .n{background:#fff6dc;border:3px solid #000;box-shadow:3px 3px 0 #0007;color:#8a1520}
-.advd.crt .n{background:#8e1420;border:3px solid #000;box-shadow:3px 3px 0 #0007}
 .advd.rdy .fr{outline:0;animation:advrdy 1.2s steps(1) infinite}
-@keyframes advrdy{0%{box-shadow:inset 0 0 0 3px #ffffff26,inset 0 -6px 0 #0000004d,0 0 0 3px #ffd75e}50%{box-shadow:inset 0 0 0 3px #ffffff26,inset 0 -6px 0 #0000004d,0 0 0 3px #46e083,0 0 14px #46e08588}}
-.advd.lock .fr{filter:saturate(.35) brightness(.55) contrast(1.1)}
-.advd.lock .fr:after{border-color:#0008}
-.advd .advtg{background:#ffd75e;border-radius:0;box-shadow:2px 2px 0 #000;animation:advtg .8s steps(2,jump-none) infinite alternate}
+@keyframes advrdy{0%{box-shadow:inset 0 3px 0 #ffffff33,inset 0 -5px 0 #0000004d,0 0 0 3px #f4f4f4}50%{box-shadow:inset 0 3px 0 #ffffff33,inset 0 -5px 0 #0000004d,0 0 0 3px #2fe68a}}
+.advd .advtg{animation:advtg .8s steps(2,jump-none) infinite alternate}
 @keyframes advtg{to{transform:translateY(-3px)}}
-.advd.rdy:hover .lf{transform:rotateY(-18deg)}
-.advd .lf{transition:transform .9s cubic-bezier(.3,1.25,.4,1)}
-.advd.open .lf{transform:rotateY(-118deg)}
-#advr .fk{position:absolute;left:50%;top:-4px;width:0;height:0;margin-left:-9px;border:9px solid transparent;border-top:20px solid #fff;border-bottom:0;transform-origin:50% 0;z-index:3;filter:drop-shadow(0 0 0 #000) drop-shadow(2px 2px 0 #000)}
+#advr .fk{position:absolute;left:50%;top:-4px;width:0;height:0;margin-left:-9px;border:9px solid transparent;border-top:20px solid #fff;border-bottom:0;transform-origin:50% 0;z-index:3;filter:drop-shadow(2px 2px 0 #000)}
 #advr.xm .fk{border-top-color:#ffd75e}
-#advr .stage .glw{opacity:.28}
 `;
  document.head.appendChild(css2);
 
@@ -519,7 +481,7 @@
   const ic=d==24?icon('tree'):icon(ICK[(d*3+i)%ICK.length]);
   return`<button type=button class="${cls.join(' ')}" data-d="${d}" aria-label="Door ${d}${c?', claimed: '+esc2(c.n):r?', ready to open':', opens on '+fmtD(d)}">
    <span class=in>${inner}</span>
-   <span class=lf><span class=fr>${d==24?ic:''}<span class=n>${d}</span>${d==24?'<span class=eve>CHRISTMAS EVE</span>':cr?'<span class=crl>PRESENT</span>':ic}<i class=knob></i><i class="hg a"></i><i class="hg b"></i>${!r&&!c?'<i class=lk></i>':''}</span><span class=bk></span></span>
+   <span class=lf><span class=fr>${d==24?ic:''}<span class=n>${d}</span>${d==24?'<span class=eve>CHRISTMAS EVE</span>':cr?'<span class=crl>PRESENT</span>':ic}<i class=knob></i>${!r&&!c?'<i class=lk></i>':''}</span><span class=bk></span></span>
    ${r&&!c&&d==nextDay()?`<span class=advtg>${today()==d?'TODAY':'NEXT'}</span>`:''}${c?'<span class=ck>&#10003;</span>':''}${c||pk?`<span class=dn>${d}</span>`:''}</button>`}
  const esc2=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  function render(){if(!W)return;
@@ -584,7 +546,6 @@
    <h3></h3><div class=meta></div><p></p>
    ${view?'<button type=button class=cl>CLOSE</button>':`<button type=button class=cl>${r.t=='x'?'OPEN PRESENT':'CLAIM'}</button>`}</div>`;
   fillCard(o,r);
-  o.classList.add('xm');o.insertAdjacentHTML('afterbegin','<div class=snw></div><div class="snw s2"></div>');o.querySelector('.card').insertAdjacentHTML('afterbegin','<div class=bow></div>');o.querySelector('.stage').insertAdjacentHTML('afterbegin','<div class="snw s3"></div><div class=glw></div>');
   W.appendChild(o);REV.o=o;
   const cv=o.querySelector('canvas'),stage=o.querySelector('.stage');
   cv.style.visibility='hidden';
