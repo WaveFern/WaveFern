@@ -35,7 +35,13 @@
 
  /* Snow, ice, wreaths, winter clothes and the plaza tree are on now. Only the Christmas LIGHTS are LOCKED UNTIL 1 DECEMBER on the real site (always on in /dev/). */
  window.FW_XMAS=1;
- const LIGHTS=!!window.FW_DEV||new Date().getMonth()===11;
+ /* v56.0.71: the Christmas lights (and the advent calendar) open at midnight British time (Europe/London, GMT in December) for every player at the same moment, not at each player's own midnight. Lights are always built but hidden until then, and a tab left open across midnight switches them on (or back off on 1 January) by itself. */
+ const LON=(()=>{try{const f=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'numeric',day:'numeric'});return t=>{const o={};f.formatToParts(new Date(t)).forEach(x=>{o[x.type]=+x.value});return o}}catch(e){return t=>{const d=new Date(t);return{year:d.getUTCFullYear(),month:d.getUTCMonth()+1,day:d.getUTCDate()}}}})();
+ window.FW_LONDON=LON;
+ const lightsOn=()=>!!window.FW_DEV||LON(Date.now()).month===12;
+ const LIGHTS=true;/* geometry is always built; lightsOn() decides whether it shows */
+ const wornL=[];
+ setInterval(()=>{try{const on=lightsOn();bulbMeshes.forEach(m=>{if(m.visible!==on)m.visible=on});for(let i=wornL.length-1;i>=0;i--){const L=wornL[i];if(!L.parent){wornL.splice(i,1);continue}if(L.visible!==on)L.visible=on}}catch(e){}},1000);
 
  /* ---------- snow cover: one shader patch on every vertex-coloured material, driven by SNOWU ---------- */
  function patchMat(m){
@@ -99,10 +105,10 @@
      void main(){float w=.5+.5*sin(t*3.4-ph*1.9);vb=.45+.55*w*w;vc=ci;vs=sh;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader:`uniform vec3 pal[4];varying float vb,vc,vs;
      void main(){int k=int(vc+.5);vec3 c=k==0?pal[0]:k==1?pal[1]:k==2?pal[2]:pal[3];gl_FragColor=vec4(c*vs*(.6+.8*vb)+vec3(.25)*vb*vs*vs,1.);}`});
-   const M=new THREE.Mesh(g,m);M.frustumCulled=false;M.userData.xm=1;scene.add(M);bulbMeshes.push(M)}
+   const M=new THREE.Mesh(g,m);M.frustumCulled=false;M.userData.xm=1;M.visible=lightsOn();scene.add(M);bulbMeshes.push(M)}
   if(lt.wp.length){
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(lt.wp,3));
-   const W2=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x10281a}));W2.frustumCulled=false;W2.userData.xm=1;scene.add(W2);bulbMeshes.push(W2)}
+   const W2=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x10281a}));W2.frustumCulled=false;W2.userData.xm=1;W2.visible=lightsOn();scene.add(W2);bulbMeshes.push(W2)}
   lt.bp=[];lt.bph=[];lt.bci=[];lt.bsh=[];lt.wp=[]}
 
  /* the merged SB boxes are 12 vertices each (+x, +y, +z faces): read each box back to put lights on the trees.
@@ -161,7 +167,7 @@
  }
  /* a string of Christmas lights worn over the coat: a sash from one shoulder to the opposite hip, a waist loop, a back loop and a neck garland */
  const WBC=[0xff3b30,0xffc233,0x3b8cff,0x38e07a],WBM=WBC.map(c=>new THREE.MeshBasicMaterial({color:c})),WBW=new THREE.MeshBasicMaterial({color:0x10281a});
- const WBG=new THREE.BoxGeometry(.09,.09,.09),WLIGHTS=!!window.FW_DEV||new Date().getMonth()===11;/* worn lights are LOCKED UNTIL 1 DECEMBER on the real site, like every other Christmas light; coats are not */
+ const WBG=new THREE.BoxGeometry(.09,.09,.09),WLIGHTS=true;/* worn lights are LOCKED UNTIL 1 DECEMBER on the real site, like every other Christmas light; coats are not */
  function xmasWorn(g,c){
   const w=.42+(c.body||0)*.5,d=.3+(c.body||0)*.28,z=d/2+.1,zb=-d/2-.1,hx=(w+.2)/2,L=new THREE.Group(),dir=Math.random()<.5?1:-1;
   const mk=(x,y,zz,i)=>{const m=new THREE.Mesh(WBG,WBM[i&3]);m.position.set(x,y,zz);L.add(m)};
@@ -172,7 +178,7 @@
   [[-hx*.9,.5,z],[hx*.9,.5,z],[-hx*.9,.5,zb],[hx*.9,.5,zb],[0,.5,zb],[0,.45,z]].forEach((q,i)=>mk(q[0],q[1],q[2],i+2));
   for(let i=0;i<5;i++)mk(-hx*.8+hx*1.6*i/4,1.0-.04*Math.sin(i/4*Math.PI),zb,i);
   [-.22,-.11,0,.11,.22].forEach((x,i)=>mk(x,1.2-Math.abs(x)*.2,z-.02,i+1));
-  L.userData.xmw=1;g.add(L)}
+  L.userData.xmw=1;L.visible=lightsOn();wornL.push(L);g.add(L)}
  /* the bulbs chase and twinkle together: four shared materials whose brightness is driven from the weather tick */
  function wornTick(t){WBM.forEach((m,i)=>{const w=.5+.5*Math.sin(t*3.4-i*1.9);m.color.setHex(WBC[i]).multiplyScalar(.45+.55*w*w)})}
  /* ---------- NPCs in winter clothes (the player's own look, ch, is never touched) ---------- */

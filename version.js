@@ -3,10 +3,11 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.71';
+const GAME_VERSION='v56.0.72';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v56.0.71',n:'Removed the Pets button from the pause menu'},
+ {v:'v56.0.72',n:'Removed the Pets button from the pause menu'},
+ {v:'v56.0.71',n:'Christmas lights and advent calendar unlock at midnight British time for everyone, and switch on/off live'},
  {v:'v56.0.70',n:'Santa\'s voice uses James\'s recorded voice clips (dev Lodge)'},
  {v:'v56.0.69',n:'Santa\'s burp uses James\'s recorded burp sound (dev Lodge)'},
  {v:'v56.0.68',n:'Footprints and tyre tracks in the snow work again: the fade shader never compiled (WebGL error on Dec 1 snow)'},
