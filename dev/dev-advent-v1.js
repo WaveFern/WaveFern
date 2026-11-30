@@ -32,10 +32,10 @@
  const devOpen=()=>DEV&&!testOn();
  /* doors open in order: day N only after days 1 to N-1 are claimed (the positions on the board stay shuffled) */
  const ANYK='fw_adv_any',anyOrder=()=>{try{return DEV&&sessionStorage.getItem(ANYK)=='1'}catch(e){return false}};
- const nextDay=()=>{const a=st();for(let d=1;d<=24;d++)if(!(a&&a.c[d]))return d;return 25};
+ const nextDay=()=>{const a=st();for(let d=1;d<=25;d++)if(!(a&&a.c[d]))return d;return 26};
  const dateOk=d=>devOpen()||(season()&&now()>=opensAt(d));
  const ready=d=>dateOk(d)&&(anyOrder()||d<=nextDay());
- const today=()=>season()?Math.min(24,LON(now()).day):0;
+ const today=()=>season()?Math.min(25,LON(now()).day):0;
 
  /* ---------- the 24 rewards (items only; exactly one car) ---------- */
  /* t: k = clothing (GAR name), f = furniture (F key), p = pet (PETS name), c = car (CARS name). All of them are made in dev-xmas-items-v1.js. */
@@ -43,16 +43,16 @@
  const PLAN={
   1:{t:'k',n:'Santa Hat'},3:{t:'k',n:'Candy Cane Scarf'},5:{t:'k',n:'Ugly Christmas Sweater'},7:{t:'f',n:'xm_tree'},9:{t:'p',n:'Rudy the Reindeer'},11:{t:'k',n:'Elf Boots'},
   13:{t:'f',n:'xm_ginger'},15:{t:'f',n:'xm_snowman'},17:{t:'p',n:'Snowy the Polar Cub'},19:{t:'k',n:'Santa Coat'},21:{t:'f',n:'xm_globe'},23:{t:'f',n:'xm_nutcracker'},
-  24:{t:'c',n:"Santa's Sleigh"}
+  25:{t:'L',n:'Legendary Present'}
  };
  /* every other day is a Christmas crate (t:'x'): 2, 4 ... 22. What is inside is rolled when it is opened. */
- for(let d=2;d<=22;d+=2)PLAN[d]={t:'x'};
+ for(let d=2;d<=24;d+=2)PLAN[d]={t:'x'};
  /* the doors on the board, left to right, top to bottom (a real advent calendar's mixed-up order). BIG doors are larger. */
  const ORDER=[17,4,22,9,1,13,24,6,19,11,2,15,8,21,3,14,23,10,5,18,12,7,20,16];
  const BIG={24:'b22',12:'b21',6:'b12',18:'b21'};
  const MW={1:'m21',9:'m21'};/* on phones (4 columns) two more wide doors so the board stays a full rectangle */
  const STY=['red','grn','cane','navy','gold','plum'];
- const CAT={k:'Clothing',f:'Furniture',p:'Pet',c:'Car',w:'Car wrap',x:'Present',b:'Profile border'};
+ const CAT={L:'Legendary present',k:'Clothing',f:'Furniture',p:'Pet',c:'Car',w:'Car wrap',x:'Present',b:'Profile border'};
 
  const Sv=()=>{const s=typeof S!='undefined'?S:null;return s&&typeof s=='object'&&s.day!==undefined?s:null};
  const st=()=>{const s=Sv();if(!s)return null;const y=yr();if(!s.adv||typeof s.adv!='object'||s.adv.y!==y||s.adv.v!==PLANV)s.adv={y,c:{},v:PLANV};/* the doors were rearranged (crates), so older claim records are cleared once; items already received stay */if(!s.adv.c||typeof s.adv.c!='object')s.adv.c={};if(!s.adv.p||typeof s.adv.p!='object')s.adv.p={};return s.adv};
@@ -66,6 +66,7 @@
    return{t:'k',k:'k:'+g.id,id:g.id,n:g.n,note:own?'You already have this one, so it stays in your wardrobe.':'In your wardrobe now. Wear it from the wardrobe in your bedroom.'}}
   if(p.t=='f')return fur(p.n);
   if(p.t=='x'){const a=st(),pr=a&&a.p&&a.p[d];if(pr)return Object.assign({},pr);return{t:'x',k:'x:crate',n:'Christmas Present',note:'Unwrap it to see what is inside: furniture, clothes or a car wrap. You only get one roll, and it is saved the moment the present opens.'}}
+  if(p.t=='L'){const a=st(),pr=a&&a.p&&a.p[d];if(pr)return Object.assign({},pr);return{t:'L',k:'x:crate',n:'Legendary Present',rar:4,note:'Santa left one last present. Everything inside is Legendary. Unwrap it for three Legendary items. The roll is saved the moment it opens.'}}
   if(p.t=='p'){
    if(typeof PETS=='undefined')return fur('xm_petbed');
    const pets=s.pets||[],i=PETS.findIndex(x=>x[0]==p.n);
@@ -82,6 +83,7 @@
  /* put a prize into the save (also used by Santa's Lodge presents through FW_ADVENT.crate.grant). false = could not be given. */
  function apply(r){
   const s=Sv();if(!s||!r)return false;
+  if(r.t=='L'){let ok=true;(r.items||[]).forEach(x=>{if(!apply(x))ok=false});return ok}
   if(r.t=='w'){s.wraps=s.wraps&&typeof s.wraps=='object'?s.wraps:{};s.wraps[r.pat]=1}
   if(r.t=='k'){s.wr=s.wr||[];if(!s.wr.includes(r.id))s.wr.push(r.id);s.wc=s.wc||{};const g=GAR.find(x=>x.id==r.id);let c=null;safe(()=>{c=THC[r.id]},'thc');if(!s.wc[r.id])s.wc[r.id]=c||g.dc}
   if(r.t=='b'){if(!window.FW_PBORDER||!window.FW_PBORDER.give(r.bid))return false}
@@ -92,9 +94,9 @@
  function grant(r){if(!apply(r))return false;safe(()=>updateVersion(),'ver');safe(()=>autoSave(),'save');safe(()=>{if(typeof csPush=='function')csPush(1)},'cloud');return true}
  function give(d){
   const s=Sv(),a=st();if(!s||!a||a.c[d]||!ready(d))return null;
-  const r=resolve(d);if(!r||r.t=='x')return null;
+  const r=resolve(d);if(!r||r.t=='x'||(r.t=='L'&&!(r.items&&r.items.length)))return null;
   if(!apply(r))return null;
-  a.c[d]={t:r.t,k:r.k,n:r.n};if(r.rar!=null)a.c[d].r=r.rar;if(a.p)delete a.p[d];
+  a.c[d]={t:r.t,k:r.t=='L'?r.items[0].k:r.k,n:r.n};if(r.t=='L')a.c[d].l=r.items.map(x=>x.n);if(r.rar!=null)a.c[d].r=r.rar;if(a.p)delete a.p[d];
   safe(()=>updateVersion(),'ver');safe(()=>autoSave(),'save');safe(()=>{if(typeof csPush=='function')csPush(1)},'cloud');
   return r}
 
@@ -132,6 +134,12 @@
   if(force)t=4;
   for(let d=0;d<TIERS.length;d++)for(const tt of[t-d,t+d]){if(tt<0||tt>=TIERS.length)continue;const c=byTier(tt);if(c.length)return pick(c)}
   return pick(pool())}
+ /* the day 25 present: three different Legendary (top tier) items, as many different kinds as possible, unowned ones first */
+ function legendPrize(){const s=Sv()||{},all=byTier(4).slice(),own=o=>o.t=='f'?!!(s.inv&&s.inv[o.key]):o.t=='k'?(s.wr||[]).includes(o.id):o.t=='b'?!!(window.FW_PBORDER&&window.FW_PBORDER.own(o.bid)):o.t=='w'?!!(s.wraps&&s.wraps[o.pat]):false;
+  const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  sh(all);all.sort((x,y)=>own(x)-own(y));const out=[],kinds={};
+  all.forEach(o=>{if(out.length<3&&!kinds[o.t]){kinds[o.t]=1;out.push(o)}});all.forEach(o=>{if(out.length<3&&!out.includes(o))out.push(o)});
+  const items=out.map(prizeFrom);return{t:'L',k:'x:crate',n:'Legendary Present',rar:4,items,note:'Three Legendary items: '+items.map(x=>x.n).join(', ')+'.'}}
  function prizeFrom(o){
   const sv=Sv()||{},r={t:o.t,k:o.k,n:o.n,rar:o.tier};
   if(o.t=='f'){const have=(sv.inv&&sv.inv[o.key])||0;r.key=o.key;r.note=have?'DUPLICATE: you already have '+have+' of these, so this is another one. Delivered to your Storage.':'Delivered to your Storage. Press F at home to place it.'}
@@ -361,6 +369,22 @@
 #advr .mk:after{bottom:0;border-bottom-color:#ffd23f;border-top:0}
 #advr .sh{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#000 0,transparent 18%,transparent 82%,#000 100%)}
 
+#advw .gw{display:flex;flex-direction:column;gap:8px}
+#advw .grid{height:auto;flex:1 0 auto}
+#advw .d25w{flex:none}
+.advd.d25{display:block;width:100%;height:84px}
+.advd.d25 .fr{flex-direction:row;gap:14px;background:repeating-linear-gradient(135deg,#0000 0 14px,#ffffff14 14px 28px),linear-gradient(#ffe07a,#e6a91a 55%,#b9770e)}
+.advd.d25 .fr:before{background:#c0392b}
+.advd.d25 .n{color:#fff;background:#7a1420;padding:4px 14px;border:3px solid #000;font-size:clamp(20px,3vw,30px);text-shadow:2px 2px 0 #000}
+.advd.d25 .eve{position:relative;z-index:1;padding:4px 10px;background:#7a1420;border:2px solid #000;font:700 clamp(10px,1.5vw,15px) Silkscreen,ui-monospace,monospace;letter-spacing:3px;color:#ffe08a}
+.advd.d25.rdy .fr{outline:3px solid #fff6c8;animation:advd25 1.4s ease-in-out infinite alternate}
+.advd.d25.done .in{flex-direction:row}
+.advd.d25 .in img{width:auto;height:76%;max-width:none}
+@keyframes advd25{to{filter:brightness(1.25)}}
+#advr .advcap{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:7;padding:3px 10px;background:#000;border:2px solid #ffd23f;color:#ffd23f;font:700 11px Silkscreen,ui-monospace,monospace;letter-spacing:2px;pointer-events:none;white-space:nowrap}
+#advr .lgt{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:8px}
+#advr .lgt .tl{width:min(30%,128px);height:auto;aspect-ratio:104/168;transform-origin:50% 80%}
+#advr .lgt .tl img{width:min(84px,80%);height:auto;aspect-ratio:1}
 @media (max-width:640px){
  #advw .advf{padding:20px 10px 10px;height:96vh}
  #advw .hd{flex-wrap:wrap;gap:8px}
@@ -495,7 +519,7 @@
   const m=typeof mode!='undefined'?mode:'',on=!!Sv()&&m=='play'&&visible()&&!document.getElementById('advw')&&!(typeof PAUSED!='undefined'&&PAUSED);
   btn.classList.toggle('on',on);if(!on)return;
   const tr=document.querySelector('#hud .hb.tr');if(tr){const r=tr.getBoundingClientRect();if(r.height)btn.style.top=Math.round(r.bottom+8)+'px'}
-  let n=0;for(let d=1;d<=24;d++)if(ready(d)&&!claimed(d))n++;
+  let n=0;for(let d=1;d<=25;d++)if(ready(d)&&!claimed(d))n++;
   const bd=btn.querySelector('.bd'),t=n?String(n):'';if(bd.textContent!==t)bd.textContent=t},'hud')}
  setInterval(hudTick,400);
 
@@ -504,29 +528,29 @@
  const fmtD=d=>d+' December';
  function status(){
   const y=yr(),t=now(),a=st()||{c:{}},got=Object.keys(a.c).length;
-  if(devOpen()){const nx=nextDay();return'Dev build: no date lock · '+(nx<25?'next is door '+nx+' · ':'')+got+'/24 claimed'}
+  if(devOpen()){const nx=nextDay();return'Dev build: no date lock · '+(nx<26?'next is door '+nx+' · ':'')+got+'/25 claimed'}
   if(!season()){
    if(LON(t).month<12){const ms=opensAt(1,y)-t,days=Math.ceil(ms/864e5);return days>1?'Opens in '+days+' days':ms>36e5?'Opens tomorrow':'Opens at midnight'}
    return'See you next December'}
-  const td=today(),left=[];for(let d=1;d<=24;d++)if(ready(d)&&!a.c[d])left.push(d);
-  if(td>=24&&!left.length)return'All 24 doors opened. Merry Christmas!';
-  return(left.length?(left.length==1?'1 door ready':left.length+' doors ready'):'Next door opens tomorrow')+' · '+got+'/24 claimed'}
+  const td=today(),left=[];for(let d=1;d<=25;d++)if(ready(d)&&!a.c[d])left.push(d);
+  if(td>=25&&!left.length)return'All 25 doors opened. Merry Christmas!';
+  return(left.length?(left.length==1?'1 door ready':left.length+' doors ready'):'Next door opens tomorrow')+' · '+got+'/25 claimed'}
  function doorHTML(d,i){
-  const a=st(),c=a&&a.c[d],r=ready(d),cr=PLAN[d].t=='x',cls=['advd',cr?'crt':STY[(i*5+d)%6],BIG[d]||'',MW[d]||''];
-  const pk=!c&&r&&PEEK[d];if(d==24)cls.push('d24');
+  const a=st(),c=a&&a.c[d],r=ready(d),cr=PLAN[d].t=='x'||d==25,cls=['advd',cr?'crt':STY[(i*5+d)%6],BIG[d]||'',MW[d]||''];
+  const pk=!c&&r&&PEEK[d];if(d==24)cls.push('d24');if(d==25)cls.push('d25');
   if(c)cls.push('done');else if(pk)cls.push('peek');else if(r)cls.push('rdy');else cls.push('lock');
     const inner=c?`<img alt="" src="${pic(c.k)}"><span class=nm>${esc2(c.n)}</span>`:pk?`<img alt="" src="${pic(PEEK[d].k)}">`:'';
   const ic=d==24?icon('tree'):icon(ICK[(d*3+i)%ICK.length]);
   return`<button type=button class="${cls.join(' ')}" data-d="${d}" aria-label="Door ${d}${c?', claimed: '+esc2(c.n):r?', ready to open':', opens on '+fmtD(d)}">
    <span class=in>${inner}</span>
-   <span class=lf><span class=fr>${d==24?ic:''}<span class=n>${d}</span>${d==24?'<span class=eve>CHRISTMAS EVE</span>':cr?'<span class=crl>PRESENT</span>':ic}<i class=knob></i><i class="hg a"></i><i class="hg b"></i>${!r&&!c?'<i class=lk></i>':''}</span><span class=bk></span></span>
+   <span class=lf><span class=fr>${d==24?ic:''}<span class=n>${d}</span>${d==24?'<span class=eve>CHRISTMAS EVE</span>':d==25?'<span class=eve>LEGENDARY PRESENT</span>':cr?'<span class=crl>PRESENT</span>':ic}<i class=knob></i><i class="hg a"></i><i class="hg b"></i>${!r&&!c?'<i class=lk></i>':''}</span><span class=bk></span></span>
    ${r&&!c&&d==nextDay()?`<span class=advtg>${today()==d?'TODAY':'NEXT'}</span>`:''}${c?'<span class=ck>&#10003;</span>':''}${c||pk?`<span class=dn>${d}</span>`:''}</button>`}
  const esc2=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  function render(){if(!W)return;
   W.querySelector('.st').textContent=status();
-  const a=st()||{c:{}};W.querySelector('.bar').innerHTML=Array.from({length:24},(x,i)=>`<i class="${a.c[i+1]?'on':''}"></i>`).join('');
+  const a=st()||{c:{}};W.querySelector('.bar').innerHTML=Array.from({length:25},(x,i)=>`<i class="${a.c[i+1]?'on':''}"></i>`).join('');
   W.querySelector('.tt').textContent=testOn()?'Test date '+new Date(now()).toDateString():'';
-  W.querySelector('.grid').innerHTML=ORDER.map(doorHTML).join('')}
+  W.querySelector('.grid').innerHTML=ORDER.map(doorHTML).join('');W.querySelector('.d25w').innerHTML=doorHTML(25,0)}
  /* v56.0.74: the daily login reward. The first time you are playing on each British day, with a door ready, the calendar opens by itself, once.
     Only in December (or on /dev/ with a test date), and only after 3 calm seconds in the world: no pause, cutscene, other window or open calendar. */
  const dayKey=()=>{const l=LON(now());return l.year+'-'+l.month+'-'+l.day};
@@ -538,7 +562,7 @@
   if(!calmAt){calmAt=performance.now();return}
   if(performance.now()-calmAt<3000)return;
   a.ld=dayKey();safe(()=>autoSave(),'save');
-  let n=0;for(let d=1;d<=24;d++)if(ready(d)&&!a.c[d])n++;
+  let n=0;for(let d=1;d<=25;d++)if(ready(d)&&!a.c[d])n++;
   if(n)open(true)},'daily')}
  setInterval(dailyTick,500);
  function open(daily){
@@ -548,22 +572,22 @@
     W=document.createElement('div');W.id='advw';W.setAttribute('role','dialog');W.setAttribute('aria-label','Advent calendar');
   if(daily===true){W.classList.add('daily');sfx('whoosh');setTimeout(jingle,250)}
   W.innerHTML=`<div class=advf>
-   <div class=hd><div class=sub><h2><b>*</b> ADVENT CALENDAR</h2><p>${daily===true?'<span class=dly>DAILY REWARD</span> Welcome back! Today’s door is ready.':'A free gift behind every door, 1 to 24 December. A new door opens every morning.'}</p><div class=prog><div class=bar></div><span class=st></span><span class=tt></span></div></div>
+   <div class=hd><div class=sub><h2><b>*</b> ADVENT CALENDAR</h2><p>${daily===true?'<span class=dly>DAILY REWARD</span> Welcome back! Today’s door is ready.':'A free gift behind every door, 1 to 25 December. A new door opens every morning.'}</p><div class=prog><div class=bar></div><span class=st></span><span class=tt></span></div></div>
     <button type=button class=bdg>BORDERS</button><button type=button class=x aria-label=Close>X</button></div>
-   <div class=gw><div class=grid></div></div>
-   <div class=ft>Clothes, furniture, pets and one very special car. Missed a day? Open it any time in December.</div>
+   <div class=gw><div class=grid></div><div class=d25w></div></div>
+   <div class=ft>Clothes, furniture, pets and presents, and on Christmas Day one all-Legendary present. Missed a day? Open it any time in December.</div>
   </div>`;
   document.body.appendChild(W);
   W.querySelector('.x').onclick=()=>{sfx('click');close()};
   W.querySelector('.bdg').onclick=()=>{sfx('click');if(window.FW_PBORDER)window.FW_PBORDER.pick()};
-  W.querySelector('.grid').addEventListener('click',e=>{const b=e.target.closest('.advd');if(b)tap(b,+b.dataset.d)});
+  W.querySelector('.gw').addEventListener('click',e=>{const b=e.target.closest('.advd');if(b)tap(b,+b.dataset.d)});
   render()}
  function close(){if(REV&&REV.gift){if(!REV.opened)endGift();return}if(REV){if(!REV.done&&!REV.view)return;return endReveal(1)}if(W){W.remove();W=null}if(typeof mode!='undefined'&&mode=='menu')mode='play'}
  function tip(b,t){if(!W)return;W.querySelectorAll('.tip').forEach(x=>x.remove());const r=b.getBoundingClientRect(),e=document.createElement('div');e.className='tip';e.textContent=t;
   e.style.left=(r.left+r.width/2)+'px';e.style.top=(r.top-6)+'px';W.appendChild(e);setTimeout(()=>e.remove(),1600)}
  function tap(b,d){
   if(REV||b.dataset.busy)return;
-  if(claimed(d)){const c=st().c[d];sfx('pop');return reveal(b,d,{t:c.t,k:c.k,n:c.n,rar:c.r,note:'You claimed this on door '+d+'.'},1)}
+  if(claimed(d)){const c=st().c[d];sfx('pop');return reveal(b,d,{t:c.t,k:c.k,n:c.n,rar:c.r,note:c.l?'You claimed this on door '+d+': '+c.l.join(', ')+'.':'You claimed this on door '+d+'.'},1)}
   if(!ready(d)){sfx('err');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');tip(b,dateOk(d)?'Open door '+nextDay()+' first':season()||new Date(now()).getMonth()<11?'Opens on '+fmtD(d):'This year’s calendar is over');return}
   const r=resolve(d);if(!r)return;
   if(PEEK[d]){sfx('pop');return reveal(b,d,r)}
@@ -582,7 +606,7 @@
   o.innerHTML=`<div class=card><div class=rib>DOOR ${d} · ${fmtD(d).toUpperCase()}</div>
    <div class=stage><canvas aria-label="3D view. Drag to spin."></canvas><div class=hint>&#8596; DRAG TO SPIN</div></div>
    <h3></h3><div class=meta></div><p></p>
-   ${view?'<button type=button class=cl>CLOSE</button>':`<button type=button class=cl>${r.t=='x'?'OPEN PRESENT':'CLAIM'}</button>`}</div>`;
+   ${view?'<button type=button class=cl>CLOSE</button>':`<button type=button class=cl>${r.t=='x'||(r.t=='L'&&!r.items)?'OPEN PRESENT':'CLAIM'}</button>`}</div>`;
   fillCard(o,r);
   o.classList.add('xm');o.insertAdjacentHTML('afterbegin','<div class=snw></div><div class="snw s2"></div>');o.querySelector('.card').insertAdjacentHTML('afterbegin','<div class=bow></div>');o.querySelector('.stage').insertAdjacentHTML('afterbegin','<div class="snw s3"></div><div class=glw></div>');
   W.appendChild(o);REV.o=o;
@@ -603,7 +627,7 @@
    cb.addEventListener('pointerup',e=>{if(e.button===0||e.pointerType=='touch'||e.pointerType=='pen')claim(cb)});cb.addEventListener('click',()=>claim(cb))}}
 
  /* a tier's name on this card: a gift can rename them (Santa's Lodge: Rare, Epic, Legendary) */
- const tnm=t=>(REV&&REV.gift&&REV.gift.tierNames&&REV.gift.tierNames[t])||TIERS[t].n;
+ const tnm=t=>(t==4&&REV&&REV.r&&REV.r.t=='L')?'Legendary':(REV&&REV.gift&&REV.gift.tierNames&&REV.gift.tierNames[t])||TIERS[t].n;
  /* a gift can bring its own sounds (cfg.snd.{tick,hb,charge,land,rarity,claim,open}); each returns true when it played, else the card's own synth plays */
  const gsnd=(n,...a)=>{const g=REV&&REV.gift&&REV.gift.snd;if(!g||!g[n])return false;try{return !!g[n](...a)}catch(e){return false}};
  function fillCard(o,r){
@@ -710,7 +734,7 @@
  function openCrate(cb){
   if(!REV||REV.opened)return;REV.opened=1;REV.busy=1;const {d,o}=REV,s=Sv(),a=st();
   let pr=a&&a.p&&a.p[d];
-  if(!pr){const it=rollItem(s,d);pr=prizeFrom(it);a.p[d]=pr;safe(()=>autoSave(),'save')}
+  if(!pr){pr=REV.r.t=='L'?legendPrize():prizeFrom(rollItem(s,d));a.p[d]=pr;safe(()=>autoSave(),'save')}
   windSpin(o,cb,pr)}
  /* the crate opening itself, shared by calendar crates and free-standing presents (Santa's Lodge): wind-up, strip spin, landing, CLAIM */
  function windSpin(o,cb,pr){
@@ -719,6 +743,7 @@
   const h=stage.querySelector('.hint');
   const fin=()=>{if(!REV||REV.o!==o)return;REV.r=pr;fillCard(o,pr);
    /* the prize stays on the strip, lit on the marker; the 3D view is one tap away */
+   if(pr.t=='L'){cb.disabled=false;cb.textContent='CLAIM ALL 3';REV.busy=0;REV.claimable=1;return}
    const v3=document.createElement('button');v3.type='button';v3.className='v3';v3.textContent='VIEW 3D';stage.appendChild(v3);
    v3.onclick=()=>{sfx('click');v3.remove();if(REV&&REV.strip){REV.strip.remove();REV.strip=null}stage.classList.remove('spin');
     const nc=document.createElement('canvas');nc.setAttribute('aria-label','3D view. Drag to spin.');cv.replaceWith(nc);cv=nc;cv.style.display='';if(h){h.style.display='';h.classList.remove('gone')}REV.v=safe(()=>Viewer(cv,pr.k),'viewer')};
@@ -729,7 +754,20 @@
   sfx('whoosh');if(!red){stage.classList.add('chg');[0,1,2].forEach(i=>setTimeout(()=>{if(!REV||REV.o!==o)return;if(!gsnd('charge',i))charge(i);shake(stage,2+i*2,240);buzz(12+i*8)},i*300));
    setTimeout(()=>{if(!REV||REV.o!==o)return;flash(stage,'#ffffff',360);safe(()=>sdNz(.35,1800,.1,{q:2,f2:300}),'wh');buzz(40)},WU-130)}
   setTimeout(()=>{if(REV&&REV.o===o)stage.classList.remove('chg');if(!REV||REV.o!==o)return;if(REV.v){REV.v.dispose();REV.v=null}cv.style.display='none';if(h)h.style.display='none';
-   try{if(REV.gift&&REV.gift.rarity)spin2(stage,pr,fin,REV.gift);else spin(stage,pr,fin)}catch(e){fin()}},WU)}
+   try{if(pr.t=='L')legendSpin(stage,pr,fin);else if(REV.gift&&REV.gift.rarity)spin2(stage,pr,fin,REV.gift);else spin(stage,pr,fin)}catch(e){fin()}},WU)}
+ /* day 25: one spin for each of the three Legendary items (all on gold tiles), then the three prizes sit side by side on the stage */
+ function legendSpin(stage,pr,done){const o=REV.o,its=pr.items,c=byTier(4);let i=0;
+  const cap=document.createElement('div');cap.className='advcap';stage.appendChild(cap);
+  const lite=(st2,w,T)=>{const col=TIERS[4].c;ring(st2,col,true);burst(w,col,60);sparkle(w,14);flash(st2,col,420);if(!reduced())shake(st2,8,420);safe(()=>[1,1.25,1.5,2,2.5].forEach((m,k)=>sdHit(880*m,.8,.1,TINE,{del:k*.07,jit:0,rev:.35})),'lt');buzz([40,60,40,60,80])};
+  const go=()=>{if(!REV||REV.o!==o)return;cap.textContent='LEGENDARY ITEM '+(i+1)+' OF '+its.length;const p=its[i],last=i==its.length-1;
+   spin(stage,Object.assign({},p,{rar:4}),()=>{if(!REV||REV.o!==o)return;i++;
+    if(last){cap.remove();if(REV.strip){REV.strip.remove();REV.strip=null}stage.classList.remove('spin');
+     const tray=document.createElement('div');tray.className='lgt';tray.innerHTML=its.map(x=>`<div class=tl style="--rc:${TIERS[4].c}"><img alt="" src="${pic(x.k)}"><b>${esc2(x.n)}</b><i>LEGENDARY</i></div>`).join('');stage.appendChild(tray);
+     tray.querySelectorAll('.tl').forEach((t,k)=>t.animate([{transform:'translateY(40px) scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:420,delay:k*160,easing:'cubic-bezier(.2,1.4,.4,1)',fill:'backwards'}));
+     return done()}
+    setTimeout(()=>{if(!REV||REV.o!==o)return;const s0=REV.strip;if(s0){s0.remove();REV.strip=null}stage.classList.remove('spin');go()},950)},
+   {fill:()=>pick(c),noTease:1,dur:i?3200:4200,hold:200,land:last?null:lite})};
+  go()}
  /* a gift with cfg.rarity spins twice: first which rarity the present is (cfg.rarity = {tier: weight} for the filler tiles), then the item
     inside, on a strip of that rarity's items only (cfg.pool(tier) lists them). The prize was rolled and saved before either spin. */
  function spin2(stage,pr,done,g){const ts=Object.keys(g.rarity).map(Number),tot=ts.reduce((a,t)=>a+g.rarity[t],0),box=pic('x:crate');
@@ -747,7 +785,7 @@
  function claim(cb){
   if(REV&&REV.gift)return giftBtn(cb);
   if(!REV||REV.done||REV.view||REV.busy)return;const {d}=REV;
-  if(REV.r.t=='x')return openCrate(cb);
+  if(REV.r.t=='x'||(REV.r.t=='L'&&!REV.r.items))return openCrate(cb);
   REV.busy=1;
   let r=null;try{r=claimed(d)?true:give(d)}catch(e){r=null}
   if(!r){REV.busy=0;sfx('err');cb.textContent='TRY AGAIN';return}
