@@ -82,6 +82,7 @@ function fire(a){if(a.k.charAt(1)==':'&&a.k.charAt(0)=='c')cue(a.k.slice(2),...(
 /* ---------- the picture ---------- */
 const cv=document.createElement('canvas');cv.width=W;cv.height=H;
 
+const cx=null;/* the old 2D painter below is unused; kept for its shared helpers */
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const R=(x,y,w,h,c)=>{cx.fillStyle=c;cx.fillRect(x|0,y|0,w|0,h|0)};
 let BG=null,GLOW=null,GLOW2=null;
