@@ -7,7 +7,7 @@
    Uses fake users only (demo project), never touches the real project. Ports: Firestore 8181, Database 9191. */
 const {initializeTestEnvironment,assertSucceeds,assertFails}=require('@firebase/rules-unit-testing');
 const fs=require('fs');
-const RD=process.env.RULES_DIR||require('path').join(__dirname,'..','firebase-rules','v56.0.59'),FSR=RD+'/firestore.rules',DBR=RD+'/database.rules.json';
+const RD=process.env.RULES_DIR||require('path').join(__dirname,'..','firebase-rules','v56.0.82'),FSR=RD+'/firestore.rules',DBR=RD+'/database.rules.json';
 const ADMIN='wE6oPZIHYifrqBFxzpPse6ripGY2';
 let pass=0,fail=0;
 const T=async(name,p)=>{try{await p;pass++;console.log('ok   ',name)}catch(e){fail++;console.log('FAIL ',name,'-',String(e.message).split('\n')[0])}};
@@ -30,6 +30,9 @@ const T=async(name,p)=>{try{await p;pass++;console.log('ok   ',name)}catch(e){fa
  await T('profile: lh3.googleusercontent.com photo accepted',assertSucceeds(A.doc('profiles/userAAAAAAAAAA1').set(prof({p:'https://lh3.googleusercontent.com/a/abc=s96-c'}))));
  await T('profile: evilgoogleusercontent.com photo REFUSED',assertFails(A.doc('profiles/userAAAAAAAAAA1').set(prof({p:'https://evilgoogleusercontent.com/x.png'}))));
  await T('profile: attacker.com photo REFUSED',assertFails(A.doc('profiles/userAAAAAAAAAA1').set(prof({p:'https://attacker.com/googleusercontent.com/'}))));
+ await T('profile: border id accepted',assertSucceeds(A.doc('profiles/userAAAAAAAAAA1').set(prof({pb:'holly'}))));
+ await T('profile: unknown border REFUSED',assertFails(A.doc('profiles/userAAAAAAAAAA1').set(prof({pb:'<script>'}))));
+ await T('profile: border on someone else REFUSED',assertFails(B.doc('profiles/userAAAAAAAAAA1').set(prof({pb:'star'}))));
  await T('profile: empty photo accepted',assertSucceeds(A.doc('profiles/userAAAAAAAAAA1').set(prof({p:''}))));
  await T('profile: write someone else\'s profile refused',assertFails(B.doc('profiles/userAAAAAAAAAA1').set(prof())));
  await T('profile: bio with <script> refused',assertFails(A.doc('profiles/userAAAAAAAAAA1').set(prof({bio:'<script>alert(1)</script>'}))));

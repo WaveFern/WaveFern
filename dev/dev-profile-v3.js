@@ -86,8 +86,8 @@
 #pfx .pf-top{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:2px solid #2e2e2e;font:11px Silkscreen,ui-monospace,monospace;letter-spacing:1px;color:#8aa094}
 #pfx .pf-top button{padding:5px 10px;font-size:12px}
 #pfx .pf-head{display:flex;gap:16px;padding:20px 16px 16px;align-items:flex-start}
-#pfx .pf-av{flex:none;width:96px;height:96px;border:2px solid #2fe68a;background:#0a0d0b;display:block}
-#pfx .pf-av img{display:block;width:100%;height:100%}
+#pfx .pf-av{position:relative;flex:none;width:96px;height:96px;border:2px solid #2fe68a;background:#0a0d0b;display:block}
+#pfx .pf-av img{display:block;width:100%;height:100%}#pfx .pf-av img.pf-bd{position:absolute;inset:0;image-rendering:pixelated;pointer-events:none}
 #pfx .pf-id{min-width:0;flex:1}
 #pfx .pf-name{margin:0;font:700 22px/1.15 Silkscreen,ui-monospace,monospace;color:#e8f3ec;word-break:break-word}
 #pfx .pf-user{margin:4px 0 0;color:#8aa094}
@@ -203,7 +203,7 @@ const PX={
   const dim=(k,html)=>mineView&&!st.show[k]?html.replace('class="pf-sec"','class="pf-sec" style="opacity:.55"').replace('</h3>',' '+tag('HIDDEN FROM OTHERS')+'</h3>'):html;
   const state=stateFor(p);
   const dev=g(()=>fwIsDev(p.me?FBU.uid:p.uid));let h=`<div class="fwpc${dev?' dvo':p.founder?' fdo':''}"><div class=pf-top><span>${p.me?(V.visitor?'VIEWING AS A VISITOR':'YOUR PROFILE'):'PLAYER PROFILE'}</span><span>${V.stack.length?`<button data-pf=back>Back</button> `:''}<button data-pf=close>Close</button></span></div>`;
-  h+=`<div class=pf-head><div class=pf-av>${(p.me?(st.gphoto===0?'':g(()=>fwPhoto())):p.photo)?`<img src="${esc(p.me?fwPhoto():p.photo)}" referrerpolicy=no-referrer alt="" onerror="this.outerHTML=''">`:avatar(p.me?st.pfp:p.seed,96)}</div><div class=pf-id><h2 class=pf-name>${esc(p.artist)}</h2><p class=pf-user>@${esc(p.user)}</p><div class=pf-tags>${dev?tag('DEV','dev'):p.founder?tag('FOUNDER','g'):''}${tag('FAME LEVEL '+p.fame)}${sh('status')&&p.online?tag(esc(p.online).toUpperCase()):''}</div>${p.me?'':icons(p,state)}</div></div>`;
+  h+=`<div class=pf-head><div class=pf-av>${(p.me?(st.gphoto===0?'':g(()=>fwPhoto())):p.photo)?`<img src="${esc(p.me?fwPhoto():p.photo)}" referrerpolicy=no-referrer alt="" onerror="this.outerHTML=''">`:avatar(p.me?st.pfp:p.seed,96)}${(()=>{try{const b=p.me?FW_PBORDER.eq():p.border;return b&&FW_PBORDER.ring(b)?`<img class=pf-bd src="${FW_PBORDER.ring(b)}" alt="">`:''}catch(e){return''}})()}</div><div class=pf-id><h2 class=pf-name>${esc(p.artist)}</h2><p class=pf-user>@${esc(p.user)}</p><div class=pf-tags>${dev?tag('DEV','dev'):p.founder?tag('FOUNDER','g'):''}${tag('FAME LEVEL '+p.fame)}${sh('status')&&p.online?tag(esc(p.online).toUpperCase()):''}</div>${p.me?'':icons(p,state)}</div></div>`;
   h+=p.bio?`<p class=pf-bio>${esc(p.bio)}</p>`:`<p class="pf-bio e">${p.me&&!V.visitor?'No bio yet. Add one in Edit profile.':'No bio.'}</p>`;
   const cells=[['FAME LEVEL',String(p.fame)]];
   if(sh('listeners'))cells.push(['MONTHLY LISTENERS',num(p.listeners)]);else cells.push(['MONTHLY LISTENERS','Private']);
