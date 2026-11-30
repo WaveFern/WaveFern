@@ -6,6 +6,39 @@
    Hook: window.FW_SONGBOOK (the lodge file draws the dialogue). Test: FW_SONGBOOK.cheat() finishes the current verse. */
 (function(){
 if(!(window.FW_LODGE_LIVE&&window.FW_LODGE_LIVE())||/[?&]nolodge/.test(location.search))return;
+/* ---------- pixel pass: the lodge dialogue, the Christmas present card and the day 25 door drop the smooth look (soft gradients, glows, round bits, eased motion)
+   for flat colours, dithered checks, hard edges and stepped motion, like the rest of the game's pixel UI. Pure CSS, no per-frame cost. ---------- */
+{const st=document.createElement('style');st.textContent=`
+body #lodged{transition:opacity .2s steps(3,end),transform .24s steps(4,end)}
+body #lodged .lcard{background:repeating-conic-gradient(#8e1420 0 25%,#821019 0 50%) 0 0/8px 8px;box-shadow:inset 0 0 0 3px #e6b422,inset 0 0 0 6px #6d0e18,7px 7px 0 #000}
+body #lodged .lcard:before{background:repeating-linear-gradient(90deg,#d8322c 0 6px,#1f6e36 6px 12px,#ffd75e 12px 18px,#2f9e4f 18px 24px)}
+body #lodged .lpf{background:repeating-conic-gradient(#16264a 0 25%,#1b2f5a 0 50%) 0 0/6px 6px;box-shadow:inset 0 0 0 3px #e6b422,0 0 0 2px #6d0e18}
+body #lodged .lpf:after{box-shadow:inset 0 0 0 3px #e6b422}
+body #lodged .lpips i{border-radius:0;background:#3a0a10;box-shadow:none}
+body #lodged .lpips i.on{background:#ffd75e;box-shadow:inset -3px -3px 0 #c8921a,inset 3px 3px 0 #fff6c8}
+body #lodged .ltx{background:#2a0508;box-shadow:inset 0 0 0 2px #6d0e18}
+body #lodged .lbt button{transition:none;box-shadow:inset 0 -4px 0 #200408,inset 0 0 0 2px #e6b42255}
+body #lodged .lbt button.go{background:#2f9e5a;box-shadow:inset 0 -4px 0 #14502c,inset 0 0 0 2px #b8ffd055}
+body #lodged .lbt button:hover:not(:disabled){filter:none;transform:translateY(-2px);outline:2px solid #ffd75e}
+body #advr.xm{background:repeating-conic-gradient(#081226 0 25%,#0a1630 0 50%) 0 0/8px 8px}
+body #advr.xm .stage{background:linear-gradient(#0a1631 0 55%,#0f2247 55% 75%,#162d57 75% 90%,#1b3561 90%);box-shadow:inset 0 0 0 2px #e6b422,inset 0 -5px 0 var(--rc,#e6b422)}
+body #advr.xm .stage .glw{display:none}
+body #advr.xm .snw.s2,body #advr.xm .stage .snw.s3{filter:none}
+body #advr.xm .cl{background:#f0b82a;box-shadow:inset 0 -5px 0 #a8700a,inset 0 4px 0 #ffe07a}
+body #advr.xm .cl:hover{background:#ffcb3a}
+body #advr.xm .cl:after{animation-timing-function:steps(9,end)}
+body #advr.xm .cl:disabled{background:#3a0a10;box-shadow:inset 0 -5px 0 #200408}
+body #advr.xm .mk{box-shadow:0 0 0 2px #000}
+body #advr.xm .tl.rt{background:linear-gradient(90deg,#0000 41%,#fff6 41% 59%,#0000 59%),linear-gradient(#0000 46%,#fff6 46% 60%,#0000 60%),var(--rc)}
+body #advr.xm .tl.rt img{filter:none}
+body #advr .strip.landed .tl.won,body #advr.xm .strip.landed .tl.won{filter:none;outline:3px solid var(--rc);outline-offset:2px}
+body #advr .advring{border-radius:0}
+body #advr .advrays{-webkit-mask:none;mask:none;opacity:.5!important}
+body #advr .lgt .tl{filter:none}
+.advd.d25 .fr{background:repeating-linear-gradient(135deg,#ffd75e 0 10px,#e6b422 10px 20px)}
+.advd.d25.rdy .fr{animation:advd25p 1s steps(2,jump-none) infinite alternate;filter:none}
+@keyframes advd25p{to{outline-color:#c0392b}}
+`;document.head.appendChild(st)}
 const safe=(f,t)=>{try{return f()}catch(e){if(!safe[t]){safe[t]=1;console.warn('songbook '+t,e)}}};
 /* [songs, min quality, different genres, one song of at least this quality (0 = none), songs in the Christmas genre (dev-christmas-genre-v1.js; ignored when that genre is off)] */
 const V=[[2,45,1,0,0],[2,45,1,0,0],[2,45,1,0,0],[2,55,2,0,1],[2,55,2,0,1],[2,55,2,0,1],[3,55,2,0,1],[3,55,2,0,1],[3,55,2,0,1],[3,65,2,0,2],[3,65,2,0,2],[3,60,2,80,2]];
