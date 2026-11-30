@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.81';
+const GAME_VERSION='v56.0.82';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.82',n:'Santa\'s Lodge goes live at midnight 1 December (British time) for everyone; one shared gate FW_LODGE_LIVE'},
  {v:'v56.0.81',n:'Lodge tour restyled in the pixel game style'},
  {v:'v56.0.80',n:'Advent: wooden pixel look restored, all curves and glows made pixel-square'},
  {v:'v56.0.79',n:'Photoshoot step-by-step popups removed; start-up notice and What\'s new restored'},

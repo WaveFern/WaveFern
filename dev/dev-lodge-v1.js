@@ -12,7 +12,7 @@
    STATE     S.lodge={f:feedings this round, t:total feedings, n:presents opened, c:{cookie,cane}, seen, cd:{spot:readyAt}, pr:prize waiting} (lazy).
    HOOK      window.FW_LODGE (test hook, bottom of file). */
 (function(){
-if(!window.FW_DEV||/[?&]nolodge/.test(location.search))return;
+if(!(window.FW_LODGE_LIVE&&window.FW_LODGE_LIVE())||/[?&]nolodge/.test(location.search))return;
 if(typeof THREE=='undefined'||typeof WORLD=='undefined'||typeof S=='undefined'||typeof renderer=='undefined'||typeof cam=='undefined'||typeof P=='undefined'||!window.FW_ADVENT||!window.FW_ADVENT.crate)return;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,rr=(a,b)=>a+Math.random()*(b-a),pk=a=>a[Math.floor(Math.random()*a.length)];
 const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
