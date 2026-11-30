@@ -433,6 +433,58 @@
 `;
  document.head.appendChild(css);
 
+ /* ---------- v56.0.74 restyle: a painted wooden cabinet with real doors, string lights and brass, in the game's pixel style ---------- */
+ const css2=document.createElement('style');
+ css2.textContent=`
+#advw{background:radial-gradient(ellipse at 50% 30%,#1a2a44cc 0,#050a14ee 100%)}
+#advw .advf{background:repeating-linear-gradient(90deg,#2a190e 0 58px,#1c0f07 58px 60px,#32200f 60px 118px,#1c0f07 118px 120px);border:3px solid #000;box-shadow:inset 0 0 0 3px #6b4423,inset 0 0 0 5px #000,inset 0 0 0 7px #3b2412,6px 6px 0 #000a}
+#advw .advf:before{height:12px;background:repeating-linear-gradient(135deg,#c0392b 0 8px,#f4f4f4 8px 16px);border-bottom:3px solid #000;box-shadow:0 3px 0 #0005}
+#advw .advf:after{content:'';position:absolute;left:10px;right:10px;top:15px;height:14px;pointer-events:none;z-index:1;
+ background:radial-gradient(circle at 7px 7px,#ff4b4b 0 4px,#0000 4.5px) 0 0/72px 14px,radial-gradient(circle at 25px 9px,#ffd75e 0 4px,#0000 4.5px) 0 0/72px 14px,radial-gradient(circle at 43px 7px,#46e083 0 4px,#0000 4.5px) 0 0/72px 14px,radial-gradient(circle at 61px 9px,#5ab4ff 0 4px,#0000 4.5px) 0 0/72px 14px;animation:advlt 1.4s steps(1) infinite}
+@keyframes advlt{50%{filter:brightness(.55)}}
+#advw .hd{margin-top:12px}
+#advw .hd h2{display:inline-block;padding:5px 14px 4px;background:#7a1420;border:3px solid #000;box-shadow:inset 0 0 0 2px #e6b422,3px 3px 0 #000a;color:#fff6c8;text-shadow:2px 2px 0 #000}
+#advw .hd h2 b{color:#ffd75e}
+#advw .sub p{color:#d8c6a6}
+#advw .dly{display:inline-block;margin-right:6px;padding:1px 7px;background:#2fe68a;color:#04120a;border:2px solid #000;font:700 10px Silkscreen,ui-monospace,monospace;letter-spacing:2px;animation:advdly 1s steps(2,jump-none) infinite alternate}
+@keyframes advdly{from{background:#2fe68a}to{background:#9ff7c8}}
+#advw .bar{width:min(300px,100%);height:16px;gap:2px;padding:2px;background:#120a05;border:2px solid #000;box-shadow:inset 0 0 0 2px #4a2f1c}
+#advw .bar i{background:#2a1a10;border-radius:50%;box-shadow:inset 0 -2px #0006}
+#advw .bar i.on{background:#ff4b4b;box-shadow:inset 0 2px #fff6,0 0 5px #ff4b4b}
+#advw .bar i.on:nth-child(3n+2){background:#ffd75e;box-shadow:inset 0 2px #fff6,0 0 5px #ffd75e}
+#advw .bar i.on:nth-child(3n){background:#46e083;box-shadow:inset 0 2px #fff6,0 0 5px #46e083}
+#advw .st{color:#d8c6a6}
+#advw .gw{background:#0d0703;border:3px solid #000;box-shadow:inset 0 0 0 3px #6b4423,inset 0 0 0 5px #000}
+#advw .grid{gap:9px}
+#advw .ft{color:#b9a37c}
+.advd .in{background:radial-gradient(ellipse at 50% 85%,#ffb84a55 0,#0000 70%),#1b0e06;box-shadow:inset 0 0 0 3px #4a2f1c,inset 0 8px 0 #0008,inset 0 -6px 0 #0006}
+.advd .fr{box-shadow:inset 0 0 0 3px #ffffff26,inset 0 -6px 0 #0000004d}
+.advd .fr:before{height:9px;background:radial-gradient(circle at 5px 2px,#fff 0 5px,#0000 5.5px) 0 0/10px 9px repeat-x,linear-gradient(#fff,#fff) 0 0/100% 4px no-repeat;border-bottom:0;filter:drop-shadow(0 2px 0 #0006);z-index:2}
+.advd .fr:after{content:'';position:absolute;left:14%;right:14%;top:20%;bottom:12%;border:2px solid #0005;box-shadow:inset 2px 2px 0 #0004,2px 2px 0 #fff2;pointer-events:none}
+.advd.b22 .fr:after,.advd.b12 .fr:after{left:12%;right:12%}
+.advd .fr .hg{position:absolute;left:0;width:6px;height:14%;background:#e6b422;border:2px solid #000;border-left:0;z-index:2}
+.advd .fr .hg.a{top:16%}.advd .fr .hg.b{bottom:16%}
+.advd .knob{width:9px;height:9px;right:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c8 0 2px,#e6b422 3px);border:2px solid #000;z-index:2}
+.advd .n{text-shadow:3px 3px 0 #000,-1px -1px 0 #0008;-webkit-text-stroke:0}
+.advd.cane{--bg:#a8232b}
+.advd.cane .fr{background:repeating-linear-gradient(135deg,#d9d2c4 0 6px,#b5282f 6px 14px)}
+.advd.cane .n{background:#fff6dc;border:3px solid #000;box-shadow:3px 3px 0 #0007;color:#8a1520}
+.advd.crt .n{background:#8e1420;border:3px solid #000;box-shadow:3px 3px 0 #0007}
+.advd.rdy .fr{outline:0;animation:advrdy 1.2s steps(1) infinite}
+@keyframes advrdy{0%{box-shadow:inset 0 0 0 3px #ffffff26,inset 0 -6px 0 #0000004d,0 0 0 3px #ffd75e}50%{box-shadow:inset 0 0 0 3px #ffffff26,inset 0 -6px 0 #0000004d,0 0 0 3px #46e083,0 0 14px #46e08588}}
+.advd.lock .fr{filter:saturate(.35) brightness(.55) contrast(1.1)}
+.advd.lock .fr:after{border-color:#0008}
+.advd .advtg{background:#ffd75e;border-radius:0;box-shadow:2px 2px 0 #000;animation:advtg .8s steps(2,jump-none) infinite alternate}
+@keyframes advtg{to{transform:translateY(-3px)}}
+.advd.rdy:hover .lf{transform:rotateY(-18deg)}
+.advd .lf{transition:transform .9s cubic-bezier(.3,1.25,.4,1)}
+.advd.open .lf{transform:rotateY(-118deg)}
+#advr .fk{position:absolute;left:50%;top:-4px;width:0;height:0;margin-left:-9px;border:9px solid transparent;border-top:20px solid #fff;border-bottom:0;transform-origin:50% 0;z-index:3;filter:drop-shadow(0 0 0 #000) drop-shadow(2px 2px 0 #000)}
+#advr.xm .fk{border-top-color:#ffd75e}
+#advr .stage .glw{opacity:.28}
+`;
+ document.head.appendChild(css2);
+
  /* ---------- HUD button ---------- */
  const btn=document.createElement('button');btn.id='advb';btn.type='button';btn.setAttribute('aria-label','Advent calendar');
  btn.innerHTML=icon('gift')+'<span>ADVENT</span><span class=bd></span>';
@@ -467,7 +519,7 @@
   const ic=d==24?icon('tree'):icon(ICK[(d*3+i)%ICK.length]);
   return`<button type=button class="${cls.join(' ')}" data-d="${d}" aria-label="Door ${d}${c?', claimed: '+esc2(c.n):r?', ready to open':', opens on '+fmtD(d)}">
    <span class=in>${inner}</span>
-   <span class=lf><span class=fr>${d==24?ic:''}<span class=n>${d}</span>${d==24?'<span class=eve>CHRISTMAS EVE</span>':cr?'<span class=crl>PRESENT</span>':ic}<i class=knob></i>${!r&&!c?'<i class=lk></i>':''}</span><span class=bk></span></span>
+   <span class=lf><span class=fr>${d==24?ic:''}<span class=n>${d}</span>${d==24?'<span class=eve>CHRISTMAS EVE</span>':cr?'<span class=crl>PRESENT</span>':ic}<i class=knob></i><i class="hg a"></i><i class="hg b"></i>${!r&&!c?'<i class=lk></i>':''}</span><span class=bk></span></span>
    ${r&&!c&&d==nextDay()?`<span class=advtg>${today()==d?'TODAY':'NEXT'}</span>`:''}${c?'<span class=ck>&#10003;</span>':''}${c||pk?`<span class=dn>${d}</span>`:''}</button>`}
  const esc2=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  function render(){if(!W)return;
@@ -475,13 +527,28 @@
   const a=st()||{c:{}};W.querySelector('.bar').innerHTML=Array.from({length:24},(x,i)=>`<i class="${a.c[i+1]?'on':''}"></i>`).join('');
   W.querySelector('.tt').textContent=testOn()?'Test date '+new Date(now()).toDateString():'';
   W.querySelector('.grid').innerHTML=ORDER.map(doorHTML).join('')}
- function open(){
+ /* v56.0.74: the daily login reward. The first time you are playing on each British day, with a door ready, the calendar opens by itself, once.
+    Only in December (or on /dev/ with a test date), and only after 3 calm seconds in the world: no pause, cutscene, other window or open calendar. */
+ const dayKey=()=>{const l=LON(now());return l.year+'-'+l.month+'-'+l.day};
+ let calmAt=0;
+ function dailyTick(){safe(()=>{
+  const a=Sv()&&st();if(!a||!(season()||testOn())||a.ld===dayKey())return;
+  const m=typeof mode!='undefined'?mode:'';
+  if(m!='play'||W||REV||document.getElementById('advw')||(typeof PAUSED!='undefined'&&PAUSED)||document.querySelector('.fwmodal,#modal:not(:empty)')){calmAt=0;return}
+  if(!calmAt){calmAt=performance.now();return}
+  if(performance.now()-calmAt<3000)return;
+  a.ld=dayKey();safe(()=>autoSave(),'save');
+  let n=0;for(let d=1;d<=24;d++)if(ready(d)&&!a.c[d])n++;
+  if(n)open(true)},'daily')}
+ setInterval(dailyTick,500);
+ function open(daily){
   if(!Sv())return;if(!visible())return;
   if(typeof mode!='undefined'&&mode!='play'&&mode!='menu')return;
   safe(()=>{$('ui').innerHTML=''},'ui');mode='menu';
     W=document.createElement('div');W.id='advw';W.setAttribute('role','dialog');W.setAttribute('aria-label','Advent calendar');
+  if(daily===true){W.classList.add('daily');sfx('whoosh');setTimeout(jingle,250)}
   W.innerHTML=`<div class=advf>
-   <div class=hd><div class=sub><h2><b>*</b> ADVENT CALENDAR</h2><p>A free gift behind every door, 1 to 24 December. A new door opens every morning.</p><div class=prog><div class=bar></div><span class=st></span><span class=tt></span></div></div>
+   <div class=hd><div class=sub><h2><b>*</b> ADVENT CALENDAR</h2><p>${daily===true?'<span class=dly>DAILY REWARD</span> Welcome back! Today’s door is ready.':'A free gift behind every door, 1 to 24 December. A new door opens every morning.'}</p><div class=prog><div class=bar></div><span class=st></span><span class=tt></span></div></div>
     <button type=button class=bdg>BORDERS</button><button type=button class=x aria-label=Close>X</button></div>
    <div class=gw><div class=grid></div></div>
    <div class=ft>Clothes, furniture, pets and one very special car. Missed a day? Open it any time in December.</div>
@@ -517,6 +584,7 @@
    <h3></h3><div class=meta></div><p></p>
    ${view?'<button type=button class=cl>CLOSE</button>':`<button type=button class=cl>${r.t=='x'?'OPEN PRESENT':'CLAIM'}</button>`}</div>`;
   fillCard(o,r);
+  o.classList.add('xm');o.insertAdjacentHTML('afterbegin','<div class=snw></div><div class="snw s2"></div>');o.querySelector('.card').insertAdjacentHTML('afterbegin','<div class=bow></div>');o.querySelector('.stage').insertAdjacentHTML('afterbegin','<div class="snw s3"></div><div class=glw></div>');
   W.appendChild(o);REV.o=o;
   const cv=o.querySelector('canvas'),stage=o.querySelector('.stage');
   cv.style.visibility='hidden';
@@ -546,10 +614,12 @@
   o.querySelector('.stage').style.setProperty('--rc',T?T.c:'#26302a')}
  /* the case opening: a strip of items slides past a marker, slows, and stops on your prize. The roll was made and saved before this starts. */
  /* pixel burst from a point: rarer tiers throw more, and Aurora and Starlight also flash and shake the stage */
- function burst(el,col,n){const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,C=[col,'#ffffff',col,'#f2c14e'];
-  for(let i=0;i<n;i++){const s=document.createElement('i');s.className='advcf';const a=Math.random()*Math.PI*2,v=70+Math.random()*(150+n),sz=4+Math.floor(Math.random()*3)*3;
+ function burst(el,col,n){const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,C=[col,'#ffffff',col,'#f2c14e'],G=620;
+  /* each pixel follows a real arc: launch speed, gravity, a little drag, fading out as it falls */
+  for(let i=0;i<n;i++){const s=document.createElement('i');s.className='advcf';const a=-Math.PI/2+(Math.random()-.5)*Math.PI*1.5,v=120+Math.random()*(220+n),sz=4+Math.floor(Math.random()*3)*3,T=.9+Math.random()*.8,kf=[];
+   for(let k=0;k<=10;k++){const t=T*k/10,dr=1-.25*k/10;kf.push({transform:`translate(${Math.cos(a)*v*t*dr}px,${Math.sin(a)*v*t*dr+.5*G*t*t}px) rotate(${(i%2?1:-1)*t*300}deg)`,opacity:k<7?1:1-(k-6)/4})}
    Object.assign(s.style,{left:cx+'px',top:cy+'px',width:sz+'px',height:sz+'px',background:C[i%4]});document.body.appendChild(s);
-   s.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v-40}px)`,opacity:1,offset:.55},{transform:`translate(${Math.cos(a)*v*1.2}px,${Math.sin(a)*v+90}px)`,opacity:0}],{duration:900+Math.random()*700,easing:'cubic-bezier(.15,.6,.4,1)'}).onfinish=()=>s.remove()}}
+   s.animate(kf,{duration:T*1000,easing:'linear'}).onfinish=()=>s.remove()}}
  function flash(stage,col,ms){const f=document.createElement('div');f.className='fl';f.style.background=col;stage.appendChild(f);f.animate([{opacity:.7},{opacity:.7,offset:.2},{opacity:0}],{duration:ms||500,easing:'steps(4,end)'}).onfinish=()=>f.remove()}
  function shake(el,amp,ms){el.animate([{transform:'translate(0,0)'},{transform:`translate(${-amp}px,${amp*.6}px)`},{transform:`translate(${amp}px,${-amp*.6}px)`},{transform:`translate(${-amp*.6}px,${-amp}px)`},{transform:`translate(${amp*.6}px,${amp}px)`},{transform:'translate(0,0)'}],{duration:ms||400,iterations:2})}
  /* ---- v55.53: the satisfying roll. Presentation only: the prize, odds and save were fixed before spin() runs. ---- */
@@ -597,20 +667,26 @@
   else if(T==4&&Math.random()<.4){items[Wn+side]=pick(byTier(3));teased=3}
   const tl=o.tile||(it=>`<div class=tl style="--rc:${TIERS[it.tier].c}"><img alt="" src="${pic(it.k)}"><b>${esc2(it.n)}</b><i>${tnm(it.tier)}</i></div>`);
   const st0=document.createElement('div');st0.className='strip';
-  st0.innerHTML=`<div class=rail>${items.map(tl).join('')}</div><div class=mk></div><div class=sh></div>`;
+  st0.innerHTML=`<div class=rail>${items.map(tl).join('')}</div><div class=mk></div><i class=fk></i><div class=sh></div>`;
   stage.appendChild(st0);stage.classList.add('spin');REV.strip=st0;
   const rail=st0.querySelector('.rail'),tiles=rail.children,TW=tiles[0].offsetWidth+parseFloat(getComputedStyle(tiles[0]).marginRight||0)*2||110,SW=stage.clientWidth;
   const red=reduced(),jit=(Math.random()-.5)*TW*.4,X=Wn*TW+TW/2-SW/2+jit,dur=red?1400:(o.dur||6400),os=red?0:Math.min(18,TW*.16);
   /* fast start, long smooth slow-down, then a small overshoot that settles back: it stays in the same tile, so the stop says nothing about the prize */
-  const kf=[{transform:'translateX(0)',easing:'cubic-bezier(.1,.5,.16,1)'},{transform:`translateX(${-X-os}px)`,offset:.93,easing:'ease-in-out'},{transform:`translateX(${-X}px)`}];
-  const an=rail.animate(kf,{duration:dur,fill:'forwards'});
-  const mk=st0.querySelector('.mk'),sk=document.createElement('button');sk.type='button';sk.className='skip';sk.textContent='SKIP ▸▸';stage.appendChild(sk);
+  /* pull back a little (anticipation), launch hard, then friction: speed falls off exponentially so the last tiles crawl, and the stop settles like a spring */
+  const kf=[],AN=red?0:.1,KE=5.2,ST=.9,pb=red?0:TW*.24;
+  for(let i=0;i<=120;i++){const u=i/120;let x;
+   if(u<AN)x=pb*Math.sin(u/AN*Math.PI/2);
+   else if(u<ST){const v=(u-AN)/(ST-AN);x=pb+(-X-pb)*(1-Math.exp(-KE*v))/(1-Math.exp(-KE))}
+   else{const w=(u-ST)/(1-ST);x=-X-os*Math.exp(-5*w)*Math.sin(w*Math.PI*2.6)}
+   kf.push({transform:`translateX(${x.toFixed(2)}px)`})}
+  const an=rail.animate(kf,{duration:dur,easing:'linear',fill:'forwards'});
+  const mk=st0.querySelector('.mk'),fk=st0.querySelector('.fk'),sk=document.createElement('button');sk.type='button';sk.className='skip';sk.textContent='SKIP ▸▸';stage.appendChild(sk);
   sk.onclick=e=>{e.stopPropagation();sfx('click');sk.remove();try{an.finish()}catch(x){}};
   let last=-1,raf=0,lt=0,hb=0,hot=null;
   const tick=()=>{if(!REV||REV.o!==stage.closest('#advr')){cancelAnimationFrame(raf);return}
    const now=performance.now(),p=an.currentTime/dur,m=new DOMMatrix(getComputedStyle(rail).transform),idx=Math.floor((-m.m41+SW/2)/TW);
    if(idx!==last&&idx>=0&&idx<N){last=idx;const it=items[idx],dt=now-lt;lt=now;
-    mk.animate([{transform:'scaleX(2.6)',background:TIERS[it.tier].c},{transform:'scaleX(1)'}],{duration:150});
+    mk.animate([{background:TIERS[it.tier].c,boxShadow:`0 0 0 2px #000,0 0 16px ${TIERS[it.tier].c}`},{}],{duration:160});if(fk)fk.animate([{transform:'rotate(-34deg)'},{transform:'rotate(7deg)',offset:.55},{transform:'rotate(0)'}],{duration:Math.min(260,60+dt*.5),easing:'ease-out'});
     if(hot)hot.classList.remove('hot');hot=tiles[idx];hot.classList.add('hot');
     /* slow ticks are fuller and louder; rare tiles ring in their own pitch */
     const slow=Math.min(1,dt/200);
@@ -626,7 +702,7 @@
    const mr=mk.getBoundingClientRect(),wr=w.getBoundingClientRect(),dx=(mr.left+mr.width/2)-(wr.left+wr.width/2);
    const cur=new DOMMatrix(getComputedStyle(rail).transform).m41;an.cancel();rail.style.transform=`translateX(${cur+dx}px)`;
    if(Math.abs(dx)>2)rail.animate([{transform:`translateX(${cur}px)`},{transform:`translateX(${cur+dx}px)`}],{duration:260,easing:'ease-out'});
-   w.classList.add('won');st0.classList.add('landed');stage.style.setProperty('--rc',TIERS[T].c);
+   w.classList.add('won');st0.classList.add('landed');if(!red){safe(()=>sdHit(95,.5,.2,WOOD,{jit:0,bend:.4}),'th');w.animate([{transform:'scale(1,1)'},{transform:'scale(1.32,.84)',offset:.25},{transform:'scale(.94,1.14)',offset:.55},{transform:'scale(1.2,1.2)',offset:.8},{transform:'scale(1.18)'}],{duration:480,easing:'ease-out'})}stage.style.setProperty('--rc',TIERS[T].c);
    /* near miss: the better tile beside it wobbles and fades back */
    if(teased&&teased>T){const nb=tiles[Wn+side];if(nb&&!red)nb.animate([{transform:'translateY(0)'},{transform:'translateY(-10px)'},{transform:'translateY(0)'}],{duration:420,easing:'ease-out'});safe(()=>sdHit(180,.4,.12,WOOD,{jit:0,bend:-.3}),'nm')}
    if(o.land)o.land(stage,w,T);else celebrate(stage,w,T,T);
