@@ -58,6 +58,6 @@
   first=false;
   build(WF_NEWS.filter(n=>n.id>s).sort((a,b)=>b.id-a.id).slice(0,3));
  }catch(e){}};
- /* v56.0.72: no automatic pop-up; open it from FW_NEWS.open() */
+ setInterval(tick,3000);
  window.FW_NEWS={open:()=>build(WF_NEWS.slice(0,3)),seen};
 })();

@@ -11,7 +11,7 @@
 (function(){
  const ANN={
   id:'fresh-start-2',
-  enabled:false,               /* v56.0.72: off, no pop-up on start */
+  enabled:true,
   minSeconds:8,                /* the Close button cannot work before this many seconds have passed */
   date:null,                   /* built below from the real cutover time, shown in the player's own time zone */
   scope:`<p><b>Everyone's career is reset, every career on every device and every Google account.</b> You start again from a new character.</p>
