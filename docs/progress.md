@@ -27,3 +27,4 @@ Newest first. One line per shipped change; details live in `version.js` (`VERSIO
 - v55.19.1 (2026-11-18): money accessor guard (root cause of "$0 after sleep"), cents under $100 in `$$`, Mastery surf/fish texts, PC view 30 fps and Mastery panel 10 fps caps.
 - v55.52.0: Big Vee portrait and name on the Next Goal box and key hint chips (his 5 numbered tutorial steps in 72-tutorial.js were never removed).
 - v55.52.26: profanity filter (`dev/dev-profanity-v1.js`) limited to public text; private typing and NPC replies untouched.
+- v56.0.59 (2.436): mobile HUD pass in 265-mobile-hud.js: slim landscape HUD, redesigned portrait HUD, phone camera zoomed in (FW_MCAM, ~60 px per world unit in landscape).
