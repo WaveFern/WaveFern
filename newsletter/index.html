@@ -92,6 +92,17 @@ aside section{margin-bottom:28px}
 .art .body p:first-child::first-letter{font-family:'Silkscreen',monospace;color:var(--g);font-size:1.5em;line-height:1}
 .pn{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:44px;border-top:1px solid var(--line);padding-top:22px;font-size:13px}
 .pn a{display:block;color:var(--t)}.pn a small{display:block;color:var(--m);font-size:11px;margin-bottom:4px}.pn a:hover{color:var(--g);text-decoration:none}.pn .nx{text-align:right}
+.cd{margin:0 0 30px;padding:20px 16px 18px;border:2px solid var(--g);background:linear-gradient(#0f1a14,#0a100c);box-shadow:6px 6px 0 #000;text-align:center}
+.cd .cl{font-family:'Silkscreen',monospace;font-size:12px;letter-spacing:.14em;color:var(--amb);margin-bottom:14px}
+.cd .cg{display:flex;justify-content:center;gap:10px}
+.cd .cu{min-width:64px;padding:10px 6px;background:#0c0f0d;border:1px solid var(--line)}
+.cd .cu b{display:block;font-family:'Silkscreen',monospace;font-size:clamp(26px,7vw,40px);line-height:1.1;color:var(--g);text-shadow:0 0 14px #2fe68a66}
+.cd .cu small{font-size:10px;letter-spacing:.12em;color:var(--m)}
+.cd .cs{margin-top:14px;font-size:13px;color:var(--m)}
+.cd.on{border-color:var(--amb);animation:cdp 1.6s ease-in-out infinite}
+.cd.on .cl{color:var(--g);font-size:15px}.cd.on .cg{display:none}.cd.on .cs{color:var(--t)}
+@keyframes cdp{50%{box-shadow:6px 6px 0 #000,0 0 26px #e6b42277}}
+@media(prefers-reduced-motion:reduce){.cd.on{animation:none}}
 .del{margin-top:8px;font-size:12px;color:#e06c6c}
 .lost{text-align:center;padding:60px 0}.lost .fern{width:56px;animation:none;transform:rotate(80deg);margin:0 auto 14px;display:block}
 footer{padding:36px 0 0;color:var(--m);font-size:13px}
@@ -238,15 +249,27 @@ footer{padding:36px 0 0;color:var(--m);font-size:13px}
   P.textContent='';P.appendChild(el('div','dig','Finding that article'));
   one(id).then(function(x){if(x)S.cloud.push(x);if(decodeURIComponent(location.hash.slice(1))==id)page(x)});
  }
- var T0=document.title;
+ var T0=document.title,CDT=0;
+ /* live countdown block: ticks every second to a.cd (ISO time), then switches to an 'it is here' state */
+ function countdown(iso){
+  clearInterval(CDT);var end=new Date(iso).getTime(),w=el('div','cd'),l=el('div','cl','SOMETHING ARRIVES IN'),g=el('div','cg'),n={},s=el('div','cs','Midnight, London time, 1 December.');
+  w.setAttribute('role','timer');w.appendChild(l);w.appendChild(g);w.appendChild(s);
+  [['d','DAYS'],['h','HOURS'],['m','MINS'],['s','SECS']].forEach(function(u){var c=el('div','cu'),b=el('b','','00');c.appendChild(b);c.appendChild(el('small','',u[1]));g.appendChild(c);n[u[0]]=b});
+  function p(x){return (x<10?'0':'')+x}
+  function tick(){
+   var r=Math.max(0,end-Date.now());
+   if(r<=0){clearInterval(CDT);w.classList.add('on');l.textContent='IT IS HERE.';s.textContent='The advent calendar and the lights are live. Go and look.';return}
+   var t=Math.floor(r/1000);n.d.textContent=p(Math.floor(t/86400));n.h.textContent=p(Math.floor(t%86400/3600));n.m.textContent=p(Math.floor(t%3600/60));n.s.textContent=p(t%60)}
+  tick();CDT=setInterval(tick,1000);return w}
  function page(a){
   var P=$('page');P.textContent='';
   var back=el('a','back','< All articles');back.href='#';
-  if(!a){var w=el('div','lost');w.appendChild(fern());w.appendChild(el('h2','','That leaf fell off.'));w.appendChild(el('p','ex','No article here. It may have been removed.'));w.appendChild(back);P.appendChild(w);return}
-  document.title=a.title+' | WaveFern Newsletter';
+  if(!a){clearInterval(CDT);var w=el('div','lost');w.appendChild(fern());w.appendChild(el('h2','','That leaf fell off.'));w.appendChild(el('p','ex','No article here. It may have been removed.'));w.appendChild(back);P.appendChild(w);return}
+  clearInterval(CDT);document.title=a.title+' | WaveFern Newsletter';
   var w=el('article','art');w.appendChild(back);w.appendChild(meta(a));if(a.v)w.firstChild.nextSibling.appendChild(el('span','',a.v));
   w.appendChild(el('h1','',a.title));
   if(a.img){var s=el('div','shot'),i=el('img');i.src=a.img;i.alt=a.alt||a.title;s.appendChild(i);w.appendChild(s)}
+  if(a.cd)w.appendChild(countdown(a.cd));
   var b=el('div','body');a.body.forEach(function(t){b.appendChild(el('p','',t))});w.appendChild(b);
   if(a.cloud&&isAdmin()){var x=el('button','lk del','Delete this article');x.onclick=function(){if(x.dataset.s!='1'){x.dataset.s='1';x.textContent='Click again to delete';return}del(a.id)};w.appendChild(x)}
   var l=all(),k=l.indexOf(a),pn=el('div','pn'),nw=l[k-1],od=l[k+1];
