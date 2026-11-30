@@ -38,6 +38,8 @@
  /* v56.0.71: the Christmas lights (and the advent calendar) open at midnight British time (Europe/London, GMT in December) for every player at the same moment, not at each player's own midnight. Lights are always built but hidden until then, and a tab left open across midnight switches them on (or back off on 1 January) by itself. */
  const LON=(()=>{try{const f=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'numeric',day:'numeric'});return t=>{const o={};f.formatToParts(new Date(t)).forEach(x=>{o[x.type]=+x.value});return o}}catch(e){return t=>{const d=new Date(t);return{year:d.getUTCFullYear(),month:d.getUTCMonth()+1,day:d.getUTCDate()}}}})();
  window.FW_LONDON=LON;
+ /* v56.0.82: it snows all day, every day, for the whole event (1 Dec to 1 Jan, London time; always in /dev/), whatever the weather roll says */
+ const xmasEvent=()=>{if(window.FW_DEV)return true;const l=LON(Date.now());return l.month===12||(l.month===1&&l.day===1)};
  const lightsOn=()=>!!window.FW_DEV||LON(Date.now()).month===12;
  const LIGHTS=true;/* geometry is always built; lightsOn() decides whether it shows */
  const wornL=[];
@@ -140,7 +142,7 @@
  /* ---------- houses: roof-edge lights, door wreath, snowmen ---------- */
  if(typeof house=='function'){const h0=house;house=function(cx,zf,w,d,h,wl,rf){
   h0.apply(this,arguments);
-  try{const y=h+.1,z=zf+.28,xa=cx-w/2-.2,xb=cx+w/2+.2;wire(xa,y+.07,z,xb,y+.07,z);let i=0;for(let x=xa+.15;x<=xb;x+=.45,i++)bulb(x,y,z,i*.9,i&3);
+  try{const wx=typeof WX=='function'?WX:q=>q,wz=typeof WZ=='function'?WZ:q=>q,X=wx(cx),y=h+.2,z=wz(zf)+.45,xa=X-w/2-.38,xb=X+w/2+.38;/* final (road-warped) coordinates, on the roof slab's front edge */wire(xa,y+.07,z,xb,y+.07,z);let i=0;for(let x=xa+.15;x<=xb;x+=.45,i++)bulb(x,y,z,i*.9,i&3);
    SB(.7,.7,.1,'#2a7a36',cx,1.3,zf+.12);SB(.22,.2,.12,'#c0392b',cx,1.02,zf+.17);
    if(Math.random()<.4){const sx=cx+w/2+1.3,sz=zf+1.1;
     SB(.9,.8,.9,'#f6f9fc',sx,.4,sz);SB(.7,.65,.7,'#f6f9fc',sx,1.1,sz);SB(.5,.5,.5,'#f6f9fc',sx,1.65,sz);
@@ -201,7 +203,7 @@
   wxRoll=function(){const r=Math.random();return r<.45?'sun':r<.85?'snow':'fog'};
   wxToday=function(){
    if(!S.wx||S.wx.d!==S.day)S.wx={d:S.day,k:S.day<=1?'sun':wxRoll()};
-   if(S.wx.k=='rain'||S.wx.k=='storm')S.wx.k='snow';
+   if(S.wx.k=='rain'||S.wx.k=='storm'||xmasEvent())S.wx.k='snow';
    const k=S.wx.k;
    if(!S.wx.said&&k!='sun'&&mode=='play'){S.wx.said=1;setTimeout(()=>{try{say(k=='snow'?'It is snowing today.':'A thick fog has rolled in today.')}catch(e){}},1500)}
    return W.kinds[k]||W.kinds.sun}
@@ -348,6 +350,7 @@ function sweepWorld(){
   sweepT+=dt;if(first||sweepT>2){if(first)try{plazaTree()}catch(e){console.warn('xmas tree',e)}first=false;sweepT=0;try{sweepWorld()}catch(e){console.warn('xmas sweep',e)}try{freezePond()}catch(e){}}
   const live=mode=='play'||mode=='drive'||mode=='rec'||mode=='pc'||mode=='build'||mode=='cut'||mode=='menu'||mode=='pause'||mode=='sleep'||mode=='phone'||mode=='fest'||mode=='dshow'||mode=='dcut'||mode=='cutawd',inner=(typeof wxInterior=='function')&&wxInterior();
   /* snow cover follows today's weather */
+  if(xmasEvent()&&(!S.wx||S.wx.d!==S.day||S.wx.k!='snow')){S.wx={d:S.day,k:'snow',said:S.wx&&S.wx.said}}
   const want=!!(S.wx&&S.wx.k=='snow'&&S.wx.d===S.day&&live)?1:0;
   if(want!==snowTarget){snowTarget=want;if(want&&!bOn||!want&&bOn){bApply(!!want);if(!want){prClear(FP);prClear(TR)}}}
   HZU.value=-.7-((typeof WGX=='number'&&WGX)||0);

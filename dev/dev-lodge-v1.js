@@ -215,6 +215,34 @@ function buildProps(){
 }
 buildProps();
 
+/* ---------- yard polish: picket fence with a candy-cane gate, mailbox, reindeer by the sleigh, snow banks, window light on the snow ---------- */
+function buildYard(){
+ const FZ=24.2,GX=2.9;
+ /* front fence in two runs either side of the gate, short returns at the ends, snow on every rail */
+ const run=(x0,x1,z,alongX)=>{const n=Math.max(1,Math.round(Math.abs(x1-x0)/.5)),L=Math.abs(x1-x0),m=(x0+x1)/2;
+  if(alongX){X('ext',L,.14,.12,C.pine,m,.42,z);X('ext',L,.14,.12,C.pine,m,.82,z);X('ext',L,.08,.2,C.snow,m,.93,z);solid(Math.min(x0,x1),z-.2,Math.max(x0,x1),z+.2)}
+  else{X('ext',.12,.14,L,C.pine,z,.42,m);X('ext',.12,.14,L,C.pine,z,.82,m);X('ext',.2,.08,L,C.snow,z,.93,m);solid(z-.2,Math.min(x0,x1),z+.2,Math.max(x0,x1))}
+  for(let i=0;i<=n;i++){const a=x0+(x1-x0)*i/n,h=.8+((i*7)%3)*.04;if(alongX){X('ext',.2,h,.1,C.white,a,.07+h/2+.12,z+.0);X('ext',.22,.08,.12,C.snow,a,.2+h+.04,z)}else{X('ext',.1,h,.2,C.white,z,.07+h/2+.12,a);X('ext',.12,.08,.22,C.snow,z,.2+h+.04,a)}}};
+ run(-18,-GX-.4,FZ,true);run(GX+.4,18,FZ,true);run(FZ-12,FZ,-18,false);run(FZ-12,FZ,18,false);
+ /* gate posts: striped, with a gold cap, a green wreath and a red bow */
+ [-GX,GX].forEach(x=>{stripedPost('ext',x,FZ,2.1);X('ext',.7,.16,.7,C.snow,x,2.5,FZ);X('ext',.6,.6,.12,C.greenD,x,1.5,FZ+.3);X('ext',.3,.3,.14,C.redL,x,1.5,FZ+.36);solid(x-.3,FZ-.3,x+.3,FZ+.3)});
+ /* a mailbox with a snow cap and a flag */
+ {const mx=-GX-1.6,mz=FZ+.9;X('ext',.18,1.1,.18,C.logD,mx,.7,mz);X('ext',.6,.42,.9,C.red,mx,1.45,mz);X('ext',.64,.1,.94,C.snow,mx,1.7,mz);X('ext',.06,.34,.06,C.goldL,mx+.36,1.65,mz-.2)}
+ /* a pair of reindeer by the sleigh: body, legs, neck, head, antlers, the front one has a glowing red nose */
+ [[-15.2,12.6,.5,0],[-12.9,13.4,.2,1]].forEach(([x,z,ry,nose])=>{const c=Math.cos(ry),sn=Math.sin(ry),P=(a,y,b)=>[x+a*c+b*sn,y,z-a*sn+b*c];
+  const B_=(w,h,d,col,a,y,b)=>X('ext',w,h,d,col,...P(a,y,b),ry);
+  B_(.7,.7,1.5,'#9a6a3e',0,1.25,0);B_(.72,.2,.9,'#e9dcc0',0,.95,.1);[[-.22,-.5],[.22,-.5],[-.22,.5],[.22,.5]].forEach(([a,b])=>B_(.2,.95,.2,'#6d4527',a,.5,b));
+  B_(.34,.9,.4,'#9a6a3e',0,1.9,.75);B_(.5,.45,.7,'#a8733f',0,2.45,1.0);B_(.2,.14,.2,nose?C.red:C.iron,0,2.4,1.4);
+  [-1,1].forEach(s=>{B_(.08,.9,.08,'#e9dcc0',s*.22,3.0,.95);B_(.4,.08,.08,'#e9dcc0',s*.4,3.2,.95);B_(.08,.4,.08,'#e9dcc0',s*.58,3.3,.95)});
+  B_(.2,.2,.5,'#e9dcc0',0,1.5,-.85);if(nose)X('glow',.18,.18,.18,'#ff4a3a',...P(0,2.4,1.5),ry);solidC(x,z,.7)});
+ /* snow banks piled against the north and west walls and at the foot of the fence (low, so they never poke through a wall) */
+ for(let i=0;i<9;i++){const x=-HW+i*3,len=2.8+((i*5)%3)*.5;X('yard',len,.34+((i*3)%3)*.08,1.3,i%2?C.snow:C.snowD,x+1.2,.2,-HD-1.5-.2*((i*3)%3),((i*7)%5-2)*.04)}
+ for(let i=0;i<6;i++){const z=-HD+i*3.4;X('yard',1.3,.34+((i*5)%3)*.08,2.9,i%2?C.snowD:C.snow,-HW-1.6,.2,z+1)}
+ for(let i=0;i<10;i++){const x=-17+i*3.8;if(Math.abs(x)<GX+1.5)continue;X('yard',2.4,.3,1.0,i%2?C.snow:C.snowD,x,.2,FZ+.9)}
+ /* warm window light spilled on the snow (a pale yellow patch under the side windows) */
+ [-8.2,8.2].forEach(x=>X('yard',2.7,.02,2.2,'#f8efc9',x,.095,HD+1.9));[-3.2,3.2].forEach(z=>X('yard',2.2,.02,2.7,'#f8efc9',HW+1.6,.095,z))}
+buildYard();
+
 /* ---------- inside: rug, fireplace, tree, shelf, window, armchair, table, toys, garland ---------- */
 const TRK={x:4.9,z:3.0,rx:2.3,rz:1.7};/* the toy train's oval track */
 function buildInside(){
@@ -615,6 +643,14 @@ try{if(!POIS.some(q=>q[2]=="Santa's Lodge"))POIS.push([LX+2,LZ+14,"Santa's Lodge
   R(0,5,34,36,'#e9f0f6');R(.5,.5,25,19,'rgba(0,0,0,.25)');R(0,0,25,19,'#7c4d2c');R(0,-4.2,25,10.6,'#b83a30');R(0,4.2,25,10.6,'#a8302a');R(0,-4.2,25,3,'#f6f8fb');R(0,0,25,.6,'#f6f8fb');
   R(0,12,5,6,'#c58f55');R(0,17,3,10,'#8e9399');if(fine){R(-9,10,1.4,1.4,'#e04b3c');R(9,10,1.4,1.4,'#e04b3c');R(0,-17,1,1,'#2e8b4e')}
   [[-19,-14],[19,-14],[-21,-2],[21,4]].forEach(([a,b])=>{x.fillStyle='#2e8b4e';x.beginPath();x.arc(a,b,2.6,0,6.283);x.fill()});
+  /* richer plan: shingle rows, snow ridge, chimney, dormer, porch roof, stepping stones, fence, gate, tree, snowman, window glow */
+  x.fillStyle='rgba(0,0,0,.18)';for(let i=1;i<5;i++){x.fillRect(-12.5,-9.5+i*2.1,25,.35);x.fillRect(-12.5,.6+i*2.1,25,.35)}
+  R(0,.3,25.6,1.6,'#f6f8fb');R(-6,5.6,5,2.4,'#f6f8fb');R(6.5,-5.2,2.4,2.2,'#8e9399');R(6.5,-5.2,1.2,1.1,'#33373d');
+  R(0,12.5,12,5,'#8f2722');R(0,12.5,12,1.2,'#f6f8fb');
+  if(fine){for(let i=0;i<5;i++)R(0,19+i*3.4,2.4,1.5,i%2?'#7b8189':'#a4a9ae');
+   R(-10.2,27,15,.5,'#c58f55');R(10.2,27,15,.5,'#c58f55');R(-3,27,.9,.9,'#e04b3c');R(3,27,.9,.9,'#e04b3c');
+   R(-8.2,10.5,2.6,2,'rgba(255,230,140,.55)');R(8.2,10.5,2.6,2,'rgba(255,230,140,.55)');R(13.5,-3.2,2,2.6,'rgba(255,230,140,.55)');R(13.5,3.2,2,2.6,'rgba(255,230,140,.55)');
+   x.fillStyle='#e8f2fb';x.beginPath();x.arc(-11.8,13.4,1.2,0,6.283);x.fill();x.fillStyle='#2e8b4e';x.beginPath();x.arc(11.6,13.2,1.7,0,6.283);x.fill();x.fillStyle='#e04b3c';x.fillRect(-16.8,7.2,3.4,1.8)}
   /* treats still out there, as little dots, on the minimap only */
   if(mini){x.setTransform(1,0,0,1,0,0);ACTIVE.forEach(a=>{if(a.state!='idle')return;const X=sx(a.x),Z=sz(a.z);if(X<4||Z<4||X>146||Z>146)return;x.fillStyle=a.kind=='cookie'?'#e6a24a':'#ffffff';x.strokeStyle='#000';x.lineWidth=1;x.beginPath();x.arc(X,Z,3,0,6.283);x.fill();x.stroke();if(a.kind=='cane'){x.fillStyle='#d8322c';x.fillRect(X-1,Z-1,2,2)}})}
   x.restore()}catch(e){try{x.restore()}catch(e2){}}return r}}
@@ -813,22 +849,23 @@ function talk(){const s=st();if(SANTA.busy||DLG.open)return;if(!inside(P.x,P.z))
 
 /* ---------- the tour: shown once on the first visit (Esc or SKIP TOUR ends it), replayed from the HOW IT WORKS button.
    It reuses the dialogue card (sayLines, btn) and adds a picture strip above the text (.ltour) with the step dots and a chip row. ---------- */
-const TCHIP=(img,a,b,c)=>`<span class="tch ${c||''}">${img?`<img src="${img}" alt="">`:''}<b>${a}</b>${b?`<em>${b}</em>`:''}</span>`;
+const PXI=n=>{try{return pxIcon(n)}catch(e){return ''}};/* the game's pixel icons (00-pixel-icons.js) */
+const TCHIP=(img,a,b,c)=>`<span class="tch ${c||''}">${img?(img[0]=='<'?img:`<img src="${img}" alt="">`):''}<b>${a}</b>${b?`<em>${b}</em>`:''}</span>`;
 const TOURS=[
- {lines:["Ho ho ho! Well, look who found my lodge!","I'm Santa, and I am SO hungry. My naughty elves hid treats all over town!","Let me show you how it works. It only takes a minute."],fx:()=>{wave(1.5);laugh(2)}},
- {lines:["Cookies and candy canes float around the map inside tall glowing beams.","Walk into one to pick it up. Little dots on your minimap show the ones near you.","Picked ones grow back after a few minutes."],show:()=>TCHIP(icon('cookie'),'COOKIE')+TCHIP(icon('cane'),'CANDY CANE')+TCHIP('','MINIMAP DOTS','near you')},
- {lines:["Bring them here, stand next to me and press E to feed me.","Every treat makes me a bit bigger. Feed me 5 and something special happens..."],show:()=>`<span class=tpp>${[0,1,2,3,4].map(i=>`<i style="animation-delay:${i*.12}s"></i>`).join('')}</span>`+TCHIP('','PRESS E','next to Santa'),fx:()=>safe(()=>bellyBounce(.3),'tb')},
- {lines:["BUUUURP! A present shoots out of my mouth and bounces on the rug.","Press E on it to open it. First it spins how rare it is, then what is inside."],show:()=>TCHIP('','RARE','55%','r2')+TCHIP('','EPIC','32%','r3')+TCHIP('','LEGENDARY','13%','r4'),fx:()=>safe(()=>burpSound(0),'tb')},
- {lines:["Inside are things you can only get from me: cars, pets and Christmas furniture.","Cars park by your house, pets join you and furniture goes in your Storage."],show:()=>{const LI=window.FW_LODGE_ITEMS,n=t=>LI?LI.list.filter(o=>o.t==t).length:0;return TCHIP('','CARS',n('c')||'')+TCHIP('','PETS',n('p')||'')+TCHIP('','FURNITURE',n('f')||'')},fx:()=>laugh(2)},
- {lines:["Here, a starter snack from the elves. Press E next to me to feed me!","Forgot something? Talk to me and pick HOW IT WORKS any time."],show:()=>TCHIP(icon('cookie'),'x1')+TCHIP(icon('cane'),'x1'),last:1}];
+ {h:"MEET SANTA",ic:"gift",lines:["Ho ho ho! Well, look who found my lodge!","I'm Santa, and I am SO hungry. My naughty elves hid treats all over town!","Let me show you how it works. It only takes a minute."],fx:()=>{wave(1.5);laugh(2)}},
+ {h:"FIND TREATS",ic:"map",lines:["Cookies and candy canes float around the map inside tall glowing beams.","Walk into one to pick it up. Little dots on your minimap show the ones near you.","Picked ones grow back after a few minutes."],show:()=>TCHIP(icon('cookie'),'COOKIE')+TCHIP(icon('cane'),'CANDY CANE')+TCHIP(PXI('map'),'MINIMAP DOTS','near you')},
+ {h:"FEED SANTA",ic:"spark",lines:["Bring them here, stand next to me and press E to feed me.","Every treat makes me a bit bigger. Feed me 5 and something special happens..."],show:()=>`<span class=tpp>${[0,1,2,3,4].map(i=>`<i style="animation-delay:${i*.12}s"></i>`).join('')}</span>`+TCHIP(PXI('bolt'),'PRESS E','next to Santa'),fx:()=>safe(()=>bellyBounce(.3),'tb')},
+ {h:"THE BURP",ic:"gem",lines:["BUUUURP! A present shoots out of my mouth and bounces on the rug.","Press E on it to open it. First it spins how rare it is, then what is inside."],show:()=>TCHIP('','RARE','55%','r2')+TCHIP('','EPIC','32%','r3')+TCHIP('','LEGENDARY','13%','r4'),fx:()=>safe(()=>burpSound(0),'tb')},
+ {h:"PRIZES",ic:"keys",lines:["Inside are things you can only get from me: cars, pets and Christmas furniture.","Cars park by your house, pets join you and furniture goes in your Storage."],show:()=>{const LI=window.FW_LODGE_ITEMS,n=t=>LI?LI.list.filter(o=>o.t==t).length:0;return TCHIP(PXI('keys'),'CARS','x'+n('c'))+TCHIP(PXI('spark'),'PETS','x'+n('p'))+TCHIP(PXI('box'),'FURNITURE','x'+n('f'))},fx:()=>laugh(2)},
+ {h:"YOUR TURN",ic:"cup",lines:["Here, a starter snack from the elves. Press E next to me to feed me!","Forgot something? Talk to me and pick HOW IT WORKS any time."],show:()=>TCHIP(icon('cookie'),'x1')+TCHIP(icon('cane'),'x1'),last:1}];
 function tourClean(){if(!DLG.el)return;DLG.el.classList.remove('tour');const t=DLG.el.querySelector('.ltour');if(t)t.remove()}
 function tourEnd(skipped){const s=st();let gift=false;if(!skipped&&!s.tg){s.tg=1;s.c.cookie++;s.c.cane++;gift=true;sv();hudSync(1)}
  tourClean();closeDlg();bubble(skipped?'Ho ho! Come and chat any time.':gift?'Go on, feed me! Ho ho ho!':'Go find me some treats! Ho ho ho!',3)}
 function tour(i){const T=TOURS[i];if(!T)return;{const q=st();if(!q.tour){q.tour=1;sv()}}const el=ensureDlg(),bt=el.querySelector('.lbt');if(!DLG.open&&!openDlg())return;SANTA.open=0;
  el.classList.add('tour');let tr=el.querySelector('.ltour');if(!tr){tr=document.createElement('div');tr.className='ltour';el.querySelector('.ltx').before(tr)}
- tr.innerHTML=`<div class=ltd>${TOURS.map((_,k)=>`<i class="${k<i?'dn':k==i?'on':''}"></i>`).join('')}<small>HOW IT WORKS ${i+1}/${TOURS.length}</small></div>`+(T.show?`<div class=tsh>${T.show()}</div>`:'');
+ tr.innerHTML=`<div class=tbn><span class=tic>${PXI(T.ic)}</span><b>${T.h}</b><small>STEP ${i+1}/${TOURS.length}</small></div><div class=ltd>${TOURS.map((_,k)=>`<i class="${k<i?'dn':k==i?'on':''}"></i>`).join('')}</div>`+(T.show?`<div class=tsh>${T.show()}</div>`:'');
  el.querySelector('.lhint').style.visibility='hidden';safe(()=>T.fx&&T.fx(),'tourfx');if(i&&!(window.FW_LSFX&&(LS('sparkle',2),1)))sn('pop');
- sayLines(T.lines,null,b=>{if(i)btn(b,'BACK',()=>tour(i-1));btn(b,T.last?"LET'S GO!":'NEXT',()=>T.last?tourEnd():tour(i+1),'go');if(!T.last)btn(b,'SKIP TOUR',()=>tourEnd(1))})}
+ sayLines(T.lines,null,b=>{if(i)btn(b,'BACK',()=>tour(i-1));btn(b,T.last?"LET'S GO! &#9654;":'NEXT &#9654;',()=>T.last?tourEnd():tour(i+1),'go');if(!T.last)btn(b,'SKIP TOUR',()=>tourEnd(1))})}
 addEventListener('keydown',e=>{if(!DLG.open)return;
  if(e.key=='Escape'){e.preventDefault();e.stopImmediatePropagation();if(!SANTA.busy)closeDlg()}
  else if((e.key=='Enter'||e.key==' ')&&DLG.open){e.preventDefault();e.stopImmediatePropagation();skipText()}},true);
@@ -1098,6 +1135,25 @@ body.lodgefilm #hud,body.lodgefilm #fsgoal,body.lodgefilm #khint,body.lodgefilm 
 #lodged .tpp{display:inline-flex;gap:7px}#lodged .tpp i{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c8,#ffd75e 45%,#c8921a);border:2px solid #000;box-shadow:0 0 8px #ffd75e;animation:lodgepop .35s both}
 #lodged.tour .lcard{grid-template-rows:auto auto auto 1fr auto}#lodged.tour .lpf{grid-row:1/6}#lodged.tour .lpips{display:none}
 @media (max-width:560px){#lodged .ltd i{width:14px}#lodged .tch{padding:4px 7px}#lodged .tch img{width:22px;height:22px}}
+#lodged.tour .lcard{box-shadow:inset 0 0 0 3px #e6b422,6px 6px 0 #000a;animation:none}
+#lodged .tbn{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+#lodged .tbn .tic{display:grid;place-items:center;width:38px;height:38px;background:#ffd75e;color:#3a0a10;border:3px solid #000;box-shadow:inset 0 -4px 0 #c8921a,3px 3px 0 #000a;animation:tbob .6s steps(2,jump-none) infinite alternate}
+#lodged .tbn .tic svg{width:24px;height:24px}
+@keyframes tbob{to{transform:translateY(-3px)}}
+#lodged .tbn b{font:700 20px Silkscreen,ui-monospace,monospace;letter-spacing:3px;color:#fff;text-shadow:3px 3px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+#lodged .tbn small{margin-left:auto;padding:3px 8px;background:#000;color:#ffd75e;font:700 10px Silkscreen,ui-monospace,monospace;letter-spacing:2px;box-shadow:inset 0 0 0 2px #e6b42266}
+#lodged .ltd{margin-bottom:9px}#lodged .ltd i{flex:1;height:9px}
+#lodged .tch{box-shadow:inset 0 -4px 0 #0008,3px 3px 0 #000a;border-width:3px;background:#2a0a10}#lodged .tch svg{width:20px;height:20px;color:#ffd75e}
+#lodged .tch.r2{background:#10284a}#lodged .tch.r3{background:#2a1248}#lodged .tch.r4{background:#4a3408}
+#lodged.tour .lbt button{font-size:13px;padding:11px 18px;box-shadow:inset 0 -5px 0 #200408,4px 4px 0 #000a}#lodged.tour .lbt button.go{box-shadow:inset 0 -5px 0 #14502c,4px 4px 0 #000a;animation:tnx 1s steps(2,jump-none) infinite}
+#lodged.tour .lbt button:active:not(:disabled){transform:translate(3px,3px);box-shadow:inset 0 -3px 0 #200408,1px 1px 0 #000a}
+@keyframes tnx{50%{filter:brightness(1.18)}}
+#lodged.tour .ltx{border-width:3px;box-shadow:inset 0 0 0 2px #e6b42233;font-size:15px}
+#lodged.tour .ltx{min-height:44px;padding:8px 12px;font:700 13px/1.5 Silkscreen,ui-monospace,monospace;letter-spacing:.5px;background:repeating-conic-gradient(#0000 0 25%,#ffffff06 0 50%) 0 0/4px 4px,#0008;-webkit-font-smoothing:none}
+#lodged.tour .lcard{padding-top:18px;padding-bottom:8px}#lodged.tour .lbt{margin-top:8px}#lodged.tour .lhint{margin-top:4px}
+#lodged.tour .lpf{width:116px;height:116px;grid-row:1/5}#lodged.tour .lcard{grid-template-rows:auto auto auto 1fr auto}
+#lodged .tbn{margin-bottom:6px}#lodged .ltd{margin-bottom:6px}
+#lodged .tch,#lodged .tbn .tic,#lodged .tbn small,#lodged.tour .lbt button{clip-path:polygon(0 3px,3px 3px,3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px))}
 body:has(#lodged.tour.on) #fsgoal,body:has(#lodged.tour.on) #tdlg{display:none!important}
 @keyframes lodgefade{from{opacity:0}to{opacity:1}}@keyframes lodgepop{from{transform:translateY(14px) scale(.94);opacity:0}to{transform:none;opacity:1}}
 `;document.head.appendChild(css2);
