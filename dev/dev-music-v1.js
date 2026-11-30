@@ -67,7 +67,17 @@ const LIB=[
  /* dorian: vamps and soul */
  L_('dor','dvamp mind min','i IV i IV'),L_('dor','dvamp jazz mind','i7 IV7 i7 IV7'),L_('dor','dvamp min pop','i IV i bVII'),L_('dor','dvamp min','i bVII IV i'),L_('dor','dvamp min pop','i IV bVII IV'),L_('dor','dvamp jazz','i7 IV7 bIIIM7 IV7'),L_('dor','dvamp mind','i i IV IV'),L_('dor','dvamp min','i ii bIII IV'),L_('dor','jazz min','ii7 V7 IM7 vi7'),
  /* phrygian: dark */
- L_('phr','mind rmin','i bII i bII'),L_('phr','mind rmin','i bII bIII bII'),L_('phr','mind rmin min','i bII bVII i'),L_('phr','mind','i i bII bII'),L_('phr','mind rmin','i bVII bVI bII')];
+ L_('phr','mind rmin','i bII i bII'),L_('phr','mind rmin','i bII bIII bII'),L_('phr','mind rmin min','i bII bVII i'),L_('phr','mind','i i bII bII'),L_('phr','mind rmin','i bVII bVI bII'),
+ /* v56.1.0 Christmas: carols (xcar), jazz standards (xjazz), minor-to-major turn (xturn), pop (xpop), gospel (xgsp), minor carols (xmin), bell ostinatos (xbell), baroque (xbar), dreamy (xdream) */
+ L_('maj','xcar','I IV I V'),L_('maj','xcar','I V7 I IV'),L_('maj','xcar','I IV I V7'),L_('maj','xcar','I vi IV V'),L_('maj','xcar','I IV V I'),L_('maj','xcar','I iii IV V'),L_('maj','xcar','vi IV I V'),L_('maj','xcar','I V I IV'),
+ L_('maj','xjazz','IM7 #io ii7 V7'),L_('maj','xjazz','IM7 vi7 ii7 V7'),L_('maj','xjazz','iii7 vi7 ii7 V7'),L_('maj','xjazz','IM7 IVM7 iii7 vi7'),L_('maj','xjazz','ii7 V7 IM7 vi7'),L_('maj','xjazz','IM7 bIIIo ii7 V7'),L_('maj','xjazz','IM7 iv7 bIII7 IM7'),
+ L_('maj','xturn xcar','I IV iv I'),L_('maj','xturn','I V iv I'),L_('maj','xturn','IM7 iv7 I V7'),L_('maj','xturn xpop','I vi iv I'),
+ L_('maj','xpop','I vi IV V'),L_('maj','xpop','I V vi IV'),L_('maj','xpop','vi IV I V'),L_('maj','xpop','I iii vi IV'),L_('maj','xpop','I IV vi V'),L_('maj','xpop','I vi ii V'),
+ L_('maj','xgsp','I IV I V7'),L_('maj','xgsp','I I7 IV iv'),L_('maj','xgsp','I IV iii vi'),L_('mix','xgsp','I IV I bVII'),L_('mix','xgsp','I bVII IV I'),
+ L_('min','xmin','i bVII i V'),L_('min','xmin','i iv V i'),L_('min','xmin','i bVI bVII i'),L_('min','xmin','i bVII bVI V'),L_('hmin','xmin xbar','i iv V i'),L_('hmin','xmin','i V i V'),L_('dor','xmin','i IV i bVII'),
+ L_('min','xbell','i bVII i bVII'),L_('min','xbell','i iv i V'),L_('hmin','xbell','i i V V'),L_('min','xbell','i bVI iv V'),L_('dor','xbell','i bVII IV i'),
+ L_('maj','xbar','I V vi iii IV I IV V'),L_('maj','xbar','I IV V I'),L_('maj','xbar','I vi ii V'),L_('maj','xbar','I V vi iii'),L_('min','xbar','i iv V i'),L_('min','xbar','i bVII bVI V'),
+ L_('lyd','xdream','IM7 II IM7 V'),L_('lyd','xdream','I II vi V'),L_('maj','xdream','IM7 vi7 IVM7 IM7'),L_('maj','xdream','IVM7 IM7 IVM7 V'),L_('maj','xdream','IM7 iii7 IVM7 V')];
 const RN={I:0,II:2,III:4,IV:5,V:7,VI:9,VII:11};
 /* a chord: r = root (semitones above the key), iv = the triad, sv = its 7th, e7 = the symbol names the 7th */
 function chord(tok){const m=/^([b#]?)(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)(M7|7|ø7|o7|o|sus4)?$/.exec(tok);if(!m)throw new Error('bad chord '+tok);
@@ -90,6 +100,8 @@ const KIT={
  brush:{k:{f0:95,f1:50,pd:.05,dec:.3,cl:.05,dr:0,v:.8},s:{f:0,tn:0,nf:3800,nq:.4,nz:.5,dec:.13,rv:.15},h:{f:7000,cd:.04,od:.3,v:.17},c:{f:1000,dec:.14}},
  techno:{k:{f0:170,f1:45,pd:.04,dec:.45,cl:.4,dr:.5},s:{f:210,tn:.3,nf:2800,nq:.5,nz:.8,dec:.18,rv:.25},h:{f:9200,cd:.03,od:.22,v:.22},c:{f:1250,dec:.25}},
  dnb:{k:{f0:180,f1:55,pd:.025,dec:.22,cl:.6,dr:.2},s:{f:240,tn:.45,nf:3200,nq:.5,nz:.9,dec:.16,rv:.15},h:{f:9500,cd:.03,od:.25,v:.22},c:{f:1200,dec:.18}},
+/* v56.1.0: Christmas kit (code-made fallback, the recorded one is audio/kits/xmas) */
+ xmas:{k:{f0:105,f1:48,pd:.05,dec:.4,cl:.1,dr:0,v:.9},s:{f:195,tn:.35,nf:2600,nq:.6,nz:.6,dec:.17,rv:.3},h:{f:8200,cd:.04,od:.4,v:.18},c:{f:1100,dec:.14}},
  gated:{k:{f0:150,f1:50,pd:.04,dec:.3,cl:.4,dr:.15},s:{f:185,tn:.5,nf:2000,nq:.5,nz:1,dec:.26,rv:.75},h:{f:8500,cd:.04,od:.3,v:.22},c:{f:1100,dec:.2}}};
 
 /* ---------- instruments ----------
@@ -138,7 +150,7 @@ const INS={
  mute:{t:'ks',dec:.14,br:.35},
  dist:{t:'ks',dec:2.6,br:.18,ds:1},
  chug:{t:'ks',dec:.22,br:.25,ds:1}};
-{const AL={sax:'brass',altosax:'brass',trumpet:'brass',tbone:'brass',vibes:'bell',kalimba:'marimba',harp:'nylon',harmonica:'whine',violin:'fiddle',panflute:'flute',accordion:'organ',steeldrum:'marimba',slap:'funk',cgtr:'twang'};
+{const AL={handbell:'bell',tubular:'bell',harpsi:'pluck',recorder:'flute',pipeorg:'organ',sax:'brass',altosax:'brass',trumpet:'brass',tbone:'brass',vibes:'bell',kalimba:'marimba',harp:'nylon',harmonica:'whine',violin:'fiddle',panflute:'flute',accordion:'organ',steeldrum:'marimba',slap:'funk',cgtr:'twang'};
  for(const n in AL)INS[n]=Object.assign({},INS[AL[n]])}
 
 /* ---------- beat styles per genre ----------
@@ -214,8 +226,27 @@ const STY={
  {n:'Salsa',bpm:[176,196],sc:['min','maj'],pr:['min','mind'],cpb:.5,kit:'soft',dr:{k:'X.......X.......',r:CLV,b:'X.x.X.x.X.x.X.x.',p:SH},bs:{i:'upright',p:'...x..x....x..x.',o:36},ch:{i:'piano',x:3,p:'x.xx.x.xx.x.x.x.',o:62},ld:{i:'brass',d:.35,o:72,all:1},fill:'tom',fx:{verb:.2}},
  {n:'Cumbia',bpm:[90,102],sc:['min','maj'],pr:['min','maj'],kit:'soft',dr:{k:'X.......X.......',r:'....x.......x...',p:SH},bs:{i:'round',p:'x...5...x...5...',o:36},ch:{i:'pluck',x:3,p:'..x...x...x...x.',o:62},ld:{i:'organ',d:.4,o:72,all:1},fx:{verb:.18}},
  {n:'Latin Pop',bpm:[94,104],sc:'maj',pr:'maj',kit:'909',dr:{k:FOUR,s:DEM,h:H8},bs:{i:'sub',p:'k',o:36},ch:{i:'strum',x:3,p:'x.xux.xux.xux.xu',o:60},ld:{i:'pluck',d:.45,o:76},side:.3,fill:'drop',fx:{verb:.2}}]};
+/* ---------- v56.1.0: Christmas ----------
+   Eleven styles, each from a different corner of the season: they differ in tempo, mode, chord pool, groove, rhythm section and lead sound, so two Christmas songs never sound alike.
+   Researched palette: sleigh bells (every pop and orchestral Christmas record has them; 8ths or off-beats), glockenspiel, celesta, handbells and tubular bells for the bell colour,
+   choir and pipe organ for the church, trumpet/brass and strings for the orchestral pops sound, upright bass and piano for jazz standards, harpsichord and recorder for baroque noels,
+   tambourine and claps for gospel and Spector-style soul, timpani and snare for marching carols. Harmony: carol cadences (I IV I V7), jazz turnarounds with a passing diminished chord,
+   the minor iv "turn" (I IV iv I), minor carols on the harmonic-minor V, and ostinato loops for the bell carols. The meter is 4/4: swing 0.3 gives the 12/8 feel of the gospel and soul styles.
+   Kit pieces (audio/kits/xmas): k bass drum, s snare, r snare stick (clip-clop), c tambourine, h shaker tick, o and y triangles, z bell tree, p sleigh bells (hit), b sleigh bells (shake), t timpani. */
+STY.Christmas=[
+ {n:'Sleigh Ride',bpm:[116,132],sw:.12,sc:'maj',pr:['xcar','xpop'],kit:'xmas',dr:{k:['X.......x.......','X...x...X...x...'],r:['x.xx....x.xx....','x.x.x.xx........'],p:H8,b:['....X.......X...','']},bs:{i:'upright',p:['x.......5.......','x...x...5...x...'],o:36},ch:{i:['piano','strings'],x:7,p:['..x...x...x...x.','x--x--x---x--x--'],o:62},ld:{i:'trumpet',d:.35,o:72},crash:1,fill:'sn',fx:{verb:.3}},
+ {n:'Silent Carol',bpm:[54,68],sc:'maj',pr:'xcar',kit:'xmas',dr:{o:'X...............',p:['..x...x...x...x.','x...x...x...x...']},mx:{dr:.55},bs:{i:'round',p:'x---------------',o:36},ch:{i:['choir','pipeorg','strings'],x:3,p:'x---------------',o:60},ar:{i:['harp','handbell'],p:['01210121','0.1.2.1.0.1.2.1.'],r:2,o:60},ld:{i:'handbell',d:.25,o:76},fill:'',fx:{verb:.45,rt:3.6}},
+ {n:'Jazzy Christmas',bpm:[88,108],sw:.3,sc:'maj',pr:'xjazz',kit:'xmas',dr:{k:'X.........x.....',r:'....x.......x...',p:['..x...x...x...x.','x...x...x...x...'],y:'X.......x.......'},bs:{i:'upright',p:['x...5...o...3...','x.x.5.x.o.x.3.x.'],o:36},ch:{i:['piano','epiano'],x:9,p:['x-----x-...x----','..x-......x-....'],o:62},ld:{i:'sax',d:.25,o:70},fill:'sn',fx:{verb:.25}},
+ {n:'Pop Christmas',bpm:[112,128],sc:'maj',pr:'xpop',kit:'xmas',dr:{k:['X......x..x.....','X.......X..x....'],c:BB,p:H8,h:G16},bs:{i:'pick',p:H8,o:40},ch:{i:['strings','piano','epiano'],x:3,p:['x---x---x---x---','x--x--x---x--x--'],o:62},ar:{i:'pbell',p:'0.1.2.1.0.1.2.1.',r:1,o:72},ld:{i:'bell',d:.45,o:76},side:.25,crash:1,fill:'sn',fx:{dly:1,verb:.25}},
+ {n:'Little Drummer',bpm:[92,104],sc:['min','hmin'],pr:'xmin',kit:'xmas',dr:{k:'X.......X.......',s:['x.xxX.xxx.xxX.xx','..xxX.xx..xxX.xx'],t:'....x.......x...',z:'X...............'},bs:{i:'round',p:'x...x...x...x...',o:36},ch:{i:['brass','strings'],x:3,p:['x---------------','x-------x-------'],o:58},ld:{i:'trumpet',d:.3,o:70},crash:1,fill:'tom',fx:{verb:.28}},
+ {n:'Bell Carol',bpm:[132,150],sc:['min','hmin'],pr:'xbell',kit:'xmas',dr:{k:'X.......x.......',t:'..x...x...x...x.',o:'........x.......',p:'x...x...x...x...'},bs:{i:'round',p:'x.x.x.x.x.x.x.x.',o:36},ch:{i:['strings','brass'],x:3,p:'x---------------',o:58},ar:{i:['tubular','handbell','bell'],p:['0120','0210','0102'],r:2,o:66},ld:{i:'handbell',d:.5,o:78,all:1},fill:'roll',fx:{verb:.35,rt:2.8}},
+ {n:'Gospel Joy',bpm:[104,118],sw:.33,sc:['maj','mix'],pr:'xgsp',kit:'xmas',dr:{k:'X.....x...x.....',c:BB,p:H8,b:'..............x.'},bs:{i:'round',p:'x..x..x...x..x..',o:36},ch:{i:['pipeorg','organ','piano'],x:7,p:['x--x--x-x--x--x-','x---x--.x---x-x-'],o:60},ld:{i:'trumpet',d:.4,o:72},crash:1,fill:'sn',fx:{verb:.3}},
+ {n:'Baroque Noel',bpm:[88,104],sw:.04,sc:['maj','hmin','min'],pr:'xbar',kit:'xmas',dr:{y:'X...............',p:'..x...x...x...x.',k:'X.......x.......'},mx:{dr:.6},bs:{i:'upright',p:'x.x.x.x.x.x.x.x.',o:36},ch:{i:'strings',x:3,p:'x---------------',o:58},ar:{i:'harpsi',p:['0123212301232123','0.12.12.0.12.12.'],r:1,o:60},ld:{i:'recorder',d:.3,o:72},fill:'',fx:{verb:.3,rt:2.4}},
+ {n:'Jingle Folk',bpm:[112,128],sw:.05,sc:['maj','mix'],pr:['xcar','xgsp'],kit:'xmas',dr:{k:'X.......X.......',s:BB,p:H8,b:'..............x.'},bs:{i:'upright',p:'x.......5.......',o:36},ch:{i:'strum',x:3,p:'x.u.x.u.x.u.x.u.',o:60},ar:{i:'banjo',p:'0241024102410241',r:1,o:62},ld:{i:'fiddle',d:.35,o:72},fill:'sn',fx:{verb:.22}},
+ {n:'Holiday Soul',bpm:[96,108],sw:.3,sc:'maj',pr:['xpop','xjazz'],kit:'xmas',dr:{k:'X.....x...x.....',s:BB,c:'....x.......x...',p:H8},bs:{i:'round',p:'x..x..x...x..x..',o:36},ch:{i:['piano','epiano','strings'],x:7,p:'x-x-x-x-x-x-x-x-',o:60},ld:{i:'pbell',d:.35,o:76},crash:1,fill:'sn',fx:{verb:.45,rt:2.2}},
+ {n:'Snowfall',bpm:[64,78],sw:.08,sc:'maj',pr:'xdream',kit:'xmas',dr:{k:'X.......x.......',p:'..x...x...x...x.'},mx:{dr:.5},bs:{i:'round',p:'x---------------',o:36},ch:{i:['epiano','pad','strings'],x:9,p:'x-------x-------',o:60},ar:{i:['mbox','handbell','harp'],p:'0.1.2.1.0.1.2.3.',r:1,o:64},ld:{i:'mbox',d:.25,o:79,all:1},fill:'',fx:{verb:.5,rt:3,vinyl:.25}}];
 const GENRES=Object.keys(STY);
-const GALIAS=[[/latin|reggaet|salsa|bachata|cumbia|dembow|merengue|urbano/,'Latin'],[/drill|trap|rage|plugg|phonk|^rap/,'Rap'],[/hip.?hop|boom|g.?funk/,'Hip-Hop'],[/r.?(and|&|n).?b|soul/,'R&B'],[/lo.?fi|chill/,'Lo-fi'],[/country|folk|bluegrass/,'Country'],[/edm|house|techno|trance|dance|electr|dub|dnb|drum/,'Electronic'],[/rock|punk|grunge|metal|indie/,'Rock'],[/pop/,'Pop'],[/jazz/,'Lo-fi'],[/funk|afro|gospel/,'R&B'],[/grime/,'Rap']];
+const GALIAS=[[/christmas|xmas|carol|festive|holiday|yule|noel|sleigh/,'Christmas'],[/latin|reggaet|salsa|bachata|cumbia|dembow|merengue|urbano/,'Latin'],[/drill|trap|rage|plugg|phonk|^rap/,'Rap'],[/hip.?hop|boom|g.?funk/,'Hip-Hop'],[/r.?(and|&|n).?b|soul/,'R&B'],[/lo.?fi|chill/,'Lo-fi'],[/country|folk|bluegrass/,'Country'],[/edm|house|techno|trance|dance|electr|dub|dnb|drum/,'Electronic'],[/rock|punk|grunge|metal|indie/,'Rock'],[/pop/,'Pop'],[/jazz/,'Lo-fi'],[/funk|afro|gospel/,'R&B'],[/grime/,'Rap']];
 function normG(g){if(!g)return 'Pop';if(STY[g])return g;const s=String(g).toLowerCase();for(const[re,n]of GALIAS)if(re.test(s))return n;return 'Pop'}
 
 /* ---------- pattern parsing ---------- */
@@ -297,7 +328,8 @@ function seedOf(src){if(src.seed!=null)return typeof src.seed=='number'?src.seed
 /* major and minor are by far the most common; other modes are the occasional colour (about 1 song in 8). A style that lists a mode itself (drill: harmonic minor) keeps it 40% of the time. */
 const FLAV={maj:[['mix',.06],['lyd',.025]],min:[['dor',.07],['phr',.02],['hmin',.025]]},FOLD={maj:'maj',min:'min',mix:'maj',lyd:'maj',dor:'min',phr:'min',hmin:'min'};
 /* a style's own list of other lead sounds the seed can pick from */
-const LDX={'Boom Bap':['brass','piano','flute','sax','vibes','strings'],'Jazz Rap':['sax','flute','vibes','epiano','trumpet'],'G-Funk':['whine','sine','square'],'Soul Chop':['strings','brass','piano','violin'],'Southern Bounce':['square','bell','brass'],'Breakbeat':['brass','organ','sax'],
+const LDX={'Sleigh Ride':['trumpet','flute','brass','pbell','recorder'],'Silent Carol':['handbell','bell','recorder','choir','mbox','tubular'],'Jazzy Christmas':['sax','trumpet','vibes','flute','tbone'],'Pop Christmas':['bell','pbell','saw','handbell','piano'],'Little Drummer':['trumpet','brass','tubular','recorder','flute'],'Bell Carol':['handbell','tubular','bell','pbell'],'Gospel Joy':['trumpet','sax','choir','tbone','pipeorg'],'Baroque Noel':['recorder','harpsi','flute','violin','tubular'],'Jingle Folk':['fiddle','banjo','harmonica','twang','recorder','accordion'],'Holiday Soul':['pbell','sax','strings','vibes','handbell'],'Snowfall':['mbox','handbell','harp','bell','vibes'],
+ 'Boom Bap':['brass','piano','flute','sax','vibes','strings'],'Jazz Rap':['sax','flute','vibes','epiano','trumpet'],'G-Funk':['whine','sine','square'],'Soul Chop':['strings','brass','piano','violin'],'Southern Bounce':['square','bell','brass'],'Breakbeat':['brass','organ','sax'],
  'Trap':['bell','piano','pbell','kalimba','harp','flute'],'UK Drill':['piano','strings','violin','harp','bell'],'NY Drill':['bell','piano','choir','violin'],'Rage':['super','saw','square'],'Plugg':['pbell','bell','kalimba','sine'],
  'Dance Pop':['saw','pluck','super','piano'],'Synth-pop':['square','saw','pluck','bell'],'Pop Ballad':['piano','bell','strings','harp'],'Tropical':['marimba','steeldrum','panflute','kalimba'],'Bedroom Pop':['cgtr','epiano','bell','sine','vibes'],'Disco Pop':['strings','brass','saw','cgtr'],
  'Garage Rock':['dist','twang','organ'],'Punk':['dist','twang'],'Arena Rock':['dist','twang','organ'],'Hard Rock Riff':['dist','twang'],'Indie Rock':['twang','gtr','organ','bell'],'Grunge':['dist','twang'],
@@ -311,8 +343,8 @@ const SONGF=[[['in',2],['vs',8],['hk',8],['vs',8],['hk',8],['br',4],['hk',8]],
  [['in',2],['vs',6],['pc',2],['hk',8],['vs',6],['pc',2],['hk',8],['br',4],['hk',8]],
  [['in',2],['hk',8],['vs',8],['hk',8],['br',4],['vs',8],['hk',8]],
  [['in',2],['vs',4],['pc',4],['hk',8],['vs',4],['pc',4],['hk',8],['br',4],['hk',8]]];
-const SLD={'Pop':.5,'Electronic':.6,'Rap':.5,'Lo-fi':.55,'R&B':.55,'Hip-Hop':.5,'Latin':.45,'Country':.3,'Rock':.3},SLP={'Pop':.4,'Electronic':.4,'Rap':.45,'Latin':.45,'Lo-fi':.25,'R&B':.25,'Hip-Hop':.3,'Country':.5,'Rock':.2};
-const SPD={'Pop':.8,'Electronic':.8,'Rap':.7,'Lo-fi':.8,'R&B':.9,'Hip-Hop':.7,'Latin':.6,'Country':.6,'Rock':.5},SPK={'Pop':.8,'Electronic':.8,'Rap':.7,'Latin':.6,'R&B':.55,'Lo-fi':.6,'Hip-Hop':.5,'Country':.3,'Rock':0};
+const SLD={'Christmas':.45,'Pop':.5,'Electronic':.6,'Rap':.5,'Lo-fi':.55,'R&B':.55,'Hip-Hop':.5,'Latin':.45,'Country':.3,'Rock':.3},SLP={'Christmas':.35,'Pop':.4,'Electronic':.4,'Rap':.45,'Latin':.45,'Lo-fi':.25,'R&B':.25,'Hip-Hop':.3,'Country':.5,'Rock':.2};
+const SPD={'Christmas':.3,'Pop':.8,'Electronic':.8,'Rap':.7,'Lo-fi':.8,'R&B':.9,'Hip-Hop':.7,'Latin':.6,'Country':.6,'Rock':.5},SPK={'Christmas':.15,'Pop':.8,'Electronic':.8,'Rap':.7,'Latin':.6,'R&B':.55,'Lo-fi':.6,'Hip-Hop':.5,'Country':.3,'Rock':0};
 const PKP=['0.2.1.2.0.2.1.2.','0120120120120121','0.1.2.3.2.1.0.1.','0.1.2.1.0.1.2.1.','.0.2.1.2.0.2.1.2','0.12.12.0.12.12.'];
 const COMPH=['x---------------','x-------x-------'],COMPX=['x--x--x-x--x--x-','x---x--.x---x-x-','x-.x-.x-x-.x-.x-','..x...x...x..x..','x--.x--.x-.x----'],COMPI=['piano','epiano','super','stab','marimba','nylon','gtr','pluck','bell','pbell'];
 function plan(src){if(typeof src=='string')src={genre:src};src=src||{};const genre=normG(src.genre||src.g),seed=seedOf(src),r=rng(seed^0x5bd1e995),L=STY[genre];
@@ -326,11 +358,11 @@ function plan(src){if(typeof src=='string')src={genre:src};src=src||{};const gen
  const pn=st.pr?pk(st.pr):FM(sc)=='M'?'maj':'min';
  let cand=LIB.filter(e=>e.m==sc&&e.t.includes(pn));if(!cand.length)cand=LIB.filter(e=>e.m==sc);if(!cand.length)cand=LIB.filter(e=>FM(e.m)==FM(sc)&&e.t.includes(pn));if(!cand.length)cand=LIB.filter(e=>FM(e.m)==FM(sc));
  const E0=cand[rH()*cand.length|0];sc=E0.m;const others=cand.filter(e=>e.c!=E0.c),oth=()=>parseProg(others[rH()*others.length|0].c);
- const loopy=pn=='mind'||pn=='dvamp',pA=parseProg(E0.c);let u=rH(),pB=loopy?(u<.55?pA:u<.8?rot(pA,2):others.length?oth():pA):(u<.2?pA:u<.55?rot(pA,2):others.length?oth():rot(pA,2));
+ const loopy=pn=='mind'||pn=='dvamp'||pn=='xbell',pA=parseProg(E0.c);let u=rH(),pB=loopy?(u<.55?pA:u<.8?rot(pA,2):others.length?oth():pA):(u<.2?pA:u<.55?rot(pA,2):others.length?oth():rot(pA,2));
  u=rH();const pC=u<.5&&others.length?oth():rot(pA,u<.75?1:3),fm=FM(sc);
  const pcs=fm=='M'?[['IV','V'],['ii','V'],['vi','V'],['IV','V']]:sc=='phr'?[['bVI','bVII'],['bII','bVII']]:[['bVI','V'],['iv','V'],['bVI','bVII'],['iv','bVII']];
  const pg={vs:pA,hk:pB,br:pC,pc:pcs[rH()*pcs.length|0].map(chord),in:(rH()<.5?pB:pA).slice(0,2)};
- const dom=chord('V'),cad=['maj','min','hmin'].includes(sc)&&['maj','min','jazz','rock','rmin','cty'].includes(pn)&&rH()<.75?dom:null;
+ const dom=chord('V'),cad=['maj','min','hmin'].includes(sc)&&['maj','min','jazz','rock','rmin','cty','xcar','xjazz','xturn','xpop','xmin','xbar','xgsp'].includes(pn)&&rH()<.75?dom:null;
  /* the song's shape */
  const rF=rng(seed^0xF0F0),fi=rF()*SONGF.length|0,fsong=SONGF[fi],nm={in:2,hk:8,br:4,pc:2,vs:8};fsong.forEach(s=>{if(s[0]=='vs'&&nm.vsSet==null){nm.vs=s[1];nm.vsSet=1}if(s[0]=='pc')nm.pc=s[1];if(s[0]=='br')nm.br=s[1]});
  /* kit: copy and nudge */
@@ -499,9 +531,9 @@ function pickS(P,fam){const A=SMP[fam];if(!fam||!A||!A.length)return null;const 
 /* ---------- dev music v1: recorded multi-sampled instruments (audio/inst/<name>/<midi>.mp3, listed in audio/inst/manifest.json) ---------- */
 const RIM={piano:'grand',epiano:'rhodes',flute:'flute',brass:'brass',strings:'strings',choir:'choir',organ:'organ',nylon:'nylon',gtr:'steelgtr',strum:'steelgtr',twang:'cleangtr',cgtr:'cleangtr',
  dist:'odgtr',chug:'distgtr',banjo:'banjo',fiddle:'fiddle',marimba:'marimba',mbox:'musicbox',bell:'celesta',pbell:'glock',upright:'upright',pick:'pickbass',round:'fingerbass',slap:'slapbass',
- sax:'sax',altosax:'altosax',trumpet:'trumpet',tbone:'tbone',vibes:'vibes',kalimba:'kalimba',harp:'harp',harmonica:'harmonica',violin:'violin',panflute:'panflute',accordion:'accordion',steeldrum:'steeldrum'};
+ sax:'sax',altosax:'altosax',trumpet:'trumpet',tbone:'tbone',vibes:'vibes',kalimba:'kalimba',harp:'harp',harmonica:'harmonica',violin:'violin',panflute:'panflute',accordion:'accordion',steeldrum:'steeldrum',handbell:'handbell',tubular:'tubular',harpsi:'harpsi',recorder:'recorder',pipeorg:'pipeorg'};
 /* how long a note takes to fade once it is let go (sustained instruments are let go, plucked and struck ones mostly ring out) */
-const RIR={upright:.08,pick:.08,round:.08,slap:.06,strings:.35,choir:.4,organ:.1,flute:.14,brass:.14,sax:.14,altosax:.14,trumpet:.12,tbone:.14,violin:.2,fiddle:.15,harmonica:.14,accordion:.14,panflute:.14,dist:.12,chug:.06};
+const RIR={recorder:.14,pipeorg:.12,upright:.08,pick:.08,round:.08,slap:.06,strings:.35,choir:.4,organ:.1,flute:.14,brass:.14,sax:.14,altosax:.14,trumpet:.12,tbone:.14,violin:.2,fiddle:.15,harmonica:.14,accordion:.14,panflute:.14,dist:.12,chug:.06};
 const RI={};let riLoad=null,riDone=0;
 function riMan(){if(riLoad)return riLoad;if(typeof fetch!='function'){riDone=1;return null}
  riLoad=fetch('audio/inst/manifest.json').then(r=>r.ok?r.json():{}).then(m=>{for(const n in m)RI[n]=m[n].map(x=>({m:x,f:'audio/inst/'+n+'/'+x+'.mp3',buf:null}))}).catch(()=>{}).then(()=>{riDone=1});return riLoad}
@@ -517,17 +549,17 @@ function riV(E,L,t,m,dur,v,Z,name){let z=Z[0];for(const q of Z)if(Math.abs(q.m-m
  if(end<t+bl){g.gain.setValueAtTime(v,end);g.gain.setTargetAtTime(0,end,rel/3)}
  s.connect(g);g.connect(L.in);s.start(t);s.stop(Math.min(t+bl,end+rel*2)+.05)}
 /* ---------- dev music v1: recorded drum kits (audio/kits/<kit>/<piece>.mp3, listed in audio/kits/manifest.json) ---------- */
-const KITM={dusty:'dusty',b808:'trap',trap:'trap','909':'x909',rock:'rock',soft:'soft',lofi:'lofi',brush:'soft',techno:'techno',dnb:'dnb',gated:'synth'},
+const KITM={dusty:'dusty',b808:'trap',trap:'trap','909':'x909',rock:'rock',soft:'soft',lofi:'lofi',brush:'soft',techno:'techno',dnb:'dnb',gated:'synth',xmas:'xmas'},
  KITS_N={'Rage':'dist','Phonk':'dist','Breakbeat':'dusty','Country Pop':'rock'},KSKIP={brush:'s'};
 /* levels per piece (each file is also matched to the same loudness when it loads) */
-const KLV={k:1,s:.8,c:.72,h:.34,o:.3,y:.24,z:.32,r:.45,p:.24,b:.3,t:.7},KGK={"dusty":6.49,"trap":3.61,"x909":4.4,"rock":3.06,"soft":4.55,"lofi":4.41,"techno":3.08,"synth":2.17,"dnb":2.46,"dist":4.4};
+const KLX={p:.55,b:.4,o:.4,y:.3,z:.42,h:.3,c:.6,r:.55},KLV={k:1,s:.8,c:.72,h:.34,o:.3,y:.24,z:.32,r:.45,p:.24,b:.3,t:.7},KGK={"dusty":6.49,"trap":3.61,"x909":4.4,"rock":3.06,"soft":4.55,"lofi":4.41,"techno":3.08,"synth":2.17,"dnb":2.46,"dist":4.4,"xmas":4};
 const KS={};let ksLoad=null;
 function ksMan(){if(ksLoad)return ksLoad;if(typeof fetch!='function')return null;
  ksLoad=fetch('audio/kits/manifest.json').then(r=>r.ok?r.json():{}).then(m=>{for(const k in m){KS[k]={};m[k].forEach(p=>KS[k][p]={f:'audio/kits/'+k+'/'+p+'.mp3',buf:null})}}).catch(()=>{});return ksLoad}
 function kitOf(P){const K=P&&P.dkit&&KS[P.dkit];if(!K)return null;const o={};for(const p in K)if(!(P.dskip||'').includes(p))o[p]=K[p];return o}
 function kitReady(c,P){const K=kitOf(P);if(!K)return true;let ok=true;for(const p in K){const z=K[p];if(!zBuf(c,z)&&!z.bad)ok=false}return ok}
 function kitHit(E,key,z,t,v){const c=E.c,s=c.createBufferSource(),g=c.createGain();s.buffer=z.buf;s.playbackRate.value=key=='k'||key=='t'?E.P.kt||1:1;
- const vv=v*(KLV[key]||.5)*(KGK[E.P.dkit]||1)*Math.min(2.5,z.gain||1);g.gain.value=vv;s.connect(g);g.connect(E.dr);
+ const vv=v*((E.P.dkit=='xmas'&&KLX[key])||KLV[key]||.5)*(KGK[E.P.dkit]||1)*Math.min(2.5,z.gain||1);g.gain.value=vv;s.connect(g);g.connect(E.dr);
  /* the snare and clap get the kit's room, like the code-made ones */
  const rv=key=='s'?E.P.kit.s.rv:key=='c'?.25:key=='r'?.1:0;if(rv&&E.rv){const sg=c.createGain();sg.gain.value=rv;g.connect(sg);sg.connect(E.rv)}
  /* a closed hat chokes the open one */

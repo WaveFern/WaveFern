@@ -3,10 +3,11 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.77';
+const GAME_VERSION='v56.0.78';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v56.0.77',n:'Advent: back to the game\'s own flat UI style (kept daily login and the new roll)'},
+ {v:'v56.0.78',n:'Advent: back to the game\'s own flat UI style (kept daily login and the new roll)'},
+ {v:'v56.0.77',n:'Christmas music genre: 11 Christmas song styles with sleigh bells, handbells, tubular bells, choir, brass, harpsichord and more (December)'},
  {v:'v56.0.76',n:'Santa\'s Lodge first-visit tour (dev build)'},
  {v:'v56.0.75',n:'Advent: opens by itself once each British day as a daily login reward; wooden-cabinet restyle; real-game roll (anticipation, friction, flapper, squash landing, arc particles)'},
  {v:'v56.0.74',n:'Santa model: fix z-fighting on belt buckle, fur collar, beard and chin'},

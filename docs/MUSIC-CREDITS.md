@@ -6,7 +6,7 @@ normalised, then encoded as MP3. Nothing else was changed.
 
 | Source | Licence | Used for |
 |---|---|---|
-| [Versilian Community Sample Library (VCSL)](https://github.com/sgossner/VCSL) by Versilian Studios | CC0 1.0 (public domain, no credit needed) | `audio/inst/grand` (Grand Piano, Steinway B), `audio/inst/vibes` (Vibraphone), `audio/inst/marimba` (Marimba), `audio/inst/kalimba` (Kalimba (Kenya mbira)), `audio/inst/glock` (Glockenspiel), `audio/inst/harp` (Concert Harp), `audio/inst/sax` (Tenor Saxophone), `audio/inst/harmonica` (Harmonica (Hohner Special 20)) |
+| [Versilian Community Sample Library (VCSL)](https://github.com/sgossner/VCSL) by Versilian Studios | CC0 1.0 (public domain, no credit needed) | `audio/inst/grand` (Grand Piano, Steinway B), `audio/inst/vibes` (Vibraphone), `audio/inst/marimba` (Marimba), `audio/inst/kalimba` (Kalimba (Kenya mbira)), `audio/inst/glock` (Glockenspiel), `audio/inst/harp` (Concert Harp), `audio/inst/sax` (Tenor Saxophone), `audio/inst/harmonica` (Harmonica (Hohner Special 20)), and for Christmas (v56.1.0, built by `tools/make-xmas-samples.py`): `audio/inst/handbell` (Hand Chimes), `audio/inst/tubular` (Tubular Bells 1), `audio/inst/harpsi` (Harpsichord, Italian), `audio/inst/recorder` (Baroque Alto Recorder), `audio/inst/pipeorg` (Pipe Organ, Rode Man3 Open), and every piece of the `audio/kits/xmas` kit (below) |
 | [Stargate DAW sample pack](https://github.com/stargatedaw/stargate-sample-pack): Fugue State Audio, Karoryfer Samples, microlag, and freesound.org CC0 uploads (file names keep the freesound id and author) | CC0 1.0 (public domain, no credit needed) | every drum in `audio/kits` |
 | Fluid R3 GM SoundFont by Frank Wen, rendered to per-note MP3s by [gleitz/midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/): credit required (this file, and the credit line in the wiki) | `audio/inst/rhodes` (electric_piano_1), `audio/inst/nylon` (acoustic_guitar_nylon), `audio/inst/steelgtr` (acoustic_guitar_steel), `audio/inst/cleangtr` (electric_guitar_clean), `audio/inst/odgtr` (overdriven_guitar), `audio/inst/distgtr` (distortion_guitar), `audio/inst/trumpet` (trumpet), `audio/inst/brass` (brass_section), `audio/inst/flute` (flute), `audio/inst/violin` (violin), `audio/inst/strings` (string_ensemble_1), `audio/inst/choir` (choir_aahs), `audio/inst/organ` (drawbar_organ), `audio/inst/banjo` (banjo), `audio/inst/fiddle` (fiddle), `audio/inst/musicbox` (music_box), `audio/inst/celesta` (celesta), `audio/inst/panflute` (pan_flute), `audio/inst/accordion` (accordion), `audio/inst/steeldrum` (steel_drums), `audio/inst/upright` (acoustic_bass), `audio/inst/fingerbass` (electric_bass_finger), `audio/inst/pickbass` (electric_bass_pick), `audio/inst/slapbass` (slap_bass_1), `audio/inst/tbone` (trombone), `audio/inst/altosax` (alto_sax) |
 
@@ -154,3 +154,18 @@ Pieces: k kick, s snare, c clap, h closed hat, o open hat, r rim, y ride, z cras
 | slapbass | 28, 32, 36, 40, 44, 48, 52 |
 | tbone | 43, 47, 51, 55, 59, 63, 67, 71 |
 | altosax | 49, 53, 57, 61, 65, 69, 73, 77, 81 |
+
+## Christmas kit (`audio/kits/xmas`), all from VCSL (CC0)
+
+| Piece | Original file in VCSL |
+|---|---|
+| k | `Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v5_rr1_Sum.wav` |
+| s | `Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitSN_v5_rr1_Mid.wav` |
+| r (clip-clop) | `.../Snare Drum, Modern 1/Snare2_stick_v1_rr1_Mid.wav` |
+| c (tambourine) | `Idiophones/Struck Idiophones/Tambourine 1/Tamb1_Hit_v2_rr1_Mid.wav` |
+| h | `.../Shaker, Small/Mid_Shaker_Slap_rr1.wav` |
+| o, y (triangles) | `.../Triangles/Triangle3_Hit_v2_rr1_Mid.wav`, `Triangle3_HitM_v2_rr1_Mid.wav` |
+| z (bell tree crash) | `.../Bell Tree/Stroke/BellTree_Stroke_4_Mid.wav` |
+| p (sleigh bells hit) | `.../Sleigh Bells/Sleighbells_Hit_rr1_Mid.wav` |
+| b (sleigh bells shake) | `.../Sleigh Bells/sleighbell2_shake1.wav` |
+| tl, tm, th (timpani) | `Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani1_Hit_v3_rr3_Sum.wav`, `_v2_rr1_`, `_v4_rr1_` |
