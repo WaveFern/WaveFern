@@ -137,16 +137,20 @@ function paper(m,front,back,north){const p=m.geometry.parameters;if(!p||m.userDa
  m.userData.dcG=m.geometry;m.userData.dcM=m.material;m.geometry=g;m.material=a;WL.push(m)}
 const isTall=m=>m.geometry.parameters.height*m.scale.y>2;
 function apply(){const rf=S.rf||{},rw=S.rw||{},rt=S.rt||{},rooms=PRM.filter(prHas);
+ const cur=typeof prRoomAt=='function'?prRoomAt(P.x,P.z):null;
  const sty=(r,tall)=>r?DC.wp[(tall?rw:rt)[r[0]]]:null;
  rooms.forEach(r=>{const f=DC.fl[rf[r[0]]];if(f)floorOf(r,f)});
  rooms.forEach(r=>prWalls(r).forEach(m=>{const p=m.geometry.parameters,tall=isTall(m),north=p.depth*m.scale.z<p.width*m.scale.x,
   X=m.position.x+(north?0:-.5),Z=m.position.z+(north?-.5:0),nb=rooms.find(q=>q!==r&&X>=q[2]&&X<q[4]&&Z>=q[3]&&Z<q[5]);
-  paper(m,sty(r,tall),sty(nb,tall),north)}))}
+  let f=sty(r,tall),k=sty(nb,tall);
+  /* a low wall is seen from the room on its north or west side, over its top, but its camera-side face belongs to the room on the south or east side: show the style of the room you are standing in on that face (else the owner's), so what you pick for a room shows on its low walls */
+  if(!tall&&nb&&cur&&cur===nb&&k||!tall&&!f&&k){const t=f;f=k;k=t}
+  paper(m,f,k,north)}))}
 {const pr0=prRecolour;prRecolour=function(){restore();const r=pr0.apply(this,arguments);try{apply()}catch(e){console.error('home decor',e)}return r}}
 /* the kind of floor under the player at home ('carpet', 'planks', ...), '' when none was bought: the footsteps (dev/dev-footsteps-v1.js) play a carpet sound on carpet */
 window.FW_FLOORKIND=()=>{try{const r=prRoomAt(P.x,P.z),f=r&&DC.fl[(S.rf||{})[r[0]]];return f?f.k:''}catch(e){return ''}};
 /* a loaded save, a new career or a rebuilt wing changes what the rooms should show */
-{let sg='',n=0;const wt=worldTick;worldTick=function(dt){wt(dt);if(++n%15)return;try{const s=JSON.stringify([S.rf,S.rw,S.rt]);if(s!==sg){sg=s;PRSIG=''}}catch(e){}}}
+{let sg='',n=0;const wt=worldTick;worldTick=function(dt){wt(dt);if(++n%15)return;try{const cr=prRoomAt(P.x,P.z),s=JSON.stringify([S.rf,S.rw,S.rt,cr&&cr[0]]);if(s!==sg){sg=s;PRSIG=''}}catch(e){}}}
 /* painting a room covers its wallpaper */
 {const po=paintOk;paintOk=function(){try{const k=PNT&&PNT.k;if(k&&S.tins>0){if(S.rw)delete S.rw[k];if(S.rt)delete S.rt[k]}}catch(e){}return po.apply(this,arguments)}}
 
