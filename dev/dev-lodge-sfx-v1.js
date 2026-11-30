@@ -22,7 +22,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 const BUF={};
 const VQ=()=>'?v='+(typeof GAME_VERSION=='string'?GAME_VERSION:'');
 function load(p){if(BUF[p]!==undefined)return;BUF[p]=null;try{ac();fetch(p+VQ()).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(d=>{BUF[p]=d}).catch(e=>{BUF[p]=false})}catch(e){BUF[p]=false}}
-const S={thud:'audio/sfx/lodge-impact.mp3',land:'audio/sfx/lodge-land.mp3',hit:'audio/sfx/lodge-hit.mp3',crunch:'audio/sfx/lodge-kill.mp3',boom:'audio/sfx/lodge-big_kill.mp3',coin:'audio/sfx/lodge-coin.mp3',step:'audio/sfx/lodge-step.mp3',
+const S={burp:'audio/sfx/lodge-burp.mp3',thud:'audio/sfx/lodge-impact.mp3',land:'audio/sfx/lodge-land.mp3',hit:'audio/sfx/lodge-hit.mp3',crunch:'audio/sfx/lodge-kill.mp3',boom:'audio/sfx/lodge-big_kill.mp3',coin:'audio/sfx/lodge-coin.mp3',step:'audio/sfx/lodge-step.mp3',
  g72:'audio/inst/glock/72.mp3',g79:'audio/inst/glock/79.mp3',g84:'audio/inst/glock/84.mp3',g91:'audio/inst/glock/91.mp3',g96:'audio/inst/glock/96.mp3',
  ch52:'audio/inst/choir/52.mp3',ch72:'audio/inst/choir/72.mp3',t43:'audio/inst/tbone/43.mp3',t47:'audio/inst/tbone/47.mp3',t51:'audio/inst/tbone/51.mp3',t55:'audio/inst/tbone/55.mp3',u28:'audio/inst/upright/28.mp3',u32:'audio/inst/upright/32.mp3',u36:'audio/inst/upright/36.mp3',
  c80:'audio/inst/celesta/80.mp3',c90:'audio/inst/celesta/90.mp3',ch48:'audio/inst/choir/48.mp3',fl72:'audio/inst/flute/72.mp3',fl76:'audio/inst/flute/76.mp3',fl80:'audio/inst/flute/80.mp3',mr67:'audio/inst/marimba/67.mp3',mr71:'audio/inst/marimba/71.mp3',mr77:'audio/inst/marimba/77.mp3',mr84:'audio/inst/marimba/84.mp3',ch56:'audio/inst/choir/56.mp3',ch60:'audio/inst/choir/60.mp3',ch64:'audio/inst/choir/64.mp3',ch68:'audio/inst/choir/68.mp3'};
@@ -134,7 +134,7 @@ const C={
  beat:(v)=>{v=v||1;smp('land',{v:.9*v,rate:.42,lp:180});smp('land',{v:.55*v,rate:.38,lp:150,del:.17});smp('boom',{v:.18*v,rate:.6,lp:120,dur:.3})},
  /* the choir holds a low chord while he holds his breath */
  choir:(d)=>{smp('ch48',{v:.22,fadeIn:.35,dur:d||1,rev:.4});smp('ch56',{v:.14,fadeIn:.4,dur:d||1,rev:.4,rate:Math.pow(2,-1/12)});smp('ch60',{v:.12,fadeIn:.45,dur:d||1,rev:.4})},
- burp:(big)=>{if(C.vburp(big))return true;if(!BURP)safe(buildVox,'vox');playBuf(big?BURP:BURPS,{v:big?1:.7,rate:big?1:rnd(.95,1.05),rev:big?.35:.15,lp:big?2600:3000});
+ burp:(big)=>{if(smp('burp',{v:big?1:.8,rate:big?1:1.15,dur:big?0:.9,rev:big?.3:.1}))return true;if(C.vburp(big))return true;if(!BURP)safe(buildVox,'vox');playBuf(big?BURP:BURPS,{v:big?1:.7,rate:big?1:rnd(.95,1.05),rev:big?.35:.15,lp:big?2600:3000});
   if(big){smp('boom',{v:.55,rate:.7,lp:900});noise(.6,{f:400,f2:120,q:.8,v:.18,up:.05})}},
  /* the present shoots out of his mouth: a whoosh past the lens */
  whoosh:(d)=>{noise(d||.55,{f:500,f2:2600,q:1.1,v:.26,up:.55,rev:.1,pan:-.4});noise(d||.55,{f:5000,f2:1400,q:.6,v:.06,up:.6,pan:.4})},
