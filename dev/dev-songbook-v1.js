@@ -5,7 +5,7 @@
    Tracking wraps upl() (a song uploaded from Drafts). Saved in S.lodge.sb = {on, v, dk (date key), n, g[], top, vd (day the last verse was finished), got, ts}.
    Hook: window.FW_SONGBOOK (the lodge file draws the dialogue). Test: FW_SONGBOOK.cheat() finishes the current verse. */
 (function(){
-if(!window.FW_DEV)return;
+if(!(window.FW_LODGE_LIVE&&window.FW_LODGE_LIVE())||/[?&]nolodge/.test(location.search))return;
 const safe=(f,t)=>{try{return f()}catch(e){if(!safe[t]){safe[t]=1;console.warn('songbook '+t,e)}}};
 /* [songs, min quality, different genres, one song of at least this quality (0 = none), songs in the Christmas genre (dev-christmas-genre-v1.js; ignored when that genre is off)] */
 const V=[[2,45,1,0,0],[2,45,1,0,0],[2,45,1,0,0],[2,55,2,0,1],[2,55,2,0,1],[2,55,2,0,1],[3,55,2,0,1],[3,55,2,0,1],[3,55,2,0,1],[3,65,2,0,2],[3,65,2,0,2],[3,60,2,80,2]];

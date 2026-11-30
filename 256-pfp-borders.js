@@ -1,9 +1,9 @@
 /* ===== v55.52.15: PROFILE PICTURE BORDERS (Christmas crates) =====
-   A border is a round pixel-art ring drawn on a 16x16 grid around your own profile picture (the drawn avatar, the 3D
+   A border is a square pixel-art frame drawn on a 16x16 grid around your own profile picture (the drawn avatar, the 3D
    press shot / selfie and uploaded pixel pictures), so it stays chunky at any size. The nine Christmas borders only drop
    from the Christmas crates of the advent calendar (dev/dev-advent-v1.js reads FW_PBORDER.defs for its prize pool).
    Saved in S.pbd = {id: how many you own} and S.pbs = the id you wear ('' = none). The first border you get is worn at once.
-   Choose or remove one: Wardrobe > PROFILE BORDER, or the BORDERS button in the advent calendar.
+   Choose or remove one: pause menu > Profile > pencil icon (not while playing).
    Loads after every script that wraps pfp / igxPortrait / pxURL, so its wrappers are the outermost. Test hook: window.FW_PBORDER. */
 (function(){
 const safe=(f,t)=>{try{return f()}catch(e){if(!safe[t]){safe[t]=1;console.warn('pborder '+t,e)}}};
@@ -26,11 +26,14 @@ const DEFS=[
  {id:'star',n:'Golden Star Crown',v:7500,c:(o,th)=>bk(th,8)%2==0&&o?'#ffffff':o?'#ffe27a':'#b8860b'}
 ];
 const DEF={};DEFS.forEach(d=>{DEF[d.id]=d;d.tier=tierOf(d.v)});
-/* paint the ring onto a square canvas context of size W (cells of W/16): cuts the corners away, fills the ring */
-function paint(x,W,id){const d=DEF[id];if(!d)return;const cs=W/16;x.save();x.imageSmoothingEnabled=false;
- for(let j=0;j<16;j++)for(let i=0;i<16;i++){const dx=i-7.5,dy=j-7.5,r=Math.hypot(dx,dy);
-  if(r>=8.1){x.globalCompositeOperation='destination-out';x.fillStyle='#000';x.fillRect(i*cs,j*cs,cs+.5,cs+.5);continue}
-  if(r>=6.4){x.globalCompositeOperation='source-over';x.fillStyle=d.c(r>=7.3?0:1,Math.atan2(dy,dx),i,j);x.fillRect(i*cs,j*cs,cs+.5,cs+.5)}}
+/* square frame: the two outer cells of the 16x16 picture. pa = steps evenly round the square (a diamond angle), turned into th so the patterns above run round the frame */
+/* cells of the frame: [i,j,o,th] */
+const FR=[];for(let j=0;j<16;j++)for(let i=0;i<16;i++){const d=Math.min(i,j,15-i,15-j);if(d<2){const dx=i-7.5,dy=j-7.5,m=Math.abs(dx)+Math.abs(dy);let t=Math.atan2(dy,dx);FR.push([i,j,d?1:0,t])}}
+/* paint the frame onto a square canvas context of size W (cells of W/16) */
+function paint(x,W,id){const d=DEF[id];if(!d)return;const cs=W/16;x.save();x.imageSmoothingEnabled=false;x.globalCompositeOperation='source-over';
+ FR.forEach(c=>{x.fillStyle=d.c(c[2],c[3],c[0],c[1]);x.fillRect(c[0]*cs,c[1]*cs,cs+.5,cs+.5)});
+ /* dark pixel corners and an inner shadow line so the frame reads as a solid game frame */
+ x.fillStyle='rgba(0,0,0,.55)';[[0,0],[15,0],[0,15],[15,15]].forEach(q=>x.fillRect(q[0]*cs,q[1]*cs,cs+.5,cs+.5));
  x.restore()}
 /* ---------- ownership ---------- */
 const own=id=>{const s=Sv();return!!(s&&s.pbd&&s.pbd[id]>0&&DEF[id])};
@@ -68,13 +71,9 @@ function deco(u){const id=eq();if(!id||typeof u!='string'||u.slice(0,5)!='data:'
 if(typeof pfp=='function'){const p0=pfp;pfp=function(c){const u=p0.apply(this,arguments);return(arguments.length==0||(typeof ch!='undefined'&&c===ch))?deco(u):u}}
 if(typeof igxPortrait=='function'){const g0=igxPortrait;igxPortrait=function(c,mine){const u=g0.apply(this,arguments);return mine?deco(u):u}}
 if(typeof pxURL=='function'){const x0=pxURL;pxURL=function(code){const u=x0.apply(this,arguments);const s=Sv();return u&&code&&arguments.length<2&&s&&(code===s.pfpSp||code===s.pfpIg)?deco(u):u}}
-/* ring only (corners filled with the profile page colour), laid over the profile page picture of any size */
+/* frame only (transparent middle), laid over the profile page picture of any size */
 const RC={};
-function ring(id,W){const d=DEF[id];if(!d)return'';W=W||96;const k=id+W;if(RC[k])return RC[k];const o=document.createElement('canvas');o.width=o.height=W;const x=o.getContext('2d'),cs=W/16;
- for(let j=0;j<16;j++)for(let i=0;i<16;i++){const dx=i-7.5,dy=j-7.5,r=Math.hypot(dx,dy);
-  if(r>=8.1){x.fillStyle='#0a0d0b';x.fillRect(i*cs,j*cs,cs+.5,cs+.5)}
-  else if(r>=6.4){x.fillStyle=d.c(r>=7.3?0:1,Math.atan2(dy,dx),i,j);x.fillRect(i*cs,j*cs,cs+.5,cs+.5)}}
- return RC[k]=o.toDataURL()}
+function ring(id,W){if(!DEF[id])return'';W=W||96;const k=id+W;if(RC[k])return RC[k];const o=document.createElement('canvas');o.width=o.height=W;paint(o.getContext('2d'),W,id);return RC[k]=o.toDataURL()}
 /* ---------- a stand-in avatar and the 3D plaque used by the crate (flat picture on a thin board) ---------- */
 function stand(W){const o=document.createElement('canvas');o.width=o.height=W;const x=o.getContext('2d'),c=W/16,f=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(a*c,b*c,w*c,h*c)};
  f('#2a4a38',0,0,16,16);f('#3d6b8a',2,13,12,3);f('#e0ac7e',6,11,4,3);f('#e0ac7e',4,3,8,9);f('#4a3320',4,2,8,3);f('#1b1b1f',6,7,1,1);f('#1b1b1f',9,7,1,1);f('#a8504a',7,10,2,1);return o}
@@ -84,7 +83,7 @@ function model(id){const g=new THREE.Group(),W=96,cv=stand(W);paint(cv.getContex
 /* ---------- inventory: pick a career first, then wear a border unlocked in that career ---------- */
 let PK=null,PS=0;
 function closePick(){if(PK){PK.remove();PK=null}}
-function pick(n){const s=Sv();if(!s)return;closePick();verify();PS=n||0;
+function pick(n){const s=Sv();if(!s)return;if(typeof mode!='undefined'&&mode=='play'){safe(()=>say('Pause, open your profile in the menu and tap the pencil to change your border.'),'say');return}closePick();verify();PS=n||0;
  PK=document.createElement('div');PK.id='fwpb';const p=ptr(),cur=eq(),cs=p?p.s:slotN();
  const mk=id=>{const cv=stand(64);if(id)paint(cv.getContext('2d'),64,id);return cv.toDataURL()};
  let h;
@@ -96,7 +95,7 @@ function pick(n){const s=Sv();if(!s)return;closePick();verify();PS=n||0;
    <p class=pbw>${cur?'Wearing: '+DEF[cur].n+' (career '+cs+')':'Wearing no border.'}</p>${cur?'<button type=button class="pbo" data-id="">Take it off</button>':''}`}
  else{
   const d=slotData(PS)||{pbd:{}},cnt=DEFS.filter(x=>ownIn(PS,x.id,d)).length;
-  h=`<button type=button class=pbb>&lt; Careers</button><p>Career ${PS}${d.artist?" ("+esc2(d.artist)+")":""}: ${cnt} of ${DEFS.length} unlocked. Christmas borders drop from the Christmas crates in the advent calendar (1 to 24 December).</p><div class=pbg>${DEFS.map(x=>{const o=ownIn(PS,x.id,d),on=o&&p&&p.s==PS&&p.id==x.id||o&&!p&&cur==x.id&&PS==slotN();
+  h=`<button type=button class=pbb>&lt; Careers</button><p>Career ${PS}${d.artist?" ("+esc2(d.artist)+")":""}: ${cnt} of ${DEFS.length} unlocked. Locked borders are found in crates and events.</p><div class=pbg>${DEFS.map(x=>{const o=ownIn(PS,x.id,d),on=o&&p&&p.s==PS&&p.id==x.id||o&&!p&&cur==x.id&&PS==slotN();
    return o?`<button type=button class="pbt${on?' on':''}" data-id="${x.id}" style="--rc:${TIER[x.tier].c}"><img alt="" src="${mk(x.id)}"><b>${x.n}</b><i>${TIER[x.tier].n}${d.pbd[x.id]>1?' x'+d.pbd[x.id]:''}</i></button>`
     :`<button type=button class="pbt lk" disabled style="--rc:#444"><img alt="" src="${mk(x.id)}"><b>${x.n}</b><i>Locked</i></button>`}).join('')}</div>`}
  PK.innerHTML=`<div class=pbf><div class=pbh><h2>PROFILE BORDERS</h2><button type=button class=pbx aria-label=Close>X</button></div>${h}</div>`;
@@ -109,8 +108,8 @@ function pick(n){const s=Sv();if(!s)return;closePick();verify();PS=n||0;
 const esc2=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 addEventListener('keydown',e=>{if(PK&&e.key=='Escape'){e.preventDefault();e.stopImmediatePropagation();closePick()}},true);
 const css=document.createElement('style');css.textContent=`
-#fwpb{position:fixed;inset:0;z-index:130;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:12px;font-family:ui-monospace,monospace}
-#fwpb .pbf{width:min(620px,96vw);max-height:90vh;overflow:auto;background:#0c0c0c;color:#e8f3ec;border:3px solid #000;box-shadow:0 0 0 2px #c0392b,inset 0 0 0 2px #1d2a22;padding:14px 16px}
+#fwpb{position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:12px;font-family:ui-monospace,monospace}
+#fwpb .pbf{width:min(620px,96vw);max-height:90vh;overflow:auto;background:#0c0c0c;color:#e8f3ec;border:3px solid #000;box-shadow:0 0 0 2px #2fe68a,inset 0 0 0 2px #1d2a22;padding:14px 16px}
 #fwpb .pbh{display:flex;align-items:center;justify-content:space-between}#fwpb h2{margin:0;font:700 14px ui-monospace,monospace;letter-spacing:.08em}
 #fwpb .pbx{background:#000;color:#fff;border:2px solid #333;padding:2px 8px;cursor:pointer;font:700 12px ui-monospace,monospace}
 #fwpb p{font-size:11px;opacity:.8;margin:8px 0 12px}
@@ -120,8 +119,5 @@ const css=document.createElement('style');css.textContent=`
 #fwpb .pbt b{font-size:10px;text-align:center}#fwpb .pbt i{font-style:normal;font-size:9px;color:var(--rc)}
 #fwpbw{margin-left:8px;font:700 11px ui-monospace,monospace;background:#000;color:#e8f3ec;border:2px solid #333;padding:2px 8px;cursor:pointer}`;
 document.head.appendChild(css);
-/* Wardrobe: a PROFILE BORDER button next to the heading (only once you own one) */
-if(typeof wrR=='function'){const w0=wrR;wrR=function(){const r=w0.apply(this,arguments);safe(()=>{const s=Sv(),h=document.querySelector('#ui .box.modal h2');
- if(s&&h&&!document.getElementById('fwpbw')){const b=document.createElement('button');b.id='fwpbw';b.type='button';b.textContent='BORDERS';b.onclick=()=>pick();h.appendChild(b)}},'wr');return r}}
 window.FW_PBORDER={part,ring,ptr,ownIn,slotData,defs:DEFS,tiers:TIER,own,eq,give,equip,pick,paint,model,deco,stand};
 })();
