@@ -7,10 +7,14 @@
    3. The mechanic puts all your cars back in the garage for $60 to $100 (by how far the furthest car is from the garage).
       Offered on the Cars page of the computer and on the world map. */
 (function(){
-const GX=18.6,GZ=10,MINF=60,MAXF=100,FAR=500;
+const MINF=60,MAXF=100,FAR=500;
 const num=v=>typeof v=='number'&&isFinite(v);
 function cpk(){if(!S.cpk||typeof S.cpk!='object'||Array.isArray(S.cpk))S.cpk={};return S.cpk}
-function slot(j){return{x:GX+j*2.1,z:GZ}}
+/* every car comes out at the same spot just outside the garage door (door at x 22.5, z 7.04), facing out (+z); if a parked car already
+   stands there it takes the next free spot beside or in front of it */
+const DOOR=[[22.5,10],[18.9,10],[26.1,10],[22.5,13.6],[18.9,13.6],[26.1,13.6],[15.3,10],[29.7,10]];
+function slot(j){const o=(typeof PK=='object'&&PK||[]).filter(c=>c.j!==j&&!(c.fxk)&&c.m&&c.m.parent);
+ const d=DOOR.find(p=>o.every(c=>Math.hypot(c.x-p[0],c.z-p[1])>3.4))||DOOR[0];return{x:d[0],z:d[1]}}
 /* drop saved spots that are damaged, belong to a car you do not own, or are inside a wall */
 function cleanSpots(){const k=cpk();Object.keys(k).forEach(key=>{const j=+key,p=k[key];
  if(!Number.isInteger(j)||j<0||j>=(S.cars||[]).length||!Array.isArray(p)||!num(p[0])||!num(p[1])||Math.abs(p[0])>5000||Math.abs(p[1])>5000)delete k[key];
@@ -38,7 +42,7 @@ parkCars=function(){
  (S.cars||[]).forEach((ci,j)=>{
   if(!CARS[ci])return;
   const sp=k[j];if(!sp&&!(S.garage&&isXm(ci)))return;
-  const s=slot(j),x=sp?sp[0]:s.x,z=sp?sp[1]:s.z,h=sp?sp[2]:0;
+  const s=sp?{x:0,z:0}:slot(j),x=sp?sp[0]:s.x,z=sp?sp[1]:s.z,h=sp?sp[2]:0;
   const m=mkS(carb(ci));m.scale.setScalar(1.5);m.position.set(x,0,z);m.rotation.y=h;scene.add(m);
   PK.push({i:ci,j,m,x,z,h,v:0})});
  keep.forEach(c=>PK.push(c));
@@ -57,7 +61,7 @@ exitDrive=function(){const c=dr;ex0.apply(this,arguments);try{if(c&&!c.fxk&&c.j!
 
 /* ---------- the mechanic ---------- */
 function outCars(){return PK.filter(isOut)}
-function mechFee(list){let d=0;list.forEach(c=>{const s=slot(c.j);d=Math.max(d,Math.hypot(c.x-s.x,c.z-s.z))});
+function mechFee(list){let d=0;list.forEach(c=>{d=Math.max(d,Math.hypot(c.x-DOOR[0][0],c.z-DOOR[0][1]))});
  const f=MINF+(MAXF-MINF)*Math.min(1,d/FAR);return Math.max(MINF,Math.min(MAXF,Math.round(f)))}
 window.mechanicInfo=function(){const l=outCars();return{n:l.length,fee:l.length?mechFee(l):0}};
 window.mechanicPay=function(){
