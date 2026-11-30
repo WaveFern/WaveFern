@@ -228,8 +228,8 @@
   const g=new THREE.BoxGeometry(1,.01,1),fb=new THREE.InstancedBufferAttribute(new Float32Array(K.N).fill(OLD),1);g.setAttribute('fb',fb);K.fb=fb;
   const m=new THREE.MeshLambertMaterial({color:K.dark,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
   m.onBeforeCompile=sh=>{sh.uniforms.fpT=FPU.t;
-   sh.vertexShader=sh.vertexShader.replace('void main(){','attribute float fb;uniform float fpT;varying float vfa;void main(){float ag=(fpT-fb)/${FADE.toFixed(1)};ag=clamp(ag,0.,1.);vfa=${K.peak.toFixed(2)}*(1.-ag*ag*(3.-2.*ag));');
-   sh.fragmentShader=sh.fragmentShader.replace('void main(){','varying float vfa;void main(){').replace('#include <dithering_fragment>','#include <dithering_fragment>\n gl_FragColor.a*=vfa;if(gl_FragColor.a<.004)discard;')};
+   sh.vertexShader=sh.vertexShader.replace(/void\s+main\s*\(\)\s*\{/,`attribute float fb;uniform float fpT;varying float vfa;void main(){float ag=(fpT-fb)/${FADE.toFixed(1)};ag=clamp(ag,0.,1.);vfa=${K.peak.toFixed(2)}*(1.-ag*ag*(3.-2.*ag));`);
+   sh.fragmentShader=sh.fragmentShader.replace(/void\s+main\s*\(\)\s*\{/,'varying float vfa;void main(){').replace('#include <dithering_fragment>','#include <dithering_fragment>\n gl_FragColor.a*=vfa;if(gl_FragColor.a<.004)discard;')};
   K.mesh=new THREE.InstancedMesh(g,m,K.N);K.mesh.frustumCulled=false;K.mesh.userData.xm=1;K.mesh.renderOrder=2;
   FPD.position.set(0,-50,0);FPD.rotation.set(0,0,0);FPD.scale.set(1,1,1);FPD.updateMatrix();
   for(let i=0;i<K.N;i++)K.mesh.setMatrixAt(i,FPD.matrix);

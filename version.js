@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.67';
+const GAME_VERSION='v56.0.68';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.68',n:'Footprints and tyre tracks in the snow work again: the fade shader never compiled (WebGL error on Dec 1 snow)'},
  {v:'v56.0.67',n:'Redeem code box and the Disbimp car go live: the Disbimp only comes from the Redeem code Disbimpcustomcar2911 (one account ever), not sold in the shop'},
  {v:'v56.0.66',n:'Lag spikes: skate-park ground re-check and shadow flagging no longer walk the whole scene every 2 s / after every add'},
  {v:'v56.0.65',n:'Lower-wall wallpaper now shows on the low walls you see from the room you stand in'},
