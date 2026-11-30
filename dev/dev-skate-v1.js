@@ -300,7 +300,11 @@ function carvePool(){try{renderer.localClippingEnabled=true;const x0=CX-HXM-.42,
    matrix, so its box looked 100s of metres tall and it was skipped: the grass then filled the pool), and it runs again every 2 s for
    ground built or rebuilt after the park (each mesh is only measured once) */
 const CARVSEEN=new WeakSet();const _cbx=new THREE.Box3(),_cbb=new THREE.Box3();
-function carveScan(force){let fresh=force?1:0;_cbx.min.set(CX-HXM-.42,-3,CZ-HZM-.42);_cbx.max.set(CX+HXM+.42,.1,CZ+HZM+.42);
+/* v56.x: the 2 s re-check walked all ~35,000 scene objects every time (10-35 ms, a hitch every 2 s). It now only walks when the scene's top two levels changed size
+   (new ground is always added there), or every 30 s as a safety net. */
+let _csig=-1,_cwhen=0;function carveSig(){let n=scene.children.length;for(let i=0;i<scene.children.length;i++)n+=scene.children[i].children.length;return n}
+function carveScan(force){if(!force){const g=carveSig(),t=performance.now();if(g===_csig&&t-_cwhen<30000)return;_csig=g;_cwhen=t}else{_csig=carveSig();_cwhen=performance.now()}
+ let fresh=force?1:0;_cbx.min.set(CX-HXM-.42,-3,CZ-HZM-.42);_cbx.max.set(CX+HXM+.42,.1,CZ+HZM+.42);
  scene.traverse(o=>{if(!o.isMesh||o.userData.skate||CARVSEEN.has(o))return;for(let a=o.parent;a;a=a.parent)if(a===root)return;CARVSEEN.add(o);fresh=1;if(o.isInstancedMesh)return;
   /* the mesh's own geometry only (setFromObject also counted its children, so a ground plane carrying trees or props looked tall and was skipped) */
   const g=o.geometry;if(!g||!g.attributes||!g.attributes.position)return;if(!g.boundingBox)g.computeBoundingBox();o.updateWorldMatrix(true,false);_cbb.copy(g.boundingBox).applyMatrix4(o.matrixWorld);
