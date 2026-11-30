@@ -23,9 +23,11 @@
  const now=()=>{if(DEV){try{const c=JSON.parse(sessionStorage.getItem(TK));if(c&&c.f)return c.f+(Date.now()-c.at)}catch(e){}}return Date.now()};
  const setTest=f=>{try{if(f)sessionStorage.setItem(TK,JSON.stringify({f,at:Date.now()}));else sessionStorage.removeItem(TK)}catch(e){}};
  const testOn=()=>{try{return DEV&&!!sessionStorage.getItem(TK)}catch(e){return false}};
- const yr=()=>new Date(now()).getFullYear();
- const opensAt=(d,y)=>new Date(y==null?yr():y,11,d,0,0,0).getTime();
- const season=()=>new Date(now()).getMonth()==11;/* 1 to 31 December */
+ /* v56.0.71: dates are British dates (Europe/London, which is GMT, UTC+0, all of December), so every player's door opens at the same moment: midnight in Britain. */
+ const LON=(()=>{try{const f=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'numeric',day:'numeric'});return t=>{const o={};f.formatToParts(new Date(t)).forEach(x=>{o[x.type]=+x.value});return o}}catch(e){return t=>{const d=new Date(t);return{year:d.getUTCFullYear(),month:d.getUTCMonth()+1,day:d.getUTCDate()}}}})();
+ const yr=()=>LON(now()).year;
+ const opensAt=(d,y)=>Date.UTC(y==null?yr():y,11,d,0,0,0);
+ const season=()=>LON(now()).month==12;/* 1 to 31 December */
  /* on /dev/ every door is open for testing, unless a test date is set (then it behaves like the real game on that date) */
  const devOpen=()=>DEV&&!testOn();
  /* doors open in order: day N only after days 1 to N-1 are claimed (the positions on the board stay shuffled) */
@@ -33,7 +35,7 @@
  const nextDay=()=>{const a=st();for(let d=1;d<=24;d++)if(!(a&&a.c[d]))return d;return 25};
  const dateOk=d=>devOpen()||(season()&&now()>=opensAt(d));
  const ready=d=>dateOk(d)&&(anyOrder()||d<=nextDay());
- const today=()=>season()?Math.min(24,new Date(now()).getDate()):0;
+ const today=()=>season()?Math.min(24,LON(now()).day):0;
 
  /* ---------- the 24 rewards (items only; exactly one car) ---------- */
  /* t: k = clothing (GAR name), f = furniture (F key), p = pet (PETS name), c = car (CARS name). All of them are made in dev-xmas-items-v1.js. */
@@ -452,7 +454,7 @@
   const y=yr(),t=now(),a=st()||{c:{}},got=Object.keys(a.c).length;
   if(devOpen()){const nx=nextDay();return'Dev build: no date lock · '+(nx<25?'next is door '+nx+' · ':'')+got+'/24 claimed'}
   if(!season()){
-   if(new Date(t).getMonth()<11){const ms=opensAt(1,y)-t,days=Math.ceil(ms/864e5);return days>1?'Opens in '+days+' days':ms>36e5?'Opens tomorrow':'Opens at midnight'}
+   if(LON(t).month<12){const ms=opensAt(1,y)-t,days=Math.ceil(ms/864e5);return days>1?'Opens in '+days+' days':ms>36e5?'Opens tomorrow':'Opens at midnight'}
    return'See you next December'}
   const td=today(),left=[];for(let d=1;d<=24;d++)if(ready(d)&&!a.c[d])left.push(d);
   if(td>=24&&!left.length)return'All 24 doors opened. Merry Christmas!';
@@ -757,13 +759,13 @@
   const box=document.getElementById('fwdvb');if(!box)return;
   const msg=t=>{const e=document.getElementById('fwdvs');if(e)e.textContent=t};
   const h=document.createElement('h5');h.textContent='Advent calendar (no date lock on dev, doors open in order; a test date shows the real locks)';box.appendChild(h);
-  const y=new Date().getFullYear(),at=(m,d,hh)=>new Date(y,m,d,hh||9,0,0).getTime();
+  const y=new Date().getFullYear(),at=(m,d,hh)=>Date.UTC(y,m,d,hh||12,0,0);
   const B=[['Open the calendar',()=>{if(!Sv())return msg('Start or load a career first.');if(W)close();open()}],
    ['Test date: 30 Nov (all locked)',()=>{setTest(at(10,30));msg('Advent test date 30 Nov');if(W)render()}],
    ['Test date: 1 Dec',()=>{setTest(at(11,1));msg('Advent test date 1 Dec');if(W)render()}],
    ['Test date: 12 Dec',()=>{setTest(at(11,12));msg('Advent test date 12 Dec');if(W)render()}],
    ['Test date: 24 Dec (every door)',()=>{setTest(at(11,24));msg('Advent test date 24 Dec');if(W)render()}],
-   ['Test date: 1 Jan (over)',()=>{setTest(new Date(y+1,0,1,9).getTime());msg('Advent test date 1 Jan');if(W)render()}],
+   ['Test date: 1 Jan (over)',()=>{setTest(Date.UTC(y+1,0,1,12));msg('Advent test date 1 Jan');if(W)render()}],
    ['Dev: toggle opening doors in any order',()=>{try{if(anyOrder())sessionStorage.removeItem(ANYK);else sessionStorage.setItem(ANYK,'1')}catch(e){}msg(anyOrder()?'Advent: any order allowed (dev)':'Advent: doors open in order');if(W)render()}],
    ['Back to dev: no date lock',()=>{setTest(null);msg('Advent: every door unlocked (dev)');if(W)render()}],
    ['Close all advent doors on this save',()=>{const s=Sv();if(!s)return msg('Start or load a career first.');s.adv={y:yr(),c:{}};safe(()=>autoSave(),'save');msg('Advent doors closed (items you got are kept)');if(W)render()}]];
