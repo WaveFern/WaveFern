@@ -69,11 +69,13 @@ function mkTurn(e1,e2,B){const L=LANE_OFF,u1x=e1.ux,u1z=e1.uz,u2x=e2.ux,u2z=e2.u
 function nextEdge(c){const b=c.e.to,ops=b.e.filter(e=>e.to!==c.a);c.ne=ops.length?pick(ops):b.e[0];c.cv=mkTurn(c.e,c.ne,b)}
 /* where along the curve the car is (0..span), or -1 when it is on a straight bit */
 function curS(c){const x=c.cx,v=c.cv;if(x&&c.e===x.e2&&c.t<x.dout)return[x.din+c.t,x];if(v&&c.e===v.e1&&c.t>v.e1.len-v.din)return[c.t-(v.e1.len-v.din),v];return null}
-trafTick=function(dt){const pl=mode=='play'||mode=='drive';TRAF.forEach(c=>{if(!c.e)return;let tg=c.cr;
+/* v56.0.103: cars only look for the car ahead on their own road or the next one, so bucket cars by road once per tick instead of scanning all of TRAF for every car (was O(n^2)) */
+const BYE=new Map();
+trafTick=function(dt){const pl=mode=='play'||mode=='drive';BYE.forEach(l=>l.length=0);TRAF.forEach(o=>{if(!o.e)return;let l=BYE.get(o.e);if(!l)BYE.set(o.e,l=[]);l.push(o)});TRAF.forEach(c=>{if(!c.e)return;let tg=c.cr;
   if(!c.ne)nextEdge(c);
   const hx=Math.sin(c.h),hz=Math.cos(c.h),toEnd=c.e.len-c.t,q0=curS(c);
   /* the car ahead: same road, or just round the corner on the road we are turning into */
-  if(c.fr>0)c.fr-=dt;TRAF.forEach(o=>{if(c.fr>0||o===c||!o.e)return;let g=-1;if(o.a===c.a&&o.e===c.e)g=o.t-c.t;else if(o.e===c.ne&&o.a===c.e.to)g=toEnd+o.t;if(g>0&&g<9)tg=Math.min(tg,g<4.8?0:o.s)});
+  if(c.fr>0)c.fr-=dt;if(!(c.fr>0)){const scan=o=>{if(o===c||!o.e)return;let g=-1;if(o.a===c.a&&o.e===c.e)g=o.t-c.t;else if(o.e===c.ne&&o.a===c.e.to)g=toEnd+o.t;if(g>0&&g<9)tg=Math.min(tg,g<4.8?0:o.s)};const l1=BYE.get(c.e);if(l1)l1.forEach(scan);if(c.ne&&c.ne!==c.e){const l2=BYE.get(c.ne);if(l2)l2.forEach(scan)}}
   if(pl&&!IN){const dx=P.x-c.x,dz=P.z-c.z,al=dx*hx+dz*hz,pp=dx*hz-dz*hx;if(al>0&&al<9&&Math.abs(pp)<1.6)tg=al<5?0:Math.min(tg,2.5)}
   /* brake into a turn, hold the turn speed through it */
   if(q0)tg=Math.min(tg,q0[1].v);else if(c.cv){const v=c.cv;if(c.e===v.e1){const d=toEnd-v.din;tg=Math.min(tg,v.v+Math.max(0,d)*.55)}}
