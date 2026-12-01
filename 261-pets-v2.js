@@ -14,7 +14,7 @@
 const HELD=false;
 if(HELD&&!window.FW_DEV)return;
 const MAX=3;
-const SMALL=!!window.FW_DEV;/* the smaller, quieter pet name tags are on /dev/ only for now */
+const SMALL=true;/* the smaller, quieter pet name tags (live for everyone from v56) */
 /* the powerups come from dev/dev-pets.js (window.PET_PERK[k]=[name,text]); without that pack a pet only adds +1 song quality */
 const PERK0=['+1 song quality','Every equipped pet adds a little to songs you record.'];
 const pk=k=>(window.PET_PERK&&window.PET_PERK[k])||PERK0;
