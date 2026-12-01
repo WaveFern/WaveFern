@@ -1,17 +1,19 @@
 /* ---------- update notice ----------
-   Every 30 seconds while visible (and on tab return, focus, reconnect, with retry after a failed fetch) checks version.js on the server.
-   Only a new MAJOR (the weekly Thursday drop) shows the notice; bug-fix patches update silently on the next reload (docs/releases.md).
+   Every 20 seconds while visible (and on tab return, focus, reconnect, with retry after a failed fetch) checks version.js on the server.
+   Any newer build (patch included) shows the notice with the player-facing number (fwShowVer, v2.N).
    Update saves the game (and to the cloud when signed in), refreshes the cached game files, then reloads. */
 const UPD={seen:null,busy:0};
-/* v55.49.1: checks while the tab is visible (every 30 s), the moment it comes back (visibility, focus, pageshow, online), and retries a failed fetch
+/* v55.49.1: checks while the tab is visible (every 20 s), the moment it comes back (visibility, focus, pageshow, online), and retries a failed fetch
    after 5/10/20/40 s. Never checks while hidden (no battery drain). Calls closer than 4 s apart are skipped; the request is the tiny version.js with a cache-busting query. */
 UPD.last=0;UPD.fail=0;UPD.rt=0;
 function updCheck(force){if(UPD.busy||location.protocol=='file:'||document.hidden)return;
  const n=Date.now();if(!force&&n-UPD.last<4000)return;UPD.last=n;clearTimeout(UPD.rt);
  fetch('version.js?t='+n,{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{UPD.fail=0;const m=t.match(/GAME_VERSION\s*=\s*'([^']+)'/);
-  if(m&&updMajor(m[1])>updMajor(GAME_VERSION)&&m[1]!=UPD.seen)updShow(m[1],fwShowVer(m[1],[...t.matchAll(/^ \{v:'([^']+)'/gm)].map(x=>x[1])))}).catch(()=>{if(UPD.fail<4)UPD.rt=setTimeout(()=>updCheck(1),5000*Math.pow(2,UPD.fail++))})}
-/* major number of 'v56.1.2' -> 56; patches and minors never trigger the notice */
-function updMajor(v){return parseInt(String(v).replace(/^v/,''),10)||0}
+  if(m&&updNewer(m[1],GAME_VERSION)&&m[1]!=UPD.seen)updShow(m[1],fwShowVer(m[1],[...t.matchAll(/^ \{v:'([^']+)'/gm)].map(x=>x[1])))}).catch(()=>{if(UPD.fail<4)UPD.rt=setTimeout(()=>updCheck(1),5000*Math.pow(2,UPD.fail++))})}
+/* v56.0.118: any newer build (major, minor or patch) triggers the notice, since players now see every build as its own v2.N number.
+   Compares the build ids part by part: 'v56.0.118' > 'v56.0.117'. */
+function updNewer(a,b){const p=v=>String(v).replace(/^v/,'').split('.').map(x=>parseInt(x,10)||0);const x=p(a),y=p(b);
+ for(let i=0;i<3;i++){if((x[i]||0)!=(y[i]||0))return(x[i]||0)>(y[i]||0)}return false}
 function updShow(v,shown){UPD.seen=v;let d=document.getElementById('upd');if(!d){d=document.createElement('div');d.id='upd';document.body.appendChild(d)}
  d.style.cssText='position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);padding:8px 10px 8px 14px;background:var(--p);color:var(--t);border:2px solid var(--g);border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.5);font-size:13px';
  let tried=0;try{tried=sessionStorage.getItem('fw_upd')==v}catch(e){}
@@ -34,6 +36,6 @@ function updGo(){if(UPD.busy)return;UPD.busy=1;try{sessionStorage.setItem('fw_up
   if(window.FW_DEV)todo.push('/dev/bundle.json');
   return Promise.all(todo.map(u=>fetch(u,{cache:'reload'}).catch(()=>{})))}).catch(()=>{}),8000);
  Promise.all([cloud,fresh]).then(()=>{if(b)b.textContent='Updating…';location.replace(location.pathname+'?r='+Date.now())})}
-setTimeout(updCheck,5000);setInterval(updCheck,30000);
+setTimeout(updCheck,5000);setInterval(updCheck,20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck()});
 ['focus','pageshow','online'].forEach(e=>addEventListener(e,()=>updCheck()));

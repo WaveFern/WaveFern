@@ -3,10 +3,26 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.104';
+const GAME_VERSION='v56.0.120';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v56.0.104',n:'Public profile: opening one shows ?<user id> in the address bar and that link opens the profile'},
+ {v:'v56.0.120',n:'Public profile: opening one shows ?<user id> in the address bar and that link opens the profile'},
+ {v:'v56.0.119',n:'Confirm-email screen simplified: no big buttons or I-confirmed button, small Resend email and Change email links, game picks up the verified account on its own, and the email link opens a page saying the account is verified.'},
+ {v:'v56.0.118',n:'Update check: every new version (patches too) now shows the notice with its v2.N number, checked every 20 s and on tab focus'},
+ {v:'v56.0.117',n:'Christmas covers: redrawn reindeer, colour variations (item, ribbon, tree, wreath, roof, fur) on most scenes'},
+ {v:'v56.0.116',n:'Storage: picture cards, size, search and categories now live for everyone'},
+ {v:'v56.0.115',n:'Pets: smaller, quieter pet name tags now live for everyone'},
+ {v:'v56.0.114',n:'Fix: paying to leave a label no longer re-signs you to Northlight on load (old stuck saves heal)'},
+ {v:'v56.0.113',n:'Console: fix undefined colour in lodge floor boards; wait for first gesture before creating audio'},
+ {v:'v56.0.112',n:'Santa\'s Lodge: footsteps on the porch deck and front steps now sound wooden too, not like snow, so the whole way in and out of the Lodge is wooden.'},
+ {v:'v56.0.111',n:'More Christmas cover scenes: baubles, reindeer, stockings, candy canes, cabins, Santa hats, 4 sky colours'},
+ {v:'v56.0.110',n:'Christmas songs get Christmas themed covers (tree, snowman, present, wreath)'},
+ {v:'v56.0.109',n:'Santa\'s Songbook: orders renamed to missions'},
+ {v:'v56.0.108',n:'Santa\'s Songbook orders reworded to match the game\'s song terms'},
+ {v:'v56.0.107',n:'Shadows: redraw gap has slack so frame-cap jitter no longer makes moving shadows judder'},
+ {v:'v56.0.106',n:'Traffic: cars find the car ahead by road bucket instead of scanning every car (less CPU per frame)'},
+ {v:'v56.0.105',n:'Christmas lights split into 32-unit tiles with real bounds: 240k to 88k triangles per frame'},
+ {v:'v56.0.104',n:'Battery: Auto no longer runs uncapped on battery (60 fps, 30 under 20%), background window drops to 10 fps on every preset'},
  {v:'v56.0.103',n:'Sign-in: one popup at a time, clear error messages, notice when the redirect fallback returns signed out'},
  {v:'v56.0.102',n:'Removed the Pets button from the pause menu'},
  {v:'v56.0.101',n:'Advent repair also removes duplicate wardrobe clothes (e.g. a second Santa Hat) and duplicate cars'},

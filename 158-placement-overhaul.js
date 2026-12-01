@@ -195,7 +195,6 @@ function listHTML(){const k=stored(),q=SSQ.trim().toLowerCase();
  if(!L.length)return'<span class=m>Nothing matches. Try another word or category.</span>';
  let out='',cur='';
  L.forEach(t=>{const c=catOf(t);if(SCAT=='all'&&c!=cur){cur=c;out+=`<h4 class=pbg>${c}</h4>`}
-  if(!window.FW_DEV){out+=`<button class=pbi onclick="holdItem('${t}')" title="${esc2(F[t].n)}"><i style="background:${swatch(t)}"></i><span>${esc2(F[t].n)}</span><small>×${S.inv[t]}</small></button>`;return}
   const f=F[t],sz=(f.w&&f.d)?`${+f.w.toFixed(1)}×${+f.d.toFixed(1)}`:'',tg=f.wall?'Wall':(FI_ON(t)?'Use':'');
   out+=`<button class=pbi onclick="holdItem('${t}')" title="${esc2(f.n)}"><span class=pbt style="background:${swatch(t)}22"><img alt="" src="${thumb(t)}">${S.inv[t]>1?`<b class=pbn>×${S.inv[t]}</b>`:''}</span><span class=pbm>${esc2(f.n)}</span><small>${[sz,tg].filter(Boolean).join(' · ')}</small></button>`});
  return out}

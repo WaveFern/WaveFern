@@ -64,7 +64,10 @@ let HQERR=0;
   lbDaily()}catch(e){console.error('labels',e)}return r}}
 
 /* existing saves with Label HQ levels get a mid-tier deal so their upgrades are not lost */
-function lbLegacy(){if(!LABELS_ENABLED||S.label||!S.hq||typeof S.hq!='object')return;if(Object.values(S.hq).some(v=>v>0)&&Array.isArray(S.msgs)){const l=lbById('north'),u='northlight.'+String(S.artist||'artist').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,10),p=lbRand(8);S.label={id:l.id,since:S.day,user:u,pass:p,adv:0};S.apps=S.apps||{};S.apps.hq=1;lbMsg(l,'Your Label HQ account is now managed by '+l.n+'. Label HQ login: Username: '+u+'  Password: '+p)}}
+function lbLegacy(){if(!LABELS_ENABLED||!S.hq||typeof S.hq!='object')return;
+ if(S.label&&S.lbLeft&&S.label.adv===0&&S.label.id=='north'){S.label=null;HQAUTH=false;return}/* heal: an old bug re-signed players who had paid to leave (advance 0 marks a legacy deal) */
+ if(S.label||S.lbLeft)return;/* never re-sign someone who left */
+ if(Object.values(S.hq).some(v=>v>0)&&Array.isArray(S.msgs)){const l=lbById('north'),u='northlight.'+String(S.artist||'artist').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,10),p=lbRand(8);S.label={id:l.id,since:S.day,user:u,pass:p,adv:0};S.apps=S.apps||{};S.apps.hq=1;lbMsg(l,'Your Label HQ account is now managed by '+l.n+'. Label HQ login: Username: '+u+'  Password: '+p)}}
 {const lc=loadCode;loadCode=function(c){const r=lc.apply(this,arguments);try{lbLegacy()}catch(e){}return r}}
 
 /* Label HQ: locked until signed, login with the label's details */

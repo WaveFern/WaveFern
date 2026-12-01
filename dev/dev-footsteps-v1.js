@@ -25,7 +25,7 @@
  }catch(e){}return false};
  const snowy=()=>{try{const U=window.FW_SNOWU;if(U&&U.value>.4)return true;return !!(S&&S.wx&&S.wx.k=='snow'&&S.wx.d===S.day&&!hot())}catch(e){return false}};
  function surface(){
-  if(indoors()||(window.FW_LODGE&&FW_LODGE.inside&&FW_LODGE.inside(P.x,P.z)))return window.FW_FLOORKIND&&FW_FLOORKIND()=='carpet'?'carpet':'wood';
+  if(indoors()||(window.FW_LODGE&&((FW_LODGE.inside&&FW_LODGE.inside(P.x,P.z))||(FW_LODGE.floorAt&&FW_LODGE.floorAt(P.x,P.z)>0)))/* v56.0.112: the lodge's porch deck and steps are boards too, not snow */)return window.FW_FLOORKIND&&FW_FLOORKIND()=='carpet'?'carpet':'wood';
   if(snowy())return 'snow';
   if(onRoad())return 'concrete';
   return 'grass'}
