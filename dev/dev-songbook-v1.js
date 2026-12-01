@@ -2,7 +2,7 @@
    Santa asks for 12 verses of a Christmas album: one verse can be finished per real day (British date, same as the advent calendar).
    Quality bars scale with fame tier (60 % of the table for a new artist, 100 % from tier 8). Each day the verse has a small song order (release N songs of at least quality Q, sometimes in 2 different genres, the last one needs a 80+ hit).
    Missing a day costs nothing but time, so most players finish around day 20 of December. Done = Santa gives the sleigh (CARS "Santa's Sleigh").
-   Tracking wraps upl() (a song uploaded from Drafts). Saved in S.lodge.sb = {on, v, dk (date key), n, g[], top, vd (day the last verse was finished), got, ts}.
+   Missions are filled by FW_SONGBOOK.give(draftId): a draft is handed to Santa (removed from Drafts, never released). Saved in S.lodge.sb = {on, v, dk (date key), n, g[], top, vd (day the last verse was finished), got, ts}.
    Hook: window.FW_SONGBOOK (the lodge file draws the dialogue). Test: FW_SONGBOOK.cheat() finishes the current verse. */
 (function(){
 if(!(window.FW_LODGE_LIVE&&window.FW_LODGE_LIVE())||/[?&]nolodge/.test(location.search))return;
@@ -71,12 +71,14 @@ function record(s){const b=st();if(!b||!b.on||b.v>=V.length||b.vd===b.dk)return;
  b.ts++;if(q>=o[1]){b.n++;if(g&&!b.g.includes(g))b.g.push(g);if(q>b.top)b.top=q;if(g=='Christmas')b.x++}
  sv();const p=progress();
  if(p&&p.met)verseDone(b);
- else if(q>=o[1])ping("Santa's Songbook: "+Math.min(b.n,o[0])+"/"+o[0]+" songs released today"+(o[2]>1?' · '+b.g.length+'/'+o[2]+' genres':'')+(o[3]?' · best quality '+Math.round(b.top)+'/'+o[3]:'')+(o[4]?' · Christmas '+Math.min(b.x,o[4])+'/'+o[4]:''));
+ else if(q>=o[1])ping("Santa's Songbook: "+Math.min(b.n,o[0])+"/"+o[0]+" songs handed in today"+(o[2]>1?' · '+b.g.length+'/'+o[2]+' genres':'')+(o[3]?' · best quality '+Math.round(b.top)+'/'+o[3]:'')+(o[4]?' · Christmas '+Math.min(b.x,o[4])+'/'+o[4]:''));
  else ping("Santa's Songbook: that song is under quality "+o[1]+", so it doesn't count")}
-safe(()=>{if(typeof upl=='function'){const u0=upl;upl=function(id){const n0=S.songs.length,r=u0.apply(this,arguments);try{if(S.songs.length>n0)record(S.songs[S.songs.length-1])}catch(e){console.warn('songbook',e)}return r}}},'wrap');
 /* Santa's Sleigh in CARS (made in dev-xmas-items-v1.js) */
 const sleigh=()=>{const i=typeof CARS!='undefined'?CARS.findIndex(c=>c.n=="Santa's Sleigh"):-1;return i<0?null:{i,n:CARS[i].n}};
 window.FW_SONGBOOK={V,progress,sleigh,
+ /* hand Santa an unreleased draft: it leaves your Drafts (it is never released) and counts toward today's mission */
+ give(id){const b=st();if(!b||!b.on||b.v>=V.length||b.vd===b.dk||!Array.isArray(S.drafts))return 'no';const i=S.drafts.findIndex(d=>d.id==id);if(i<0)return 'no';const d=S.drafts[i];if((+d.q||0)<need(b)[1])return 'low';
+  S.drafts.splice(i,1);record({q:d.q,g:d.g});return 'ok'},
  accept(){const b=st();if(!b)return false;b.on=1;sv();return true},
  canClaim(){const b=st();return !!b&&b.v>=V.length&&!b.got},
  /* the lodge calls this once the sleigh card has been claimed */
