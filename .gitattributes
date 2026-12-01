@@ -24,3 +24,5 @@ audio/kits/**/*.mp3 -filter -diff -merge binary
 audio/refresh.mp3 -filter -diff -merge binary
 # real CC0 footsteps and PC click: plain files so GitHub Pages serves the real mp3 (the deploy workflow does not fetch LFS)
 audio/sfx/*.mp3 -filter -diff -merge binary
+audio/froggy.mp3 -filter -diff -merge binary
+audio/gem.mp3 -filter -diff -merge binary
