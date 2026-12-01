@@ -55,7 +55,22 @@
  const CAT={L:'Legendary present',k:'Clothing',f:'Furniture',p:'Pet',c:'Car',w:'Car wrap',x:'Present',b:'Profile border'};
 
  const Sv=()=>{const s=typeof S!='undefined'?S:null;return s&&typeof s=='object'&&s.day!==undefined?s:null};
- const st=()=>{const s=Sv();if(!s)return null;const y=yr();if(!s.adv||typeof s.adv!='object'||s.adv.y!==y||s.adv.v!==PLANV)s.adv={y,c:{},v:PLANV};/* the doors were rearranged (crates), so older claim records are cleared once; items already received stay */if(!s.adv.c||typeof s.adv.c!='object')s.adv.c={};if(!s.adv.p||typeof s.adv.p!='object')s.adv.p={};return s.adv};
+ /* v56.0.100: a claimed-doors ledger that nothing but a new year clears. The calendar record s.adv is kept when the plan version changes (it used to be wiped, so opened doors reopened and paid out again). The ledger is also mirrored in localStorage so a stale cloud save or another tab cannot reopen a claimed door. */
+ const LGK='fw_adv_led';let LG=null;
+ const lgLoad=()=>{try{const o=JSON.parse(localStorage.getItem(LGK));LG=o&&o.y===yr()&&o.c&&typeof o.c=='object'?o:{y:yr(),c:{},p:{}};if(!LG.p)LG.p={}}catch(e){LG={y:yr(),c:{},p:{}}}return LG};
+ const lgSave=()=>{try{localStorage.setItem(LGK,JSON.stringify(LG))}catch(e){}};
+ addEventListener('storage',e=>{if(e.key==LGK)LG=null});
+ const st=()=>{const s=Sv();if(!s)return null;const y=yr();if(!s.adv||typeof s.adv!='object'||s.adv.y!==y)s.adv={y,c:{},v:PLANV};s.adv.v=PLANV;
+  if(!s.adv.c||typeof s.adv.c!='object')s.adv.c={};if(!s.adv.p||typeof s.adv.p!='object')s.adv.p={};
+  const g=(!LG||LG.y!==y)?lgLoad():LG;
+  for(const d in g.c)if(!s.adv.c[d])s.adv.c[d]=g.c[d];
+  for(const d in g.p)if(!s.adv.p[d]&&!s.adv.c[d])s.adv.p[d]=g.p[d];
+  return s.adv};
+ /* one-time repair (v56.0.100): doors whose furniture can only come from that door (crates never hold door items) were paid out again when the old plan-version wipe reopened them.
+    If Storage holds 2 or more of such an item, at least one is a duplicate, so Storage is cut back to 1. Placed furniture, clothes, pets and cars are never touched. */
+ setInterval(()=>{const s=Sv();if(!s||s.advFix)return;safe(()=>{s.advFix=1;if(!s.inv)return;let n=0;
+  Object.keys(PLAN).forEach(d=>{const p=PLAN[d];if(p.t=='f'&&typeof s.inv[p.n]=='number'&&s.inv[p.n]>1){s.inv[p.n]=1;n++}});
+  if(n){safe(()=>autoSave(),'save');safe(()=>{if(typeof csPush=='function')csPush(1)},'cloud')}},'fix')},3000);
  const claimed=d=>{const a=st();return!!(a&&a.c[d])};
 
  const garFind=n=>typeof GAR!='undefined'?GAR.find(g=>g.n==n&&g.xm):null;
@@ -93,10 +108,13 @@
   return true}
  function grant(r){if(!apply(r))return false;safe(()=>updateVersion(),'ver');safe(()=>autoSave(),'save');safe(()=>{if(typeof csPush=='function')csPush(1)},'cloud');return true}
  function give(d){
-  const s=Sv(),a=st();if(!s||!a||a.c[d]||!ready(d))return null;
+  LG=null;const s=Sv(),a=st();if(!s||!a||a.c[d]||!ready(d))return null;/* st() also restores a door the ledger says was claimed, so it can never pay out twice */
   const r=resolve(d);if(!r||r.t=='x'||(r.t=='L'&&!(r.items&&r.items.length)))return null;
-  if(!apply(r))return null;
-  a.c[d]={t:r.t,k:r.t=='L'?r.items[0].k:r.k,n:r.n};if(r.t=='L')a.c[d].l=r.items.map(x=>x.n);if(r.rar!=null)a.c[d].r=r.rar;if(a.p)delete a.p[d];
+  const rec={t:r.t,k:r.t=='L'?r.items[0].k:r.k,n:r.n};if(r.t=='L')rec.l=r.items.map(x=>x.n);if(r.rar!=null)rec.r=r.rar;
+  /* write the claim record and the ledger first, then pay out; if the payout fails the record is rolled back */
+  a.c[d]=rec;const g=lgLoad();g.c[d]=rec;delete g.p[d];lgSave();
+  if(!apply(r)){delete a.c[d];delete g.c[d];lgSave();return null}
+  if(a.p)delete a.p[d];
   safe(()=>updateVersion(),'ver');safe(()=>autoSave(),'save');safe(()=>{if(typeof csPush=='function')csPush(1)},'cloud');
   return r}
 
@@ -780,7 +798,7 @@ html body #advr.xm .cl.later:hover{background:#56101a;color:#fff}
  function openCrate(cb){
   if(!REV||REV.opened)return;REV.opened=1;REV.busy=1;const {d,o}=REV,s=Sv(),a=st();
   let pr=a&&a.p&&a.p[d];
-  if(!pr){pr=REV.r.t=='L'?legendPrize():prizeFrom(rollItem(s,d));a.p[d]=pr;safe(()=>autoSave(),'save')}
+  if(!pr){pr=REV.r.t=='L'?legendPrize():prizeFrom(rollItem(s,d));a.p[d]=pr;safe(()=>{const g=lgLoad();g.p[d]=pr;lgSave()},'led');safe(()=>autoSave(),'save')}
   windSpin(o,cb,pr)}
  /* the crate opening itself, shared by calendar crates and free-standing presents (Santa's Lodge): wind-up, strip spin, landing, CLAIM */
  function windSpin(o,cb,pr){

@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.99';
+const GAME_VERSION='v56.0.100';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.100',n:'Advent calendar: opened doors stay opened and can never pay out twice (claim ledger), duplicate door furniture repaired'},
  {v:'v56.0.99',n:'Pop-up stalls no longer spawn inside Santa\'s Lodge'},
  {v:'v56.0.98',n:'Santa\'s Lodge: footsteps sound like wooden floors indoors. Santa\'s Golden Throne and the Christmas stools can be sat on at home. Present roll cards and the opened-present card are redrawn in flat pixel style. The legendary present is now door 24 on Christmas Eve (no separate day 25 box). The BORDERS button moved from the advent calendar to your profile.'},
  {v:'v56.0.97',n:'Lodge cutscene shows again for everyone; the advent calendar waits until it ends'},
