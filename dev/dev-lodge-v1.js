@@ -12,7 +12,7 @@
    STATE     S.lodge={f:feedings this round, t:total feedings, n:presents opened, c:{cookie,cane}, seen, cd:{spot:readyAt}, pr:prize waiting} (lazy).
    HOOK      window.FW_LODGE (test hook, bottom of file). */
 (function(){
-if(!window.FW_DEV||/[?&]nolodge/.test(location.search))return;
+if(!(window.FW_LODGE_LIVE&&window.FW_LODGE_LIVE())||/[?&]nolodge/.test(location.search))return;
 if(typeof THREE=='undefined'||typeof WORLD=='undefined'||typeof S=='undefined'||typeof renderer=='undefined'||typeof cam=='undefined'||typeof P=='undefined'||!window.FW_ADVENT||!window.FW_ADVENT.crate)return;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,rr=(a,b)=>a+Math.random()*(b-a),pk=a=>a[Math.floor(Math.random()*a.length)];
 const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
@@ -32,7 +32,7 @@ const inside=(x,z)=>x>LX-HW+.4&&x<LX+HW-.4&&z>LZ-HD+.4&&z<LZ+HD-.4;
 
 /* ---------- saved state (lazy) ---------- */
 const st=()=>{let o=S.lodge;if(!o||typeof o!='object')o=S.lodge={};
- for(const k of['f','t','n','seen'])if(typeof o[k]!='number')o[k]=0;
+ for(const k of['f','t','n','seen','tour'])if(typeof o[k]!='number')o[k]=0;
  if(!o.c||typeof o.c!='object')o.c={};if(typeof o.c.cookie!='number')o.c.cookie=0;if(typeof o.c.cane!='number')o.c.cane=0;
  if(!o.cd||typeof o.cd!='object')o.cd={};if(o.pr&&typeof o.pr!='object')o.pr=null;return o};
 
@@ -215,6 +215,34 @@ function buildProps(){
 }
 buildProps();
 
+/* ---------- yard polish: picket fence with a candy-cane gate, mailbox, reindeer by the sleigh, snow banks, window light on the snow ---------- */
+function buildYard(){
+ const FZ=24.2,GX=2.9;
+ /* front fence in two runs either side of the gate, short returns at the ends, snow on every rail */
+ const run=(x0,x1,z,alongX)=>{const n=Math.max(1,Math.round(Math.abs(x1-x0)/.5)),L=Math.abs(x1-x0),m=(x0+x1)/2;
+  if(alongX){X('ext',L,.14,.12,C.pine,m,.42,z);X('ext',L,.14,.12,C.pine,m,.82,z);X('ext',L,.08,.2,C.snow,m,.93,z);solid(Math.min(x0,x1),z-.2,Math.max(x0,x1),z+.2)}
+  else{X('ext',.12,.14,L,C.pine,z,.42,m);X('ext',.12,.14,L,C.pine,z,.82,m);X('ext',.2,.08,L,C.snow,z,.93,m);solid(z-.2,Math.min(x0,x1),z+.2,Math.max(x0,x1))}
+  for(let i=0;i<=n;i++){const a=x0+(x1-x0)*i/n,h=.8+((i*7)%3)*.04;if(alongX){X('ext',.2,h,.1,C.white,a,.07+h/2+.12,z+.0);X('ext',.22,.08,.12,C.snow,a,.2+h+.04,z)}else{X('ext',.1,h,.2,C.white,z,.07+h/2+.12,a);X('ext',.12,.08,.22,C.snow,z,.2+h+.04,a)}}};
+ run(-18,-GX-.4,FZ,true);run(GX+.4,18,FZ,true);run(FZ-12,FZ,-18,false);run(FZ-12,FZ,18,false);
+ /* gate posts: striped, with a gold cap, a green wreath and a red bow */
+ [-GX,GX].forEach(x=>{stripedPost('ext',x,FZ,2.1);X('ext',.7,.16,.7,C.snow,x,2.5,FZ);X('ext',.6,.6,.12,C.greenD,x,1.5,FZ+.3);X('ext',.3,.3,.14,C.redL,x,1.5,FZ+.36);solid(x-.3,FZ-.3,x+.3,FZ+.3)});
+ /* a mailbox with a snow cap and a flag */
+ {const mx=-GX-1.6,mz=FZ+.9;X('ext',.18,1.1,.18,C.logD,mx,.7,mz);X('ext',.6,.42,.9,C.red,mx,1.45,mz);X('ext',.64,.1,.94,C.snow,mx,1.7,mz);X('ext',.06,.34,.06,C.goldL,mx+.36,1.65,mz-.2)}
+ /* a pair of reindeer by the sleigh: body, legs, neck, head, antlers, the front one has a glowing red nose */
+ [[-15.2,12.6,.5,0],[-12.9,13.4,.2,1]].forEach(([x,z,ry,nose])=>{const c=Math.cos(ry),sn=Math.sin(ry),P=(a,y,b)=>[x+a*c+b*sn,y,z-a*sn+b*c];
+  const B_=(w,h,d,col,a,y,b)=>X('ext',w,h,d,col,...P(a,y,b),ry);
+  B_(.7,.7,1.5,'#9a6a3e',0,1.25,0);B_(.72,.2,.9,'#e9dcc0',0,.95,.1);[[-.22,-.5],[.22,-.5],[-.22,.5],[.22,.5]].forEach(([a,b])=>B_(.2,.95,.2,'#6d4527',a,.5,b));
+  B_(.34,.9,.4,'#9a6a3e',0,1.9,.75);B_(.5,.45,.7,'#a8733f',0,2.45,1.0);B_(.2,.14,.2,nose?C.red:C.iron,0,2.4,1.4);
+  [-1,1].forEach(s=>{B_(.08,.9,.08,'#e9dcc0',s*.22,3.0,.95);B_(.4,.08,.08,'#e9dcc0',s*.4,3.2,.95);B_(.08,.4,.08,'#e9dcc0',s*.58,3.3,.95)});
+  B_(.2,.2,.5,'#e9dcc0',0,1.5,-.85);if(nose)X('glow',.18,.18,.18,'#ff4a3a',...P(0,2.4,1.5),ry);solidC(x,z,.7)});
+ /* snow banks piled against the north and west walls and at the foot of the fence (low, so they never poke through a wall) */
+ for(let i=0;i<9;i++){const x=-HW+i*3,len=2.8+((i*5)%3)*.5;X('yard',len,.34+((i*3)%3)*.08,1.3,i%2?C.snow:C.snowD,x+1.2,.2,-HD-1.5-.2*((i*3)%3),((i*7)%5-2)*.04)}
+ for(let i=0;i<6;i++){const z=-HD+i*3.4;X('yard',1.3,.34+((i*5)%3)*.08,2.9,i%2?C.snowD:C.snow,-HW-1.6,.2,z+1)}
+ for(let i=0;i<10;i++){const x=-17+i*3.8;if(Math.abs(x)<GX+1.5)continue;X('yard',2.4,.3,1.0,i%2?C.snow:C.snowD,x,.2,FZ+.9)}
+ /* warm window light spilled on the snow (a pale yellow patch under the side windows) */
+ [-8.2,8.2].forEach(x=>X('yard',2.7,.02,2.2,'#f8efc9',x,.095,HD+1.9));[-3.2,3.2].forEach(z=>X('yard',2.2,.02,2.7,'#f8efc9',HW+1.6,.095,z))}
+buildYard();
+
 /* ---------- inside: rug, fireplace, tree, shelf, window, armchair, table, toys, garland ---------- */
 const TRK={x:4.9,z:3.0,rx:2.3,rz:1.7};/* the toy train's oval track */
 function buildInside(){
@@ -340,7 +368,7 @@ const M={};for(const k of Object.keys(B)){if(!B[k].a.length)continue;const mat=k
 
 stat.add(M.ext);stat.add(M.inn);stat.add(M.yard);stat.add(M.glow);cutG.add(M.cut);if(M.glowC)cutG.add(M.glowC);roofG.add(M.roof);
 const roofMat=MAT.roof;roofMat.transparent=true;
-window.FW_LODGE={root,cutG,roofG,LX,LZ,st,solid};
+window.FW_LODGE={root,cutG,roofG,LX,LZ,st,solid,inside};
 
 /* =====================================================================================================================
    RUNTIME: one tick per frame (hooked on the main camera's render), a tween list, a timeline, particles, sound
@@ -412,9 +440,9 @@ const SANTA=(()=>{
  part(belly,.22,.62,.06,FUR,0,.68,.79);A.btn=[.62,.84].map(y=>part(belly,.1,.1,.05,GLD,0,y,.83));
  /* the belt, following every layer of the belly, and a big gold buckle */
  part(belly,1.22,.17,.92,BLK,0,.4,0);part(belly,1.04,.17,.28,BLK,0,.4,.52);part(belly,.82,.17,.18,BLK,0,.4,.69);part(belly,.2,.17,.76,BLK,-.65,.4,0);part(belly,.2,.17,.76,BLK,.65,.4,0);
- part(belly,.36,.27,.05,GLD,0,.4,.8);part(belly,.2,.12,.06,BLK,0,.4,.81);part(belly,.06,.12,.07,'#fff3b0',-.05,.4,.82);
+ part(belly,.36,.27,.05,GLD,0,.4,.815);part(belly,.2,.12,.06,BLK,0,.4,.825);part(belly,.06,.12,.07,'#fff3b0',-.05,.4,.835);
  /* chest, shoulders and a fur collar */
- const chest=A.chest=grp(body,0,1.62,0);part(chest,1.0,.4,.76,REDC,0,0,0);part(chest,1.28,.24,.7,REDC,0,.1,0);part(chest,1.3,.06,.72,REDD,0,.23,0);part(chest,.9,.14,.7,FUR,0,.25,.02);
+ const chest=A.chest=grp(body,0,1.62,0);part(chest,1.0,.4,.76,REDC,0,0,0);part(chest,1.28,.24,.7,REDC,0,.1,0);part(chest,1.3,.06,.72,REDD,0,.23,0);part(chest,.9,.14,.68,FUR,0,.25,.03);
  /* arms: shoulder pivots; sleeve, elbow, fur cuff, mitten with a thumb */
  A.arm=[-1,1].map(s=>{const a=grp(body,s*.7,1.78,0);part(a,.32,.38,.36,REDC,0,-.16,0);part(a,.3,.34,.34,REDC,0,-.48,.03);part(a,.38,.14,.42,FUR,0,-.69,.03);
   part(a,.3,.26,.32,BLK,0,-.87,.04);part(a,.1,.15,.12,BLK,-s*.13,-.82,.18);return a});
@@ -438,10 +466,10 @@ const SANTA=(()=>{
  /* the jaw is only the chin (it swings open); the long beard hangs from its own pivot and just drops a little, so talking never
     swings the whole beard into his belly. Widths differ from the upper beard so no two faces sit in the same plane (no flicker). */
  const jaw=A.jaw=grp(head,0,.06,.16);
- part(jaw,.82,.3,.5,FUR,0,-.12,.1);part(jaw,.22,.05,.1,'#e06a78',0,-.0,.3);
+ part(jaw,.82,.3,.5,FUR,0,-.12,.1);part(jaw,.22,.05,.1,'#e06a78',0,.02,.31);
  /* the beard flows forward over the chest and rests on the belly */
  const brd=A.beard=grp(head,0,.06,.16);
- part(brd,.78,.28,.64,FUR,0,-.38,.3);part(brd,.66,.26,.52,FUR,0,-.6,.5);part(brd,.48,.22,.38,FUR,0,-.8,.62);part(brd,.28,.16,.24,FUR,0,-.95,.68);
+ part(brd,.76,.28,.64,FUR,0,-.38,.3);part(brd,.66,.26,.52,FUR,0,-.6,.5);part(brd,.48,.22,.38,FUR,0,-.8,.62);part(brd,.28,.16,.24,FUR,0,-.95,.68);
  part(brd,.3,.06,.04,FURD,-.14,-.36,.63);part(brd,.24,.06,.04,FURD,.12,-.58,.77);part(brd,.16,.05,.04,FURD,-.06,-.78,.82);
  /* hat: fur brim, a red cone that flops back and to the side, a pom-pom on a wobbly tip */
  const hat=A.hat=grp(head,0,HATY,0);part(hat,.92,.22,.86,FUR,0,0,0);part(hat,.74,.26,.68,REDC,0,.22,-.02);part(hat,.62,.24,.56,REDC,0,.44,-.07);part(hat,.5,.22,.46,REDD,0,.63,-.13);
@@ -527,19 +555,22 @@ const SPOTS=[
  [575,30],[590,60],[620,48],[560,0],[640,40]
 ];
 const COOLDOWN=150;/* seconds until a picked treat is back */
-let ACTIVE=[];const COLL=new THREE.Group();COLL.name='lodgeTreats';WORLD.add(COLL);
+let ACTIVE=[],SPOTN=0;const COLL=new THREE.Group();COLL.name='lodgeTreats';WORLD.add(COLL);
 const beamTex=(()=>{const cv=document.createElement('canvas');cv.width=8;cv.height=64;const c=cv.getContext('2d'),g=c.createLinearGradient(0,0,0,64);g.addColorStop(0,'rgba(255,225,140,0)');g.addColorStop(.7,'rgba(255,225,140,.55)');g.addColorStop(1,'rgba(255,240,190,.9)');c.fillStyle=g;c.fillRect(0,0,8,64);return new THREE.CanvasTexture(cv)})();
 const beamMat=new THREE.MeshBasicMaterial({map:beamTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false});beamMat.userData.xms=1;
 const beamGeo=new THREE.PlaneGeometry(1.1,5);
 const ringGeo=new THREE.RingGeometry(.55,.72,16),ringMat=new THREE.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:.55,depthWrite:false,side:THREE.DoubleSide});
 const shGeo=new THREE.CircleGeometry(.5,10),shMat=new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.25,depthWrite:false});
 function spawnSpots(){COLL.children.slice().forEach(o=>COLL.remove(o));ACTIVE=[];
- SPOTS.forEach((p,i)=>{let ok=true;try{ok=!hit(p[0],p[1],.7)}catch(e){}if(!ok)return;
+ /* v56.0.72: treats are spread out: a spot is skipped if an earlier one is within GAP units (ids stay the original index, so saved cooldowns still match) */
+ const GAP=40,kept=[];
+ SPOTS.forEach((p,i)=>{let ok=true;try{ok=!hit(p[0],p[1],.7)}catch(e){}if(!ok)return;if(kept.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<GAP))return;kept.push(p);
   const kind=i%2?'cane':'cookie',g=new THREE.Group();g.position.set(p[0],0,p[1]);const it=new THREE.Group();it.add(newModel(kind));it.scale.setScalar(kind=='cookie'?1.5:1.35);g.add(it);
   const b1=new THREE.Mesh(beamGeo,beamMat),b2=new THREE.Mesh(beamGeo,beamMat);b1.position.y=2.6;b2.position.y=2.6;b2.rotation.y=Math.PI/2;g.add(b1);g.add(b2);
   const ring=new THREE.Mesh(ringGeo,ringMat);ring.rotation.x=-Math.PI/2;ring.position.y=.06;g.add(ring);
   const sh=new THREE.Mesh(shGeo,shMat);sh.rotation.x=-Math.PI/2;sh.position.y=.03;g.add(sh);
   COLL.add(g);ACTIVE.push({id:i,kind,x:p[0],z:p[1],g,it,ring,sh,beams:[b1,b2],ph:Math.random()*6,state:'idle',t:0})});
+SPOTN=kept.length;
  refreshSpots()}
 function refreshSpots(){const s=st(),now=Date.now();ACTIVE.forEach(a=>{/* a cooldown further away than the cooldown itself (a clock that was set wrong when it was saved) counts as ready */if((s.cd[a.id]||0)>now+COOLDOWN*1000+5000)s.cd[a.id]=0;const rd=(s.cd[a.id]||0)<=now;if(rd&&a.state=='gone'){a.state='idle';a.g.visible=true;a.it.scale.setScalar(.01);a.t=0;a.pop=1;a.beams.forEach(b=>b.visible=true)}else if(!rd&&a.state=='idle'){a.state='gone';a.g.visible=false}})}
 function collect(a){if(a.state!='idle')return;const s=st();a.state='fly';a.t=0;s.c[a.kind]=(s.c[a.kind]||0)+1;s.cd[a.id]=Date.now()+COOLDOWN*1000;sv();
@@ -596,7 +627,7 @@ function stepPlace(dt){const d=lodgeDist();if(d>85){if(FIRE.intensity)FIRE.inten
  inK+=((here?1:0)-inK)*(1-Math.exp(-dt*(here?5:7)));if(Math.abs(inK-(here?1:0))<.003)inK=here?1:0;
  const ro=1-sm(.05,.8,inK);roofMat.opacity=ro;roofG.visible=ro>.02;roofG.position.y=sm(0,1,inK)*1.2;BULBM.forEach(b=>b.opacity=ro);
  cutG.scale.y=lerp(1,.2,sm(.1,.95,inK));cutG.visible=true;
- if(here&&!wasIn){safe(()=>window.FW_LSFX&&window.FW_LSFX.preload(),'pre');if(!GREETED||CLOCK-GREETED>90){GREETED=CLOCK;greet()}if(!LS('bell')){safe(()=>sdHit(1047,.9,.1,[[1,1,1],[2.7,.25,.4],[5.1,.1,.2]],{rev:.4,jit:0}),'bell');safe(()=>sdHit(1319,.8,.08,[[1,1,1],[2.7,.25,.4]],{del:.12,rev:.4,jit:0}),'bell2')}}
+ if(here&&!wasIn){safe(()=>window.FW_LSFX&&window.FW_LSFX.preload(),'pre');if(!GREETED||CLOCK-GREETED>90){GREETED=CLOCK;greet();/* the very first visit: Santa walks you through the lodge once (see tour) */{const q=st();if(!q.tour&&!q.seen)after(2.6,()=>{const w=st();if(!w.tour&&!w.seen&&inside(P.x,P.z)&&!DLG.open&&!SANTA.busy&&mode_()=='play')talk()})}}if(!LS('bell')){safe(()=>sdHit(1047,.9,.1,[[1,1,1],[2.7,.25,.4],[5.1,.1,.2]],{rev:.4,jit:0}),'bell');safe(()=>sdHit(1319,.8,.08,[[1,1,1],[2.7,.25,.4]],{del:.12,rev:.4,jit:0}),'bell2')}}
  wasIn=here;
  /* firelight: warm, flickers; stronger at night and when you are inside */
  const fl=.85+Math.sin(CLOCK*11)*.08+Math.sin(CLOCK*23+1)*.07,nk=nightF();FIRE.intensity=(.3+nk*.9)*fl*(.35+inK*.65)*(d<60?1:0);
@@ -612,6 +643,14 @@ try{if(!POIS.some(q=>q[2]=="Santa's Lodge"))POIS.push([LX+2,LZ+14,"Santa's Lodge
   R(0,5,34,36,'#e9f0f6');R(.5,.5,25,19,'rgba(0,0,0,.25)');R(0,0,25,19,'#7c4d2c');R(0,-4.2,25,10.6,'#b83a30');R(0,4.2,25,10.6,'#a8302a');R(0,-4.2,25,3,'#f6f8fb');R(0,0,25,.6,'#f6f8fb');
   R(0,12,5,6,'#c58f55');R(0,17,3,10,'#8e9399');if(fine){R(-9,10,1.4,1.4,'#e04b3c');R(9,10,1.4,1.4,'#e04b3c');R(0,-17,1,1,'#2e8b4e')}
   [[-19,-14],[19,-14],[-21,-2],[21,4]].forEach(([a,b])=>{x.fillStyle='#2e8b4e';x.beginPath();x.arc(a,b,2.6,0,6.283);x.fill()});
+  /* richer plan: shingle rows, snow ridge, chimney, dormer, porch roof, stepping stones, fence, gate, tree, snowman, window glow */
+  x.fillStyle='rgba(0,0,0,.18)';for(let i=1;i<5;i++){x.fillRect(-12.5,-9.5+i*2.1,25,.35);x.fillRect(-12.5,.6+i*2.1,25,.35)}
+  R(0,.3,25.6,1.6,'#f6f8fb');R(-6,5.6,5,2.4,'#f6f8fb');R(6.5,-5.2,2.4,2.2,'#8e9399');R(6.5,-5.2,1.2,1.1,'#33373d');
+  R(0,12.5,12,5,'#8f2722');R(0,12.5,12,1.2,'#f6f8fb');
+  if(fine){for(let i=0;i<5;i++)R(0,19+i*3.4,2.4,1.5,i%2?'#7b8189':'#a4a9ae');
+   R(-10.2,27,15,.5,'#c58f55');R(10.2,27,15,.5,'#c58f55');R(-3,27,.9,.9,'#e04b3c');R(3,27,.9,.9,'#e04b3c');
+   R(-8.2,10.5,2.6,2,'rgba(255,230,140,.55)');R(8.2,10.5,2.6,2,'rgba(255,230,140,.55)');R(13.5,-3.2,2,2.6,'rgba(255,230,140,.55)');R(13.5,3.2,2,2.6,'rgba(255,230,140,.55)');
+   x.fillStyle='#e8f2fb';x.beginPath();x.arc(-11.8,13.4,1.2,0,6.283);x.fill();x.fillStyle='#2e8b4e';x.beginPath();x.arc(11.6,13.2,1.7,0,6.283);x.fill();x.fillStyle='#e04b3c';x.fillRect(-16.8,7.2,3.4,1.8)}
   /* treats still out there, as little dots, on the minimap only */
   if(mini){x.setTransform(1,0,0,1,0,0);ACTIVE.forEach(a=>{if(a.state!='idle')return;const X=sx(a.x),Z=sz(a.z);if(X<4||Z<4||X>146||Z>146)return;x.fillStyle=a.kind=='cookie'?'#e6a24a':'#ffffff';x.strokeStyle='#000';x.lineWidth=1;x.beginPath();x.arc(X,Z,3,0,6.283);x.fill();x.stroke();if(a.kind=='cane'){x.fillStyle='#d8322c';x.fillRect(X-1,Z-1,2,2)}})}
   x.restore()}catch(e){try{x.restore()}catch(e2){}}return r}}
@@ -770,7 +809,7 @@ function ensureDlg(){if(DLG.el)return DLG.el;const e=document.createElement('div
  e.innerHTML=`<div class=lcard><div class=lhd><div class=lpf><canvas class=lpt width=16 height=16></canvas><canvas class=lpg></canvas></div><div class=lnm><b>SANTA</b><small>Santa's Lodge</small></div><div class=lpips title="Treats fed this round">${pips()}</div></div><div class=ltx></div><div class=lbt></div><div class=lhint>Click or press Enter to continue &middot; Esc to leave</div></div>`;
  document.body.appendChild(e);portrait(e.querySelector('.lpt'));e.addEventListener('click',ev=>{if(ev.target.closest('button'))return;skipText()});return DLG.el=e}
 function openDlg(){const m=mode_();if(!(m=='play'||m=='menu'))return false;if(m=='play'){DLG.mode0='play';try{$('ui').innerHTML=''}catch(e){}mode='menu'}ensureDlg();DLG.open=true;DLG.el.classList.add('on');DLG.el.querySelector('.lpips').innerHTML=pips();CINE.tx=(LX+SNX-P.x)*.35;CINE.tz=(LZ+SNZ-P.z)*.35;return true}
-function closeDlg(keepMode){if(!DLG.open)return;DLG.open=false;DLG.token=(DLG.token||0)+1;if(DLG.el)DLG.el.classList.remove('on');SANTA.open=0;SANTA.talk=0;applySanta();if(!keepMode){CINE.tx=CINE.tz=0;if(mode_()=='menu')mode='play'}}
+function closeDlg(keepMode){if(!DLG.open)return;DLG.open=false;DLG.token=(DLG.token||0)+1;if(DLG.el)DLG.el.classList.remove('on');tourClean();SANTA.open=0;SANTA.talk=0;applySanta();if(!keepMode){CINE.tx=CINE.tz=0;if(mode_()=='menu')mode='play'}}
 /* say lines one by one (a click moves on), each typed out with little voice blips and a flapping jaw; then call done */
 function sayLines(lines,done,btnsFn){const tok=DLG.token=(DLG.token||0)+1;let i=0;const el=DLG.el,tx=el.querySelector('.ltx'),bt=el.querySelector('.lbt');bt.innerHTML='';
  const next=()=>{if(tok!=DLG.token||!DLG.open)return;if(i>=lines.length){DLG.advance=null;if(btnsFn)btnsFn(bt);else done&&done();return}typeLine(lines[i++],tx,el)};DLG.advance=next;next()}
@@ -786,12 +825,47 @@ function menu(first,pre){const s=st(),f=s.f,el=ensureDlg(),carry=s.c.cookie+s.c.
  else line=carry?"Ooh, what have you got? Feed me!":"No treats left in your pockets. Go find some more!";
  sayLines([line],null,bt=>{
   if(s.pr&&!s.pr.done){btn(bt,'OPEN THE PRESENT',()=>{closeDlg();openPresent()},'go');btn(bt,'LATER',()=>closeDlg())}
-  else{btn(bt,`FEED A COOKIE <b>x${s.c.cookie}</b>`,()=>feed('cookie'),'go',icon('cookie'),s.c.cookie<1);btn(bt,`FEED A CANDY CANE <b>x${s.c.cane}</b>`,()=>feed('cane'),'go',icon('cane'),s.c.cane<1);btn(bt,'WHERE ARE THEY?',()=>where());btn(bt,'BYE',()=>{bubble(pk(['Ho ho ho! Merry Christmas!','Come back soon!','Bring me more treats!']),2.6);closeDlg()})}
+  else{btn(bt,`FEED A COOKIE <b>x${s.c.cookie}</b>`,()=>feed('cookie'),'go',icon('cookie'),s.c.cookie<1);btn(bt,`FEED A CANDY CANE <b>x${s.c.cane}</b>`,()=>feed('cane'),'go',icon('cane'),s.c.cane<1);btn(bt,'WHERE ARE THEY?',()=>where());btn(bt,songBtn(),()=>songbook(),'go');btn(bt,'HOW IT WORKS',()=>tour(0));btn(bt,'BYE',()=>{bubble(pk(['Ho ho ho! Merry Christmas!','Come back soon!','Bring me more treats!']),2.6);closeDlg()})}
   if(DLG.el)DLG.el.querySelector('.lhint').style.visibility='hidden'})}
-function where(){const n=ACTIVE.filter(a=>a.state=='idle').length;sayLines(["Look for tall glowing sparkly beams out in the meadows, the park, along the streets and even in the city. My elves hid "+SPOTS.length+" treats.","Tiny dots on your little map show the ones near you. Pick one up by walking into it.","Picked ones come back after a few minutes. "+(n?n+" are out there right now!":"They're all taken just now. Give the elves a moment!")],()=>menu(),null);DLG.afterLines=1}
+/* ---------- Santa's Songbook: the sleigh challenge (dev/dev-songbook-v1.js keeps the rules, the saved progress and the upl() hook) ---------- */
+function songBtn(){const SB=window.FW_SONGBOOK,p=SB&&SB.progress();if(!p||!p.on)return"SANTA'S SONGBOOK <b>NEW</b>";if(p.fin&&!p.got)return"CLAIM THE SLEIGH <b>!</b>";if(p.got)return"SANTA'S SONGBOOK <b>DONE</b>";return"SANTA'S SONGBOOK <b>"+p.v+"/"+p.total+"</b>"}
+function songNeed(p){return p.needN+" song"+(p.needN>1?'s':'')+" of quality "+p.q+" or better"+(p.needG>1?", in at least "+p.needG+" different genres":"")+(p.needTop?", and one of them quality "+p.needTop+" or better":"")+(p.needX?", with "+p.needX+" in the Christmas genre":"")}
+function songbook(){const SB=window.FW_SONGBOOK;if(!SB)return menu();const p=SB.progress();if(!p)return menu();const back=bt=>btn(bt,'BACK',()=>menu());
+ if(p.got)return sayLines(["That sleigh looks wonderful with you at the reins! Thank you for writing my whole songbook. Ho ho ho!"],null,back);
+ if(p.fin)return sayLines(["You did it! Twelve verses, every one of them a banger. My elves are crying into their cocoa.","The sleigh is yours. Take good care of the reindeer!"],null,bt=>{btn(bt,'TAKE THE SLEIGH',()=>sleighGift(),'go');back(bt)});
+ if(!p.on)return sayLines(["Ho ho ho! Since you make music, I have a favour to ask. I want a Christmas album: twelve verses!","Every day I'll set you a small order: release a few songs (later ones in the Christmas genre, which is in your Make a song list), and I'll pick the verse up when they are good enough. Only one verse a day, so be patient, even I can't rush a good song.","Finish all twelve verses and my sleigh is yours. Most people take about three weeks. Miss a day and nothing is lost."],null,bt=>{btn(bt,'I WILL DO IT!',()=>{SB.accept();sayLines(["Wonderful! Today's order is on the way. Record songs the usual way, at your desk, and release them from your Drafts. I'll hear every one!"],null,bt2=>{btn(bt2,'OK',()=>songbook())})},'go');back(bt)});
+ const left=p.total-p.v,t=p.doneToday?"Verse "+p.v+" is in the book! Come back tomorrow for verse "+(p.v+1)+". "+left+" to go.":"Verse "+(p.v+1)+" of "+p.total+": "+songNeed(p)+". So far today: "+Math.min(p.n,p.needN)+"/"+p.needN+" songs"+(p.needG>1?", "+p.g+"/"+p.needG+" genres":"")+(p.needTop?", best "+Math.round(p.top)+"/"+p.needTop:"")+(p.needX?", Christmas "+Math.min(p.x,p.needX)+"/"+p.needX:"")+".";
+ sayLines([t,p.doneToday?"Rest your voice. A new verse opens at midnight, British time.":"Record them at your desk and release each one from Drafts. Songs under the quality bar don't count, so use your best gear."],null,back)}
+function sleighGift(){const SB=window.FW_SONGBOOK,AD=window.FW_ADVENT,sl=SB&&SB.sleigh();closeDlg();if(!sl||!AD||typeof AD.gift!='function'){bubble('The sleigh is still in the workshop. Come back soon!',3);return}
+ SANTA.busy=1;const k='c:'+sl.i,ok=safe(()=>AD.gift({title:"SANTA'S SLEIGH",name:"Santa's Sleigh",prize:{t:'c',k,i:sl.i,n:sl.n,rar:4,note:"The songbook is finished, so Santa's own sleigh is yours. Top speed 80 mph, four reindeer. Parked outside your garage east of the house: walk to it and press E."},
+  note:"Twelve verses written. Santa is handing over his sleigh! Open it to see.",tierNames:{4:'Legendary'},rarity:{4:1},theme:'xm',
+  snd:{tick:(t,sl2)=>LS('tick',t,sl2),hb:v=>LS('hb',v),charge:i=>LS('charge',i),land:t=>LS('land',t),rarity:t=>LS('rarity',t),claim:()=>LS('claim'),open:()=>LS('sparkle',4)},
+  pool:()=>[{k,n:sl.n,tier:4}],onClaim:()=>SB.claimed(),
+  onClose:d=>{SANTA.busy=0;if(mode_()=='menu')mode='play';if(d){laugh(3);bubble('Ho ho ho! Merry Christmas! Mind the reindeer!',3.6);wave(1.6)}}}),'sgift');if(!ok){SANTA.busy=0;if(mode_()=='menu')mode='play'}}
+function where(){const n=ACTIVE.filter(a=>a.state=='idle').length;sayLines(["Look for tall glowing sparkly beams out in the meadows, the park, along the streets and even in the city. My elves hid "+(ACTIVE.length||SPOTS.length)+" treats.","Tiny dots on your little map show the ones near you. Pick one up by walking into it.","Picked ones come back after a few minutes. "+(n?n+" are out there right now!":"They're all taken just now. Give the elves a moment!")],()=>menu(),null);DLG.afterLines=1}
 function talk(){const s=st();if(SANTA.busy||DLG.open)return;if(!inside(P.x,P.z))return;if(!openDlg())return;SANTA.open=0;
- if(!s.seen){s.seen=1;sv();sayLines(["Ho ho ho! Well, look who found my lodge!","I'm Santa, and I am SO hungry. My naughty elves hid cookies and candy canes all over town!","Find them out there, bring them back here and feed me. I'll gobble them up!","Feed me 5 treats and something special happens. Ho ho ho!"],()=>menu(true),null);DLG.el.querySelector('.lbt').innerHTML='';return}
+ if(!s.seen){s.seen=1;sv();tour(0);return}
  menu(true)}
+
+/* ---------- the tour: shown once on the first visit (Esc or SKIP TOUR ends it), replayed from the HOW IT WORKS button.
+   It reuses the dialogue card (sayLines, btn) and adds a picture strip above the text (.ltour) with the step dots and a chip row. ---------- */
+const PXI=n=>{try{return pxIcon(n)}catch(e){return ''}};/* the game's pixel icons (00-pixel-icons.js) */
+const TCHIP=(img,a,b,c)=>`<span class="tch ${c||''}">${img?(img[0]=='<'?img:`<img src="${img}" alt="">`):''}<b>${a}</b>${b?`<em>${b}</em>`:''}</span>`;
+const TOURS=[
+ {h:"MEET SANTA",ic:"gift",lines:["Ho ho ho! Well, look who found my lodge!","I'm Santa, and I am SO hungry. My naughty elves hid treats all over town!","Let me show you how it works. It only takes a minute."],fx:()=>{wave(1.5);laugh(2)}},
+ {h:"FIND TREATS",ic:"map",lines:["Cookies and candy canes float around the map inside tall glowing beams.","Walk into one to pick it up. Little dots on your minimap show the ones near you.","Picked ones grow back after a few minutes."],show:()=>TCHIP(icon('cookie'),'COOKIE')+TCHIP(icon('cane'),'CANDY CANE')+TCHIP(PXI('map'),'MINIMAP DOTS','near you')},
+ {h:"FEED SANTA",ic:"spark",lines:["Bring them here, stand next to me and press E to feed me.","Every treat makes me a bit bigger. Feed me 5 and something special happens..."],show:()=>`<span class=tpp>${[0,1,2,3,4].map(i=>`<i style="animation-delay:${i*.12}s"></i>`).join('')}</span>`+TCHIP(PXI('bolt'),'PRESS E','next to Santa'),fx:()=>safe(()=>bellyBounce(.3),'tb')},
+ {h:"THE BURP",ic:"gem",lines:["BUUUURP! A present shoots out of my mouth and bounces on the rug.","Press E on it to open it. First it spins how rare it is, then what is inside."],show:()=>TCHIP('','RARE','55%','r2')+TCHIP('','EPIC','32%','r3')+TCHIP('','LEGENDARY','13%','r4'),fx:()=>safe(()=>burpSound(0),'tb')},
+ {h:"PRIZES",ic:"keys",lines:["Inside are things you can only get from me: cars, pets and Christmas furniture.","Cars park by your house, pets join you and furniture goes in your Storage."],show:()=>{const LI=window.FW_LODGE_ITEMS,n=t=>LI?LI.list.filter(o=>o.t==t).length:0;return TCHIP(PXI('keys'),'CARS','x'+n('c'))+TCHIP(PXI('spark'),'PETS','x'+n('p'))+TCHIP(PXI('box'),'FURNITURE','x'+n('f'))},fx:()=>laugh(2)},
+ {h:"YOUR TURN",ic:"cup",lines:["Here, a starter snack from the elves. Press E next to me to feed me!","Forgot something? Talk to me and pick HOW IT WORKS any time."],show:()=>TCHIP(icon('cookie'),'x1')+TCHIP(icon('cane'),'x1'),last:1}];
+function tourClean(){if(!DLG.el)return;DLG.el.classList.remove('tour');const t=DLG.el.querySelector('.ltour');if(t)t.remove()}
+function tourEnd(skipped){const s=st();let gift=false;if(!skipped&&!s.tg){s.tg=1;s.c.cookie++;s.c.cane++;gift=true;sv();hudSync(1)}
+ tourClean();closeDlg();bubble(skipped?'Ho ho! Come and chat any time.':gift?'Go on, feed me! Ho ho ho!':'Go find me some treats! Ho ho ho!',3)}
+function tour(i){const T=TOURS[i];if(!T)return;{const q=st();if(!q.tour){q.tour=1;sv()}}const el=ensureDlg(),bt=el.querySelector('.lbt');if(!DLG.open&&!openDlg())return;SANTA.open=0;
+ el.classList.add('tour');let tr=el.querySelector('.ltour');if(!tr){tr=document.createElement('div');tr.className='ltour';el.querySelector('.ltx').before(tr)}
+ tr.innerHTML=`<div class=tbn><span class=tic>${PXI(T.ic)}</span><b>${T.h}</b><small>STEP ${i+1}/${TOURS.length}</small></div><div class=ltd>${TOURS.map((_,k)=>`<i class="${k<i?'dn':k==i?'on':''}"></i>`).join('')}</div>`+(T.show?`<div class=tsh>${T.show()}</div>`:'');
+ el.querySelector('.lhint').style.visibility='hidden';safe(()=>T.fx&&T.fx(),'tourfx');if(i&&!(window.FW_LSFX&&(LS('sparkle',2),1)))sn('pop');
+ sayLines(T.lines,null,b=>{if(i)btn(b,'BACK',()=>tour(i-1));btn(b,T.last?"LET'S GO! &#9654;":'NEXT &#9654;',()=>T.last?tourEnd():tour(i+1),'go');if(!T.last)btn(b,'SKIP TOUR',()=>tourEnd(1))})}
 addEventListener('keydown',e=>{if(!DLG.open)return;
  if(e.key=='Escape'){e.preventDefault();e.stopImmediatePropagation();if(!SANTA.busy)closeDlg()}
  else if((e.key=='Enter'||e.key==' ')&&DLG.open){e.preventDefault();e.stopImmediatePropagation();skipText()}},true);
@@ -1053,6 +1127,34 @@ body.lodgefilm #hud,body.lodgefilm #fsgoal,body.lodgefilm #khint,body.lodgefilm 
 #lodgecut q:before,#lodgecut q:after{content:none}
 #lodgecut u{position:absolute;left:0;right:0;bottom:0;height:11vh;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 16px;box-sizing:border-box;text-decoration:none;color:#fff;font:700 clamp(13px,2.1vw,22px) Silkscreen,ui-monospace,monospace;letter-spacing:1px;text-shadow:2px 2px 0 #000;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s}
 #lodgecut u.on{opacity:1;transform:none}#lodgecut u span{color:#ffd75e;font-size:.7em;letter-spacing:3px;padding:2px 8px;border:2px solid #ffd75e}
+#lodged .ltour{grid-column:2;margin-bottom:8px;animation:lodgepop .3s both}
+#lodged .ltd{display:flex;align-items:center;gap:6px;margin-bottom:7px}#lodged .ltd i{width:22px;height:7px;background:#2a0a0e;border:2px solid #000;box-shadow:inset 0 0 0 1px #e6b42233}#lodged .ltd i.dn{background:#b8892a}#lodged .ltd i.on{background:#ffd75e;box-shadow:0 0 8px #ffd75e}#lodged .ltd small{margin-left:auto;color:#f6c9bf;font:700 10px Silkscreen,ui-monospace,monospace;letter-spacing:2px}
+#lodged .tsh{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#lodged .tch{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;background:#0009;border:2px solid #000;box-shadow:inset 0 0 0 1px #e6b42244;font:700 11px Silkscreen,ui-monospace,monospace;letter-spacing:1px;color:#fff}#lodged .tch img{width:28px;height:28px;image-rendering:pixelated;filter:drop-shadow(1px 1px 0 #000)}#lodged .tch em{font-style:normal;color:#ffd75e}
+#lodged .tch.r2{color:#6fb4ff;box-shadow:inset 0 0 0 2px #3f7fd6}#lodged .tch.r3{color:#c58bff;box-shadow:inset 0 0 0 2px #8f4fd6}#lodged .tch.r4{color:#ffd75e;box-shadow:inset 0 0 0 2px #e6b422,0 0 10px #ffd75e66}
+#lodged .tpp{display:inline-flex;gap:7px}#lodged .tpp i{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c8,#ffd75e 45%,#c8921a);border:2px solid #000;box-shadow:0 0 8px #ffd75e;animation:lodgepop .35s both}
+#lodged.tour .lcard{grid-template-rows:auto auto auto 1fr auto}#lodged.tour .lpf{grid-row:1/6}#lodged.tour .lpips{display:none}
+@media (max-width:560px){#lodged .ltd i{width:14px}#lodged .tch{padding:4px 7px}#lodged .tch img{width:22px;height:22px}}
+#lodged.tour .lcard{box-shadow:inset 0 0 0 3px #e6b422,6px 6px 0 #000a;animation:none}
+#lodged .tbn{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+#lodged .tbn .tic{display:grid;place-items:center;width:38px;height:38px;background:#ffd75e;color:#3a0a10;border:3px solid #000;box-shadow:inset 0 -4px 0 #c8921a,3px 3px 0 #000a;animation:tbob .6s steps(2,jump-none) infinite alternate}
+#lodged .tbn .tic svg{width:24px;height:24px}
+@keyframes tbob{to{transform:translateY(-3px)}}
+#lodged .tbn b{font:700 20px Silkscreen,ui-monospace,monospace;letter-spacing:3px;color:#fff;text-shadow:3px 3px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+#lodged .tbn small{margin-left:auto;padding:3px 8px;background:#000;color:#ffd75e;font:700 10px Silkscreen,ui-monospace,monospace;letter-spacing:2px;box-shadow:inset 0 0 0 2px #e6b42266}
+#lodged .ltd{margin-bottom:9px}#lodged .ltd i{flex:1;height:9px}
+#lodged .tch{box-shadow:inset 0 -4px 0 #0008,3px 3px 0 #000a;border-width:3px;background:#2a0a10}#lodged .tch svg{width:20px;height:20px;color:#ffd75e}
+#lodged .tch.r2{background:#10284a}#lodged .tch.r3{background:#2a1248}#lodged .tch.r4{background:#4a3408}
+#lodged.tour .lbt button{font-size:13px;padding:11px 18px;box-shadow:inset 0 -5px 0 #200408,4px 4px 0 #000a}#lodged.tour .lbt button.go{box-shadow:inset 0 -5px 0 #14502c,4px 4px 0 #000a;animation:tnx 1s steps(2,jump-none) infinite}
+#lodged.tour .lbt button:active:not(:disabled){transform:translate(3px,3px);box-shadow:inset 0 -3px 0 #200408,1px 1px 0 #000a}
+@keyframes tnx{50%{filter:brightness(1.18)}}
+#lodged.tour .ltx{border-width:3px;box-shadow:inset 0 0 0 2px #e6b42233;font-size:15px}
+#lodged.tour .ltx{min-height:44px;padding:8px 12px;font:700 13px/1.5 Silkscreen,ui-monospace,monospace;letter-spacing:.5px;background:repeating-conic-gradient(#0000 0 25%,#ffffff06 0 50%) 0 0/4px 4px,#0008;-webkit-font-smoothing:none}
+#lodged.tour .lcard{padding-top:18px;padding-bottom:8px}#lodged.tour .lbt{margin-top:8px}#lodged.tour .lhint{margin-top:4px}
+#lodged.tour .lpf{width:116px;height:116px;grid-row:1/5}#lodged.tour .lcard{grid-template-rows:auto auto auto 1fr auto}
+#lodged .tbn{margin-bottom:6px}#lodged .ltd{margin-bottom:6px}
+#lodged .tch,#lodged .tbn .tic,#lodged .tbn small,#lodged.tour .lbt button{clip-path:polygon(0 3px,3px 3px,3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px))}
+body:has(#lodged.tour.on) #fsgoal,body:has(#lodged.tour.on) #tdlg{display:none!important}
 @keyframes lodgefade{from{opacity:0}to{opacity:1}}@keyframes lodgepop{from{transform:translateY(14px) scale(.94);opacity:0}to{transform:none;opacity:1}}
 `;document.head.appendChild(css2);
 
@@ -1063,7 +1165,7 @@ function sync(){syncSanta(true);const s=st();if(s.pr&&!s.pr.done)placePresent(tr
  if(!SPAWNED&&CLOCK>1.5&&lastS){SPAWNED=true;safe(spawnSpots,'spawn')}
  sec1-=dt;if(sec1<0){sec1=1;safe(refreshSpots,'refresh');
   /* the treats are never allowed to stay missing: if the spawn found fewer than half the spots (the world was still loading, or a save swapped in) or the group lost its place in the world, put them back */
-  if(SPAWNED&&lastS&&(ACTIVE.length<SPOTS.length*.5||!COLL.parent)){if(++HEAL<=6||HEAL%20==0)safe(()=>{if(!COLL.parent)WORLD.add(COLL);spawnSpots()},'heal')}else HEAL=0}
+  if(SPAWNED&&lastS&&(ACTIVE.length<(SPOTN||SPOTS.length)*.5||!COLL.parent)){if(++HEAL<=6||HEAL%20==0)safe(()=>{if(!COLL.parent)WORLD.add(COLL);spawnSpots()},'heal')}else HEAL=0}
  return t0(dt)}}
 function testFeed(kind){const s=st();if((s.c[kind]||0)<1)s.c[kind]=1;feed(kind)}
 Object.assign(window.FW_LODGE,{icon,newModel,applySanta,SANTA,PRES,ACTIVE:()=>ACTIVE,SPOTS,st,feed,testFeed,talk,openPresent,burp,deflate,setStage,syncSanta,collect,spawnSpots,rollPrize,inside,presentTalk,presentClosed,floorAt,sync,
@@ -1074,15 +1176,17 @@ Object.assign(window.FW_LODGE,{icon,newModel,applySanta,SANTA,PRES,ACTIVE:()=>AC
 /* dev panel buttons (same box the advent calendar uses) */
 safe(()=>{const box=document.getElementById('fwdvb');if(!box)return;const msg=t=>{const e=document.getElementById('fwdvs');if(e)e.textContent=t};
  const h=document.createElement('h5');h.textContent="Santa's Lodge (cookies and candy canes, feed Santa)";box.appendChild(h);
- [['Walk to the lodge door',()=>{FW_LODGE.go();msg('At the lodge')}],['Give me 5 cookies + 5 candy canes',()=>{FW_LODGE.give(5);msg('Added 5 of each')}],['Respawn all treats on the map',()=>{const s=st();s.cd={};spawnSpots();msg('Treats respawned')}],['Reset Santa and presents',()=>{FW_LODGE.reset();msg('Santa reset')}]]
+ [['Walk to the lodge door',()=>{FW_LODGE.go();msg('At the lodge')}],['Give me 5 cookies + 5 candy canes',()=>{FW_LODGE.give(5);msg('Added 5 of each')}],['Songbook: finish this verse',()=>{msg(window.FW_SONGBOOK&&FW_SONGBOOK.cheat()?'Verse finished':'Songbook already finished')}],['Songbook: reset',()=>{window.FW_SONGBOOK&&FW_SONGBOOK.reset();msg('Songbook reset')}],['Respawn all treats on the map',()=>{const s=st();s.cd={};spawnSpots();msg('Treats respawned')}],['Reset Santa and presents',()=>{FW_LODGE.reset();msg('Santa reset')}]]
  .forEach(([l,f])=>{const b=document.createElement('button');b.textContent=l;b.onclick=f;box.appendChild(b)})},'panel');
 /* /dev/ only (this whole file is): every save owns all of Santa's prizes, once, so they can be tried out. Placing or selling them later
    does not bring them back; the dev panel button gives the full set again. Flag S.lodge.all (2 = the set with the extra pets). */
 function giveAll(){const LI=window.FW_LODGE_ITEMS,g=window.FW_ADVENT.crate.grant;if(!LI||typeof S=='undefined'||!S)return 0;let n=0;
  LI.list.forEach(o=>{const r={t:o.t,k:o.k,n:o.n,rar:o.tier};if(o.t=='f')r.key=o.key;else r.i=o.i;if(safe(()=>g(r),'giveAll'))n++});st().all=2;sv();return n}
-setInterval(()=>{try{if(mode_()=='play'&&typeof S!='undefined'&&S&&!(st().all>=2))giveAll()}catch(e){soft(e,'giveAll')}},2000);
+setInterval(()=>{try{if(window.FW_DEV&&mode_()=='play'&&typeof S!='undefined'&&S&&!(st().all>=2))giveAll()}catch(e){soft(e,'giveAll')}},2000);
 safe(()=>{const box=document.getElementById('fwdvb');if(!box)return;const b=document.createElement('button');b.textContent="Give me all of Santa's prizes";
  b.onclick=()=>{const n=giveAll(),e=document.getElementById('fwdvs');if(e)e.textContent=n+" Santa prizes given (cars by your house, Pip in your pets, the rest in Storage)"};box.appendChild(b)},'panel2');
 window.FW_LODGE.giveAll=giveAll;
+/* live players get no console cheats: free items, test feeding and the like exist on /dev/ only */
+if(!window.FW_DEV){['give','giveAll','testFeed','reset'].forEach(k=>{try{delete window.FW_LODGE[k]}catch(e){}})}
 /*END*/
 })();

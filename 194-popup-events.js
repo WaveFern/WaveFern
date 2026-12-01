@@ -64,7 +64,7 @@ const sn=k=>{try{snd(k)}catch(e){}};
 const away=()=>{try{if(window.TRAVEL&&TRAVEL.abroad())return true}catch(e){}try{return !!(window.DCITY&&DCITY.on)}catch(e){return false}};
 
 /* ---------- today's events ---------- */
-function roll(){const d=S.day|0,n=d<=1?1:FL()>=3?3:2,out=[],usedP=new Set(),usedS=new Set();
+function roll(){const d=S.day|0,n=d<=1?1:FL()>=3?3:2,out=[],usedP=new Set(['fernm']),usedS=new Set();/* v56.0.99: Fern Meadow is where Santa's Lodge stands (95,-27): no stall there */
  let kinds=shuf(Object.keys(KINDS));
  if(d<=1)kinds=['party'];
  else if(!(S.songs||[]).length)kinds=kinds.filter(k=>!KINDS[k].need);
@@ -72,7 +72,7 @@ function roll(){const d=S.day|0,n=d<=1?1:FL()>=3?3:2,out=[],usedP=new Set(),used
   let si=shuf(SLOTS.map((_,i)=>i)).find(i=>!usedS.has(i));if(si===undefined)si=0;usedP.add(p);usedS.add(si);
   const sl=d<=1?[480,1200]:SLOTS[si];out.push({k,p:d<=1?'meadow':p,s:sl[0],e:sl[1],done:0,an:0})}
  out.sort((a,b)=>a.s-b.s);return out}
-function today(){if(!S.pop||S.pop.d!==S.day)S.pop={d:S.day,ev:roll()};S.pop.ev.forEach(v=>{if(!PLACES[v.p])v.p=OLDP[v.p]||KINDS[v.k].at[0]});return S.pop.ev}
+function today(){if(!S.pop||S.pop.d!==S.day)S.pop={d:S.day,ev:roll()};S.pop.ev.forEach(v=>{if(!PLACES[v.p])v.p=OLDP[v.p]||KINDS[v.k].at[0];if(v.p=='fernm'){const u=S.pop.ev.map(o=>o.p);v.p=KINDS[v.k].at.find(p=>p!='fernm'&&u.indexOf(p)<0)||'meadow'}});return S.pop.ev}
 const isOpen=v=>{const m=nowMin();return !v.done&&m>=v.s&&m<v.e};
 const state=v=>v.done?'done':nowMin()<v.s?'soon':nowMin()>=v.e?'over':'open';
 window.popToday=()=>today().map(v=>Object.assign({},v,{name:KINDS[v.k].n,place:PLACES[v.p].n,x:PLACES[v.p].x,z:PLACES[v.p].z,st:state(v)}));

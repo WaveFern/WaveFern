@@ -3,10 +3,39 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.73';
+const GAME_VERSION='v56.0.102';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v56.0.73',n:'Removed the Pets button from the pause menu'},
+ {v:'v56.0.102',n:'Removed the Pets button from the pause menu'},
+ {v:'v56.0.101',n:'Advent repair also removes duplicate wardrobe clothes (e.g. a second Santa Hat) and duplicate cars'},
+ {v:'v56.0.100',n:'Advent calendar: opened doors stay opened and can never pay out twice (claim ledger), duplicate door furniture repaired'},
+ {v:'v56.0.99',n:'Pop-up stalls no longer spawn inside Santa\'s Lodge'},
+ {v:'v56.0.98',n:'Santa\'s Lodge: footsteps sound like wooden floors indoors. Santa\'s Golden Throne and the Christmas stools can be sat on at home. Present roll cards and the opened-present card are redrawn in flat pixel style. The legendary present is now door 24 on Christmas Eve (no separate day 25 box). The BORDERS button moved from the advent calendar to your profile.'},
+ {v:'v56.0.97',n:'Lodge cutscene shows again for everyone; the advent calendar waits until it ends'},
+ {v:'v56.0.96',n:'Lodge console cheats (give, giveAll, testFeed, songbook cheat) only exist on /dev/'},
+ {v:'v56.0.95',n:'Santa\'s Lodge: the give-me-all-prizes test grant only runs on /dev/, no longer for every player on the live site'},
+ {v:'v56.0.94',n:'Lodge cutscene: windows built in after the roof, people and sack to scale, clean end text'},
+ {v:'v56.0.93',n:'Santa\'s lodge dialogue, present card and day 25 door get a flat pixel-art look (no soft gradients or glows, stepped motion)'},
+ {v:'v56.0.92',n:'Santa\'s Songbook quality bars scale with your fame tier (60% for a new artist up to full at tier 8)'},
+ {v:'v56.0.91',n:'Lodge cutscene: lint fix'},
+ {v:'v56.0.90',n:'Santa\'s Lodge login cutscene is now a 3D voxel scene rendered pixelated'},
+ {v:'v56.0.89',n:'Advent day 25 Legendary present (3 Legendary items); the sleigh now comes from Santa\'s Songbook (12 daily verses of song orders, Christmas genre), no longer door 24'},
+ {v:'v56.0.88',n:'Profile borders are square frames; change them from the pause menu profile pencil, not while playing'},
+ {v:'v56.0.87',n:'Santa\'s Lodge login cutscene: elves build the lodge, a bomb elf scatters Santa\'s treats (same date gate as the lodge, plays once)'},
+ {v:'v56.0.86',n:'Santa\'s Lodge goes live at midnight 1 December (British time) for everyone; one shared gate FW_LODGE_LIVE'},
+ {v:'v56.0.85',n:'Christmas music: 20 styles with orchestral, jazz, gospel, island and retro sounds, key changes and richer arrangements'},
+ {v:'v56.0.84',n:'Snow all day every day for the whole Christmas event; house Christmas lights sit on the roof edge instead of floating'},
+ {v:'v56.0.83',n:'Santa\'s Lodge yard: picket fence with gate, mailbox, reindeer, snow banks, window light on the snow, richer map picture (still dev-only)'},
+ {v:'v56.0.82',n:'Profile picture borders: pick a career, wear a border unlocked in it, everyone sees it on your profile'},
+ {v:'v56.0.81',n:'Lodge tour restyled in the pixel game style'},
+ {v:'v56.0.80',n:'Advent: wooden pixel look restored, all curves and glows made pixel-square'},
+ {v:'v56.0.79',n:'Photoshoot step-by-step popups removed; start-up notice and What\'s new restored'},
+ {v:'v56.0.78',n:'Advent: back to the game\'s own flat UI style (kept daily login and the new roll)'},
+ {v:'v56.0.77',n:'Christmas music genre: 11 Christmas song styles with sleigh bells, handbells, tubular bells, choir, brass, harpsichord and more (December)'},
+ {v:'v56.0.76',n:'Santa\'s Lodge first-visit tour (dev build)'},
+ {v:'v56.0.75',n:'Advent: opens by itself once each British day as a daily login reward; wooden-cabinet restyle; real-game roll (anticipation, friction, flapper, squash landing, arc particles)'},
+ {v:'v56.0.74',n:'Santa model: fix z-fighting on belt buckle, fur collar, beard and chin'},
+ {v:'v56.0.73',n:'Santa\'s treats spaced out (15 spots, 40+ apart); voice clips 2 and 3 fixed'},
  {v:'v56.0.72',n:'Removed the start-up pop-ups (must-read notice and What\'s new)'},
  {v:'v56.0.71',n:'Christmas lights and advent calendar unlock at midnight British time for everyone, and switch on/off live'},
  {v:'v56.0.70',n:'Santa\'s voice uses James\'s recorded voice clips (dev Lodge)'},

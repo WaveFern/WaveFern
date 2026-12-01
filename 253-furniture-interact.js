@@ -73,6 +73,6 @@ const J={
 Object.keys(J).forEach(k=>FI.add(k,J[k]));
 window.FI=FI;
 /* the one prompt builder: sofas, armchairs, beanbags and the TV already have theirs in 22f */
-const SEATR=/sofa|armchair|beanbag|couch|chair/i;
+const SEATR=/sofa|armchair|beanbag|couch|chair|throne|stool/i;
 {const di0=dynInt;dynInt=function(){const a=di0.apply(this,arguments);try{if(HIN&&!IN&&mode=='play')for(let i=0;i<PL.length;i++){const q=PL[i];if(Math.abs(P.x-q.x)>2.6||Math.abs(P.z-q.z)>2.6||q.t=='tv')continue;const w=F[q.t];if(w&&SEATR.test(w.n))continue;const row=FI.rows[BASE(q.t)];if(!row||Math.hypot(P.x-q.x,P.z-q.z)>2.6)continue;a.push({x:q.x,z:q.z,r:2.4,l:typeof row[0]=='function'?row[0](q):row[0],a:()=>{const n=performance.now();if(q.fc&&n-q.fc<350)return;q.fc=n;row[1](q)}})}}catch(e){}return a}}
 })();
