@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.115';
+const GAME_VERSION='v56.0.116';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.116',n:'Storage: picture cards, size, search and categories now live for everyone'},
  {v:'v56.0.115',n:'Pets: smaller, quieter pet name tags now live for everyone'},
  {v:'v56.0.114',n:'Fix: paying to leave a label no longer re-signs you to Northlight on load (old stuck saves heal)'},
  {v:'v56.0.113',n:'Console: fix undefined colour in lodge floor boards; wait for first gesture before creating audio'},
