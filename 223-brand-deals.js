@@ -19,10 +19,10 @@ const fl=()=>{try{return fameLevel()||0}catch(e){return 0}};
 const BRD=window.BRD={};
 /* sponsors only write to artists with 80k+ monthly listeners (test careers skip it). Deals already signed stay. */
 const bigEnough=()=>{try{return !!S.cheat||(S.listeners||0)>=MIN_ML}catch(e){return false}};
-BRD.minListeners=MIN_ML;
 
 /* ---------- brands and their logos ---------- */
 const FAME=[20,60,110,170,240],FLOOR=[2000,6000,18000,60000,180000],TRIP_FAME=45,TRIP_P=.38,CHANCE=.12,COOL=8,EXPIRE=4,TICKET_LEAD=90,MIN_ML=80000;
+BRD.minListeners=MIN_ML;
 const HQC={converse:'tor',monster:'la',rayban:'bcn',supreme:'nyc',levis:'bue',beats:'mel',pepsi:'rio',adidas:'ber',cocacola:'jnb',samsung:'sel',nike:'lon',gucci:'rom',apple:'sha',lv:'par'};
 const STAR=(x,cx,cy,r,ri)=>{x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?ri:r;x[i?'lineTo':'moveTo'](cx+Math.cos(a)*q,cy+Math.sin(a)*q)}x.closePath()};
 const POLY=(x,pts)=>{x.beginPath();pts.forEach((p,i)=>x[i?'lineTo':'moveTo'](p[0],p[1]));x.closePath()};
