@@ -64,7 +64,7 @@ const ping=t=>safe(()=>{if(!pingEl){pingEl=document.createElement('div');pingEl.
  pingEl.textContent=t;pingEl.style.opacity='1';clearTimeout(pingT);pingT=setTimeout(()=>{if(pingEl)pingEl.style.opacity='0'},4500)},'ping');
 function verseDone(b){b.v++;b.vd=b.dk;sv();const fin=b.v>=V.length;
  safe(()=>{snd('chime');setTimeout(()=>snd('cash'),150)},'snd');
- ping(fin?"SANTA'S SONGBOOK COMPLETE! Go and see Santa for your sleigh!":"SANTA'S SONGBOOK: order "+b.v+" of "+V.length+" done! Next order tomorrow.");
+ ping(fin?"SANTA'S SONGBOOK COMPLETE! Go and see Santa for your sleigh!":"SANTA'S SONGBOOK: mission "+b.v+" of "+V.length+" done! Next mission tomorrow.");
  try{window.dispatchEvent(new CustomEvent('fw-songbook',{detail:{v:b.v}}))}catch(e){}}
 /* a song was uploaded: does it count? */
 function record(s){const b=st();if(!b||!b.on||b.v>=V.length||b.vd===b.dk)return;const o=need(b),q=+s.q||0,g=String(s.g||s.genre||'');
