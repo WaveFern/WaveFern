@@ -108,7 +108,7 @@ function buildShell(){
  X('yard',HW*2+1.2,.3,HD*2+1.2,C.stone2,0,.1,0);X('yard',HW*2+.6,.16,HD*2+.6,C.stone3,0,.3,0);
  /* floor planks, two tones, with a gap line */
  X('inn',HW*2-.6,.06,HD*2-.6,C.wain,0,.34,0);
- for(let z=-HD+.55;z<HD-.4;z+=.5)for(let s=0;s<3;s++){const x0=-HW+.8+((Math.floor((z+10)*2)+s)%3)*.4,len=7.6;const xs=-HW+.7+s*7.9;X('inn',len-.04,.04,.46,['#b57d46','#a9703d','#bf8850'][(Math.floor(z*2)+s*2)%3],xs+len/2-((Math.floor((z+10)*2))%3)*.4*0,.38,z)}
+ for(let z=-HD+.55;z<HD-.4;z+=.5)for(let s=0;s<3;s++){const x0=-HW+.8+((Math.floor((z+10)*2)+s)%3)*.4,len=7.6;const xs=-HW+.7+s*7.9;X('inn',len-.04,.04,.46,['#b57d46','#a9703d','#bf8850'][(((Math.floor(z*2)+s*2)%3)+3)%3],xs+len/2-((Math.floor((z+10)*2))%3)*.4*0,.38,z)}
  /* walls: north and west always; south and east are the cutaway pieces */
  wallRun('ext','x',-HD,-HW,HW,-1,[],0);
  wallRun('ext','z',-HW,-HD,HD,-1,[],1);
