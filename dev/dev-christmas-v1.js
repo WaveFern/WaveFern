@@ -35,7 +35,15 @@
 
  /* Snow, ice, wreaths, winter clothes and the plaza tree are on now. Only the Christmas LIGHTS are LOCKED UNTIL 1 DECEMBER on the real site (always on in /dev/). */
  window.FW_XMAS=1;
- const LIGHTS=!!window.FW_DEV||new Date().getMonth()===11;
+ /* v56.0.71: the Christmas lights (and the advent calendar) open at midnight British time (Europe/London, GMT in December) for every player at the same moment, not at each player's own midnight. Lights are always built but hidden until then, and a tab left open across midnight switches them on (or back off on 1 January) by itself. */
+ const LON=(()=>{try{const f=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'numeric',day:'numeric'});return t=>{const o={};f.formatToParts(new Date(t)).forEach(x=>{o[x.type]=+x.value});return o}}catch(e){return t=>{const d=new Date(t);return{year:d.getUTCFullYear(),month:d.getUTCMonth()+1,day:d.getUTCDate()}}}})();
+ window.FW_LONDON=LON;
+ /* v56.0.82: it snows all day, every day, for the whole event (1 Dec to 1 Jan, London time; always in /dev/), whatever the weather roll says */
+ const xmasEvent=()=>{if(window.FW_DEV)return true;const l=LON(Date.now());return l.month===12||(l.month===1&&l.day===1)};
+ const lightsOn=()=>!!window.FW_DEV||LON(Date.now()).month===12;
+ const LIGHTS=true;/* geometry is always built; lightsOn() decides whether it shows */
+ const wornL=[];
+ setInterval(()=>{try{const on=lightsOn();bulbMeshes.forEach(m=>{if(m.visible!==on)m.visible=on});for(let i=wornL.length-1;i>=0;i--){const L=wornL[i];if(!L.parent){wornL.splice(i,1);continue}if(L.visible!==on)L.visible=on}}catch(e){}},1000);
 
  /* ---------- snow cover: one shader patch on every vertex-coloured material, driven by SNOWU ---------- */
  function patchMat(m){
@@ -99,10 +107,10 @@
      void main(){float w=.5+.5*sin(t*3.4-ph*1.9);vb=.45+.55*w*w;vc=ci;vs=sh;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader:`uniform vec3 pal[4];varying float vb,vc,vs;
      void main(){int k=int(vc+.5);vec3 c=k==0?pal[0]:k==1?pal[1]:k==2?pal[2]:pal[3];gl_FragColor=vec4(c*vs*(.6+.8*vb)+vec3(.25)*vb*vs*vs,1.);}`});
-   const M=new THREE.Mesh(g,m);M.frustumCulled=false;M.userData.xm=1;scene.add(M);bulbMeshes.push(M)}
+   const M=new THREE.Mesh(g,m);M.frustumCulled=false;M.userData.xm=1;M.visible=lightsOn();scene.add(M);bulbMeshes.push(M)}
   if(lt.wp.length){
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(lt.wp,3));
-   const W2=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x10281a}));W2.frustumCulled=false;W2.userData.xm=1;scene.add(W2);bulbMeshes.push(W2)}
+   const W2=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x10281a}));W2.frustumCulled=false;W2.userData.xm=1;W2.visible=lightsOn();scene.add(W2);bulbMeshes.push(W2)}
   lt.bp=[];lt.bph=[];lt.bci=[];lt.bsh=[];lt.wp=[]}
 
  /* the merged SB boxes are 12 vertices each (+x, +y, +z faces): read each box back to put lights on the trees.
@@ -134,7 +142,7 @@
  /* ---------- houses: roof-edge lights, door wreath, snowmen ---------- */
  if(typeof house=='function'){const h0=house;house=function(cx,zf,w,d,h,wl,rf){
   h0.apply(this,arguments);
-  try{const y=h+.1,z=zf+.28,xa=cx-w/2-.2,xb=cx+w/2+.2;wire(xa,y+.07,z,xb,y+.07,z);let i=0;for(let x=xa+.15;x<=xb;x+=.45,i++)bulb(x,y,z,i*.9,i&3);
+  try{const wx=typeof WX=='function'?WX:q=>q,wz=typeof WZ=='function'?WZ:q=>q,X=wx(cx),y=h+.2,z=wz(zf)+.45,xa=X-w/2-.38,xb=X+w/2+.38;/* final (road-warped) coordinates, on the roof slab's front edge */wire(xa,y+.07,z,xb,y+.07,z);let i=0;for(let x=xa+.15;x<=xb;x+=.45,i++)bulb(x,y,z,i*.9,i&3);
    SB(.7,.7,.1,'#2a7a36',cx,1.3,zf+.12);SB(.22,.2,.12,'#c0392b',cx,1.02,zf+.17);
    if(Math.random()<.4){const sx=cx+w/2+1.3,sz=zf+1.1;
     SB(.9,.8,.9,'#f6f9fc',sx,.4,sz);SB(.7,.65,.7,'#f6f9fc',sx,1.1,sz);SB(.5,.5,.5,'#f6f9fc',sx,1.65,sz);
@@ -161,7 +169,7 @@
  }
  /* a string of Christmas lights worn over the coat: a sash from one shoulder to the opposite hip, a waist loop, a back loop and a neck garland */
  const WBC=[0xff3b30,0xffc233,0x3b8cff,0x38e07a],WBM=WBC.map(c=>new THREE.MeshBasicMaterial({color:c})),WBW=new THREE.MeshBasicMaterial({color:0x10281a});
- const WBG=new THREE.BoxGeometry(.09,.09,.09),WLIGHTS=!!window.FW_DEV||new Date().getMonth()===11;/* worn lights are LOCKED UNTIL 1 DECEMBER on the real site, like every other Christmas light; coats are not */
+ const WBG=new THREE.BoxGeometry(.09,.09,.09),WLIGHTS=true;/* worn lights are LOCKED UNTIL 1 DECEMBER on the real site, like every other Christmas light; coats are not */
  function xmasWorn(g,c){
   const w=.42+(c.body||0)*.5,d=.3+(c.body||0)*.28,z=d/2+.1,zb=-d/2-.1,hx=(w+.2)/2,L=new THREE.Group(),dir=Math.random()<.5?1:-1;
   const mk=(x,y,zz,i)=>{const m=new THREE.Mesh(WBG,WBM[i&3]);m.position.set(x,y,zz);L.add(m)};
@@ -172,7 +180,7 @@
   [[-hx*.9,.5,z],[hx*.9,.5,z],[-hx*.9,.5,zb],[hx*.9,.5,zb],[0,.5,zb],[0,.45,z]].forEach((q,i)=>mk(q[0],q[1],q[2],i+2));
   for(let i=0;i<5;i++)mk(-hx*.8+hx*1.6*i/4,1.0-.04*Math.sin(i/4*Math.PI),zb,i);
   [-.22,-.11,0,.11,.22].forEach((x,i)=>mk(x,1.2-Math.abs(x)*.2,z-.02,i+1));
-  L.userData.xmw=1;g.add(L)}
+  L.userData.xmw=1;L.visible=lightsOn();wornL.push(L);g.add(L)}
  /* the bulbs chase and twinkle together: four shared materials whose brightness is driven from the weather tick */
  function wornTick(t){WBM.forEach((m,i)=>{const w=.5+.5*Math.sin(t*3.4-i*1.9);m.color.setHex(WBC[i]).multiplyScalar(.45+.55*w*w)})}
  /* ---------- NPCs in winter clothes (the player's own look, ch, is never touched) ---------- */
@@ -195,7 +203,7 @@
   wxRoll=function(){const r=Math.random();return r<.45?'sun':r<.85?'snow':'fog'};
   wxToday=function(){
    if(!S.wx||S.wx.d!==S.day)S.wx={d:S.day,k:S.day<=1?'sun':wxRoll()};
-   if(S.wx.k=='rain'||S.wx.k=='storm')S.wx.k='snow';
+   if(S.wx.k=='rain'||S.wx.k=='storm'||xmasEvent())S.wx.k='snow';
    const k=S.wx.k;
    if(!S.wx.said&&k!='sun'&&mode=='play'){S.wx.said=1;setTimeout(()=>{try{say(k=='snow'?'It is snowing today.':'A thick fog has rolled in today.')}catch(e){}},1500)}
    return W.kinds[k]||W.kinds.sun}
@@ -228,8 +236,8 @@
   const g=new THREE.BoxGeometry(1,.01,1),fb=new THREE.InstancedBufferAttribute(new Float32Array(K.N).fill(OLD),1);g.setAttribute('fb',fb);K.fb=fb;
   const m=new THREE.MeshLambertMaterial({color:K.dark,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
   m.onBeforeCompile=sh=>{sh.uniforms.fpT=FPU.t;
-   sh.vertexShader=sh.vertexShader.replace('void main(){','attribute float fb;uniform float fpT;varying float vfa;void main(){float ag=(fpT-fb)/${FADE.toFixed(1)};ag=clamp(ag,0.,1.);vfa=${K.peak.toFixed(2)}*(1.-ag*ag*(3.-2.*ag));');
-   sh.fragmentShader=sh.fragmentShader.replace('void main(){','varying float vfa;void main(){').replace('#include <dithering_fragment>','#include <dithering_fragment>\n gl_FragColor.a*=vfa;if(gl_FragColor.a<.004)discard;')};
+   sh.vertexShader=sh.vertexShader.replace(/void\s+main\s*\(\)\s*\{/,`attribute float fb;uniform float fpT;varying float vfa;void main(){float ag=(fpT-fb)/${FADE.toFixed(1)};ag=clamp(ag,0.,1.);vfa=${K.peak.toFixed(2)}*(1.-ag*ag*(3.-2.*ag));`);
+   sh.fragmentShader=sh.fragmentShader.replace(/void\s+main\s*\(\)\s*\{/,'varying float vfa;void main(){').replace('#include <dithering_fragment>','#include <dithering_fragment>\n gl_FragColor.a*=vfa;if(gl_FragColor.a<.004)discard;')};
   K.mesh=new THREE.InstancedMesh(g,m,K.N);K.mesh.frustumCulled=false;K.mesh.userData.xm=1;K.mesh.renderOrder=2;
   FPD.position.set(0,-50,0);FPD.rotation.set(0,0,0);FPD.scale.set(1,1,1);FPD.updateMatrix();
   for(let i=0;i<K.N;i++)K.mesh.setMatrixAt(i,FPD.matrix);
@@ -342,6 +350,7 @@ function sweepWorld(){
   sweepT+=dt;if(first||sweepT>2){if(first)try{plazaTree()}catch(e){console.warn('xmas tree',e)}first=false;sweepT=0;try{sweepWorld()}catch(e){console.warn('xmas sweep',e)}try{freezePond()}catch(e){}}
   const live=mode=='play'||mode=='drive'||mode=='rec'||mode=='pc'||mode=='build'||mode=='cut'||mode=='menu'||mode=='pause'||mode=='sleep'||mode=='phone'||mode=='fest'||mode=='dshow'||mode=='dcut'||mode=='cutawd',inner=(typeof wxInterior=='function')&&wxInterior();
   /* snow cover follows today's weather */
+  if(xmasEvent()&&(!S.wx||S.wx.d!==S.day||S.wx.k!='snow')){S.wx={d:S.day,k:'snow',said:S.wx&&S.wx.said}}
   const want=!!(S.wx&&S.wx.k=='snow'&&S.wx.d===S.day&&live)?1:0;
   if(want!==snowTarget){snowTarget=want;if(want&&!bOn||!want&&bOn){bApply(!!want);if(!want){prClear(FP);prClear(TR)}}}
   HZU.value=-.7-((typeof WGX=='number'&&WGX)||0);

@@ -23,9 +23,11 @@
  const now=()=>{if(DEV){try{const c=JSON.parse(sessionStorage.getItem(TK));if(c&&c.f)return c.f+(Date.now()-c.at)}catch(e){}}return Date.now()};
  const setTest=f=>{try{if(f)sessionStorage.setItem(TK,JSON.stringify({f,at:Date.now()}));else sessionStorage.removeItem(TK)}catch(e){}};
  const testOn=()=>{try{return DEV&&!!sessionStorage.getItem(TK)}catch(e){return false}};
- const yr=()=>new Date(now()).getFullYear();
- const opensAt=(d,y)=>new Date(y==null?yr():y,11,d,0,0,0).getTime();
- const season=()=>new Date(now()).getMonth()==11;/* 1 to 31 December */
+ /* v56.0.71: dates are British dates (Europe/London, which is GMT, UTC+0, all of December), so every player's door opens at the same moment: midnight in Britain. */
+ const LON=(()=>{try{const f=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'numeric',day:'numeric'});return t=>{const o={};f.formatToParts(new Date(t)).forEach(x=>{o[x.type]=+x.value});return o}}catch(e){return t=>{const d=new Date(t);return{year:d.getUTCFullYear(),month:d.getUTCMonth()+1,day:d.getUTCDate()}}}})();
+ const yr=()=>LON(now()).year;
+ const opensAt=(d,y)=>Date.UTC(y==null?yr():y,11,d,0,0,0);
+ const season=()=>LON(now()).month==12;/* 1 to 31 December */
  /* on /dev/ every door is open for testing, unless a test date is set (then it behaves like the real game on that date) */
  const devOpen=()=>DEV&&!testOn();
  /* doors open in order: day N only after days 1 to N-1 are claimed (the positions on the board stay shuffled) */
@@ -33,15 +35,15 @@
  const nextDay=()=>{const a=st();for(let d=1;d<=24;d++)if(!(a&&a.c[d]))return d;return 25};
  const dateOk=d=>devOpen()||(season()&&now()>=opensAt(d));
  const ready=d=>dateOk(d)&&(anyOrder()||d<=nextDay());
- const today=()=>season()?Math.min(24,new Date(now()).getDate()):0;
+ const today=()=>season()?Math.min(24,LON(now()).day):0;
 
  /* ---------- the 24 rewards (items only; exactly one car) ---------- */
  /* t: k = clothing (GAR name), f = furniture (F key), p = pet (PETS name), c = car (CARS name). All of them are made in dev-xmas-items-v1.js. */
- const PLANV=2;
+ const PLANV=3;
  const PLAN={
   1:{t:'k',n:'Santa Hat'},3:{t:'k',n:'Candy Cane Scarf'},5:{t:'k',n:'Ugly Christmas Sweater'},7:{t:'f',n:'xm_tree'},9:{t:'p',n:'Rudy the Reindeer'},11:{t:'k',n:'Elf Boots'},
   13:{t:'f',n:'xm_ginger'},15:{t:'f',n:'xm_snowman'},17:{t:'p',n:'Snowy the Polar Cub'},19:{t:'k',n:'Santa Coat'},21:{t:'f',n:'xm_globe'},23:{t:'f',n:'xm_nutcracker'},
-  24:{t:'c',n:"Santa's Sleigh"}
+  24:{t:'L',n:'Legendary Present'}
  };
  /* every other day is a Christmas crate (t:'x'): 2, 4 ... 22. What is inside is rolled when it is opened. */
  for(let d=2;d<=22;d+=2)PLAN[d]={t:'x'};
@@ -50,10 +52,25 @@
  const BIG={24:'b22',12:'b21',6:'b12',18:'b21'};
  const MW={1:'m21',9:'m21'};/* on phones (4 columns) two more wide doors so the board stays a full rectangle */
  const STY=['red','grn','cane','navy','gold','plum'];
- const CAT={k:'Clothing',f:'Furniture',p:'Pet',c:'Car',w:'Car wrap',x:'Present',b:'Profile border'};
+ const CAT={L:'Legendary present',k:'Clothing',f:'Furniture',p:'Pet',c:'Car',w:'Car wrap',x:'Present',b:'Profile border'};
 
  const Sv=()=>{const s=typeof S!='undefined'?S:null;return s&&typeof s=='object'&&s.day!==undefined?s:null};
- const st=()=>{const s=Sv();if(!s)return null;const y=yr();if(!s.adv||typeof s.adv!='object'||s.adv.y!==y||s.adv.v!==PLANV)s.adv={y,c:{},v:PLANV};/* the doors were rearranged (crates), so older claim records are cleared once; items already received stay */if(!s.adv.c||typeof s.adv.c!='object')s.adv.c={};if(!s.adv.p||typeof s.adv.p!='object')s.adv.p={};return s.adv};
+ /* v56.0.100: a claimed-doors ledger that nothing but a new year clears. The calendar record s.adv is kept when the plan version changes (it used to be wiped, so opened doors reopened and paid out again). The ledger is also mirrored in localStorage so a stale cloud save or another tab cannot reopen a claimed door. */
+ const LGK='fw_adv_led';let LG=null;
+ const lgLoad=()=>{try{const o=JSON.parse(localStorage.getItem(LGK));LG=o&&o.y===yr()&&o.c&&typeof o.c=='object'?o:{y:yr(),c:{},p:{}};if(!LG.p)LG.p={}}catch(e){LG={y:yr(),c:{},p:{}}}return LG};
+ const lgSave=()=>{try{localStorage.setItem(LGK,JSON.stringify(LG))}catch(e){}};
+ addEventListener('storage',e=>{if(e.key==LGK)LG=null});
+ const st=()=>{const s=Sv();if(!s)return null;const y=yr();if(!s.adv||typeof s.adv!='object'||s.adv.y!==y)s.adv={y,c:{},v:PLANV};s.adv.v=PLANV;
+  if(!s.adv.c||typeof s.adv.c!='object')s.adv.c={};if(!s.adv.p||typeof s.adv.p!='object')s.adv.p={};
+  const g=(!LG||LG.y!==y)?lgLoad():LG;
+  for(const d in g.c)if(!s.adv.c[d])s.adv.c[d]=g.c[d];
+  for(const d in g.p)if(!s.adv.p[d]&&!s.adv.c[d])s.adv.p[d]=g.p[d];
+  return s.adv};
+ /* one-time repair (v56.0.100): doors whose furniture can only come from that door (crates never hold door items) were paid out again when the old plan-version wipe reopened them.
+    If Storage holds 2 or more of such an item, at least one is a duplicate, so Storage is cut back to 1. Placed furniture, clothes, pets and cars are never touched. */
+ setInterval(()=>{const s=Sv();if(!s||s.advFix>1)return;let n2=0;safe(()=>{s.advFix=1;const un=a=>Array.isArray(a)?a.filter((x,i)=>a.indexOf(x)==i):a;['wr','cars'].forEach(k=>{if(Array.isArray(s[k])){const u=un(s[k]);if(u.length!=s[k].length){s[k]=u;n2++}}});s.advFix=2;s.inv=s.inv||{};let n=0;
+  Object.keys(PLAN).forEach(d=>{const p=PLAN[d];if(p.t=='f'&&typeof s.inv[p.n]=='number'&&s.inv[p.n]>1){s.inv[p.n]=1;n++}});
+  if(n||n2){safe(()=>autoSave(),'save');safe(()=>{if(typeof csPush=='function')csPush(1)},'cloud')}},'fix')},3000);
  const claimed=d=>{const a=st();return!!(a&&a.c[d])};
 
  const garFind=n=>typeof GAR!='undefined'?GAR.find(g=>g.n==n&&g.xm):null;
@@ -64,6 +81,7 @@
    return{t:'k',k:'k:'+g.id,id:g.id,n:g.n,note:own?'You already have this one, so it stays in your wardrobe.':'In your wardrobe now. Wear it from the wardrobe in your bedroom.'}}
   if(p.t=='f')return fur(p.n);
   if(p.t=='x'){const a=st(),pr=a&&a.p&&a.p[d];if(pr)return Object.assign({},pr);return{t:'x',k:'x:crate',n:'Christmas Present',note:'Unwrap it to see what is inside: furniture, clothes or a car wrap. You only get one roll, and it is saved the moment the present opens.'}}
+  if(p.t=='L'){const a=st(),pr=a&&a.p&&a.p[d];if(pr)return Object.assign({},pr);return{t:'L',k:'x:crate',n:'Legendary Present',rar:4,note:'Santa left one last present. Everything inside is Legendary. Unwrap it for three Legendary items. The roll is saved the moment it opens.'}}
   if(p.t=='p'){
    if(typeof PETS=='undefined')return fur('xm_petbed');
    const pets=s.pets||[],i=PETS.findIndex(x=>x[0]==p.n);
@@ -80,6 +98,7 @@
  /* put a prize into the save (also used by Santa's Lodge presents through FW_ADVENT.crate.grant). false = could not be given. */
  function apply(r){
   const s=Sv();if(!s||!r)return false;
+  if(r.t=='L'){let ok=true;(r.items||[]).forEach(x=>{if(!apply(x))ok=false});return ok}
   if(r.t=='w'){s.wraps=s.wraps&&typeof s.wraps=='object'?s.wraps:{};s.wraps[r.pat]=1}
   if(r.t=='k'){s.wr=s.wr||[];if(!s.wr.includes(r.id))s.wr.push(r.id);s.wc=s.wc||{};const g=GAR.find(x=>x.id==r.id);let c=null;safe(()=>{c=THC[r.id]},'thc');if(!s.wc[r.id])s.wc[r.id]=c||g.dc}
   if(r.t=='b'){if(!window.FW_PBORDER||!window.FW_PBORDER.give(r.bid))return false}
@@ -89,10 +108,13 @@
   return true}
  function grant(r){if(!apply(r))return false;safe(()=>updateVersion(),'ver');safe(()=>autoSave(),'save');safe(()=>{if(typeof csPush=='function')csPush(1)},'cloud');return true}
  function give(d){
-  const s=Sv(),a=st();if(!s||!a||a.c[d]||!ready(d))return null;
-  const r=resolve(d);if(!r||r.t=='x')return null;
-  if(!apply(r))return null;
-  a.c[d]={t:r.t,k:r.k,n:r.n};if(r.rar!=null)a.c[d].r=r.rar;if(a.p)delete a.p[d];
+  LG=null;const s=Sv(),a=st();if(!s||!a||a.c[d]||!ready(d))return null;/* st() also restores a door the ledger says was claimed, so it can never pay out twice */
+  const r=resolve(d);if(!r||r.t=='x'||(r.t=='L'&&!(r.items&&r.items.length)))return null;
+  const rec={t:r.t,k:r.t=='L'?r.items[0].k:r.k,n:r.n};if(r.t=='L')rec.l=r.items.map(x=>x.n);if(r.rar!=null)rec.r=r.rar;
+  /* write the claim record and the ledger first, then pay out; if the payout fails the record is rolled back */
+  a.c[d]=rec;const g=lgLoad();g.c[d]=rec;delete g.p[d];lgSave();
+  if(!apply(r)){delete a.c[d];delete g.c[d];lgSave();return null}
+  if(a.p)delete a.p[d];
   safe(()=>updateVersion(),'ver');safe(()=>autoSave(),'save');safe(()=>{if(typeof csPush=='function')csPush(1)},'cloud');
   return r}
 
@@ -130,6 +152,12 @@
   if(force)t=4;
   for(let d=0;d<TIERS.length;d++)for(const tt of[t-d,t+d]){if(tt<0||tt>=TIERS.length)continue;const c=byTier(tt);if(c.length)return pick(c)}
   return pick(pool())}
+ /* the Christmas Eve present: three different Legendary (top tier) items, as many different kinds as possible, unowned ones first */
+ function legendPrize(){const s=Sv()||{},all=byTier(4).slice(),own=o=>o.t=='f'?!!(s.inv&&s.inv[o.key]):o.t=='k'?(s.wr||[]).includes(o.id):o.t=='b'?!!(window.FW_PBORDER&&window.FW_PBORDER.own(o.bid)):o.t=='w'?!!(s.wraps&&s.wraps[o.pat]):false;
+  const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  sh(all);all.sort((x,y)=>own(x)-own(y));const out=[],kinds={};
+  all.forEach(o=>{if(out.length<3&&!kinds[o.t]){kinds[o.t]=1;out.push(o)}});all.forEach(o=>{if(out.length<3&&!out.includes(o))out.push(o)});
+  const items=out.map(prizeFrom);return{t:'L',k:'x:crate',n:'Legendary Present',rar:4,items,note:'Three Legendary items: '+items.map(x=>x.n).join(', ')+'.'}}
  function prizeFrom(o){
   const sv=Sv()||{},r={t:o.t,k:o.k,n:o.n,rar:o.tier};
   if(o.t=='f'){const have=(sv.inv&&sv.inv[o.key])||0;r.key=o.key;r.note=have?'DUPLICATE: you already have '+have+' of these, so this is another one. Delivered to your Storage.':'Delivered to your Storage. Press F at home to place it.'}
@@ -252,7 +280,7 @@
 #advw .st{font:11px Silkscreen,ui-monospace,monospace;letter-spacing:1px;color:#8aa094}
 #advw .tt{color:#f2c14e;font-size:11px}
 #advw .x{flex:none;width:36px;height:36px;padding:0;font:700 14px Silkscreen,ui-monospace,monospace}
-#advw .bdg{flex:none;height:36px;margin-left:auto;padding:0 10px;font:700 11px Silkscreen,ui-monospace,monospace}
+#advw .hd .x{margin-left:auto}
 #advw .gw{position:relative;flex:1;min-height:0;overflow:auto;padding:8px;background:#000;border:2px solid #000;box-shadow:inset 0 0 0 2px #1a1a1a;scrollbar-width:thin}
 #advw .grid{display:grid;height:100%;min-height:400px;box-sizing:border-box;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(5,1fr);grid-auto-flow:row dense;gap:8px}
 #advw .ft{margin-top:8px;color:#8aa094;font-size:12px;text-align:center}
@@ -359,6 +387,12 @@
 #advr .mk:after{bottom:0;border-bottom-color:#ffd23f;border-top:0}
 #advr .sh{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#000 0,transparent 18%,transparent 82%,#000 100%)}
 
+#advw .gw{display:flex;flex-direction:column;gap:8px}
+#advw .grid{height:auto;flex:1 0 auto}
+#advr .advcap{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:7;padding:3px 10px;background:#000;border:2px solid #ffd23f;color:#ffd23f;font:700 11px Silkscreen,ui-monospace,monospace;letter-spacing:2px;pointer-events:none;white-space:nowrap}
+#advr .lgt{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:8px}
+#advr .lgt .tl{width:min(30%,128px);height:auto;aspect-ratio:104/168;transform-origin:50% 80%}
+#advr .lgt .tl img{width:min(84px,80%);height:auto;aspect-ratio:1}
 @media (max-width:640px){
  #advw .advf{padding:20px 10px 10px;height:96vh}
  #advw .hd{flex-wrap:wrap;gap:8px}
@@ -431,6 +465,115 @@
 `;
  document.head.appendChild(css);
 
+ /* ---------- v56.0.74 restyle: a painted wooden cabinet with real doors, string lights and brass, in the game's pixel style ---------- */
+ const css2=document.createElement('style');
+ css2.textContent=`
+#advw{background:#050a14ee}
+#advw .advf{background:repeating-linear-gradient(90deg,#2a190e 0 58px,#1c0f07 58px 60px,#32200f 60px 118px,#1c0f07 118px 120px);border:3px solid #000;box-shadow:inset 0 0 0 3px #6b4423,inset 0 0 0 5px #000,inset 0 0 0 7px #3b2412,6px 6px 0 #000a}
+#advw .advf:before{height:12px;background:repeating-linear-gradient(135deg,#c0392b 0 8px,#f4f4f4 8px 16px);border-bottom:3px solid #000;box-shadow:0 3px 0 #0005}
+#advw .advf:after{content:'';position:absolute;left:10px;right:10px;top:15px;height:12px;pointer-events:none;z-index:1;image-rendering:pixelated;
+ background:conic-gradient(from 0deg at 0 0,#0000 0) 0 0/0 0,linear-gradient(90deg,#0000 0 4px,#ff4b4b 4px 12px,#0000 12px 22px,#ffd75e 22px 30px,#0000 30px 40px,#46e083 40px 48px,#0000 48px 58px,#5ab4ff 58px 66px,#0000 66px 72px) 0 2px/72px 8px repeat-x;animation:advlt 1.4s steps(1) infinite}
+@keyframes advlt{50%{filter:brightness(.55)}}
+#advw .hd{margin-top:12px}
+#advw .hd h2{display:inline-block;padding:5px 14px 4px;background:#7a1420;border:3px solid #000;box-shadow:inset 0 0 0 2px #e6b422,3px 3px 0 #000a;color:#fff6c8;text-shadow:2px 2px 0 #000}
+#advw .hd h2 b{color:#ffd75e}
+#advw .sub p{color:#d8c6a6}
+#advw .dly{display:inline-block;margin-right:6px;padding:1px 7px;background:#2fe68a;color:#04120a;border:2px solid #000;font:700 10px Silkscreen,ui-monospace,monospace;letter-spacing:2px;animation:advdly 1s steps(2,jump-none) infinite alternate}
+@keyframes advdly{from{background:#2fe68a}to{background:#9ff7c8}}
+#advw .bar{width:min(300px,100%);height:16px;gap:2px;padding:2px;background:#120a05;border:2px solid #000;box-shadow:inset 0 0 0 2px #4a2f1c}
+#advw .bar i{background:#2a1a10;box-shadow:inset 0 -2px #0006}
+#advw .bar i.on{background:#ff4b4b;box-shadow:inset 0 2px #fff6}
+#advw .bar i.on:nth-child(3n+2){background:#ffd75e;box-shadow:inset 0 2px #fff6}
+#advw .bar i.on:nth-child(3n){background:#46e083;box-shadow:inset 0 2px #fff6}
+#advw .st{color:#d8c6a6}
+#advw .gw{background:#0d0703;border:3px solid #000;box-shadow:inset 0 0 0 3px #6b4423,inset 0 0 0 5px #000}
+#advw .grid{gap:9px}
+#advw .ft{color:#b9a37c}
+.advd .in{background:#1b0e06;box-shadow:inset 0 0 0 3px #4a2f1c,inset 0 8px 0 #0008,inset 0 -6px 0 #0006}
+.advd .fr{box-shadow:inset 0 0 0 3px #ffffff26,inset 0 -6px 0 #0000004d}
+.advd .fr:before{height:10px;background:linear-gradient(90deg,#fff 0 6px,#0000 6px 8px) 0 6px/8px 4px repeat-x,linear-gradient(90deg,#fff 0 4px,#0000 4px 12px,#fff 12px 18px,#0000 18px 24px) 0 4px/24px 2px repeat-x,linear-gradient(#fff,#fff) 0 0/100% 4px no-repeat;border-bottom:0;z-index:2}
+.advd .fr:after{content:'';position:absolute;left:14%;right:14%;top:20%;bottom:12%;border:2px solid #0005;box-shadow:inset 2px 2px 0 #0004,2px 2px 0 #fff2;pointer-events:none}
+.advd.b22 .fr:after,.advd.b12 .fr:after{left:12%;right:12%}
+.advd .fr .hg{position:absolute;left:0;width:6px;height:14%;background:#e6b422;border:2px solid #000;border-left:0;z-index:2}
+.advd .fr .hg.a{top:16%}.advd .fr .hg.b{bottom:16%}
+.advd .knob{width:9px;height:9px;right:9px;background:#e6b422;box-shadow:inset 2px 2px #fff6c8;border:2px solid #000;z-index:2}
+.advd .n{text-shadow:3px 3px 0 #000,-1px -1px 0 #0008;-webkit-text-stroke:0}
+.advd.cane{--bg:#a8232b}
+.advd.cane .fr{background:repeating-linear-gradient(135deg,#d9d2c4 0 6px,#b5282f 6px 14px)}
+.advd.cane .n{background:#fff6dc;border:3px solid #000;box-shadow:3px 3px 0 #0007;color:#8a1520}
+.advd.crt .n{background:#8e1420;border:3px solid #000;box-shadow:3px 3px 0 #0007}
+.advd.rdy .fr{outline:0;animation:advrdy 1.2s steps(1) infinite}
+@keyframes advrdy{0%{box-shadow:inset 0 0 0 3px #ffffff26,inset 0 -6px 0 #0000004d,0 0 0 3px #ffd75e}50%{box-shadow:inset 0 0 0 3px #ffffff26,inset 0 -6px 0 #0000004d,0 0 0 3px #46e083}}
+.advd.lock .fr{filter:saturate(.35) brightness(.55) contrast(1.1)}
+.advd.lock .fr:after{border-color:#0008}
+.advd .advtg{background:#ffd75e;border-radius:0;box-shadow:2px 2px 0 #000;animation:advtg .8s steps(2,jump-none) infinite alternate}
+@keyframes advtg{to{transform:translateY(-3px)}}
+.advd.rdy:hover .lf{transform:rotateY(-18deg)}
+.advd .lf{transition:transform .9s cubic-bezier(.3,1.25,.4,1)}
+.advd.open .lf{transform:rotateY(-118deg)}
+#advr .fk{position:absolute;left:50%;top:-4px;width:0;height:0;margin-left:-9px;border:9px solid transparent;border-top:20px solid #fff;border-bottom:0;transform-origin:50% 0;z-index:3;filter:drop-shadow(2px 2px 0 #000)}
+#advr.xm .fk{border-top-color:#ffd75e}
+#advr .stage .glw{opacity:.28}
+#advr .advring{border-radius:0}
+#advr.xm .glw{display:none}
+#advr.xm .stage{background:linear-gradient(#0a1631 0 78%,#12254a 78% 100%)}
+#advr.xm{background:#050c1af2}
+#advr.xm .bow{background:linear-gradient(#e6b422,#e6b422) 50% 55%/18px 18px no-repeat,linear-gradient(#000,#000) 50% 55%/26px 26px no-repeat;filter:drop-shadow(3px 3px 0 #000a)}
+#advr.xm .bow:before,#advr.xm .bow:after{border-radius:0;clip-path:polygon(0 25%,25% 25%,25% 0,100% 0,100% 100%,25% 100%,25% 75%,0 75%)}
+#advr.xm .card:before{background:linear-gradient(90deg,#ff3b3b 0 6px,#0000 6px 17px,#ffd75e 17px 23px,#0000 23px 34px) 4px 3px/34px 6px repeat-x,repeating-linear-gradient(135deg,#1f6e36 0 7px,#2f9e4f 7px 14px)}
+#advr.xm .tl.hot,#advr.xm .strip.landed .tl.won{filter:none}
+`;
+ document.head.appendChild(css2);
+
+ /* ---------- v56.0.98 pixel pass: the present roll cards and the opened-present card use flat colours, stepped corners, hard shadows and dithering only (no soft glows, gradients or round shapes) ---------- */
+ const flakes=(n,seed)=>{let s=seed,r=()=>(s=(s*1664525+1013904223)>>>0)/4294967296,a=[];for(let k=0;k<6;k++)for(let i=0;i<n;i++){s=(seed+i*7919)>>>0;const x=Math.floor(r()*480)*4,y=Math.floor(r()*50)*4+k*200;a.push(x+'px '+y+'px #fff')}return a.join(',')};
+ const css3=document.createElement('style');
+ css3.textContent=`
+html body #advr.xm{--nt:polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px))}
+html body #advr.xm .snw,html body #advr.xm .snw.s2,html body #advr.xm .stage .snw.s3{background:none;filter:none}
+html body #advr.xm .snw:before{content:'';position:absolute;left:0;top:0;width:4px;height:4px;background:#fff;box-shadow:${flakes(40,11)}}
+html body #advr.xm .snw.s2:before,html body #advr.xm .stage .snw.s3:before{width:4px;height:4px;box-shadow:${flakes(34,977)}}
+html body #advr.xm .tl{width:104px;height:168px;clip-path:var(--nt);background:repeating-conic-gradient(#1a1536 0 25%,#16122d 0 50%) 0 0/8px 8px;border:3px solid #000;border-bottom-width:3px;box-shadow:inset 0 0 0 3px var(--rc),inset 0 -26px 0 -0px #0006;padding:10px 4px 6px}
+html body #advr.xm .tl:before{content:'';position:absolute;left:50%;top:5px;width:8px;height:6px;margin:0 0 0 -4px;border-radius:0;background:var(--rc);box-shadow:none}
+html body #advr.xm .tl img{width:84px;height:84px;margin-top:6px;image-rendering:pixelated;filter:drop-shadow(0 4px 0 #0009)}
+html body #advr.xm .tl b{color:#fff4d6;font:700 9px Silkscreen,ui-monospace,monospace;letter-spacing:0;line-height:1.2;text-shadow:1px 1px 0 #000}
+html body #advr.xm .tl i{padding:2px 6px;background:var(--rc);color:#0a0610;border:2px solid #000;font:700 9px Silkscreen,ui-monospace,monospace;letter-spacing:1px}
+html body #advr.xm .tl.rt{background:repeating-conic-gradient(#0003 0 25%,#0000 0 50%) 0 0/8px 8px,var(--rc);box-shadow:inset 0 0 0 3px #000,inset 0 0 0 5px #fff6}
+html body #advr.xm .tl.rt:before{background:#000}
+html body #advr.xm .tl.rt img{filter:drop-shadow(0 4px 0 #0007)}
+html body #advr.xm .tl.rt b{font-size:11px;color:#fff;text-shadow:2px 2px 0 #000}
+html body #advr.xm .tl.rt i{background:#000;color:#fff}
+html body #advr.xm .tl.hot{transform:translateY(-8px)}
+html body #advr.xm .tl.won{animation:advwon .5s steps(1) infinite}
+@keyframes advwon{0%{box-shadow:inset 0 0 0 3px var(--rc),inset 0 0 0 6px #fff}50%{box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 6px var(--rc)}}
+html body #advr.xm .strip.landed .tl.won{filter:none;transform:scale(1.16)}
+html body #advr.xm .strip{background:#060b1acc}
+html body #advr.xm .mk{width:6px;margin-left:-3px;background:#fff;box-shadow:0 0 0 3px #000}
+html body #advr.xm .mk:before{border-top-color:#ffd75e}html body #advr.xm .mk:after{border-bottom-color:#ffd75e}
+html body #advr.xm .card{background:repeating-conic-gradient(#3a0f1a 0 25%,#310c16 0 50%) 0 0/8px 8px;border:4px solid #000;box-shadow:inset 0 0 0 3px #e6b422,inset 0 0 0 6px #000,inset 0 0 0 9px #7a1420,7px 7px 0 #000}
+html body #advr.xm .card:before{height:14px;background:repeating-linear-gradient(90deg,#d8232a 0 8px,#f4f4f4 8px 16px);border-bottom:4px solid #000;box-shadow:inset 0 -3px 0 #0003}
+html body #advr.xm .bow{width:72px;height:36px;margin-left:-36px;top:-24px;filter:none;background:linear-gradient(#000,#000) 28px 8px/16px 20px no-repeat,linear-gradient(#ffd75e,#ffd75e) 31px 11px/10px 14px no-repeat}
+html body #advr.xm .bow:before,html body #advr.xm .bow:after{top:2px;width:30px;height:28px;border-radius:0;background:#ffd75e;border:4px solid #000;box-shadow:inset -4px -4px 0 #c8921a;clip-path:polygon(0 4px,4px 4px,4px 0,100% 0,100% 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px));transform:none}
+html body #advr.xm .bow:before{left:0}html body #advr.xm .bow:after{right:0;left:auto;transform:none}
+html body #advr.xm .rib{font-size:13px;letter-spacing:4px;color:#ffd75e}
+html body #advr.xm .rib:before,html body #advr.xm .rib:after{content:'';display:inline-block;width:8px;height:8px;margin:0 10px 1px;background:#fff6c8;box-shadow:2px 2px 0 #000;transform:none}
+html body #advr.xm .stage{background:linear-gradient(#0a1631 0 56%,#0e1f43 56% 70%,#13295a 70% 80%,#e8f1fb 80% 82%,#b7cfe8 82% 100%);border:4px solid #000;box-shadow:inset 0 0 0 3px #e6b422,inset 0 -6px 0 var(--rc,#e6b422)}
+html body #advr.xm .hint{background:#000;border:2px solid #e6b422;color:#ffe08a}
+html body #advr.xm h3{margin:10px 14px 6px;font-size:22px;letter-spacing:1px;color:#ffe08a;text-shadow:3px 3px 0 #000}
+html body #advr.xm .cat{background:#000;border:2px solid #e6b422;color:#ffe08a;box-shadow:2px 2px 0 #000}
+html body #advr.xm .rar{background:var(--rc);color:#0a0610;border:2px solid #000;box-shadow:2px 2px 0 #000}
+html body #advr.xm p{margin:2px 20px 10px;padding:8px 10px;background:#1a070d;border:3px solid #000;box-shadow:inset 0 0 0 2px #5b1a26;color:#f6d6cf;font:12px/1.45 ui-monospace,monospace}
+html body #advr.xm p:empty{display:none}
+html body #advr.xm .cl{background:#f0b82a;border:4px solid #000;border-radius:0;box-shadow:inset 0 -5px 0 #a8700a,inset 0 4px 0 #ffe07a,4px 4px 0 #000;color:#3a1500;font-size:16px;letter-spacing:3px;text-shadow:none}
+html body #advr.xm .cl:after{display:none}
+html body #advr.xm .cl:hover{background:#ffcb3a}
+html body #advr.xm .cl:active{transform:translate(2px,2px);box-shadow:inset 0 -3px 0 #a8700a,inset 0 4px 0 #ffe07a,2px 2px 0 #000}
+html body #advr.xm .cl:disabled{background:#3a0a10;color:#e6b42299;box-shadow:inset 0 -5px 0 #200408,4px 4px 0 #000}
+html body #advr.xm .cl.later{background:#3a0a10;color:#f6d6cf;box-shadow:inset 0 -4px 0 #200408,3px 3px 0 #000}
+html body #advr.xm .cl.later:hover{background:#56101a;color:#fff}
+`;
+ document.head.appendChild(css3);
+
  /* ---------- HUD button ---------- */
  const btn=document.createElement('button');btn.id='advb';btn.type='button';btn.setAttribute('aria-label','Advent calendar');
  btn.innerHTML=icon('gift')+'<span>ADVENT</span><span class=bd></span>';
@@ -452,20 +595,20 @@
   const y=yr(),t=now(),a=st()||{c:{}},got=Object.keys(a.c).length;
   if(devOpen()){const nx=nextDay();return'Dev build: no date lock · '+(nx<25?'next is door '+nx+' · ':'')+got+'/24 claimed'}
   if(!season()){
-   if(new Date(t).getMonth()<11){const ms=opensAt(1,y)-t,days=Math.ceil(ms/864e5);return days>1?'Opens in '+days+' days':ms>36e5?'Opens tomorrow':'Opens at midnight'}
+   if(LON(t).month<12){const ms=opensAt(1,y)-t,days=Math.ceil(ms/864e5);return days>1?'Opens in '+days+' days':ms>36e5?'Opens tomorrow':'Opens at midnight'}
    return'See you next December'}
   const td=today(),left=[];for(let d=1;d<=24;d++)if(ready(d)&&!a.c[d])left.push(d);
   if(td>=24&&!left.length)return'All 24 doors opened. Merry Christmas!';
   return(left.length?(left.length==1?'1 door ready':left.length+' doors ready'):'Next door opens tomorrow')+' · '+got+'/24 claimed'}
  function doorHTML(d,i){
-  const a=st(),c=a&&a.c[d],r=ready(d),cr=PLAN[d].t=='x',cls=['advd',cr?'crt':STY[(i*5+d)%6],BIG[d]||'',MW[d]||''];
+  const a=st(),c=a&&a.c[d],r=ready(d),cr=PLAN[d].t=='x'||d==24,cls=['advd',cr?'crt':STY[(i*5+d)%6],BIG[d]||'',MW[d]||''];
   const pk=!c&&r&&PEEK[d];if(d==24)cls.push('d24');
   if(c)cls.push('done');else if(pk)cls.push('peek');else if(r)cls.push('rdy');else cls.push('lock');
     const inner=c?`<img alt="" src="${pic(c.k)}"><span class=nm>${esc2(c.n)}</span>`:pk?`<img alt="" src="${pic(PEEK[d].k)}">`:'';
   const ic=d==24?icon('tree'):icon(ICK[(d*3+i)%ICK.length]);
   return`<button type=button class="${cls.join(' ')}" data-d="${d}" aria-label="Door ${d}${c?', claimed: '+esc2(c.n):r?', ready to open':', opens on '+fmtD(d)}">
    <span class=in>${inner}</span>
-   <span class=lf><span class=fr>${d==24?ic:''}<span class=n>${d}</span>${d==24?'<span class=eve>CHRISTMAS EVE</span>':cr?'<span class=crl>PRESENT</span>':ic}<i class=knob></i>${!r&&!c?'<i class=lk></i>':''}</span><span class=bk></span></span>
+   <span class=lf><span class=fr>${d==24?ic:''}<span class=n>${d}</span>${d==24?'<span class=eve>CHRISTMAS EVE</span>':cr?'<span class=crl>PRESENT</span>':ic}<i class=knob></i><i class="hg a"></i><i class="hg b"></i>${!r&&!c?'<i class=lk></i>':''}</span><span class=bk></span></span>
    ${r&&!c&&d==nextDay()?`<span class=advtg>${today()==d?'TODAY':'NEXT'}</span>`:''}${c?'<span class=ck>&#10003;</span>':''}${c||pk?`<span class=dn>${d}</span>`:''}</button>`}
  const esc2=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  function render(){if(!W)return;
@@ -473,28 +616,42 @@
   const a=st()||{c:{}};W.querySelector('.bar').innerHTML=Array.from({length:24},(x,i)=>`<i class="${a.c[i+1]?'on':''}"></i>`).join('');
   W.querySelector('.tt').textContent=testOn()?'Test date '+new Date(now()).toDateString():'';
   W.querySelector('.grid').innerHTML=ORDER.map(doorHTML).join('')}
- function open(){
+ /* v56.0.74: the daily login reward. The first time you are playing on each British day, with a door ready, the calendar opens by itself, once.
+    Only in December (or on /dev/ with a test date), and only after 3 calm seconds in the world: no pause, cutscene, other window or open calendar. */
+ const dayKey=()=>{const l=LON(now());return l.year+'-'+l.month+'-'+l.day};
+ let calmAt=0;
+ function dailyTick(){safe(()=>{
+  const a=Sv()&&st();if(!a||!(season()||testOn())||a.ld===dayKey())return;
+  const m=typeof mode!='undefined'?mode:'';
+  if(m!='play'||W||REV||document.getElementById('lodgeintro')||document.getElementById('advw')||(typeof PAUSED!='undefined'&&PAUSED)||document.querySelector('.fwmodal,#modal:not(:empty)')){calmAt=0;return}
+  if(!calmAt){calmAt=performance.now();return}
+  if(performance.now()-calmAt<3000)return;
+  a.ld=dayKey();safe(()=>autoSave(),'save');
+  let n=0;for(let d=1;d<=24;d++)if(ready(d)&&!a.c[d])n++;
+  if(n)open(true)},'daily')}
+ setInterval(dailyTick,500);
+ function open(daily){
   if(!Sv())return;if(!visible())return;
   if(typeof mode!='undefined'&&mode!='play'&&mode!='menu')return;
   safe(()=>{$('ui').innerHTML=''},'ui');mode='menu';
     W=document.createElement('div');W.id='advw';W.setAttribute('role','dialog');W.setAttribute('aria-label','Advent calendar');
+  if(daily===true){W.classList.add('daily');sfx('whoosh');setTimeout(jingle,250)}
   W.innerHTML=`<div class=advf>
-   <div class=hd><div class=sub><h2><b>*</b> ADVENT CALENDAR</h2><p>A free gift behind every door, 1 to 24 December. A new door opens every morning.</p><div class=prog><div class=bar></div><span class=st></span><span class=tt></span></div></div>
-    <button type=button class=bdg>BORDERS</button><button type=button class=x aria-label=Close>X</button></div>
+   <div class=hd><div class=sub><h2><b>*</b> ADVENT CALENDAR</h2><p>${daily===true?'<span class=dly>DAILY REWARD</span> Welcome back! Today’s door is ready.':'A free gift behind every door, 1 to 24 December. A new door opens every morning.'}</p><div class=prog><div class=bar></div><span class=st></span><span class=tt></span></div></div>
+    <button type=button class=x aria-label=Close>X</button></div>
    <div class=gw><div class=grid></div></div>
-   <div class=ft>Clothes, furniture, pets and one very special car. Missed a day? Open it any time in December.</div>
+   <div class=ft>Clothes, furniture, pets and presents, and on Christmas Day one all-Legendary present. Missed a day? Open it any time in December.</div>
   </div>`;
   document.body.appendChild(W);
   W.querySelector('.x').onclick=()=>{sfx('click');close()};
-  W.querySelector('.bdg').onclick=()=>{sfx('click');if(window.FW_PBORDER)window.FW_PBORDER.pick()};
-  W.querySelector('.grid').addEventListener('click',e=>{const b=e.target.closest('.advd');if(b)tap(b,+b.dataset.d)});
+  W.querySelector('.gw').addEventListener('click',e=>{const b=e.target.closest('.advd');if(b)tap(b,+b.dataset.d)});
   render()}
  function close(){if(REV&&REV.gift){if(!REV.opened)endGift();return}if(REV){if(!REV.done&&!REV.view)return;return endReveal(1)}if(W){W.remove();W=null}if(typeof mode!='undefined'&&mode=='menu')mode='play'}
  function tip(b,t){if(!W)return;W.querySelectorAll('.tip').forEach(x=>x.remove());const r=b.getBoundingClientRect(),e=document.createElement('div');e.className='tip';e.textContent=t;
   e.style.left=(r.left+r.width/2)+'px';e.style.top=(r.top-6)+'px';W.appendChild(e);setTimeout(()=>e.remove(),1600)}
  function tap(b,d){
   if(REV||b.dataset.busy)return;
-  if(claimed(d)){const c=st().c[d];sfx('pop');return reveal(b,d,{t:c.t,k:c.k,n:c.n,rar:c.r,note:'You claimed this on door '+d+'.'},1)}
+  if(claimed(d)){const c=st().c[d];sfx('pop');return reveal(b,d,{t:c.t,k:c.k,n:c.n,rar:c.r,note:c.l?'You claimed this on door '+d+': '+c.l.join(', ')+'.':'You claimed this on door '+d+'.'},1)}
   if(!ready(d)){sfx('err');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');tip(b,dateOk(d)?'Open door '+nextDay()+' first':season()||new Date(now()).getMonth()<11?'Opens on '+fmtD(d):'This year’s calendar is over');return}
   const r=resolve(d);if(!r)return;
   if(PEEK[d]){sfx('pop');return reveal(b,d,r)}
@@ -513,8 +670,9 @@
   o.innerHTML=`<div class=card><div class=rib>DOOR ${d} · ${fmtD(d).toUpperCase()}</div>
    <div class=stage><canvas aria-label="3D view. Drag to spin."></canvas><div class=hint>&#8596; DRAG TO SPIN</div></div>
    <h3></h3><div class=meta></div><p></p>
-   ${view?'<button type=button class=cl>CLOSE</button>':`<button type=button class=cl>${r.t=='x'?'OPEN PRESENT':'CLAIM'}</button>`}</div>`;
+   ${view?'<button type=button class=cl>CLOSE</button>':`<button type=button class=cl>${r.t=='x'||(r.t=='L'&&!r.items)?'OPEN PRESENT':'CLAIM'}</button>`}</div>`;
   fillCard(o,r);
+  o.classList.add('xm');o.insertAdjacentHTML('afterbegin','<div class=snw></div><div class="snw s2"></div>');o.querySelector('.card').insertAdjacentHTML('afterbegin','<div class=bow></div>');o.querySelector('.stage').insertAdjacentHTML('afterbegin','<div class="snw s3"></div><div class=glw></div>');
   W.appendChild(o);REV.o=o;
   const cv=o.querySelector('canvas'),stage=o.querySelector('.stage');
   cv.style.visibility='hidden';
@@ -533,7 +691,7 @@
    cb.addEventListener('pointerup',e=>{if(e.button===0||e.pointerType=='touch'||e.pointerType=='pen')claim(cb)});cb.addEventListener('click',()=>claim(cb))}}
 
  /* a tier's name on this card: a gift can rename them (Santa's Lodge: Rare, Epic, Legendary) */
- const tnm=t=>(REV&&REV.gift&&REV.gift.tierNames&&REV.gift.tierNames[t])||TIERS[t].n;
+ const tnm=t=>(t==4&&REV&&REV.r&&REV.r.t=='L')?'Legendary':(REV&&REV.gift&&REV.gift.tierNames&&REV.gift.tierNames[t])||TIERS[t].n;
  /* a gift can bring its own sounds (cfg.snd.{tick,hb,charge,land,rarity,claim,open}); each returns true when it played, else the card's own synth plays */
  const gsnd=(n,...a)=>{const g=REV&&REV.gift&&REV.gift.snd;if(!g||!g[n])return false;try{return !!g[n](...a)}catch(e){return false}};
  function fillCard(o,r){
@@ -544,10 +702,12 @@
   o.querySelector('.stage').style.setProperty('--rc',T?T.c:'#26302a')}
  /* the case opening: a strip of items slides past a marker, slows, and stops on your prize. The roll was made and saved before this starts. */
  /* pixel burst from a point: rarer tiers throw more, and Aurora and Starlight also flash and shake the stage */
- function burst(el,col,n){const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,C=[col,'#ffffff',col,'#f2c14e'];
-  for(let i=0;i<n;i++){const s=document.createElement('i');s.className='advcf';const a=Math.random()*Math.PI*2,v=70+Math.random()*(150+n),sz=4+Math.floor(Math.random()*3)*3;
+ function burst(el,col,n){const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,C=[col,'#ffffff',col,'#f2c14e'],G=620;
+  /* each pixel follows a real arc: launch speed, gravity, a little drag, fading out as it falls */
+  for(let i=0;i<n;i++){const s=document.createElement('i');s.className='advcf';const a=-Math.PI/2+(Math.random()-.5)*Math.PI*1.5,v=120+Math.random()*(220+n),sz=4+Math.floor(Math.random()*3)*3,T=.9+Math.random()*.8,kf=[];
+   for(let k=0;k<=10;k++){const t=T*k/10,dr=1-.25*k/10;kf.push({transform:`translate(${Math.cos(a)*v*t*dr}px,${Math.sin(a)*v*t*dr+.5*G*t*t}px) rotate(${(i%2?1:-1)*t*300}deg)`,opacity:k<7?1:1-(k-6)/4})}
    Object.assign(s.style,{left:cx+'px',top:cy+'px',width:sz+'px',height:sz+'px',background:C[i%4]});document.body.appendChild(s);
-   s.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v-40}px)`,opacity:1,offset:.55},{transform:`translate(${Math.cos(a)*v*1.2}px,${Math.sin(a)*v+90}px)`,opacity:0}],{duration:900+Math.random()*700,easing:'cubic-bezier(.15,.6,.4,1)'}).onfinish=()=>s.remove()}}
+   s.animate(kf,{duration:T*1000,easing:'linear'}).onfinish=()=>s.remove()}}
  function flash(stage,col,ms){const f=document.createElement('div');f.className='fl';f.style.background=col;stage.appendChild(f);f.animate([{opacity:.7},{opacity:.7,offset:.2},{opacity:0}],{duration:ms||500,easing:'steps(4,end)'}).onfinish=()=>f.remove()}
  function shake(el,amp,ms){el.animate([{transform:'translate(0,0)'},{transform:`translate(${-amp}px,${amp*.6}px)`},{transform:`translate(${amp}px,${-amp*.6}px)`},{transform:`translate(${-amp*.6}px,${-amp}px)`},{transform:`translate(${amp*.6}px,${amp}px)`},{transform:'translate(0,0)'}],{duration:ms||400,iterations:2})}
  /* ---- v55.53: the satisfying roll. Presentation only: the prize, odds and save were fixed before spin() runs. ---- */
@@ -595,20 +755,26 @@
   else if(T==4&&Math.random()<.4){items[Wn+side]=pick(byTier(3));teased=3}
   const tl=o.tile||(it=>`<div class=tl style="--rc:${TIERS[it.tier].c}"><img alt="" src="${pic(it.k)}"><b>${esc2(it.n)}</b><i>${tnm(it.tier)}</i></div>`);
   const st0=document.createElement('div');st0.className='strip';
-  st0.innerHTML=`<div class=rail>${items.map(tl).join('')}</div><div class=mk></div><div class=sh></div>`;
+  st0.innerHTML=`<div class=rail>${items.map(tl).join('')}</div><div class=mk></div><i class=fk></i><div class=sh></div>`;
   stage.appendChild(st0);stage.classList.add('spin');REV.strip=st0;
   const rail=st0.querySelector('.rail'),tiles=rail.children,TW=tiles[0].offsetWidth+parseFloat(getComputedStyle(tiles[0]).marginRight||0)*2||110,SW=stage.clientWidth;
   const red=reduced(),jit=(Math.random()-.5)*TW*.4,X=Wn*TW+TW/2-SW/2+jit,dur=red?1400:(o.dur||6400),os=red?0:Math.min(18,TW*.16);
   /* fast start, long smooth slow-down, then a small overshoot that settles back: it stays in the same tile, so the stop says nothing about the prize */
-  const kf=[{transform:'translateX(0)',easing:'cubic-bezier(.1,.5,.16,1)'},{transform:`translateX(${-X-os}px)`,offset:.93,easing:'ease-in-out'},{transform:`translateX(${-X}px)`}];
-  const an=rail.animate(kf,{duration:dur,fill:'forwards'});
-  const mk=st0.querySelector('.mk'),sk=document.createElement('button');sk.type='button';sk.className='skip';sk.textContent='SKIP ▸▸';stage.appendChild(sk);
+  /* pull back a little (anticipation), launch hard, then friction: speed falls off exponentially so the last tiles crawl, and the stop settles like a spring */
+  const kf=[],AN=red?0:.1,KE=5.2,ST=.9,pb=red?0:TW*.24;
+  for(let i=0;i<=120;i++){const u=i/120;let x;
+   if(u<AN)x=pb*Math.sin(u/AN*Math.PI/2);
+   else if(u<ST){const v=(u-AN)/(ST-AN);x=pb+(-X-pb)*(1-Math.exp(-KE*v))/(1-Math.exp(-KE))}
+   else{const w=(u-ST)/(1-ST);x=-X-os*Math.exp(-5*w)*Math.sin(w*Math.PI*2.6)}
+   kf.push({transform:`translateX(${x.toFixed(2)}px)`})}
+  const an=rail.animate(kf,{duration:dur,easing:'linear',fill:'forwards'});
+  const mk=st0.querySelector('.mk'),fk=st0.querySelector('.fk'),sk=document.createElement('button');sk.type='button';sk.className='skip';sk.textContent='SKIP ▸▸';stage.appendChild(sk);
   sk.onclick=e=>{e.stopPropagation();sfx('click');sk.remove();try{an.finish()}catch(x){}};
   let last=-1,raf=0,lt=0,hb=0,hot=null;
   const tick=()=>{if(!REV||REV.o!==stage.closest('#advr')){cancelAnimationFrame(raf);return}
    const now=performance.now(),p=an.currentTime/dur,m=new DOMMatrix(getComputedStyle(rail).transform),idx=Math.floor((-m.m41+SW/2)/TW);
    if(idx!==last&&idx>=0&&idx<N){last=idx;const it=items[idx],dt=now-lt;lt=now;
-    mk.animate([{transform:'scaleX(2.6)',background:TIERS[it.tier].c},{transform:'scaleX(1)'}],{duration:150});
+    mk.animate([{background:TIERS[it.tier].c,boxShadow:`0 0 0 2px #000,0 0 16px ${TIERS[it.tier].c}`},{}],{duration:160});if(fk)fk.animate([{transform:'rotate(-34deg)'},{transform:'rotate(7deg)',offset:.55},{transform:'rotate(0)'}],{duration:Math.min(260,60+dt*.5),easing:'ease-out'});
     if(hot)hot.classList.remove('hot');hot=tiles[idx];hot.classList.add('hot');
     /* slow ticks are fuller and louder; rare tiles ring in their own pitch */
     const slow=Math.min(1,dt/200);
@@ -624,7 +790,7 @@
    const mr=mk.getBoundingClientRect(),wr=w.getBoundingClientRect(),dx=(mr.left+mr.width/2)-(wr.left+wr.width/2);
    const cur=new DOMMatrix(getComputedStyle(rail).transform).m41;an.cancel();rail.style.transform=`translateX(${cur+dx}px)`;
    if(Math.abs(dx)>2)rail.animate([{transform:`translateX(${cur}px)`},{transform:`translateX(${cur+dx}px)`}],{duration:260,easing:'ease-out'});
-   w.classList.add('won');st0.classList.add('landed');stage.style.setProperty('--rc',TIERS[T].c);
+   w.classList.add('won');st0.classList.add('landed');if(!red){safe(()=>sdHit(95,.5,.2,WOOD,{jit:0,bend:.4}),'th');w.animate([{transform:'scale(1,1)'},{transform:'scale(1.32,.84)',offset:.25},{transform:'scale(.94,1.14)',offset:.55},{transform:'scale(1.2,1.2)',offset:.8},{transform:'scale(1.18)'}],{duration:480,easing:'ease-out'})}stage.style.setProperty('--rc',TIERS[T].c);
    /* near miss: the better tile beside it wobbles and fades back */
    if(teased&&teased>T){const nb=tiles[Wn+side];if(nb&&!red)nb.animate([{transform:'translateY(0)'},{transform:'translateY(-10px)'},{transform:'translateY(0)'}],{duration:420,easing:'ease-out'});safe(()=>sdHit(180,.4,.12,WOOD,{jit:0,bend:-.3}),'nm')}
    if(o.land)o.land(stage,w,T);else celebrate(stage,w,T,T);
@@ -632,7 +798,7 @@
  function openCrate(cb){
   if(!REV||REV.opened)return;REV.opened=1;REV.busy=1;const {d,o}=REV,s=Sv(),a=st();
   let pr=a&&a.p&&a.p[d];
-  if(!pr){const it=rollItem(s,d);pr=prizeFrom(it);a.p[d]=pr;safe(()=>autoSave(),'save')}
+  if(!pr){pr=REV.r.t=='L'?legendPrize():prizeFrom(rollItem(s,d));a.p[d]=pr;safe(()=>{const g=lgLoad();g.p[d]=pr;lgSave()},'led');safe(()=>autoSave(),'save')}
   windSpin(o,cb,pr)}
  /* the crate opening itself, shared by calendar crates and free-standing presents (Santa's Lodge): wind-up, strip spin, landing, CLAIM */
  function windSpin(o,cb,pr){
@@ -641,6 +807,7 @@
   const h=stage.querySelector('.hint');
   const fin=()=>{if(!REV||REV.o!==o)return;REV.r=pr;fillCard(o,pr);
    /* the prize stays on the strip, lit on the marker; the 3D view is one tap away */
+   if(pr.t=='L'){cb.disabled=false;cb.textContent='CLAIM ALL 3';REV.busy=0;REV.claimable=1;return}
    const v3=document.createElement('button');v3.type='button';v3.className='v3';v3.textContent='VIEW 3D';stage.appendChild(v3);
    v3.onclick=()=>{sfx('click');v3.remove();if(REV&&REV.strip){REV.strip.remove();REV.strip=null}stage.classList.remove('spin');
     const nc=document.createElement('canvas');nc.setAttribute('aria-label','3D view. Drag to spin.');cv.replaceWith(nc);cv=nc;cv.style.display='';if(h){h.style.display='';h.classList.remove('gone')}REV.v=safe(()=>Viewer(cv,pr.k),'viewer')};
@@ -651,7 +818,20 @@
   sfx('whoosh');if(!red){stage.classList.add('chg');[0,1,2].forEach(i=>setTimeout(()=>{if(!REV||REV.o!==o)return;if(!gsnd('charge',i))charge(i);shake(stage,2+i*2,240);buzz(12+i*8)},i*300));
    setTimeout(()=>{if(!REV||REV.o!==o)return;flash(stage,'#ffffff',360);safe(()=>sdNz(.35,1800,.1,{q:2,f2:300}),'wh');buzz(40)},WU-130)}
   setTimeout(()=>{if(REV&&REV.o===o)stage.classList.remove('chg');if(!REV||REV.o!==o)return;if(REV.v){REV.v.dispose();REV.v=null}cv.style.display='none';if(h)h.style.display='none';
-   try{if(REV.gift&&REV.gift.rarity)spin2(stage,pr,fin,REV.gift);else spin(stage,pr,fin)}catch(e){fin()}},WU)}
+   try{if(pr.t=='L')legendSpin(stage,pr,fin);else if(REV.gift&&REV.gift.rarity)spin2(stage,pr,fin,REV.gift);else spin(stage,pr,fin)}catch(e){fin()}},WU)}
+ /* day 24 (Christmas Eve): one spin for each of the three Legendary items (all on gold tiles), then the three prizes sit side by side on the stage */
+ function legendSpin(stage,pr,done){const o=REV.o,its=pr.items,c=byTier(4);let i=0;
+  const cap=document.createElement('div');cap.className='advcap';stage.appendChild(cap);
+  const lite=(st2,w,T)=>{const col=TIERS[4].c;ring(st2,col,true);burst(w,col,60);sparkle(w,14);flash(st2,col,420);if(!reduced())shake(st2,8,420);safe(()=>[1,1.25,1.5,2,2.5].forEach((m,k)=>sdHit(880*m,.8,.1,TINE,{del:k*.07,jit:0,rev:.35})),'lt');buzz([40,60,40,60,80])};
+  const go=()=>{if(!REV||REV.o!==o)return;cap.textContent='LEGENDARY ITEM '+(i+1)+' OF '+its.length;const p=its[i],last=i==its.length-1;
+   spin(stage,Object.assign({},p,{rar:4}),()=>{if(!REV||REV.o!==o)return;i++;
+    if(last){cap.remove();if(REV.strip){REV.strip.remove();REV.strip=null}stage.classList.remove('spin');
+     const tray=document.createElement('div');tray.className='lgt';tray.innerHTML=its.map(x=>`<div class=tl style="--rc:${TIERS[4].c}"><img alt="" src="${pic(x.k)}"><b>${esc2(x.n)}</b><i>LEGENDARY</i></div>`).join('');stage.appendChild(tray);
+     tray.querySelectorAll('.tl').forEach((t,k)=>t.animate([{transform:'translateY(40px) scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:420,delay:k*160,easing:'cubic-bezier(.2,1.4,.4,1)',fill:'backwards'}));
+     return done()}
+    setTimeout(()=>{if(!REV||REV.o!==o)return;const s0=REV.strip;if(s0){s0.remove();REV.strip=null}stage.classList.remove('spin');go()},950)},
+   {fill:()=>pick(c),noTease:1,dur:i?3200:4200,hold:200,land:last?null:lite})};
+  go()}
  /* a gift with cfg.rarity spins twice: first which rarity the present is (cfg.rarity = {tier: weight} for the filler tiles), then the item
     inside, on a strip of that rarity's items only (cfg.pool(tier) lists them). The prize was rolled and saved before either spin. */
  function spin2(stage,pr,done,g){const ts=Object.keys(g.rarity).map(Number),tot=ts.reduce((a,t)=>a+g.rarity[t],0),box=pic('x:crate');
@@ -669,7 +849,7 @@
  function claim(cb){
   if(REV&&REV.gift)return giftBtn(cb);
   if(!REV||REV.done||REV.view||REV.busy)return;const {d}=REV;
-  if(REV.r.t=='x')return openCrate(cb);
+  if(REV.r.t=='x'||(REV.r.t=='L'&&!REV.r.items))return openCrate(cb);
   REV.busy=1;
   let r=null;try{r=claimed(d)?true:give(d)}catch(e){r=null}
   if(!r){REV.busy=0;sfx('err');cb.textContent='TRY AGAIN';return}
@@ -757,13 +937,13 @@
   const box=document.getElementById('fwdvb');if(!box)return;
   const msg=t=>{const e=document.getElementById('fwdvs');if(e)e.textContent=t};
   const h=document.createElement('h5');h.textContent='Advent calendar (no date lock on dev, doors open in order; a test date shows the real locks)';box.appendChild(h);
-  const y=new Date().getFullYear(),at=(m,d,hh)=>new Date(y,m,d,hh||9,0,0).getTime();
+  const y=new Date().getFullYear(),at=(m,d,hh)=>Date.UTC(y,m,d,hh||12,0,0);
   const B=[['Open the calendar',()=>{if(!Sv())return msg('Start or load a career first.');if(W)close();open()}],
    ['Test date: 30 Nov (all locked)',()=>{setTest(at(10,30));msg('Advent test date 30 Nov');if(W)render()}],
    ['Test date: 1 Dec',()=>{setTest(at(11,1));msg('Advent test date 1 Dec');if(W)render()}],
    ['Test date: 12 Dec',()=>{setTest(at(11,12));msg('Advent test date 12 Dec');if(W)render()}],
    ['Test date: 24 Dec (every door)',()=>{setTest(at(11,24));msg('Advent test date 24 Dec');if(W)render()}],
-   ['Test date: 1 Jan (over)',()=>{setTest(new Date(y+1,0,1,9).getTime());msg('Advent test date 1 Jan');if(W)render()}],
+   ['Test date: 1 Jan (over)',()=>{setTest(Date.UTC(y+1,0,1,12));msg('Advent test date 1 Jan');if(W)render()}],
    ['Dev: toggle opening doors in any order',()=>{try{if(anyOrder())sessionStorage.removeItem(ANYK);else sessionStorage.setItem(ANYK,'1')}catch(e){}msg(anyOrder()?'Advent: any order allowed (dev)':'Advent: doors open in order');if(W)render()}],
    ['Back to dev: no date lock',()=>{setTest(null);msg('Advent: every door unlocked (dev)');if(W)render()}],
    ['Close all advent doors on this save',()=>{const s=Sv();if(!s)return msg('Start or load a career first.');s.adv={y:yr(),c:{}};safe(()=>autoSave(),'save');msg('Advent doors closed (items you got are kept)');if(W)render()}]];

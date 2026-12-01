@@ -11,7 +11,8 @@
    Save: the car is an index in CARS, appended after the lodge cars. Never reorder.
    HOOK window.FW_DISBIMP = {i, geo(col), decals(), spec}. */
 (function(){
-if(!window.FW_DEV||/[?&]nodisbimp/.test(location.search))return;
+if(/[?&]nodisbimp/.test(location.search))return;
+const DEV=!!window.FW_DEV; /* live since v56.0.66: only reachable through Settings > Save > Redeem code (dev-redeem-v1.js); the shop card and the free car stay dev-only */
 if(typeof THREE=='undefined'||typeof CARS=='undefined'||typeof carList!='function'||typeof carBuild!='function')return;
 
 const BODY='#d3202c',ACC='#141519',LED='#fff3e8',GLOW='#ff3b47',INK='#121318',CARB='#24262c',CHR='#c9ced6',RUB='#17171a',DISC='#7d828a';
@@ -82,10 +83,10 @@ function sideCanvas(){const c=document.createElement('canvas');c.width=1024;c.he
  x.fillStyle=ACC;x.beginPath();x.moveTo(120,168);x.lineTo(1020,140);x.lineTo(1020,160);x.lineTo(110,176);x.closePath();x.fill();
  [[20,60],[50,30],[70,14]].forEach(([a,w],k)=>x.fillRect(a,150+k*8,w,6));
  /* the word, sized to fill the panel: black outline, dark red drop shadow, white letters */
- let fs=150;x.font='700 '+fs+'px '+FONT;const w=x.measureText('DISBIMP').width;if(w>940){fs=Math.floor(fs*940/w);x.font='700 '+fs+'px '+FONT}
+ let fs=170;x.font='700 '+fs+'px '+FONT;const w=x.measureText('DISBIMP').width;if(w>980){fs=Math.floor(fs*980/w);x.font='700 '+fs+'px '+FONT}
  x.textAlign='center';x.textBaseline='middle';x.lineJoin='miter';
- x.fillStyle='#5a0a10';x.fillText('DISBIMP',520,80);
- x.lineWidth=14;x.strokeStyle='#0c0d10';x.strokeText('DISBIMP',512,72);
+ x.fillStyle='#5a0a10';x.fillText('DISBIMP',517,77);
+ x.lineWidth=20;x.strokeStyle='#0c0d10';x.strokeText('DISBIMP',512,72);
  x.fillStyle='#ffffff';x.fillText('DISBIMP',512,72);
  return c}
 function plateCanvas(){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');
@@ -93,7 +94,7 @@ function plateCanvas(){const c=document.createElement('canvas');c.width=256;c.he
  x.fillStyle=ACC;x.fillRect(6,6,24,52);
  x.font='700 38px '+FONT;x.textAlign='center';x.textBaseline='middle';x.fillStyle='#121318';x.fillText('DISBIMP',142,34);return c}
 const TX={};
-function texOf(k,mk){if(TX[k])return TX[k];const t=new THREE.CanvasTexture(mk());t.anisotropy=8;t.minFilter=THREE.LinearMipmapLinearFilter;TX[k]={t,mk};return TX[k]}
+function texOf(k,mk){if(TX[k])return TX[k];const t=new THREE.CanvasTexture(mk());t.anisotropy=Math.max(8,(typeof renderer=='object'&&renderer&&renderer.capabilities&&renderer.capabilities.getMaxAnisotropy())||8);t.minFilter=THREE.LinearMipmapLinearFilter;TX[k]={t,mk};return TX[k]}
 /* redraw once the pixel font has loaded */
 try{document.fonts&&document.fonts.load('700 124px "Silkscreen"').then(()=>{for(const k in TX){TX[k].t.image=TX[k].mk();TX[k].t.needsUpdate=true}}).catch(()=>{})}catch(e){}
 let DM=null;
@@ -101,9 +102,9 @@ function decalMats(){if(DM)return DM;const m=t=>new THREE.MeshBasicMaterial({map
  return DM={side:m(texOf('side',sideCanvas).t),plate:new THREE.MeshBasicMaterial({map:texOf('plate',plateCanvas).t})}}
 const PG={};
 function decals(){const {L,W,yb,yh,fo,ro,r}=SP,M=decalMats(),g=new THREE.Group();g.name='disbimp-decals';
- const sideLen=1.0,sh=sideLen*176/1024,rw=W*.55;
+ const sideLen=1.1,sh=sideLen*176/1024,rw=W*.55;
  PG.side=PG.side||new THREE.PlaneGeometry(sideLen,sh);PG.rear=PG.rear||new THREE.PlaneGeometry(rw,rw*176/1024);PG.plate=PG.plate||new THREE.PlaneGeometry(.3,.075);
- [-1,1].forEach(s=>{const p=new THREE.Mesh(PG.side,M.side);p.position.set(s*(W/2+.006),.3,.06);p.rotation.y=s*Math.PI/2;g.add(p)});
+ [-1,1].forEach(s=>{const p=new THREE.Mesh(PG.side,M.side);p.position.set(s*(W/2+.014),.3,.08);p.rotation.y=s*Math.PI/2;g.add(p)});
  const rr=new THREE.Mesh(PG.rear,M.side);rr.position.set(0,.45,-L/2-.008);rr.rotation.y=Math.PI;g.add(rr);
  const pf=new THREE.Mesh(PG.plate,M.plate);pf.position.set(0,yb+.11,L/2+.017);g.add(pf);
  const pr=new THREE.Mesh(PG.plate,M.plate);pr.position.set(0,yb+.2,-L/2-.012);pr.rotation.y=Math.PI;g.add(pr);
@@ -119,20 +120,21 @@ const geoOf=col=>CG[col]||(CG[col]=disGeo(col));
   a.forEach=function(cb){const m=cb([1,1,1,'#fff',0,0,0]);if(m&&m.isMesh){m.geometry=geoOf(col);m.material=carMats();m.scale.set(1,1,1);m.add(decals())}};return a}}
 
 /* the Cars shop: dev-xmas-items hides every car after the sleigh, so add this one's card back in */
-if(typeof PA=='object'&&PA&&PA.cars&&typeof cardOf=='function'){const p0=PA.cars;PA.cars=function(){const h=String(p0.apply(this,arguments));
+if(!DEV&&typeof PA=='object'&&PA&&PA.cars){const p0=PA.cars;PA.cars=function(){if(CARS[CARS.length-1]!==CARS[I]||CARS.length-1!==I)return p0.apply(this,arguments);const c=CARS.pop();try{return p0.apply(this,arguments)}finally{CARS.push(c)}}}
+if(DEV&&typeof PA=='object'&&PA&&PA.cars&&typeof cardOf=='function'){const p0=PA.cars;PA.cars=function(){const h=String(p0.apply(this,arguments));
  try{if(h.includes("book('car',"+I+")")||h.includes('data-pv="c:'+I+'"'))return h;const c=CARS[I],own=(S.cars||[]).includes(I);
   const card=cardOf('c:'+I,c.n,'Top speed '+c.mph+' mph · DISBIMP livery',own?'<small class=m>Owned</small>':`<button class=go ${S.money<c.p?'disabled':''} onclick="book('car',${I})">Book · ${$$(c.p)}</button>`);
   const k=h.indexOf('<div class=cards>');return k<0?h+card:h.slice(0,k+17)+card+h.slice(k+17)}catch(e){console.warn('disbimp shop',e);return h}}}
 
-/* dev: every career owns the Disbimp, and it waits outside the garage door (the garage is unlocked for it). Checked every 3 s,
-   once per loaded career; a Disbimp you drove somewhere else stays where you left it. */
-const DONE=new WeakSet();
-function place(){try{if(typeof S!='object'||!S||DONE.has(S)||typeof mode=='undefined'||mode=='title'||mode=='drive'||typeof pcSpawn!='function')return;
- if(!Array.isArray(S.cars))S.cars=[];if(!S.cars.includes(I))S.cars.push(I);if(!S.garage)S.garage=1;
+/* dev: every career owns the Disbimp, and whenever it is in the garage it waits outside the garage door instead (the garage is
+   unlocked for it). Checked every 3 s while you play; a Disbimp you drove somewhere else stays where you left it.
+   Only runs in mode 'play': during boot (mode 'load') S is still the default state that the save is then loaded into. */
+function place(){try{if(typeof S!='object'||!S||typeof mode=='undefined'||mode!='play'||typeof pcSpawn!='function')return;
+ if(!Array.isArray(S.cars))S.cars=[];let ch=0;if(!S.cars.includes(I)){S.cars.push(I);ch=1}if(!S.garage){S.garage=1;ch=1}
  const j=S.cars.indexOf(I);if(!S.cpk||typeof S.cpk!='object'||Array.isArray(S.cpk))S.cpk={};
- if(!S.cpk[j]){const c=pcSpawn(j);if(c)S.cpk[j]=[c.x,c.z,0]}
- parkCars();DONE.add(S)}catch(e){console.warn('disbimp place',e)}}
-setInterval(place,3000);
+ if(!S.cpk[j]){const c=pcSpawn(j);if(c){S.cpk[j]=[c.x,c.z,0];ch=1}}
+ if(ch)parkCars()}catch(e){console.warn('disbimp place',e)}}
+if(DEV)setInterval(place,3000);
 
 window.FW_DISBIMP={i:I,geo:geoOf,decals,spec:SP};
 })();

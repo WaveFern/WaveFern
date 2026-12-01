@@ -7,7 +7,7 @@
    Uses fake users only (demo project), never touches the real project. Ports: Firestore 8181, Database 9191. */
 const {initializeTestEnvironment,assertSucceeds,assertFails}=require('@firebase/rules-unit-testing');
 const fs=require('fs');
-const RD=process.env.RULES_DIR||require('path').join(__dirname,'..','firebase-rules','v56.0.4'),FSR=RD+'/firestore.rules',DBR=RD+'/database.rules.json';
+const RD=process.env.RULES_DIR||require('path').join(__dirname,'..','firebase-rules','v56.0.82'),FSR=RD+'/firestore.rules',DBR=RD+'/database.rules.json';
 const ADMIN='wE6oPZIHYifrqBFxzpPse6ripGY2';
 let pass=0,fail=0;
 const T=async(name,p)=>{try{await p;pass++;console.log('ok   ',name)}catch(e){fail++;console.log('FAIL ',name,'-',String(e.message).split('\n')[0])}};
@@ -30,6 +30,9 @@ const T=async(name,p)=>{try{await p;pass++;console.log('ok   ',name)}catch(e){fa
  await T('profile: lh3.googleusercontent.com photo accepted',assertSucceeds(A.doc('profiles/userAAAAAAAAAA1').set(prof({p:'https://lh3.googleusercontent.com/a/abc=s96-c'}))));
  await T('profile: evilgoogleusercontent.com photo REFUSED',assertFails(A.doc('profiles/userAAAAAAAAAA1').set(prof({p:'https://evilgoogleusercontent.com/x.png'}))));
  await T('profile: attacker.com photo REFUSED',assertFails(A.doc('profiles/userAAAAAAAAAA1').set(prof({p:'https://attacker.com/googleusercontent.com/'}))));
+ await T('profile: border id accepted',assertSucceeds(A.doc('profiles/userAAAAAAAAAA1').set(prof({pb:'holly'}))));
+ await T('profile: unknown border REFUSED',assertFails(A.doc('profiles/userAAAAAAAAAA1').set(prof({pb:'<script>'}))));
+ await T('profile: border on someone else REFUSED',assertFails(B.doc('profiles/userAAAAAAAAAA1').set(prof({pb:'star'}))));
  await T('profile: empty photo accepted',assertSucceeds(A.doc('profiles/userAAAAAAAAAA1').set(prof({p:''}))));
  await T('profile: write someone else\'s profile refused',assertFails(B.doc('profiles/userAAAAAAAAAA1').set(prof())));
  await T('profile: bio with <script> refused',assertFails(A.doc('profiles/userAAAAAAAAAA1').set(prof({bio:'<script>alert(1)</script>'}))));
@@ -61,6 +64,10 @@ const T=async(name,p)=>{try{await p;pass++;console.log('ok   ',name)}catch(e){fa
  await T('saves: list all saves as player REFUSED',assertFails(B.collection('saves').limit(10).get()));
  await T('saves: admin can read any',assertSucceeds(AD.doc('saves/userAAAAAAAAAA1').get()));
  await T('saves: admin can list (limit 100)',assertSucceeds(AD.collection('saves').limit(100).get()));
+ await T('redeem: first player creates the code',assertSucceeds(A.doc('redeem/disbimpcustomcar2911').set({uid:'userAAAAAAAAAA1',t:now})));
+ await T('redeem: second player REFUSED (already used)',assertFails(B.doc('redeem/disbimpcustomcar2911').set({uid:'userBBBBBBBBBB2',t:now})));
+ await T('redeem: holder can NOT overwrite or delete',assertFails(A.doc('redeem/disbimpcustomcar2911').set({uid:'userAAAAAAAAAA1',t:now})));
+ await T('redeem: other codes REFUSED',assertFails(A.doc('redeem/other').set({uid:'userAAAAAAAAAA1',t:now})));
  await T('founders: player can NOT self-add',assertFails(A.doc('founders/userAAAAAAAAAA1').set({a:'x',d:1,t:now})));
  const P=(h)=>({a:'Test',h,bio:'hi',fame:1,lis:5,t:now}),UD=(uid)=>({uid,t:now});
  const claim=(db,uid,name,old)=>{const b=db.batch();b.set(db.doc('usernames/'+name),UD(uid));b.set(db.doc('profiles/'+uid),P(name));if(old)b.delete(db.doc('usernames/'+old));return b.commit()};
