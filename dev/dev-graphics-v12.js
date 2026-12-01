@@ -99,10 +99,11 @@ let markDirty=1;const markNew=[];{const add0=THREE.Object3D.prototype.add;THREE.
    const d=Math.max(0,Math.min(1,(a0-.55)/.2));ac0.copy(amb.color);sc0.copy(sun.color);
    amb.intensity=a0*(.84-.09*d)*BR[bri];sun.intensity=s0*(1.32-.42*d)*BR[bri];
    const T=TONES[tone];AW.setHex(T.aw);SW.setHex(T.sw);amb.color.lerp(AW,T.a*d);sun.color.lerp(SW,T.s*d)}}
+  /* v56.0.x: the gap test has slack (72%) so frame-cap jitter (60 on a 144 Hz screen: 14/21 ms frames) never turns a 33 ms shadow gap into 50 or 66 ms, which looked jerky */
   /* the shadow map is redrawn at most about 60 times a second (fast screens do not need more) and not at all while the game is paused */
   /* v55.19.0 battery: the shadow pass costs more draw calls than the frame itself, so it is redrawn only when the shadow box moved,
      or something that moves (you, people, cars) moved inside it; anything else still refreshes 5 times a second */
-  if(dp&&shOn){const n=performance.now(),gap=n-lastSh;if(shForce||(!(typeof PAUSED!='undefined'&&PAUSED)&&gap>=gcfg().shi&&(gap>=200||shMoved()))){renderer.shadowMap.needsUpdate=true;lastSh=n;shForce=false}}
+  if(dp&&shOn){const n=performance.now(),gap=n-lastSh;if(shForce||(!(typeof PAUSED!='undefined'&&PAUSED)&&gap>=gcfg().shi*.72&&(gap>=200||shMoved()))){renderer.shadowMap.needsUpdate=true;lastSh=n;shForce=false}}
   let o;try{o=r0(s,c)}finally{if(dp){amb.intensity=a0;sun.intensity=s0;amb.color.copy(ac0);sun.color.copy(sc0)}}
   /* glow: copy a tiny version of the frame right after drawing (the canvas is cleared later) */
   if(GLOW&&lv=='max'&&c===cam&&!(frame&1))try{bx.drawImage(cv,0,0,bc.width,bc.height)}catch(e){}
