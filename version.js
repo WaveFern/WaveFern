@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.107';
+const GAME_VERSION='v56.0.108';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.108',n:'Santa\'s Songbook orders reworded to match the game\'s song terms'},
  {v:'v56.0.107',n:'Shadows: redraw gap has slack so frame-cap jitter no longer makes moving shadows judder'},
  {v:'v56.0.106',n:'Traffic: cars find the car ahead by road bucket instead of scanning every car (less CPU per frame)'},
  {v:'v56.0.105',n:'Christmas lights split into 32-unit tiles with real bounds: 240k to 88k triangles per frame'},
