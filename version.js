@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.110';
+const GAME_VERSION='v56.0.111';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.111',n:'More Christmas cover scenes: baubles, reindeer, stockings, candy canes, cabins, Santa hats, 4 sky colours'},
  {v:'v56.0.110',n:'Christmas songs get Christmas themed covers (tree, snowman, present, wreath)'},
  {v:'v56.0.109',n:'Santa\'s Songbook: orders renamed to missions'},
  {v:'v56.0.108',n:'Santa\'s Songbook orders reworded to match the game\'s song terms'},
