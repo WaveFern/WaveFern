@@ -18,15 +18,15 @@
 (function(){
 if(!(window.FW_LODGE_LIVE&&window.FW_LODGE_LIVE())||/[?&]nolodge/.test(location.search)||/[?&]nointro/.test(location.search))return;
 if(typeof S=='undefined'||!window.FW_LODGE)return;
-const W=320,H=180,DUR=20,KEY='fw_lodge_intro',GY=138;/* canvas size, length in s, ground line */
+const W=320,H=180,DUR=20,KEY='fw_lodge_intro2',GY=138;/* canvas size, length in s, ground line */
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const fr=x=>x-Math.floor(x),hs=n=>fr(Math.sin(n*127.1+311.7)*43758.5453);
 const safe=(f,t)=>{try{return f()}catch(e){if(!safe[t]){safe[t]=1;console.warn('lodge intro '+t,e)}}};
 
 /* ---------- once per player ---------- */
-const seen=()=>{try{if(S.lodge&&S.lodge.intro)return true}catch(e){}try{return !!localStorage.getItem(KEY)}catch(e){return false}};
-const mark=()=>{safe(()=>{if(!S.lodge||typeof S.lodge!='object')S.lodge={};S.lodge.intro=1},'mark');try{localStorage.setItem(KEY,'1')}catch(e){}safe(()=>autoSave(),'save')};
+const seen=()=>{try{if(S.lodge&&S.lodge.intro2)return true}catch(e){}try{return !!localStorage.getItem(KEY)}catch(e){return false}};
+const mark=()=>{safe(()=>{if(!S.lodge||typeof S.lodge!='object')S.lodge={};S.lodge.intro2=1},'mark');try{localStorage.setItem(KEY,'1')}catch(e){}safe(()=>autoSave(),'save')};
 
 /* ---------- sound: Kenney CC0 samples, fetched once, decoded off the main thread ---------- */
 const SM={tap1:'lodge-build-tap1',tap2:'lodge-build-tap2',knock:'lodge-build-knock',pl1:'lodge-build-plank1',pl2:'lodge-build-plank2',nail:'lodge-build-nail',bell:'lodge-build-bell',
@@ -393,7 +393,7 @@ const elig=()=>{try{
  if(typeof mode=='undefined'||mode!='play')return false;
  if(typeof PAUSED!='undefined'&&PAUSED)return false;
  if(!(S&&S.artist))return false;
- if(document.getElementById('wfnews')||document.getElementById('annov')||document.getElementById('lodged')&&document.getElementById('lodged').classList.contains('on'))return false;
+ if(document.getElementById('advw')||document.getElementById('advr')||document.getElementById('wfnews')||document.getElementById('annov')||document.getElementById('lodged')&&document.getElementById('lodged').classList.contains('on'))return false;
  const F=window.FW_LODGE;if(F&&F.SANTA&&F.SANTA.busy)return false;
  try{if(window.TRAVEL&&TRAVEL.abroad())return false}catch(e){}
  try{if(window.DCITY&&DCITY.on)return false}catch(e){}
@@ -404,5 +404,5 @@ const iv=setInterval(()=>{if(seen()){clearInterval(iv);return}
  /* 1.5 s of quiet and the samples are in (or 4 s have passed): go */
  const q=performance.now()-calm;if(q>1500&&(ready()||q>4000)){calm=0;start()}},400);
 
-window.FW_LODGE_INTRO={play:start,skip,seen,reset:()=>{safe(()=>{if(S.lodge)delete S.lodge.intro},'reset');try{localStorage.removeItem(KEY)}catch(e){}},seek:t=>{if(!ON)return;ON.t=t;update(t)},draw,AUD,DUR,on:()=>!!ON,preload,ready,fire,mark};
+window.FW_LODGE_INTRO={play:start,skip,seen,reset:()=>{safe(()=>{if(S.lodge)delete S.lodge.intro2},'reset');try{localStorage.removeItem(KEY)}catch(e){}},seek:t=>{if(!ON)return;ON.t=t;update(t)},draw,AUD,DUR,on:()=>!!ON,preload,ready,fire,mark};
 })();
