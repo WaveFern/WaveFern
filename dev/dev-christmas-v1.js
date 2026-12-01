@@ -98,19 +98,29 @@
   const n=Math.max(3,Math.round(Ls/.42));
   for(let i=0;i<n;i++){const s=(i+.5)/n*Ls,q=at(s);bulb(q[0],q[1]-.05,q[2],s*1.3,i&3)}}/* hang just under the wire, still touching the foliage */
  const bulbMeshes=[];
+ /* Perf (v56.0.84): the lights were two world-wide meshes (~164k triangles + 57k wire lines, frustumCulled=false) drawn in full every frame.
+    They are now split into 32-unit tiles with real bounds, so only the tiles in view are drawn. */
+ const LTILE=32;
  function flushLights(){
   if(!lt.bp.length&&!lt.wp.length)return;
   if(lt.bp.length){
-   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(lt.bp,3));g.setAttribute('ph',new THREE.Float32BufferAttribute(lt.bph,1));g.setAttribute('ci',new THREE.Float32BufferAttribute(lt.bci,1));g.setAttribute('sh',new THREE.Float32BufferAttribute(lt.bsh,1));
-   const m=new THREE.ShaderMaterial({uniforms:{t:BU.t,pal:{value:LC.map(c=>new THREE.Vector3(c[0],c[1],c[2]))}},
+   const mat=new THREE.ShaderMaterial({uniforms:{t:BU.t,pal:{value:LC.map(c=>new THREE.Vector3(c[0],c[1],c[2]))}},
     vertexShader:`attribute float ph,ci,sh;uniform float t;varying float vb,vc,vs;
      void main(){float w=.5+.5*sin(t*3.4-ph*1.9);vb=.45+.55*w*w;vc=ci;vs=sh;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader:`uniform vec3 pal[4];varying float vb,vc,vs;
      void main(){int k=int(vc+.5);vec3 c=k==0?pal[0]:k==1?pal[1]:k==2?pal[2]:pal[3];gl_FragColor=vec4(c*vs*(.6+.8*vb)+vec3(.25)*vb*vs*vs,1.);}`});
-   const M=new THREE.Mesh(g,m);M.frustumCulled=false;M.userData.xm=1;M.visible=lightsOn();scene.add(M);bulbMeshes.push(M)}
+   const PB=FACE.length*6,cells=new Map(),nb=lt.bp.length/3/PB;
+   for(let i=0;i<nb;i++){const v=i*PB*3,k=Math.floor(lt.bp[v]/LTILE)+','+Math.floor(lt.bp[v+2]/LTILE);let c=cells.get(k);if(!c)cells.set(k,c=[]);c.push(i)}
+   cells.forEach(list=>{const bp=[],ph=[],ci=[],sh=[];
+    list.forEach(i=>{for(let j=i*PB;j<(i+1)*PB;j++){bp.push(lt.bp[j*3],lt.bp[j*3+1],lt.bp[j*3+2]);ph.push(lt.bph[j]);ci.push(lt.bci[j]);sh.push(lt.bsh[j])}});
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(bp,3));g.setAttribute('ph',new THREE.Float32BufferAttribute(ph,1));g.setAttribute('ci',new THREE.Float32BufferAttribute(ci,1));g.setAttribute('sh',new THREE.Float32BufferAttribute(sh,1));
+    const M=new THREE.Mesh(g,mat);M.userData.xm=1;M.visible=lightsOn();scene.add(M);bulbMeshes.push(M)})}
   if(lt.wp.length){
-   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(lt.wp,3));
-   const W2=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x10281a}));W2.frustumCulled=false;W2.userData.xm=1;W2.visible=lightsOn();scene.add(W2);bulbMeshes.push(W2)}
+   const wm=new THREE.LineBasicMaterial({color:0x10281a}),cells=new Map(),ns=lt.wp.length/6;
+   for(let i=0;i<ns;i++){const v=i*6,k=Math.floor(lt.wp[v]/LTILE)+','+Math.floor(lt.wp[v+2]/LTILE);let c=cells.get(k);if(!c)cells.set(k,c=[]);c.push(i)}
+   cells.forEach(list=>{const wp=[];list.forEach(i=>{for(let j=0;j<6;j++)wp.push(lt.wp[i*6+j])});
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(wp,3));
+    const W2=new THREE.LineSegments(g,wm);W2.userData.xm=1;W2.visible=lightsOn();scene.add(W2);bulbMeshes.push(W2)})}
   lt.bp=[];lt.bph=[];lt.bci=[];lt.bsh=[];lt.wp=[]}
 
  /* the merged SB boxes are 12 vertices each (+x, +y, +z faces): read each box back to put lights on the trees.
