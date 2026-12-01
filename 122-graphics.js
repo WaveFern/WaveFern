@@ -10,7 +10,7 @@
 /* bg: when the tab/window is in the background: 0 full, 1 reduced (10 fps), 2 rendering paused. blur: blurred backdrop behind the pause menu.
    bat (Battery Saver) is the lightest: Low's look plus a 30 fps cap and reduced drawing in the background. */
 /* det = small props hidden: any solid prop whose longest side is under that many world units is not drawn (0 = all drawn). v55.11: every step is cheaper than the one above it. shi = shadow redraw gap in ms (shadows are redrawn at most that often). Battery is the lightest and also draws at 30 fps. */
-const GFX_PRE={best:{px:2,fps:0,crowd:4,wx:2,far:1,bg:0,blur:1,sh:4,shd:1,shi:14,cg:1,det:0},high:{px:3,fps:60,crowd:4,wx:2,far:1,bg:0,blur:1,sh:3,shd:1,shi:33,cg:1,det:0},med:{px:3,fps:60,crowd:2,wx:1,far:1,bg:0,blur:1,sh:1,shd:0,shi:100,cg:1,det:0.15},low:{px:5,fps:60,crowd:1,wx:0,far:0,bg:0,blur:0,sh:0,shd:0,shi:100,cg:0,det:0.6},bat:{px:5,fps:30,crowd:1,wx:0,far:0,bg:1,blur:0,sh:0,shd:0,shi:100,cg:0,det:0.6}};
+const GFX_PRE={best:{px:2,fps:0,crowd:4,wx:2,far:1,bg:1,blur:1,sh:4,shd:1,shi:14,cg:1,det:0},high:{px:3,fps:60,crowd:4,wx:2,far:1,bg:1,blur:1,sh:3,shd:1,shi:33,cg:1,det:0},med:{px:3,fps:60,crowd:2,wx:1,far:1,bg:1,blur:1,sh:1,shd:0,shi:100,cg:1,det:0.15},low:{px:5,fps:60,crowd:1,wx:0,far:0,bg:1,blur:0,sh:0,shd:0,shi:100,cg:0,det:0.6},bat:{px:5,fps:30,crowd:1,wx:0,far:0,bg:1,blur:0,sh:0,shd:0,shi:100,cg:0,det:0.6}};
 const GFX_LV=['best','high','med','low'];
 /* v56.x mobile: phones and tablets draw fewer shadows, props and people per frame (pixel size is already CSS-pixel based, so fill rate is not the cost) (target 50+ fps). Same four levels, lighter values; desktop presets are untouched. */
 const GFX_MOB=/android|iphone|ipad|ipod|mobile|oculus|quest/i.test(navigator.userAgent||'')||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent||''))||(matchMedia&&matchMedia('(pointer:coarse)').matches&&innerWidth<1100);
@@ -49,6 +49,7 @@ addEventListener('resize',gfxSize);gfxSize();
 
 /* frame rate cap, and frame timing for Auto */
 const GFA={n:0,sum:0,t0:0,lastDraw:0,due:0};
+const GFB={on:0,chg:1,lv:1};try{navigator.getBattery&&navigator.getBattery().then(B=>{const u=()=>{GFB.on=1;GFB.chg=B.charging;GFB.lv=B.level};u();B.addEventListener('chargingchange',u);B.addEventListener('levelchange',u)}).catch(()=>{})}catch(e){}
 /* v55.x: Draw distance Near also pulls the camera far plane in (cam.far 90 -> 46); "Pause actually pauses" (GFX.pp) stops drawing and ticking once the pause menu has had 3 frames */
 GFA.pz=0;
 {const l0=loop;loop=function(n){const c=gfxCur(),idle=document.hidden||!gfxFocus;let cap=+c.fps||0;
@@ -56,6 +57,8 @@ GFA.pz=0;
   if(window.FW_MENUIDLE&&FW_MENUIDLE.sleeping){requestAnimationFrame(loop);return}
   if(GFX.pp&&PAUSED&&mode=='pause'&&!(window.FWP&&!FWP.frozen())){if(++GFA.pz>3){requestAnimationFrame(loop);return}}else GFA.pz=0;
   /* background: pause drawing entirely, or drop to 10 fps; the pause menu (static scene) needs only 20 fps */
+  /* v56.0.x battery: Auto never runs uncapped on battery (60, or 30 under 20%); plugged in it keeps the preset's cap */
+  if(GFX.p=='auto'&&GFB.on&&!GFB.chg){if(!cap||cap>60)cap=60;if(GFB.lv<=.2)cap=Math.min(cap,30)}
   if(idle&&c.bg==2){requestAnimationFrame(loop);return}
   if(idle&&c.bg==1)cap=cap?Math.min(cap,10):10;else if(PAUSED&&mode=='pause')cap=cap?Math.min(cap,10):10;
   /* v55.19.0 battery: the full-screen Mastery panel hides the world (10 fps), and the computer view is a still desk scene (30 fps; dt stays under the 0.05 s clamp so game time runs at the same speed) */
