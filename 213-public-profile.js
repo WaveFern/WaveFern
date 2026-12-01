@@ -78,6 +78,12 @@ window.fwProfileOpen=async function(handle,byUid){
   if(L){if(!p)p={a:L.a||'',h:handle,bio:'',fame:L.fame,lis:L.lis,founder:!!L.f};else p=Object.assign({},p,{fame:L.fame,lis:L.lis,founder:(p.founder===1||p.founder===true||L.f===1||L.f===true)?1:p.founder})}
   if(!p){box('<h2>'+(handle?'@'+esc(handle):'Player')+'</h2><p class=m>This player has not opened the game since profiles started, so there is nothing to show yet.</p>');return}
   if(byUid&&p.h)handle=p.h;const me=uid==FBU.uid;
-  full(p,handle,me,uid)
+  full(p,handle,me,uid);urlSet(uid)
  }catch(e){console.warn('[profile]',e);box('<h2>@'+esc(handle)+'</h2><p class=m>Could not load this profile.</p>')}};
+/* v56.0.104: opening a profile puts ?<firebase uid> in the address bar (no reload) and closing it restores the old URL; opening such a link opens that profile */
+let urlOld=null,urlMo=null;
+function urlSet(uid){if(!/^[A-Za-z0-9]{20,40}$/.test(uid||''))return;try{if(urlOld===null)urlOld=location.pathname+location.search+location.hash;history.replaceState(null,'',location.pathname+'?'+uid+location.hash);
+ if(!urlMo){urlMo=new MutationObserver(()=>{if(document.getElementById('pubpf')||document.getElementById('pfx'))return;urlMo.disconnect();urlMo=null;if(urlOld!==null){try{history.replaceState(null,'',urlOld)}catch(e){}urlOld=null}});urlMo.observe(document.body,{childList:true})}}catch(e){}}
+(function(){const m=/^\?([A-Za-z0-9]{20,40})$/.exec(location.search);if(!m)return;const uid=m[1],t0=Date.now();
+ const go=()=>{const X=window.FRX;if(live()&&X&&X.FR&&X.FR.r&&FBU.uid)return fwProfileOpen('',uid);if(Date.now()-t0<90000)setTimeout(go,1000)};setTimeout(go,1500)})();
 })();
