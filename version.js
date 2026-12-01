@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.126';
+const GAME_VERSION='v56.0.127';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.127',n:'Fix brand deals MIN_ML crash'},
  {v:'v56.0.126',n:'Two new soundtrack tracks: Froggy and Gem (Settings > Music)'},
  {v:'v56.0.125',n:'Brand sponsorships now need 80,000 monthly listeners as well as Fame Level 20. Deals you already signed stay. Saves still load.'},
  {v:'v56.0.124',n:'Fixed: the Disbimp car redeemed before 1 December was shown as locked after Santa\'s Lodge opened. Your garage now gets it back by itself, saves still load'},
