@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.103';
+const GAME_VERSION='v56.0.104';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.104',n:'Public profile: opening one shows ?<user id> in the address bar and that link opens the profile'},
  {v:'v56.0.103',n:'Sign-in: one popup at a time, clear error messages, notice when the redirect fallback returns signed out'},
  {v:'v56.0.102',n:'Removed the Pets button from the pause menu'},
  {v:'v56.0.101',n:'Advent repair also removes duplicate wardrobe clothes (e.g. a second Santa Hat) and duplicate cars'},
