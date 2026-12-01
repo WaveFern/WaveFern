@@ -32,21 +32,21 @@
  const devOpen=()=>DEV&&!testOn();
  /* doors open in order: day N only after days 1 to N-1 are claimed (the positions on the board stay shuffled) */
  const ANYK='fw_adv_any',anyOrder=()=>{try{return DEV&&sessionStorage.getItem(ANYK)=='1'}catch(e){return false}};
- const nextDay=()=>{const a=st();for(let d=1;d<=25;d++)if(!(a&&a.c[d]))return d;return 26};
+ const nextDay=()=>{const a=st();for(let d=1;d<=24;d++)if(!(a&&a.c[d]))return d;return 25};
  const dateOk=d=>devOpen()||(season()&&now()>=opensAt(d));
  const ready=d=>dateOk(d)&&(anyOrder()||d<=nextDay());
- const today=()=>season()?Math.min(25,LON(now()).day):0;
+ const today=()=>season()?Math.min(24,LON(now()).day):0;
 
  /* ---------- the 24 rewards (items only; exactly one car) ---------- */
  /* t: k = clothing (GAR name), f = furniture (F key), p = pet (PETS name), c = car (CARS name). All of them are made in dev-xmas-items-v1.js. */
- const PLANV=2;
+ const PLANV=3;
  const PLAN={
   1:{t:'k',n:'Santa Hat'},3:{t:'k',n:'Candy Cane Scarf'},5:{t:'k',n:'Ugly Christmas Sweater'},7:{t:'f',n:'xm_tree'},9:{t:'p',n:'Rudy the Reindeer'},11:{t:'k',n:'Elf Boots'},
   13:{t:'f',n:'xm_ginger'},15:{t:'f',n:'xm_snowman'},17:{t:'p',n:'Snowy the Polar Cub'},19:{t:'k',n:'Santa Coat'},21:{t:'f',n:'xm_globe'},23:{t:'f',n:'xm_nutcracker'},
-  25:{t:'L',n:'Legendary Present'}
+  24:{t:'L',n:'Legendary Present'}
  };
  /* every other day is a Christmas crate (t:'x'): 2, 4 ... 22. What is inside is rolled when it is opened. */
- for(let d=2;d<=24;d+=2)PLAN[d]={t:'x'};
+ for(let d=2;d<=22;d+=2)PLAN[d]={t:'x'};
  /* the doors on the board, left to right, top to bottom (a real advent calendar's mixed-up order). BIG doors are larger. */
  const ORDER=[17,4,22,9,1,13,24,6,19,11,2,15,8,21,3,14,23,10,5,18,12,7,20,16];
  const BIG={24:'b22',12:'b21',6:'b12',18:'b21'};
@@ -134,7 +134,7 @@
   if(force)t=4;
   for(let d=0;d<TIERS.length;d++)for(const tt of[t-d,t+d]){if(tt<0||tt>=TIERS.length)continue;const c=byTier(tt);if(c.length)return pick(c)}
   return pick(pool())}
- /* the day 25 present: three different Legendary (top tier) items, as many different kinds as possible, unowned ones first */
+ /* the Christmas Eve present: three different Legendary (top tier) items, as many different kinds as possible, unowned ones first */
  function legendPrize(){const s=Sv()||{},all=byTier(4).slice(),own=o=>o.t=='f'?!!(s.inv&&s.inv[o.key]):o.t=='k'?(s.wr||[]).includes(o.id):o.t=='b'?!!(window.FW_PBORDER&&window.FW_PBORDER.own(o.bid)):o.t=='w'?!!(s.wraps&&s.wraps[o.pat]):false;
   const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   sh(all);all.sort((x,y)=>own(x)-own(y));const out=[],kinds={};
@@ -262,7 +262,7 @@
 #advw .st{font:11px Silkscreen,ui-monospace,monospace;letter-spacing:1px;color:#8aa094}
 #advw .tt{color:#f2c14e;font-size:11px}
 #advw .x{flex:none;width:36px;height:36px;padding:0;font:700 14px Silkscreen,ui-monospace,monospace}
-#advw .bdg{flex:none;height:36px;margin-left:auto;padding:0 10px;font:700 11px Silkscreen,ui-monospace,monospace}
+#advw .hd .x{margin-left:auto}
 #advw .gw{position:relative;flex:1;min-height:0;overflow:auto;padding:8px;background:#000;border:2px solid #000;box-shadow:inset 0 0 0 2px #1a1a1a;scrollbar-width:thin}
 #advw .grid{display:grid;height:100%;min-height:400px;box-sizing:border-box;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(5,1fr);grid-auto-flow:row dense;gap:8px}
 #advw .ft{margin-top:8px;color:#8aa094;font-size:12px;text-align:center}
@@ -371,16 +371,6 @@
 
 #advw .gw{display:flex;flex-direction:column;gap:8px}
 #advw .grid{height:auto;flex:1 0 auto}
-#advw .d25w{flex:none}
-.advd.d25{display:block;width:100%;height:84px}
-.advd.d25 .fr{flex-direction:row;gap:14px;background:repeating-linear-gradient(135deg,#0000 0 14px,#ffffff14 14px 28px),linear-gradient(#ffe07a,#e6a91a 55%,#b9770e)}
-.advd.d25 .fr:before{background:#c0392b}
-.advd.d25 .n{color:#fff;background:#7a1420;padding:4px 14px;border:3px solid #000;font-size:clamp(20px,3vw,30px);text-shadow:2px 2px 0 #000}
-.advd.d25 .eve{position:relative;z-index:1;padding:4px 10px;background:#7a1420;border:2px solid #000;font:700 clamp(10px,1.5vw,15px) Silkscreen,ui-monospace,monospace;letter-spacing:3px;color:#ffe08a}
-.advd.d25.rdy .fr{outline:3px solid #fff6c8;animation:advd25 1.4s ease-in-out infinite alternate}
-.advd.d25.done .in{flex-direction:row}
-.advd.d25 .in img{width:auto;height:76%;max-width:none}
-@keyframes advd25{to{filter:brightness(1.25)}}
 #advr .advcap{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:7;padding:3px 10px;background:#000;border:2px solid #ffd23f;color:#ffd23f;font:700 11px Silkscreen,ui-monospace,monospace;letter-spacing:2px;pointer-events:none;white-space:nowrap}
 #advr .lgt{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:8px}
 #advr .lgt .tl{width:min(30%,128px);height:auto;aspect-ratio:104/168;transform-origin:50% 80%}
@@ -517,6 +507,55 @@
 `;
  document.head.appendChild(css2);
 
+ /* ---------- v56.0.98 pixel pass: the present roll cards and the opened-present card use flat colours, stepped corners, hard shadows and dithering only (no soft glows, gradients or round shapes) ---------- */
+ const flakes=(n,seed)=>{let s=seed,r=()=>(s=(s*1664525+1013904223)>>>0)/4294967296,a=[];for(let k=0;k<6;k++)for(let i=0;i<n;i++){s=(seed+i*7919)>>>0;const x=Math.floor(r()*480)*4,y=Math.floor(r()*50)*4+k*200;a.push(x+'px '+y+'px #fff')}return a.join(',')};
+ const css3=document.createElement('style');
+ css3.textContent=`
+html body #advr.xm{--nt:polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px))}
+html body #advr.xm .snw,html body #advr.xm .snw.s2,html body #advr.xm .stage .snw.s3{background:none;filter:none}
+html body #advr.xm .snw:before{content:'';position:absolute;left:0;top:0;width:4px;height:4px;background:#fff;box-shadow:${flakes(40,11)}}
+html body #advr.xm .snw.s2:before,html body #advr.xm .stage .snw.s3:before{width:4px;height:4px;box-shadow:${flakes(34,977)}}
+html body #advr.xm .tl{width:104px;height:168px;clip-path:var(--nt);background:repeating-conic-gradient(#1a1536 0 25%,#16122d 0 50%) 0 0/8px 8px;border:3px solid #000;border-bottom-width:3px;box-shadow:inset 0 0 0 3px var(--rc),inset 0 -26px 0 -0px #0006;padding:10px 4px 6px}
+html body #advr.xm .tl:before{content:'';position:absolute;left:50%;top:5px;width:8px;height:6px;margin:0 0 0 -4px;border-radius:0;background:var(--rc);box-shadow:none}
+html body #advr.xm .tl img{width:84px;height:84px;margin-top:6px;image-rendering:pixelated;filter:drop-shadow(0 4px 0 #0009)}
+html body #advr.xm .tl b{color:#fff4d6;font:700 9px Silkscreen,ui-monospace,monospace;letter-spacing:0;line-height:1.2;text-shadow:1px 1px 0 #000}
+html body #advr.xm .tl i{padding:2px 6px;background:var(--rc);color:#0a0610;border:2px solid #000;font:700 9px Silkscreen,ui-monospace,monospace;letter-spacing:1px}
+html body #advr.xm .tl.rt{background:repeating-conic-gradient(#0003 0 25%,#0000 0 50%) 0 0/8px 8px,var(--rc);box-shadow:inset 0 0 0 3px #000,inset 0 0 0 5px #fff6}
+html body #advr.xm .tl.rt:before{background:#000}
+html body #advr.xm .tl.rt img{filter:drop-shadow(0 4px 0 #0007)}
+html body #advr.xm .tl.rt b{font-size:11px;color:#fff;text-shadow:2px 2px 0 #000}
+html body #advr.xm .tl.rt i{background:#000;color:#fff}
+html body #advr.xm .tl.hot{transform:translateY(-8px)}
+html body #advr.xm .tl.won{animation:advwon .5s steps(1) infinite}
+@keyframes advwon{0%{box-shadow:inset 0 0 0 3px var(--rc),inset 0 0 0 6px #fff}50%{box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 6px var(--rc)}}
+html body #advr.xm .strip.landed .tl.won{filter:none;transform:scale(1.16)}
+html body #advr.xm .strip{background:#060b1acc}
+html body #advr.xm .mk{width:6px;margin-left:-3px;background:#fff;box-shadow:0 0 0 3px #000}
+html body #advr.xm .mk:before{border-top-color:#ffd75e}html body #advr.xm .mk:after{border-bottom-color:#ffd75e}
+html body #advr.xm .card{background:repeating-conic-gradient(#3a0f1a 0 25%,#310c16 0 50%) 0 0/8px 8px;border:4px solid #000;box-shadow:inset 0 0 0 3px #e6b422,inset 0 0 0 6px #000,inset 0 0 0 9px #7a1420,7px 7px 0 #000}
+html body #advr.xm .card:before{height:14px;background:repeating-linear-gradient(90deg,#d8232a 0 8px,#f4f4f4 8px 16px);border-bottom:4px solid #000;box-shadow:inset 0 -3px 0 #0003}
+html body #advr.xm .bow{width:72px;height:36px;margin-left:-36px;top:-24px;filter:none;background:linear-gradient(#000,#000) 28px 8px/16px 20px no-repeat,linear-gradient(#ffd75e,#ffd75e) 31px 11px/10px 14px no-repeat}
+html body #advr.xm .bow:before,html body #advr.xm .bow:after{top:2px;width:30px;height:28px;border-radius:0;background:#ffd75e;border:4px solid #000;box-shadow:inset -4px -4px 0 #c8921a;clip-path:polygon(0 4px,4px 4px,4px 0,100% 0,100% 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px));transform:none}
+html body #advr.xm .bow:before{left:0}html body #advr.xm .bow:after{right:0;left:auto;transform:none}
+html body #advr.xm .rib{font-size:13px;letter-spacing:4px;color:#ffd75e}
+html body #advr.xm .rib:before,html body #advr.xm .rib:after{content:'';display:inline-block;width:8px;height:8px;margin:0 10px 1px;background:#fff6c8;box-shadow:2px 2px 0 #000;transform:none}
+html body #advr.xm .stage{background:linear-gradient(#0a1631 0 56%,#0e1f43 56% 70%,#13295a 70% 80%,#e8f1fb 80% 82%,#b7cfe8 82% 100%);border:4px solid #000;box-shadow:inset 0 0 0 3px #e6b422,inset 0 -6px 0 var(--rc,#e6b422)}
+html body #advr.xm .hint{background:#000;border:2px solid #e6b422;color:#ffe08a}
+html body #advr.xm h3{margin:10px 14px 6px;font-size:22px;letter-spacing:1px;color:#ffe08a;text-shadow:3px 3px 0 #000}
+html body #advr.xm .cat{background:#000;border:2px solid #e6b422;color:#ffe08a;box-shadow:2px 2px 0 #000}
+html body #advr.xm .rar{background:var(--rc);color:#0a0610;border:2px solid #000;box-shadow:2px 2px 0 #000}
+html body #advr.xm p{margin:2px 20px 10px;padding:8px 10px;background:#1a070d;border:3px solid #000;box-shadow:inset 0 0 0 2px #5b1a26;color:#f6d6cf;font:12px/1.45 ui-monospace,monospace}
+html body #advr.xm p:empty{display:none}
+html body #advr.xm .cl{background:#f0b82a;border:4px solid #000;border-radius:0;box-shadow:inset 0 -5px 0 #a8700a,inset 0 4px 0 #ffe07a,4px 4px 0 #000;color:#3a1500;font-size:16px;letter-spacing:3px;text-shadow:none}
+html body #advr.xm .cl:after{display:none}
+html body #advr.xm .cl:hover{background:#ffcb3a}
+html body #advr.xm .cl:active{transform:translate(2px,2px);box-shadow:inset 0 -3px 0 #a8700a,inset 0 4px 0 #ffe07a,2px 2px 0 #000}
+html body #advr.xm .cl:disabled{background:#3a0a10;color:#e6b42299;box-shadow:inset 0 -5px 0 #200408,4px 4px 0 #000}
+html body #advr.xm .cl.later{background:#3a0a10;color:#f6d6cf;box-shadow:inset 0 -4px 0 #200408,3px 3px 0 #000}
+html body #advr.xm .cl.later:hover{background:#56101a;color:#fff}
+`;
+ document.head.appendChild(css3);
+
  /* ---------- HUD button ---------- */
  const btn=document.createElement('button');btn.id='advb';btn.type='button';btn.setAttribute('aria-label','Advent calendar');
  btn.innerHTML=icon('gift')+'<span>ADVENT</span><span class=bd></span>';
@@ -527,7 +566,7 @@
   const m=typeof mode!='undefined'?mode:'',on=!!Sv()&&m=='play'&&visible()&&!document.getElementById('advw')&&!(typeof PAUSED!='undefined'&&PAUSED);
   btn.classList.toggle('on',on);if(!on)return;
   const tr=document.querySelector('#hud .hb.tr');if(tr){const r=tr.getBoundingClientRect();if(r.height)btn.style.top=Math.round(r.bottom+8)+'px'}
-  let n=0;for(let d=1;d<=25;d++)if(ready(d)&&!claimed(d))n++;
+  let n=0;for(let d=1;d<=24;d++)if(ready(d)&&!claimed(d))n++;
   const bd=btn.querySelector('.bd'),t=n?String(n):'';if(bd.textContent!==t)bd.textContent=t},'hud')}
  setInterval(hudTick,400);
 
@@ -536,29 +575,29 @@
  const fmtD=d=>d+' December';
  function status(){
   const y=yr(),t=now(),a=st()||{c:{}},got=Object.keys(a.c).length;
-  if(devOpen()){const nx=nextDay();return'Dev build: no date lock · '+(nx<26?'next is door '+nx+' · ':'')+got+'/25 claimed'}
+  if(devOpen()){const nx=nextDay();return'Dev build: no date lock · '+(nx<25?'next is door '+nx+' · ':'')+got+'/24 claimed'}
   if(!season()){
    if(LON(t).month<12){const ms=opensAt(1,y)-t,days=Math.ceil(ms/864e5);return days>1?'Opens in '+days+' days':ms>36e5?'Opens tomorrow':'Opens at midnight'}
    return'See you next December'}
-  const td=today(),left=[];for(let d=1;d<=25;d++)if(ready(d)&&!a.c[d])left.push(d);
-  if(td>=25&&!left.length)return'All 25 doors opened. Merry Christmas!';
-  return(left.length?(left.length==1?'1 door ready':left.length+' doors ready'):'Next door opens tomorrow')+' · '+got+'/25 claimed'}
+  const td=today(),left=[];for(let d=1;d<=24;d++)if(ready(d)&&!a.c[d])left.push(d);
+  if(td>=24&&!left.length)return'All 24 doors opened. Merry Christmas!';
+  return(left.length?(left.length==1?'1 door ready':left.length+' doors ready'):'Next door opens tomorrow')+' · '+got+'/24 claimed'}
  function doorHTML(d,i){
-  const a=st(),c=a&&a.c[d],r=ready(d),cr=PLAN[d].t=='x'||d==25,cls=['advd',cr?'crt':STY[(i*5+d)%6],BIG[d]||'',MW[d]||''];
-  const pk=!c&&r&&PEEK[d];if(d==24)cls.push('d24');if(d==25)cls.push('d25');
+  const a=st(),c=a&&a.c[d],r=ready(d),cr=PLAN[d].t=='x'||d==24,cls=['advd',cr?'crt':STY[(i*5+d)%6],BIG[d]||'',MW[d]||''];
+  const pk=!c&&r&&PEEK[d];if(d==24)cls.push('d24');
   if(c)cls.push('done');else if(pk)cls.push('peek');else if(r)cls.push('rdy');else cls.push('lock');
     const inner=c?`<img alt="" src="${pic(c.k)}"><span class=nm>${esc2(c.n)}</span>`:pk?`<img alt="" src="${pic(PEEK[d].k)}">`:'';
   const ic=d==24?icon('tree'):icon(ICK[(d*3+i)%ICK.length]);
   return`<button type=button class="${cls.join(' ')}" data-d="${d}" aria-label="Door ${d}${c?', claimed: '+esc2(c.n):r?', ready to open':', opens on '+fmtD(d)}">
    <span class=in>${inner}</span>
-   <span class=lf><span class=fr>${d==24?ic:''}<span class=n>${d}</span>${d==24?'<span class=eve>CHRISTMAS EVE</span>':d==25?'<span class=eve>LEGENDARY PRESENT</span>':cr?'<span class=crl>PRESENT</span>':ic}<i class=knob></i><i class="hg a"></i><i class="hg b"></i>${!r&&!c?'<i class=lk></i>':''}</span><span class=bk></span></span>
+   <span class=lf><span class=fr>${d==24?ic:''}<span class=n>${d}</span>${d==24?'<span class=eve>CHRISTMAS EVE</span>':cr?'<span class=crl>PRESENT</span>':ic}<i class=knob></i><i class="hg a"></i><i class="hg b"></i>${!r&&!c?'<i class=lk></i>':''}</span><span class=bk></span></span>
    ${r&&!c&&d==nextDay()?`<span class=advtg>${today()==d?'TODAY':'NEXT'}</span>`:''}${c?'<span class=ck>&#10003;</span>':''}${c||pk?`<span class=dn>${d}</span>`:''}</button>`}
  const esc2=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  function render(){if(!W)return;
   W.querySelector('.st').textContent=status();
-  const a=st()||{c:{}};W.querySelector('.bar').innerHTML=Array.from({length:25},(x,i)=>`<i class="${a.c[i+1]?'on':''}"></i>`).join('');
+  const a=st()||{c:{}};W.querySelector('.bar').innerHTML=Array.from({length:24},(x,i)=>`<i class="${a.c[i+1]?'on':''}"></i>`).join('');
   W.querySelector('.tt').textContent=testOn()?'Test date '+new Date(now()).toDateString():'';
-  W.querySelector('.grid').innerHTML=ORDER.map(doorHTML).join('');W.querySelector('.d25w').innerHTML=doorHTML(25,0)}
+  W.querySelector('.grid').innerHTML=ORDER.map(doorHTML).join('')}
  /* v56.0.74: the daily login reward. The first time you are playing on each British day, with a door ready, the calendar opens by itself, once.
     Only in December (or on /dev/ with a test date), and only after 3 calm seconds in the world: no pause, cutscene, other window or open calendar. */
  const dayKey=()=>{const l=LON(now());return l.year+'-'+l.month+'-'+l.day};
@@ -570,7 +609,7 @@
   if(!calmAt){calmAt=performance.now();return}
   if(performance.now()-calmAt<3000)return;
   a.ld=dayKey();safe(()=>autoSave(),'save');
-  let n=0;for(let d=1;d<=25;d++)if(ready(d)&&!a.c[d])n++;
+  let n=0;for(let d=1;d<=24;d++)if(ready(d)&&!a.c[d])n++;
   if(n)open(true)},'daily')}
  setInterval(dailyTick,500);
  function open(daily){
@@ -580,14 +619,13 @@
     W=document.createElement('div');W.id='advw';W.setAttribute('role','dialog');W.setAttribute('aria-label','Advent calendar');
   if(daily===true){W.classList.add('daily');sfx('whoosh');setTimeout(jingle,250)}
   W.innerHTML=`<div class=advf>
-   <div class=hd><div class=sub><h2><b>*</b> ADVENT CALENDAR</h2><p>${daily===true?'<span class=dly>DAILY REWARD</span> Welcome back! Today’s door is ready.':'A free gift behind every door, 1 to 25 December. A new door opens every morning.'}</p><div class=prog><div class=bar></div><span class=st></span><span class=tt></span></div></div>
-    <button type=button class=bdg>BORDERS</button><button type=button class=x aria-label=Close>X</button></div>
-   <div class=gw><div class=grid></div><div class=d25w></div></div>
+   <div class=hd><div class=sub><h2><b>*</b> ADVENT CALENDAR</h2><p>${daily===true?'<span class=dly>DAILY REWARD</span> Welcome back! Today’s door is ready.':'A free gift behind every door, 1 to 24 December. A new door opens every morning.'}</p><div class=prog><div class=bar></div><span class=st></span><span class=tt></span></div></div>
+    <button type=button class=x aria-label=Close>X</button></div>
+   <div class=gw><div class=grid></div></div>
    <div class=ft>Clothes, furniture, pets and presents, and on Christmas Day one all-Legendary present. Missed a day? Open it any time in December.</div>
   </div>`;
   document.body.appendChild(W);
   W.querySelector('.x').onclick=()=>{sfx('click');close()};
-  W.querySelector('.bdg').onclick=()=>{sfx('click');if(window.FW_PBORDER)window.FW_PBORDER.pick()};
   W.querySelector('.gw').addEventListener('click',e=>{const b=e.target.closest('.advd');if(b)tap(b,+b.dataset.d)});
   render()}
  function close(){if(REV&&REV.gift){if(!REV.opened)endGift();return}if(REV){if(!REV.done&&!REV.view)return;return endReveal(1)}if(W){W.remove();W=null}if(typeof mode!='undefined'&&mode=='menu')mode='play'}
@@ -763,7 +801,7 @@
    setTimeout(()=>{if(!REV||REV.o!==o)return;flash(stage,'#ffffff',360);safe(()=>sdNz(.35,1800,.1,{q:2,f2:300}),'wh');buzz(40)},WU-130)}
   setTimeout(()=>{if(REV&&REV.o===o)stage.classList.remove('chg');if(!REV||REV.o!==o)return;if(REV.v){REV.v.dispose();REV.v=null}cv.style.display='none';if(h)h.style.display='none';
    try{if(pr.t=='L')legendSpin(stage,pr,fin);else if(REV.gift&&REV.gift.rarity)spin2(stage,pr,fin,REV.gift);else spin(stage,pr,fin)}catch(e){fin()}},WU)}
- /* day 25: one spin for each of the three Legendary items (all on gold tiles), then the three prizes sit side by side on the stage */
+ /* day 24 (Christmas Eve): one spin for each of the three Legendary items (all on gold tiles), then the three prizes sit side by side on the stage */
  function legendSpin(stage,pr,done){const o=REV.o,its=pr.items,c=byTier(4);let i=0;
   const cap=document.createElement('div');cap.className='advcap';stage.appendChild(cap);
   const lite=(st2,w,T)=>{const col=TIERS[4].c;ring(st2,col,true);burst(w,col,60);sparkle(w,14);flash(st2,col,420);if(!reduced())shake(st2,8,420);safe(()=>[1,1.25,1.5,2,2.5].forEach((m,k)=>sdHit(880*m,.8,.1,TINE,{del:k*.07,jit:0,rev:.35})),'lt');buzz([40,60,40,60,80])};

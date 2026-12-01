@@ -368,7 +368,7 @@ const M={};for(const k of Object.keys(B)){if(!B[k].a.length)continue;const mat=k
 
 stat.add(M.ext);stat.add(M.inn);stat.add(M.yard);stat.add(M.glow);cutG.add(M.cut);if(M.glowC)cutG.add(M.glowC);roofG.add(M.roof);
 const roofMat=MAT.roof;roofMat.transparent=true;
-window.FW_LODGE={root,cutG,roofG,LX,LZ,st,solid};
+window.FW_LODGE={root,cutG,roofG,LX,LZ,st,solid,inside};
 
 /* =====================================================================================================================
    RUNTIME: one tick per frame (hooked on the main camera's render), a tween list, a timeline, particles, sound

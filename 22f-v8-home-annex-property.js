@@ -9,7 +9,7 @@ const PETF={petbed:[0,'k','lie'],dogh:[0,'k','lie'],cattree:[0,'k','top'],perch:
  ['perch','Parrot perch',90,.5,.5,[[.5,.05,.5,'#6b4a2e',0,.03,0],[.08,1.2,.08,'#8a5a36',0,.6,0],[.6,.06,.1,'#8a5a36',0,1.2,0],[.12,.12,.12,'#e84a4a',.2,1.3,0]],0],
  ['pbowl','Food and water bowls',25,.8,.4,[[.3,.1,.3,'#c0392b',-.2,.05,0],[.3,.1,.3,'#2f6fb5',.2,.05,0],[.2,.03,.2,'#7a4a2e',-.2,.11,0],[.2,.03,.2,'*6ad5ff',.2,.11,0]],1],
  ['ptoy','Toy basket',30,.7,.7,[[.7,.3,.7,'#c9a27a',0,.15,0],[.2,.2,.2,'#ff7a3a',-.1,.38,.1],[.15,.15,.15,'#4a90d9',.15,.36,-.1],[.4,.06,.06,'#e8e8e8',.1,.42,.2]],1]].forEach(a=>{F[a[0]]={n:a[1],p:a[2],w:a[3],d:a[4],b:a[5]};if(a[6])F[a[0]].f=1;const hh=hs(a[0]);AZ[a[0]]=[BR[hh%BR.length]+' '+a[1],'Pets love it, ships fast',(4+(hh%9)/10).toFixed(1),(120+hh%3000).toLocaleString(),'100+',0,hh%3==0?'Best Seller':'','Pets']});
-const SEAT=/sofa|armchair|beanbag|couch|chair/i;
+const SEAT=/sofa|armchair|beanbag|couch|chair|throne|stool/i;
 function tvApply(q){if(!q.m||!q.m.children[2])return;if(!q.sm){q.sm=new THREE.MeshBasicMaterial({color:'#14181d'});q.m.children[2].material=q.sm}}
 const isTV=t=>/^tv/.test(t);/* v56.1: the bigger Amazoom TVs (tv65, tv75 ...) turn on like the first one; the screen is their third box */
 function tvTick(dt){const t=performance.now()/400;PL.forEach(q=>{if(!isTV(q.t))return;tvApply(q);q.sm.color.set(q.on?'hsl('+((t*40+q.x*30)%360|0)+',60%,'+(40+Math.sin(t*3)*12|0)+'%)':'#14181d')});ANX.tvs.forEach(m=>{m.material.color.set(m.on?'hsl('+((t*40)%360|0)+',60%,'+(40+Math.sin(t*3)*12|0)+'%)':'#14181d')})}
