@@ -68,9 +68,9 @@
   return s.adv};
  /* one-time repair (v56.0.100): doors whose furniture can only come from that door (crates never hold door items) were paid out again when the old plan-version wipe reopened them.
     If Storage holds 2 or more of such an item, at least one is a duplicate, so Storage is cut back to 1. Placed furniture, clothes, pets and cars are never touched. */
- setInterval(()=>{const s=Sv();if(!s||s.advFix)return;safe(()=>{s.advFix=1;if(!s.inv)return;let n=0;
+ setInterval(()=>{const s=Sv();if(!s||s.advFix>1)return;let n2=0;safe(()=>{s.advFix=1;const un=a=>Array.isArray(a)?a.filter((x,i)=>a.indexOf(x)==i):a;['wr','cars'].forEach(k=>{if(Array.isArray(s[k])){const u=un(s[k]);if(u.length!=s[k].length){s[k]=u;n2++}}});s.advFix=2;s.inv=s.inv||{};let n=0;
   Object.keys(PLAN).forEach(d=>{const p=PLAN[d];if(p.t=='f'&&typeof s.inv[p.n]=='number'&&s.inv[p.n]>1){s.inv[p.n]=1;n++}});
-  if(n){safe(()=>autoSave(),'save');safe(()=>{if(typeof csPush=='function')csPush(1)},'cloud')}},'fix')},3000);
+  if(n||n2){safe(()=>autoSave(),'save');safe(()=>{if(typeof csPush=='function')csPush(1)},'cloud')}},'fix')},3000);
  const claimed=d=>{const a=st();return!!(a&&a.c[d])};
 
  const garFind=n=>typeof GAR!='undefined'?GAR.find(g=>g.n==n&&g.xm):null;
