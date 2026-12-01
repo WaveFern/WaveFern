@@ -50,7 +50,7 @@ setInterval(()=>{if(!MU.on||!FX||mode=='load'||PAUSED)return;if(S.t>=300){const 
 /* v55.20.1: skip the automatic click sound if ANY sound was already made since this click began (the button's own sound, even when a slow redraw ran between the two) */
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button')){const t0=e.timeStamp||0;if(SDT>=t0||(SDL.click||0)>=t0)return;snd('click')}});
 /* v26.97: Settings has tabs (Sound, Music, Game, Save) and more options; everything except the volumes lives in OPT (08-music.js) */
-let STAB='sound';const TRN=['Track 1','Track 2','Track 3','Box','Catch','Rocket','Refresh'];
+let STAB='sound';const TRN=['Track 1','Track 2','Track 3','Box','Catch','Rocket','Refresh','Froggy','Gem'];
 const stTog=(l,on,f,n)=>`<div class=so><span>${l}${n?`<small class=m>${n}</small>`:''}</span><button class="${on?'go':''}" onclick="${f};stDraw()">${on?'On':'Off'}</button></div>`;
 const stSl=(l,v,f,c='')=>`<div class=so><span>${l}</span><input type=range min=0 max=100 value=${Math.round(v*100)} oninput="${f}" ${c} style="padding:0"></div>`;
 function stOpt(k,v){OPT[k]=v==null?OPT[k]?0:1:v;svOpt();if(k=='menuMus'||k=='pauseMus')menuSync();if(k=='tags')document.body.classList.toggle('notags',!OPT.tags)}
