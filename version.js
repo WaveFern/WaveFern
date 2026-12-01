@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.106';
+const GAME_VERSION='v56.0.107';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.107',n:'Console: fix undefined colour in lodge floor boards; wait for first gesture before creating audio'},
  {v:'v56.0.106',n:'Traffic: cars find the car ahead by road bucket instead of scanning every car (less CPU per frame)'},
  {v:'v56.0.105',n:'Christmas lights split into 32-unit tiles with real bounds: 240k to 88k triangles per frame'},
  {v:'v56.0.104',n:'Battery: Auto no longer runs uncapped on battery (60 fps, 30 under 20%), background window drops to 10 fps on every preset'},
