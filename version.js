@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.117';
+const GAME_VERSION='v56.0.118';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.118',n:'Update check: every new version (patches too) now shows the notice with its v2.N number, checked every 20 s and on tab focus'},
  {v:'v56.0.117',n:'Christmas covers: redrawn reindeer, colour variations (item, ribbon, tree, wreath, roof, fur) on most scenes'},
  {v:'v56.0.116',n:'Storage: picture cards, size, search and categories now live for everyone'},
  {v:'v56.0.115',n:'Pets: smaller, quieter pet name tags now live for everyone'},
