@@ -143,8 +143,6 @@ PA.pets=function(){mig();return`<h1>Pets</h1><p class=m>Balance ${$$(S.money)}. 
 /* the bodyguard page keeps its own companion card but loses the pets half */
 {const g0=PA.guard;PA.guard=function(){const h=String(g0.apply(this,arguments));let c='';try{c=comp()}catch(e){}if(!c||h.indexOf(c)<0)return h;
   return h.replace(c,`<div class=card style="margin:14px 0"><b>Bodyguards</b><p class=m>${gsTxt()} (${S.guards} hired). They wait outside when you go into your home.</p><button ${S.guards&&S.gs=='follow'?'':'disabled'} onclick="gsSet('away')">Dismiss</button> <button class=go ${S.guards&&S.gs=='away'?'':'disabled'} onclick="gsSet('returning')">Call back</button></div>`)}}
-/* pause menu: a Pets button for touch players */
-{const p0=pauseUI;pauseUI=function(){const r=p0.apply(this,arguments);try{const m=document.getElementById('pzm');if(m&&!m.querySelector('.pt2btn')){const b=document.createElement('button');b.className='pt2btn';b.textContent='Pets';b.onclick=()=>{resumeGame();open()};m.appendChild(b)}}catch(e){}return r}}
 /* ---------- look ---------- */
 const st=document.createElement('style');st.textContent=`
 .pt2{--pa:#2fe68a;width:min(1000px,96vw);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
