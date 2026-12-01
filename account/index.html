@@ -39,7 +39,7 @@ const bad=()=>{show('This link does not work','It may have been used already or 
  const app=a.initializeApp(CFG);try{ac&&ac.initializeAppCheck(app,{provider:new ac.ReCaptchaEnterpriseProvider('6Lcv_ycuAAAAAEB34hu7jkN3uogbbgyCDmun3DDm'),isTokenAutoRefreshEnabled:true})}catch(e){}
  const auth=m.getAuth(app);
  if(mode=='verifyEmail'){
-  try{await m.applyActionCode(auth,code);show('Email confirmed','You are all set. Go back to WaveFern and press "I confirmed it" (or just reopen the game).','ok');play()}catch(e){bad()}
+  try{await m.applyActionCode(auth,code);show('Account verified','Your WaveFern account is now verified. Go back to the game tab: it picks this up on its own. You can close this tab.','ok');const l=document.createElement('a');l.href='/';l.textContent='Open WaveFern';box.append(l)}catch(e){bad()}
   return}
  let email;try{email=await m.verifyPasswordResetCode(auth,code)}catch(e){return bad()}
  show('Choose a new password');
