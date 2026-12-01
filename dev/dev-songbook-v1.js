@@ -86,4 +86,19 @@ window.FW_SONGBOOK={V,progress,sleigh,
  cheat(){const b=st();if(!b||b.v>=V.length)return false;b.on=1;b.n=99;b.g=['A','B'];b.top=100;b.x=9;b.vd='';verseDone(b);return true},
  reset(){const o=root();if(o)o.sb=null;sv()}};
 if(!window.FW_DEV){try{delete window.FW_SONGBOOK.cheat;delete window.FW_SONGBOOK.reset}catch(e){}}
+/* ---------- always-on mission tracker: a small panel on the left of the screen while you are walking around (hidden when paused, in the computer, phone, menus or a Santa dialogue).
+   One 600 ms check that only touches the page when the text or visibility changes. ---------- */
+safe(()=>{let el=null,last='',vis=null;
+ const lines=()=>{const p=progress();if(!p||p.got)return null;
+  if(!p.on)return["SANTA'S SONGBOOK","Talk to Santa at the lodge to start the missions."];
+  if(p.fin)return["SANTA'S SONGBOOK DONE","Go to Santa and take your sleigh!"];
+  if(p.doneToday)return["MISSION "+p.v+" OF "+p.total+" DONE","Next mission tomorrow."];
+  const need="Give Santa "+p.needN+" song"+(p.needN>1?'s':'')+" with quality "+p.q+"+"+(p.needG>1?", "+p.needG+" genres":"")+(p.needX?", "+p.needX+" Christmas":"")+(p.needTop?", one with quality "+p.needTop+"+":"");
+  return["MISSION "+(p.v+1)+" OF "+p.total,need,"Handed in: "+Math.min(p.n,p.needN)+"/"+p.needN+(p.needG>1?" · genres "+p.g+"/"+p.needG:"")+(p.needX?" · Christmas "+Math.min(p.x,p.needX)+"/"+p.needX:"")+(p.needTop?" · best "+Math.round(p.top)+"/"+p.needTop:""),"Keep songs in Drafts and give them to Santa at the lodge."]};
+ const tick=()=>{let L=null;try{L=(typeof mode!='undefined'&&mode=='play'&&!(typeof PAUSED!='undefined'&&PAUSED))?lines():null}catch(e){}
+  if(!L){if(el&&vis!==false){el.style.display='none';vis=false}return}
+  if(!el){el=document.createElement('div');el.setAttribute('aria-live','off');el.style.cssText='position:fixed;left:10px;top:34%;z-index:60;max-width:230px;padding:7px 10px;background:#2a0508ee;border:3px solid #000;box-shadow:inset 0 0 0 2px #e6b422,4px 4px 0 #000a;color:#fff;font:700 11px/1.45 Silkscreen,ui-monospace,monospace;letter-spacing:.5px;pointer-events:none;display:none';document.body.appendChild(el)}
+  const t=L.join('\n');if(t!==last){last=t;el.textContent='';L.forEach((x,i)=>{const d=document.createElement('div');d.textContent=x;if(i==0)d.style.cssText='color:#ffd75e;font-size:12px;margin-bottom:2px';else if(i==3)d.style.cssText='color:#bbb;font-size:10px;margin-top:3px';else if(i==2)d.style.color='#9bf0b0';el.appendChild(d)})}
+  if(vis!==true){el.style.display='block';vis=true}};
+ setInterval(tick,600)},'hud');
 })();
