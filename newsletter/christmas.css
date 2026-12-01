@@ -1,0 +1,41 @@
+/* Christmas theme for the newsletter. To switch it off, delete the <link> to this file in index.html. */
+:root{--bg:#0a120e;--p:#101a14;--p2:#16231b;--line:#33473b;--amb:#f2c14e;--red:#e04a3f;--red2:#b3322a}
+body{background:var(--bg) radial-gradient(#ffffff0d 1px,transparent 1.4px) 0 0/7px 7px}
+::selection{background:var(--red);color:#fff}
+/* header: string of lights along the top bar, candy-cane progress bar */
+#top{border-bottom:3px solid #000;background:#060b08 linear-gradient(#0000 calc(100% - 7px),#0000 0)}
+#top::before{content:'';position:absolute;left:0;right:0;bottom:-13px;height:10px;pointer-events:none;
+ background:
+  radial-gradient(circle at 6px 5px,var(--red) 0 3px,#0000 3.5px) 0 0/48px 10px repeat-x,
+  radial-gradient(circle at 6px 5px,var(--amb) 0 3px,#0000 3.5px) 16px 0/48px 10px repeat-x,
+  radial-gradient(circle at 6px 5px,var(--g) 0 3px,#0000 3.5px) 32px 0/48px 10px repeat-x;
+ animation:twinkle 2s steps(2) infinite}
+@keyframes twinkle{50%{opacity:.55}}
+#top .px::after{content:' *';color:var(--red)}
+#bar{background:repeating-linear-gradient(135deg,var(--red) 0 6px,#fff 6px 12px)}
+/* buttons and active chips go berry red */
+.btn{background:var(--red);color:#fff}
+.chip.on{background:var(--red);color:#fff}
+.chip:hover{border-color:var(--red)}
+.kick,aside h3,.tag,#last{color:var(--amb)}
+#last i{background:var(--red)}
+.card:hover .shot,.latest:hover .shot{box-shadow:8px 8px 0 var(--red2)}
+.shot .v{color:var(--amb)}
+.art .body h2{color:var(--amb)}
+.art .body .fig img{border-color:var(--red)}
+.art .body p:first-child::first-letter{color:var(--red)}
+/* masthead: snow on the title, candy-cane divider instead of the wave */
+header.mast h1{text-shadow:0 3px 0 #0008}
+header.mast h1 b{color:var(--red)}
+.wave{height:8px;opacity:1;animation:none;border:2px solid #000;
+ background:repeating-linear-gradient(135deg,var(--red) 0 8px,#f4f4f4 8px 16px)}
+.cd{border-color:var(--red)}
+/* gentle snowfall over the page, never blocks clicks */
+body::after{content:'';position:fixed;inset:0;z-index:30;pointer-events:none;opacity:.8;
+ background:
+  radial-gradient(2px 2px at 20px 30px,#fff 98%,#0000),radial-gradient(2px 2px at 90px 120px,#fff 98%,#0000),
+  radial-gradient(3px 3px at 150px 60px,#fffd 98%,#0000),radial-gradient(2px 2px at 210px 170px,#fff 98%,#0000),
+  radial-gradient(3px 3px at 270px 20px,#fffd 98%,#0000),radial-gradient(2px 2px at 330px 100px,#fff 98%,#0000);
+ background-size:360px 200px;animation:snow 8s linear infinite}
+@keyframes snow{to{background-position:60px 200px}}
+footer::after{content:'Happy holidays from the WaveFern team';display:block;margin-top:10px;color:var(--amb)}
