@@ -3,12 +3,14 @@
    (Fern Rush, a pseudo-3D runner, was removed in v55.39.0). One 400x224 canvas, one fixed-step loop, one set
    of helpers (rects, outlines, polygons, particles, screen shake); each game is a table { init, update(dt), draw() }.
    Opened by 253-furniture-interact.js (home arcade cabinet, gaming PC) and by the arcade room of the tour cities (179).
-   Nothing is saved in S: best scores and unlocked worlds are in localStorage fw_arc. While it is open the 3D world is drawn
+   Best scores and unlocked worlds are in S.arc (cloud synced; old localStorage fw_arc merges in). While it is open the 3D world is drawn
    at 10 fps (cap line in 122-graphics.js, FW_ARCADE.isOpen). */
 (function(){
 const W=400,H=224,TS=16,ROWS=14,GR=12,SH=3;
-let HI={};try{HI=JSON.parse(localStorage.getItem('fw_arc')||'{}')}catch(e){}
-const sv=()=>{try{localStorage.setItem('fw_arc',JSON.stringify(HI))}catch(e){}};
+/* best scores live in S.arc so they follow the account across devices; old fw_arc scores merge in (max) once per page load */
+let arcM=0;const arc=()=>{if(!S.arc||typeof S.arc!='object')S.arc={};if(!arcM){arcM=1;try{const o=JSON.parse(localStorage.getItem('fw_arc')||'{}');for(const k in o)S.arc[k]=Math.max(+S.arc[k]||0,+o[k]||0)}catch(e){}}return S.arc};
+const HI=new Proxy({},{get:(_,k)=>arc()[k],set:(_,k,v)=>{arc()[k]=v;return true}});
+const sv=()=>{};
 const C={ink:'#14102a',w:'#fff8e8',y:'#ffd23d',o:'#ff8a2a',r:'#e8384f',p:'#ff5fb0',pu:'#7a4ad8',b:'#3a6ad0',lb:'#5ec8ff',g:'#2fe68a',dg:'#1f9f5c',br:'#8a5a2e',gr:'#8c8c9c'};
 let ov,cv,x,open=0,raf=0,last=0,acc=0,game=null,sel=0,T=0,K={l:0,r:0,d:0,a:0,run:0},E={},PT=[],SK=0;
 const snd2=(f,d,t,v,f2,del)=>{try{sfx(f,d,t||'square',v||.1,f2,del||0)}catch(e){}};
