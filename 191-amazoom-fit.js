@@ -42,6 +42,11 @@ function popcorn(){const R='#c0392b',G='#c8ccd0',o=[[.6,.46,.5,R,0,.27,0],[.62,.
 
 const REB={shelf:bookcase,ward2:wardrobe2,dogh:doghouse,cab1:()=>cabinet('#6b4a2e','#855c39','#8b603b'),cab2:()=>cabinet('#d8c7a6','#fff8cf','#ffffd7'),popcorn};
 Object.keys(REB).forEach(k=>{if(F[k])try{F[k].b=REB[k]()}catch(e){console.warn('amazoom rebuild '+k,e)}});
+/* v56: sideboards were player-sized (1.2 m); now belly-button high (0.85 m) and sold in 8 colours (same cabinet(), squashed in height) */
+const SBK=.72,sbLow=b=>{b.forEach(a=>{a[1]=+(a[1]*SBK).toFixed(4);a[5]=+(a[5]*SBK).toFixed(4)});return b};
+if(F.cab2){F.cab2.b=sbLow(F.cab2.b);const SBC=[['Sage','#9fb59a'],['Navy','#2f4a7a'],['Forest','#2e6b4f'],['Mustard','#d4a017'],['Blush','#e3b5bd'],['Slate','#5a6672'],['Black','#26262b'],['Walnut','#6b4a2e']];
+ SBC.forEach(([nm,c],i)=>{const k='sideboard_'+i;F[k]={n:nm+' sideboard',p:F.cab2.p+i*4,w:F.cab2.w,d:F.cab2.d,b:sbLow(cabinet(c,D_(c,1.18),D_(c,1.3)))};
+  if(typeof AZ!='undefined'&&AZ.cab2){AZ[k]=AZ.cab2.slice();AZ[k][0]=nm+' sideboard'}})}
 /* the arcade cabinet's screen and bezel were inside the cabinet, so its front looked blank */
 try{const A=F.arcadecab&&F.arcadecab.b;if(A){const sc=A.find(a=>a[3]=='*3ad0ff'&&a[0]==.54),bz=A.find(a=>a[3]=='#111'&&a[0]==.62);if(bz){bz[2]=.02;bz[6]=.36}if(sc){sc[2]=.012;sc[6]=.376}}}catch(e){}
 
