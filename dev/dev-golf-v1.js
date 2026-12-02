@@ -220,6 +220,8 @@ function buildCourse(ci){if(built[ci])return;built[ci]=1;const C=CRS[ci],g=new T
   const nx2=Math.ceil((fx1-fx0)/PW),nz2=Math.ceil((fz1-fz0)/PW),sx=(fx1-fx0)/nx2,sz2=(fz1-fz0)/nz2;
   for(let i=0;i<nx2;i++){const x=fx0+sx*(i+.5);seg(x,fz0,1,sx);seg(x,fz1,1,sx)}
   for(let j=0;j<nz2;j++){const z=fz0+sz2*(j+.5);seg(fx0,z,0,sz2);seg(fx1,z,0,sz2)}
+  /* hitbox: the hedge is solid so nobody can walk into it or out of the course (cols = shared world colliders); C.hr is the walkable inside for the golfer on foot */
+  C.hr=[fx0+.7,fz0+.7,fx1-.7,fz1-.7];if(typeof cols!='undefined'){const t=.6;[[fx0-t,fz0-t,fx1+t,fz0+t],[fx0-t,fz1-t,fx1+t,fz1+t],[fx0-t,fz0-t,fx0+t,fz1+t],[fx1-t,fz0-t,fx1+t,fz1+t]].forEach(q=>cols.push(q))}
   g.add(fb.mesh())}
  const b=Batch();
  const sh=(h,k)=>'#'+colr(h).clone().multiplyScalar(k).getHexString();
@@ -523,7 +525,8 @@ function arrive(){G.off=0;clearBeacon();G.aim=Math.atan2(G.hole.pin[0]-G.ball.x,
 /* on foot: W/S walk, A/D turn, Shift to hurry. The beacon on the ball goes out when you get there. */
 function walkTick(dt){const q=G,f=(GK.w||GK.arrowup?1:0)-(GK.s||GK.arrowdown?1:0),t=(GK.a||GK.arrowleft?1:0)-(GK.d||GK.arrowright?1:0);
  q.wh+=t*2.2*dt;const sp=f>0?(GK.shift?6.5:3.3):f<0?2:0,nx=q.wx+Math.sin(q.wh)*f*sp*dt,nz=q.wz+Math.cos(q.wh)*f*sp*dt,sf=surf(q.ci,nx,nz);
- if(sf!=6&&sf!=7&&!treeAt(q.ci,nx,nz,.9)){q.wx=nx;q.wz=nz}else if(f)toast(sf==6?'No swimming!':'Blocked',700);
+ const hr=CRS[q.ci].hr,inH=!hr||(nx>hr[0]&&nx<hr[2]&&nz>hr[1]&&nz<hr[3]);
+ if(sf!=6&&sf!=7&&inH&&!treeAt(q.ci,nx,nz,.9)){q.wx=nx;q.wz=nz}else if(f)toast(sf==6?'No swimming!':'Blocked',700);
  q.wv=lerp(q.wv||0,f?1:0,Math.min(1,dt*8));P.x=q.wx;P.z=q.wz;P.rot=q.wh;SY=gyOf(P.x,P.z);P.mesh.visible=true;
  P.t+=dt*(q.wv>.5?8:0);
  if(Math.hypot(q.wx-q.ball.x,q.wz-q.ball.z)<2.4)arrive()}
