@@ -38,7 +38,8 @@ const offPad=()=>{if(act){act=0;document.body.classList.remove('gpad');setFoc(nu
 let mAcc=0,mT=0;
 addEventListener('mousemove',e=>{if(!e.isTrusted||!act)return;const n=performance.now();if(n-mT>250)mAcc=0;mT=n;mAcc+=Math.abs(e.movementX)+Math.abs(e.movementY);if(mAcc>40){mAcc=0;offPad()}},true);
 addEventListener('keydown',e=>{if(e.isTrusted)offPad()},true);
-addEventListener('touchstart',()=>offPad(),true);
+let tchT=-1e9;/* a phantom pad (drifting stick, paired headset) kept re-hiding the touch buttons right after each tap: ignore pad input for 4 s after a touch */
+addEventListener('touchstart',()=>{tchT=performance.now();offPad()},true);
 addEventListener('gamepadconnected',e=>{try{fam=famOf(e.gamepad&&e.gamepad.id);say('Controller connected: left stick to move, '+N_('A')+' to interact, '+N_('Start')+' to pause.')}catch(_){}});
 addEventListener('gamepaddisconnected',()=>{freeAll();offPad()});
 
@@ -131,7 +132,7 @@ function tick(now){requestAnimationFrame(tick);const dt=Math.min(.1,(now-lt)/100
  {const f=famOf(g.id);if(f!==fam){fam=f;legT=''}}
  const B=i=>{const b=g.buttons[i];return!!b&&(b.pressed||b.value>.5)},V=i=>{const b=g.buttons[i];return b?b.value:0},dn=i=>B(i)&&!prev[i];
  const ax=g.axes[0]||0,ay=g.axes[1]||0,rx=g.axes[2]||0,ry=g.axes[3]||0,mag=Math.hypot(ax,ay),stick=mag>DZ;
- const any=g.buttons.some((b,i)=>b&&b.pressed)||stick||Math.abs(ry)>DZ||Math.abs(rx)>DZ;if(any)on();
+ const any=g.buttons.some((b,i)=>b&&b.pressed)||stick||Math.abs(ry)>DZ||Math.abs(rx)>DZ;if(any&&now-tchT>4000)on();
  if(!act){prev=g.buttons.map((_,i)=>B(i));return}
  const arc=!!(window.FW_ARCADE&&FW_ARCADE.isOpen&&FW_ARCADE.isOpen());
  const m=M(),phCam=typeof PH!='undefined'&&PH&&PH.camOn,world=WORLD.has(m)||phCam;

@@ -129,6 +129,12 @@ window.founderSync=function(first){try{if(typeof S!='object'||!S)return;S.wr=Arr
  PIECES.forEach(([k])=>{if(!g[k]){g[k]=1;n++;S.inv[k]=(S.inv[k]||0)+1}});
  if(n&&first!==0){try{snd('chime');say('Founder rewards added: the Founder Bomber and Cap are in your wardrobe, the plaque and Day One light are in Storage.')}catch(e){}}}catch(e){console.warn('founder sync',e)}};
 setInterval(()=>window.founderSync(0),4000);
+/* v56: the Founder jacket/cap show only while equipped (S.wn) by a Founder. A leftover style 1000/1001 on the character (cloud load, take-off on another device, lost Founder) is taken off, and never re-granted by wnSync */
+const fdUnworn=()=>{try{if(typeof ch!='object'||!ch||typeof S!='object'||!S)return;let c=0;
+ [['jk','jks',GJ],['ht','hts',GH]].forEach(([sl,st,g])=>{if(ch[sl]>=0&&ch[st]===g.st&&!(S.fdr&&S.wn&&S.wn[sl]===g.id)){delete ch[sl];delete ch[st];if(S.wn&&S.wn[sl]===g.id)delete S.wn[sl];c=1}});
+ if(c&&typeof refresh=='function')refresh()}catch(e){console.warn('founder unworn',e)}};
+if(typeof wnSync=='function'){const w0=wnSync;wnSync=function(){fdUnworn();return w0.apply(this,arguments)}}
+setInterval(fdUnworn,4000);
 
 /* ---- where the mark shows ---- */
 /* WaveFern artist page, under "Verified by WaveFern" */

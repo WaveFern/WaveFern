@@ -3,10 +3,13 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.130';
+const GAME_VERSION='v56.0.133';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v56.0.130',n:'Lower wall wallpaper now covers every low wall in the house from the room you stand in'},
+ {v:'v56.0.133',n:'Lower wall wallpaper now covers every low wall in the house from the room you stand in'},
+ {v:'v56.0.132',n:'Golf course hedge is solid, sideboards are belly-button high and come in 8 colours, Founder jacket and cap only show when equipped'},
+ {v:'v56.0.131',n:'Phone: a phantom gamepad no longer hides the touch buttons (E Use) right after each tap'},
+ {v:'v56.0.130',n:'Arcade best scores now save to your account, so they follow you across devices'},
  {v:'v56.0.129',n:'Sitting: sit right on the seat (no floating) and standing up next to a wall never puts you outside.'},
  {v:'v56.0.128',n:'Sitting: seat height is measured per seat, so you sit on top of every chair, sofa, stool and plane seat instead of sinking in.'},
  {v:'v56.0.127',n:'Fix brand deals MIN_ML crash'},
