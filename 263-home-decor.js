@@ -145,6 +145,8 @@ function apply(){const rf=S.rf||{},rw=S.rw||{},rt=S.rt||{},rooms=PRM.filter(prHa
   let f=sty(r,tall),k=sty(nb,tall);
   /* a low wall is seen from the room on its north or west side, over its top, but its camera-side face belongs to the room on the south or east side: show the style of the room you are standing in on that face (else the owner's), so what you pick for a room shows on its low walls */
   if(!tall&&nb&&cur&&cur===nb&&k||!tall&&!f&&k){const t=f;f=k;k=t}
+  /* every low wall in the same part of the house shows the lower-wall paper of the room you stand in on its camera face, so none stays plain purple when its own room has no wallpaper */
+  if(!tall&&cur&&r[0][0]==cur[0][0]){const c=sty(cur,false);if(c){if(f&&f!==c&&!k)k=f;f=c}}
   paper(m,f,k,north)}))}
 {const pr0=prRecolour;prRecolour=function(){restore();const r=pr0.apply(this,arguments);try{apply()}catch(e){console.error('home decor',e)}return r}}
 /* the kind of floor under the player at home ('carpet', 'planks', ...), '' when none was bought: the footsteps (dev/dev-footsteps-v1.js) play a carpet sound on carpet */
