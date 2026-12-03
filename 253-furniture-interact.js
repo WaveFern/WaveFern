@@ -55,7 +55,7 @@ const J={
  clock:['Check the time',()=>{snd('pop');say('It is '+(typeof clk=='function'?clk():'time to make music')+'.')}],
  mirror:['Check your look',q=>{FI.fx(q,'spark');snd('pop');say2(['Looking like a future headliner.','Hair: fine. Attitude: great.'])}],
  bin:['Chuck something',q=>{FI.bounce(q);snd('pop');say2(['Two points!','You miss, then pick it up and try again.'])}],
- bench:['Sit down',q=>sitOn(q.x,q.z,q.r)],
+ bench:['Sit down',q=>sitOn(q.x,q.z,q.r,q)],
  bed1:['Bounce on the bed',q=>{FI.bounce(q);FI.fx(q,'spark');snd('pop')}],bed3:['Bounce on the bed',q=>{FI.bounce(q);FI.fx(q,'spark');snd('pop')}],
  bed:['Bounce on the bed',q=>{FI.bounce(q);FI.fx(q,'spark');snd('pop')}],
  cab1:['Rummage through it',q=>{FI.bounce(q);snd('pop');say2(['Old cables, a harmonica, a tour pass from 2009.','Nothing but spare picks and takeaway menus.'])}],
