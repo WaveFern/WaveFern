@@ -89,7 +89,9 @@ if(!window.FW_DEV){try{delete window.FW_SONGBOOK.cheat;delete window.FW_SONGBOOK
 /* ---------- always-on mission tracker: a small panel on the left of the screen while you are walking around (also shown over the pause blur; hidden in the computer, phone, menus or a Santa dialogue).
    Sits 14px under the minimap label / band panel, compressed on phones, X fades it to a pixel book icon for the session (tap the icon to bring it back).
    One 600 ms check that only touches the page when the text or visibility changes. ---------- */
-safe(()=>{let el=null,ic=null,last='',vis=null,hid=0,cmp=null,tp='';
+safe(()=>{/* pixel-art present (10x10): red box, gold ribbon and bow */
+ const PRES=(()=>{const g=['..yy..yy..','.y..yy..y.','..yyyyyy..','rrrrYYrrrr','rrrrYYrrrr','yyyyyyyyyy','rrrrYYrrrr','rrrrYYrrrr','rrrrYYrrrr','dddddddddd'],c={r:'#d83a3a',y:'#ffd75e',Y:'#ffd75e',d:'#8a1d1d'};let r='';g.forEach((l,j)=>[...l].forEach((k,i)=>{if(c[k])r+=`<rect x="${i}" y="${j}" width="1" height="1" fill="${c[k]}"/>`}));return`<svg viewBox="0 0 10 10" width="22" height="22" shape-rendering="crispEdges" style="display:block">${r}</svg>`})();
+ let el=null,ic=null,last='',vis=null,hid=0,cmp=null,tp='';
  const lines=()=>{const p=progress();if(!p||p.got)return null;
   if(!p.on)return["SANTA'S SONGBOOK","Talk to Santa at the lodge to start the missions."];
   if(p.fin)return["SANTA'S SONGBOOK DONE","Go to Santa and take your sleigh!"];
@@ -99,13 +101,13 @@ safe(()=>{let el=null,ic=null,last='',vis=null,hid=0,cmp=null,tp='';
  const small=()=>{try{return innerWidth<700||matchMedia('(pointer:coarse)').matches}catch(e){return innerWidth<700}};
  const css='position:fixed;left:10px;z-index:60;background:#2a0508ee;border:3px solid #000;box-shadow:inset 0 0 0 2px #e6b422,4px 4px 0 #000a;color:#fff;font:700 11px/1.45 Silkscreen,ui-monospace,monospace;letter-spacing:.5px;display:none;transition:opacity .35s';
  const fade=(a,b)=>{a.style.opacity='0';setTimeout(()=>{a.style.display='none'},350);b.style.opacity='0';b.style.display='block';requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.opacity='1'}))};
- const place=()=>{let y=0;try{[ml,document.getElementById('mpb')].forEach(e=>{if(e&&e.style.display!='none'&&e.offsetParent!==null)y=Math.max(y,e.getBoundingClientRect().bottom)});if(mm&&mm.style.display!='none')y=Math.max(y,mm.getBoundingClientRect().bottom)}catch(e){}
+ const place=()=>{let y=0;try{[ml,document.getElementById('mpb')].forEach(e=>{if(e&&e.style.display!='none'&&e.getClientRects().length)y=Math.max(y,e.getBoundingClientRect().bottom)});if(mm&&mm.style.display!='none')y=Math.max(y,mm.getBoundingClientRect().bottom)}catch(e){}
   if(!y&&tp)return;const t=y?Math.round(y+14)+'px':'34%';if(t!==tp){tp=t;el.style.top=ic.style.top=t}};
  const build=()=>{el=document.createElement('div');el.setAttribute('aria-live','off');el.style.cssText=css+';padding:7px 24px 7px 10px;max-width:230px;pointer-events:none';
   const x=document.createElement('button');x.type='button';x.textContent='X';x.setAttribute('aria-label','Hide mission panel');x.style.cssText='position:absolute;top:1px;right:1px;width:20px;height:20px;padding:0;background:#000a;color:#ffd75e;border:2px solid #000;font:700 11px Silkscreen,monospace;cursor:pointer;pointer-events:auto';
   x.onclick=e=>{e.stopPropagation();hid=1;fade(el,ic)};el.appendChild(x);el._x=x;
   ic=document.createElement('button');ic.type='button';ic.setAttribute('aria-label','Show mission panel');ic.style.cssText=css+';width:34px;height:34px;padding:6px;color:#ffd75e;cursor:pointer;pointer-events:auto;font-size:18px';
-  try{ic.innerHTML=pxIcon('book')}catch(e){ic.textContent='M'}
+  ic.innerHTML=PRES;
   ic.onclick=e=>{e.stopPropagation();hid=0;fade(ic,el)};
   document.body.appendChild(el);document.body.appendChild(ic)};
  const tick=()=>{let L=null;try{L=(typeof mode!='undefined'&&(mode=='play'||(mode=='pause'&&typeof PAUSED!='undefined'&&PAUSED)))?lines():null}catch(e){}
@@ -117,6 +119,7 @@ safe(()=>{let el=null,ic=null,last='',vis=null,hid=0,cmp=null,tp='';
    el.style.maxWidth=c?'170px':'230px';el.style.fontSize=c?'10px':'11px';
    rows.forEach((x,i)=>{const d=document.createElement('div');d.textContent=x;if(i==0)d.style.cssText='color:#ffd75e;font-size:'+(c?'10':'12')+'px;'+(c?'':'margin-bottom:2px');else if(i==3)d.style.cssText='color:#bbb;font-size:10px;margin-top:3px';else if(i==2)d.style.color='#9bf0b0';el.insertBefore(d,el._x)})}
   place();
+  {const b=mode=='pause'?'blur(3px) saturate(.6) brightness(.45)':'';if(ic.style.filter!==b)ic.style.filter=b}
   if(vis!==true){vis=true;if(hid){ic.style.display='block';ic.style.opacity='1';el.style.display='none'}else{el.style.display='block';el.style.opacity='1';ic.style.display='none'}}};
  setInterval(tick,600)},'hud');
 })();

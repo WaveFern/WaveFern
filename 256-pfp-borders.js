@@ -134,5 +134,7 @@ const css=document.createElement('style');css.textContent=`
 #fwpb .pbt b{font-size:10px;text-align:center}#fwpb .pbt i{font-style:normal;font-size:9px;color:var(--rc)}
 #fwpbw{margin-left:8px;font:700 11px ui-monospace,monospace;background:#000;color:#e8f3ec;border:2px solid #333;padding:2px 8px;cursor:pointer}`;
 document.head.appendChild(css);
+/* pause menu picture (86-google-signin.js): square, with the worn border laid over it */
+if(typeof pauseUI=='function'){const u0=pauseUI;pauseUI=function(){const r=u0.apply(this,arguments);safe(()=>{const a=document.querySelector('#pzm .pzav'),i=eq();if(a&&i&&!a.querySelector('.pzbd')){const m=document.createElement('img');m.className='pzbd';m.alt='';m.src=ring(i,96);a.appendChild(m)}},'pzbd');return r}}
 window.FW_PBORDER={part,ring,ptr,ownIn,slotData,defs:DEFS,tiers:TIER,own,eq,give,equip,pick,paint,model,deco,stand};
 })();
