@@ -153,10 +153,10 @@ const C={
  sigh:()=>{noise(1.1,{f:1800,f2:500,q:3,v:.14,up:.15,rev:.15});vb(HO&&HO[2],{v:.25,rate:.8,del:.05})},
  /* the present card */
  sparkle:(n)=>{const g=['g84','g91','g96'];for(let i=0;i<(n||3);i++)smp(g[i%3],{v:.13,del:i*.06,rate:rnd(.99,1.01),rev:.3})},
- tick:(tier,slow)=>{const v=.08+.14*(slow||0);if(!smp('step',{v:v*.6,rate:2.6+Math.random()*.2,hp:1500,dur:.06}))return false;if(tier>=2)smp(['','','g84','g91','g96'][tier],{v:.05+.07*(slow||0),rev:.15,dur:.4});return true},
+ tick:(tier,slow)=>{const v=.08+.14*(slow||0);if(!smp('step',{v:v*.6,rate:2.6+Math.random()*.2,hp:1500,dur:.06}))return false;if(tier>=2)smp(['','','g84','g84','g91','g96'][tier],{v:.05+.07*(slow||0),rev:.15,dur:.4});return true},
  hb:(v)=>{C.beat(v||.7);return true},
  charge:(i)=>{smp(['c80','c90','g96'][i]||'c90',{v:.2+i*.05,rev:.3});noise(.25,{f:900+i*500,f2:2400+i*900,q:4,v:.05,up:.9});return true},
- land:(t)=>{const run=[['g72'],['g72','g79'],['g72','g79','g84'],['g72','g79','g84','g91'],['g72','g79','g84','g91','g96']][t]||['g72'];
+ land:(t)=>{const run=[['g72'],['g72','g79'],['g72','g79','g84'],['g72','g79','g84','g91'],['g72','g79','g84','g91'],['g72','g79','g84','g91','g96']][t]||['g72'];
   run.forEach((k,i)=>smp(k,{v:.3,del:i*.08,rev:.35}));smp('thud',{v:.35,rate:.8,lp:800});if(t>=2)smp('coin',{v:.25,rate:1.3,hp:2500,del:.1,rev:.3});
   if(t>=3)smp('ch60',{v:.2,fadeIn:.1,dur:1.6,rev:.5,del:.1});if(t>=4){smp('ch64',{v:.16,fadeIn:.1,dur:1.6,rev:.5,del:.1});smp('ch68',{v:.12,fadeIn:.1,dur:1.6,rev:.5,del:.1})}return true},
  rarity:(t)=>{smp('boom',{v:.3,rate:1.1,lp:1500});['g79','g84','g91'].forEach((k,i)=>smp(k,{v:.22,del:i*.07,rev:.35}));if(t>=3)smp('ch60',{v:.18,fadeIn:.1,dur:1.2,rev:.5});return true},

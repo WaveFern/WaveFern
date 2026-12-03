@@ -23,7 +23,7 @@
  const meName=()=>S.artist||'You';
  /* Real data: Firestore leaderboard/{uid} = {a,day,lis,str,mon,fame,sg,fol,f,t} (see firebase-rules/live/firestore.rules).
     A signed-in player writes only their own row (from the career being played); everyone signed in reads the top rows per category. */
- const CAP=100,TTL=10000,cache={},LBS={st:'idle',err:''};
+ const CAP=25,TTL=10000,cache={},LBS={st:'idle',err:''};
  const live=()=>typeof FBU!='undefined'&&FBU&&typeof FBF!='undefined'&&FBF&&typeof FBD!='undefined'&&FBD;
  const cl=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v||0)));
  /* the name on the board: the chosen username when the profile feature provides one, else the artist name */
@@ -41,12 +41,19 @@
   const put=x=>FBF.setDoc(FBF.doc(FBD,'leaderboard',uid),x);
   /* v49.95.2: a refused founder flag is not kept off for the whole session: the row is written without it, and the flag is tried again after 10 minutes (so a rules update takes effect without a reload) */
   return put(d).catch(e=>{if(e&&e.code=='permission-denied'&&d.f!==undefined){noFUntil=Date.now()+600000;delete d.f;return put(d)}throw e}).then(()=>{lastSig=sig;lastAt=n;LBS.werr='';return 1},e=>{LBS.werr=(e&&e.code)||'error';console.warn('leaderboard write',LBS.werr);return 0}).finally(()=>{wbusy=0})};
+ const pctOf=(rank,total)=>Math.min(100,Math.max(1,Math.ceil(rank/Math.max(1,total,rank)*100)));
  LB.load=function(k){if(!live()){LBS.st='out';return Promise.resolve()}
   const c=cache[k];if(c&&Date.now()-c.at<TTL)return Promise.resolve();
   const F=FBF,uid=FBU.uid;LBS.st='load';LBS.err='';
   return F.getDocs(F.query(F.collection(FBD,'leaderboard'),F.orderBy(k,'desc'),F.limit(CAP))).then(async sn=>{
    const rows=[];sn.forEach(d=>{const x=d.data();if(x&&typeof x.a=='string'&&!junk(x))rows.push({id:d.id,name:x.a,v:+x[k]||0,me:d.id==uid,fdr:!!x.f})});
-   if(!rows.some(r=>r.me)&&sn.size>=CAP){try{const m=await F.getDoc(F.doc(FBD,'leaderboard',uid));if(m.exists()){const x=m.data();rows.push({id:uid,name:x.a,v:+x[k]||0,me:true,fdr:!!x.f,rk:CAP+'+'})}}catch(e){}}
+   /* v56: only the top 25 are listed. Your own place is a percentage ("Top 8%"), worked out from two count queries (everyone, and everyone above your score). */
+   let mr=rows.find(r=>r.me),pct=0;
+   if(!mr){try{const m=await F.getDoc(F.doc(FBD,'leaderboard',uid));if(m.exists()){const x=m.data();mr={id:uid,name:x.a,v:+x[k]||0,me:true,fdr:!!x.f,out:1};rows.push(mr)}}catch(e){}}
+   if(mr){try{const col=F.collection(FBD,'leaderboard');
+     if(F.getCountFromServer&&F.where){const [t,ab]=await Promise.all([F.getCountFromServer(col),F.getCountFromServer(F.query(col,F.where(k,'>',mr.v)))]);pct=pctOf(ab.data().count+1,t.data().count)}
+     else if(sn.size<CAP)pct=pctOf(rows.findIndex(r=>r.me)+1,sn.size)}catch(e){console.warn('leaderboard count',e&&e.code)}
+    if(pct)mr.pct=pct;if(mr.out)mr.rk=pct?'Top '+pct+'%':'25+'}
    cache[k]={at:Date.now(),rows};LBS.st='ok'},e=>{LBS.st='err';LBS.err=(e&&e.code)||'error';cache[k]={at:Date.now()-TTL+8000,rows:c?c.rows:[]};console.warn('leaderboard read',LBS.err)}).then(()=>{if(document.getElementById('lbd')&&CATS[cur].k==k)draw()})};
  /* returns [{name,v,me,fdr}] sorted high to low */
  LB.board=function(k){const c=cache[k];if(!c||Date.now()-c.at>=TTL)LB.load(k);return c?c.rows:[]};
@@ -90,10 +97,8 @@
  function draw(){
   const c=CATS[cur],rows=LB.board(c.k);
   if(!rows.length){$('ui').innerHTML=css+`<div id=lbd class="box modal" style="width:min(460px,94vw)"><h2>Leaderboard</h2>${tabsH()}<div class="ban n">${esc(emptyMsg())}</div><p class=m><small>${c.u} · tap a player to view their profile · arrows change tab, Esc goes back</small></p><div class=row2><button class=go onclick="LB.close()">Back</button></div></div>`;return}
-  const mi=rows.findIndex(x=>x.me),rk=mi+1,n=rows.length;
-  
-  const rkT=mi>=0&&rows[mi].rk?rows[mi].rk:rk;
-  const ban=rk==1?`<div class=ban>YOU ARE #1 IN ${c.t.toUpperCase()}</div>`:rk<=3?`<div class=ban>TOP 3 IN ${c.t.toUpperCase()}: #${rk}</div>`:`<div class="ban n">You are #${rkT}${rows[mi]&&rows[mi].rk?'':' of '+n}${rk<=10?'. Top 10!':'.'} ${rows[mi-1]?'Next: '+esc(rows[mi-1].name)+' ('+esc(c.fmt(rows[mi-1].v))+')':''}</div>`;
+  const mi=rows.findIndex(x=>x.me),mr=rows[mi]||null,out=!!(mr&&mr.out),rk=mi>=0&&!out?mi+1:99;/* rk 99 = not in the listed top 25 (or not on the board): shown as a percentage */
+  const ban=rk==1?`<div class=ban>YOU ARE #1 IN ${c.t.toUpperCase()}</div>`:rk<=3?`<div class=ban>TOP 3 IN ${c.t.toUpperCase()}: #${rk}</div>`:`<div class="ban n">${mr?(mr.pct?'You are in the top '+mr.pct+'%.':(out?'You are outside the top 25.':'You are in the top 25.')):''} ${mr&&!out&&rows[mi-1]?'Next: '+esc(rows[mi-1].name)+' ('+esc(c.fmt(rows[mi-1].v))+')':''}</div>`;
   const rest=rows.slice(3),lastRow=[];
   $('ui').innerHTML=css+`<div id=lbd class="box modal${rk==1?' top1':''}" style="width:min(460px,94vw)">${rk<=3?confetti():''}<h2>Leaderboard</h2>
    ${tabsH()}${ban}
