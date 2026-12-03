@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.164';
+const GAME_VERSION='v56.0.165';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.165',n:'Pet Shop: only the fish are in tanks now. Dogs, cats, the fox and the parrot sit loose on beds, a perch and a cat tree, with a paw rug, water bowls and a leash rack.'},
  {v:'v56.0.164',n:'Putting your face on an album or song cover now uses the 3D character render (same as your profile picture) instead of the flat pixel figure.'},
  {v:'v56.0.163',n:'Support email: contact page, Privacy, Terms and Legal now say email support@wavefern.com'},
  {v:'v56.0.162',n:'News app only talks about you once you are famous (first Fame tier)'},
