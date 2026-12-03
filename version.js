@@ -3,10 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.146';
+const GAME_VERSION='v56.0.147';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v56.0.146',n:'Pedestrians fly the way the car hit them (head-on deflects ~40 deg, speed scales distance, stops at walls); N in the car pauses and opens the map with a road route to your marker'},
+ {v:'v56.0.147',n:'Sprocket Rocket ELF BOOST: three elves ride the roof; press Space (or the ELF BOOST button) for a flame-blasting speed surge that shoots them out to tumble, land and wave'},
  {v:'v56.0.145',n:'Santa\'s presents use the advent rarity names (Ember, Aurora, Starlight), the spin starts slow and speeds up, and the yellow marker is gone'},
  {v:'v56.0.144',n:'Pause avatar is a square with your worn border, Santa mission icon is a pixel present under the minimap text and blurs with the pause menu, Storage: Paint and Decorate in one button, bar fits'},
  {v:'v56.0.143',n:'Crates and Santa\'s presents never give a prize you already own'},
