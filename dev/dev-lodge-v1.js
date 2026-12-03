@@ -561,15 +561,15 @@ const beamMat=new THREE.MeshBasicMaterial({map:beamTex,transparent:true,depthWri
 const beamGeo=new THREE.PlaneGeometry(1.1,5);
 const ringGeo=new THREE.RingGeometry(.55,.72,16),ringMat=new THREE.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:.55,depthWrite:false,side:THREE.DoubleSide});
 const shGeo=new THREE.CircleGeometry(.5,10),shMat=new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.25,depthWrite:false});
-/* v56: the treats are in random places. SPOTS are only anchors that say where the walkable land is: a new place is a random point within 32 m of an anchor that
+/* v56: the treats are in random places. SPOTS only sets how many treats there are: a new place is a random point anywhere on the island (inside WB and FW_ISLAND.inside) that
    is clear of every building, wall, fence and placed item (checked at the point and in a ring round it), outside the lodge and GAP away from every other treat.
    Each treat's place is saved in S.lodge.sp (same index as its cooldown); a picked treat comes back, after its cooldown, somewhere else. */
 const GAP=45,RING=[[3,0],[-3,0],[0,3],[0,-3],[2.1,2.1],[-2.1,2.1],[2.1,-2.1],[-2.1,-2.1]];
 function clearAt(x,z){try{if(hit(x,z,1.4))return false;if(RING.some(q=>hit(x+q[0],z+q[1],.5)))return false}catch(e){return false}
  return !(x>LX-HW-6&&x<LX+HW+6&&z>LZ-HD-6&&z<LZ+HD+14)}
-function randSpot(others){for(let n=0;n<80;n++){const a=SPOTS[Math.floor(Math.random()*SPOTS.length)],r=Math.sqrt(Math.random())*32,t=Math.random()*6.283,x=Math.round((a[0]+Math.cos(t)*r)*10)/10,z=Math.round((a[1]+Math.sin(t)*r)*10)/10;
-  if(clearAt(x,z)&&!others.some(q=>Math.hypot(x-q[0],z-q[1])<GAP))return[x,z]}
- for(let n=0;n<40;n++){const a=SPOTS[Math.floor(Math.random()*SPOTS.length)],x=a[0]+(Math.random()-.5)*30,z=a[1]+(Math.random()-.5)*30;if(clearAt(x,z)&&!others.some(q=>Math.hypot(x-q[0],z-q[1])<GAP*.5))return[Math.round(x*10)/10,Math.round(z*10)/10]}
+function randSpot(others){const x0=Math.max(-100,WB[0]+10),x1=Math.min(650,WB[1]-10),z0=Math.max(-125,WB[2]+10),z1=Math.min(100,WB[3]-10),isl=x=>!window.FW_ISLAND||FW_ISLAND.inside(x[0],x[1]);
+ for(let n=0;n<120;n++){const x=Math.round((x0+Math.random()*(x1-x0))*10)/10,z=Math.round((z0+Math.random()*(z1-z0))*10)/10;
+  if(clearAt(x,z)&&isl([x,z])&&!others.some(q=>Math.hypot(x-q[0],z-q[1])<GAP))return[x,z]}
  return null}
 function treatPlace(a,p){a.x=p[0];a.z=p[1];a.g.position.set(p[0],0,p[1])}
 function spawnSpots(){COLL.children.slice().forEach(o=>COLL.remove(o));ACTIVE=[];const s=st(),kept=[];
