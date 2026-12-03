@@ -4,6 +4,7 @@
    line texture from 72-tutorial.js, via tutBeam), on the minimap, and a HUD chip says the next turn. Roads come from the traffic graph
    (TG2.N, built by trafGraph in 31-wide-roads.js). A marker off the road ends the route at the road point closest to it. The route follows
    the car (re-planned while you drive) and clears when you arrive or remove the marker. Closing the map goes back to driving. */
+const cmAbroad=()=>{try{return!!(window.DCITY&&DCITY.inCity&&DCITY.inCity())}catch(e){return false}};
 const CMAP={back:0,pts:null,len:0,ls:null,lx:1e9,lz:1e9,lt:0,sig:'',mesh:null,tex:null};
 {let SG=null;
  function cmSegs(){if(SG&&SG.src===TG2.N)return SG;const L=[];TG2.N.forEach((n,i)=>{n._i=i});TG2.N.forEach(a=>a.e.forEach(e=>{const b=e.to;if(a._i<b._i)L.push({a,b,len:e.len,ux:e.ux,uz:e.uz})}));return SG={src:TG2.N,L}}
@@ -22,7 +23,7 @@ const CMAP={back:0,pts:null,len:0,ls:null,lx:1e9,lz:1e9,lt:0,sig:'',mesh:null,te
   out.push({x:f.x,z:f.z});return out.reverse()}
  CMAP.plan=function(){
   const m=S.gmark;CMAP.pts=null;CMAP.len=0;CMAP.ls=null;
-  if(!m||typeof TG2=='undefined'||!TG2.N.length||(typeof inCity=='function'&&inCity())||IN)return null;
+  if(!m||typeof TG2=='undefined'||!TG2.N.length||cmAbroad()||IN)return null;
   const a=cmSnap(P.x,P.z),b=cmSnap(m.x,m.z);if(!a||!b||a.d>60)return null;
   const p=cmPath(a,b);if(!p)return null;
   const q=[p[0]];for(let i=1;i<p.length;i++)if(Math.hypot(p[i].x-q[q.length-1].x,p[i].z-q[q.length-1].z)>.05)q.push(p[i]);
@@ -58,9 +59,9 @@ function cmHud(on,txt){if(!CMHUD){CMHUD=document.createElement('div');CMHUD.styl
   try{CMAP.plan();const c=$('bm');if(c){c.addEventListener('pointerup',()=>setTimeout(()=>{CMAP.plan();mapDraw()},0));mapDraw()}
    const h=$('gdhint');if(h&&!S.gmark)h.textContent=' Tap the map to place a marker. N or Esc goes back to driving.'}catch(e){console.error('cmap',e)}
   return}
+ if(CMAP.back&&mode=='menu'&&$('bm')){closeUI();return}/* N again: back to driving */
  CMAP.back=0;return b0.apply(this,arguments)}}
 {const c0=closeUI;closeUI=function(){const r=c0.apply(this,arguments);if(CMAP.back){CMAP.back=0;if(typeof dr!='undefined'&&dr){mode='drive';CMAP.lt=0;CMAP.plan();cmRibbon()}}return r}}
-addEventListener('keydown',e=>{if(e.key&&e.key.toLowerCase()=='n'&&CMAP.back&&$('bm')&&!/INPUT|TEXTAREA/.test(e.target.tagName)&&!e.repeat)closeUI()});
 /* big map: the route in blue under the pins */
 {const d0=mapDraw;mapDraw=function(){d0.apply(this,arguments);try{const c=$('bm'),q=CMAP.pts;if(!c||!CMAP.back||!q||q.length<2||!S.gmark)return;const x=c.getContext('2d'),M=MAPZ;
  x.setTransform(M.R,0,0,M.R,0,0);const tr=()=>{x.beginPath();q.forEach((p,i)=>{const X=mapSX(p.x)*M.z+M.ox,Z=mapSZ(p.z)*M.z+M.oy;i?x.lineTo(X,Z):x.moveTo(X,Z)})};
