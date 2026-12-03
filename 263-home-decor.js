@@ -112,9 +112,20 @@ function boxUV(g,w,h,d,T){const uv=g.attributes.uv,f=[[d,h],[d,h],[w,d],[w,d],[w
 /* ---- owned styles ---- */
 const owned=()=>S.dcO||(S.dcO={});
 const nOwn=()=>Object.keys(S.dcO||{}).length;
+<<<<<<< HEAD
+/* single use: dcO[id] is how many units were bought; each room that shows the style (floor rf, upper wall rw, lower wall rt) uses one. Spare = bought - in use, so removing or replacing a style in a room hands its unit back, and painting over wallpaper frees it too. Old saves held 1 per style for unlimited use: fixOwn raises the count to what is already placed so nothing placed is lost. */
+const inUse=id=>['rf','rw','rt'].reduce((n,k)=>n+Object.keys(S[k]||{}).filter(r=>S[k][r]==id).length,0);
+const spare=id=>Math.max(0,(+owned()[id]||0)-inUse(id));
+function fixOwn(){const o=owned();Object.keys(DC.fl).concat(Object.keys(DC.wp)).forEach(id=>{const u=inUse(id);if(u>(+o[id]||0))o[id]=u})}
+window.decorSpare=spare;
+window.buyDecor=function(id){const it=get(id);if(!it)return;
+ if(S.money<it.p)return snd('err');S.money=+(S.money-it.p).toFixed(2);fixOwn();owned()[id]=(+owned()[id]||0)+1;updateVersion();snd('cash');
+ say(it.n+' bought ('+spare(id)+' spare). Each unit covers one room. Press E in any room at home and pick Decorate this room.');pcR()};
+=======
 window.buyDecor=function(id){const it=get(id);if(!it)return;if(owned()[id]){snd('pop');return say('You already own '+it.n+'. Open Storage (F) in a room at home and press Decorate.')}
  if(S.money<it.p)return snd('err');S.money=+(S.money-it.p).toFixed(2);owned()[id]=1;updateVersion();snd('cash');
  say(it.n+' bought. Open Storage (F) in a room at home and press Decorate.');pcR()};
+>>>>>>> origin/main
 
 /* ---- applying to the rooms ---- */
 const OV=[],WL=[];
@@ -136,7 +147,7 @@ function paper(m,front,back,north){const p=m.geometry.parameters;if(!p||m.userDa
  boxUV(g,w,h,d,T);if(front)a[fi]=matOf(front);if(back)a[bi]=matOf(back);
  m.userData.dcG=m.geometry;m.userData.dcM=m.material;m.geometry=g;m.material=a;WL.push(m)}
 const isTall=m=>m.geometry.parameters.height*m.scale.y>2;
-function apply(){const rf=S.rf||{},rw=S.rw||{},rt=S.rt||{},rooms=PRM.filter(prHas);
+function apply(){fixOwn();const rf=S.rf||{},rw=S.rw||{},rt=S.rt||{},rooms=PRM.filter(prHas);
  const cur=typeof prRoomAt=='function'?prRoomAt(P.x,P.z):null;
  const sty=(r,tall)=>r?DC.wp[(tall?rw:rt)[r[0]]]:null;
  rooms.forEach(r=>{const f=DC.fl[rf[r[0]]];if(f)floorOf(r,f)});
@@ -168,19 +179,27 @@ window.dcTab=function(t){const r=DS.r;DS.tab=t;mode='menu';
  if(t=='paint'){PNT=null;PRSIG='';prRecolour();if(S.tins>0){paintUI(r);const b=$('ui').querySelector('.pnt');if(b)b.insertAdjacentHTML('afterbegin',tabsHTML())}
   else $('ui').innerHTML=`<div class="box modal pnt" style="top:auto;bottom:12px;transform:translateX(-50%);width:min(520px,94vw)">${tabsHTML()}<h3 style="margin:0 0 6px">Paint the ${r[1].toLowerCase()}</h3><p class=m>You have no paint tins. Buy paint on Amazoom (search paint).</p><div class=row2><button class=go onclick="dcDone()">Done</button></div></div>`;return}
  if(PNT){PNT=null;PRSIG='';prRecolour()}
- const sl=slot(t),cur=(S[sl]||{})[r[0]],kind=t=='floor'?'fl':'wp',list=Object.keys(owned()).filter(id=>DC[kind][id]),nm=t=='floor'?'floor':t=='low'?'lower walls':'walls';
+ const sl=slot(t),cur=(S[sl]||{})[r[0]],kind=t=='floor'?'fl':'wp',list=(fixOwn(),Object.keys(owned()).filter(id=>DC[kind][id])),nm=t=='floor'?'floor':t=='low'?'lower walls':'walls';
  $('ui').innerHTML=`<div class="box modal pnt" style="top:auto;bottom:12px;transform:translateX(-50%);width:min(560px,94vw)">${tabsHTML()}<h3 style="margin:0 0 6px">${r[1]}: ${nm}</h3>
- ${list.length?`<div class=dcs><i class="${cur?'':'on'}" title="${t=='floor'?'Original floor':'Plain (paint colour)'}" onclick="dcPick('')" style="background:#0006;display:flex;align-items:center;justify-content:center;font:11px Arial;color:#fff;text-align:center">${t=='floor'?'Original':'Plain'}</i>${list.map(id=>`<i class="${cur==id?'on':''}" title="${esc(DC[kind][id].n)}" style="background-image:url(${swatch(DC[kind][id])})" onclick="dcPick('${id}')"></i>`).join('')}</div>
+ ${list.length?`<div class=dcs><i class="${cur?'':'on'}" title="${t=='floor'?'Original floor':'Plain (paint colour)'}" onclick="dcPick('')" style="background:#0006;display:flex;align-items:center;justify-content:center;font:11px Arial;color:#fff;text-align:center">${t=='floor'?'Original':'Plain'}</i>${list.map(id=>{const n=spare(id),off=!n&&cur!=id;return`<i class="${cur==id?'on':''}${off?' off':''}" title="${esc(DC[kind][id].n)}: ${n} spare${cur==id?', in use here':''}" style="background-image:url(${swatch(DC[kind][id])})" onclick="dcPick('${id}')"><b>${n}</b></i>`}).join('')}</div>
+ <p class=m style="margin:6px 0 0">Each unit covers one room and is used up when placed. Pick Plain or another style to get it back.</p>
  <label style="display:block;margin-top:8px"><input type=checkbox style="width:auto;margin-right:6px" ${DS.all?'checked':''} onchange="DS_all(this.checked)">Use it in every room at home</label>`
  :`<p class=m>You do not own any ${t=='floor'?'floor styles':'wallpaper'} yet. Search "${t=='floor'?'floor':'wallpaper'}" on Amazoom (laptop) to buy some.</p>`}
  <div class=row2 style="margin-top:8px"><button class=go onclick="dcDone()">Done</button></div></div>`};
 window.DS_all=v=>{DS.all=!!v};
-window.dcPick=function(id){const sl=slot(DS.tab),rooms=DS.all?PRM.filter(prHas):[DS.r];const o=S[sl]||(S[sl]={});
- rooms.forEach(r=>{if(id)o[r[0]]=id;else delete o[r[0]]});PRSIG='';updateVersion();snd('pop');prRecolour();dcTab(DS.tab)};
+window.dcPick=function(id){const sl=slot(DS.tab),rooms=DS.all?[DS.r].concat(PRM.filter(prHas).filter(q=>q!==DS.r)):[DS.r];const o=S[sl]||(S[sl]={});
+ fixOwn();let short=0;rooms.forEach(r=>{if(!id)delete o[r[0]];else if(o[r[0]]==id);else if(spare(id)>0)o[r[0]]=id;else short++});
+ if(short){snd('err');say(rooms.length==1?'No spare units. Buy more on Amazoom or take it off another room.':short+' room'+(short>1?'s':'')+' left without it: no spare units. Buy more on Amazoom.')}else snd('pop');PRSIG='';updateVersion();prRecolour();dcTab(DS.tab)};
 window.dcDone=function(){PNT=null;PRSIG='';DS=null;closeUI()};
+<<<<<<< HEAD
+{const di=dynInt;dynInt=function(){const a=di.apply(this,arguments);try{if(mode=='play'&&(S.tins>0||nOwn()>0)){const i=a.findIndex(e=>/^Paint this room/.test(e.l));if(i>=0)a.splice(i,1);
+ const r=prRoomAt(P.x,P.z);if(r)a.push({x:P.x+1.45,z:P.z,r:1.5,l:'Decorate this room',a:()=>dcUI(r)})}}catch(e){}return a}}
+{const st=document.createElement('style');st.textContent='.dct{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.dct button{flex:1;min-width:70px}.dcs{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;max-height:34vh;overflow:auto}.dcs i{aspect-ratio:1;border:2px solid #000;cursor:pointer;min-height:36px;background-size:cover;image-rendering:pixelated}.dcs i{position:relative}.dcs i b{position:absolute;right:1px;bottom:1px;background:#000c;color:#fff;font:11px Arial;padding:0 4px}.dcs i.off{opacity:.35;cursor:not-allowed}.dcs i.on{outline:3px solid #2fe68a;outline-offset:1px}@media(max-width:520px){.dcs{grid-template-columns:repeat(5,1fr)}}.azhero{background:#232f3e;color:#fff;padding:10px 16px;font:14px Arial,sans-serif}.azhero b{font-size:18px;color:#febd69;display:block}';document.head.appendChild(st)}
+=======
 /* the E prompt is gone: Decorate is a button in Storage (F, 158-placement-overhaul) */
 {const di=dynInt;dynInt=function(){const a=di.apply(this,arguments);try{const i=a.findIndex(e=>/^Paint this room/.test(e.l));if(i>=0)a.splice(i,1)}catch(e){}return a}}
 {const st=document.createElement('style');st.textContent='.dct{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.dct button{flex:1;min-width:70px}.dcs{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;max-height:34vh;overflow:auto}.dcs i{aspect-ratio:1;border:2px solid #000;cursor:pointer;min-height:36px;background-size:cover;image-rendering:pixelated}.dcs i.on{outline:3px solid #2fe68a;outline-offset:1px}@media(max-width:520px){.dcs{grid-template-columns:repeat(5,1fr)}}.azhero{background:#232f3e;color:#fff;padding:10px 16px;font:14px Arial,sans-serif}.azhero b{font-size:18px;color:#febd69;display:block}';document.head.appendChild(st)}
+>>>>>>> origin/main
 
 /* ---- shop pictures: key d:<id> is a floor slab or a wall panel, spun like the furniture ---- */
 {const pm=pvModel;pvModel=function(k){if(typeof k!='string'||k.slice(0,2)!='d:')return pm.apply(this,arguments);if(PVM[k])return PVM[k];
@@ -192,7 +211,11 @@ window.dcDone=function(){PNT=null;PRSIG='';DS=null;closeUI()};
 /* ---- Amazoom cards (264 adds them to the page) ---- */
 const BEST={fl_oak:'Best Seller',fl_check:'Best Seller',fl_carg:"Amazoom's Choice",fl_marw:'New',fl_neon:'New',wp_candy:'Best Seller',wp_notes:'Best Seller',wp_alien:'New',wp_brickr:"Amazoom's Choice"};
 window.HDEC={DC,items(){const hs2=typeof hs=='function'?hs:(s=>[...s].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)>>>0);
- return Object.keys(DC.fl).concat(Object.keys(DC.wp)).map(id=>{const it=get(id),h=hs2(id),fl=it.cat=='Flooring',own=!!(S.dcO&&S.dcO[id]);
+ return Object.keys(DC.fl).concat(Object.keys(DC.wp)).map(id=>{const it=get(id),h=hs2(id),fl=it.cat=='Flooring',sp=spare(id),own=!!(S.dcO&&S.dcO[id]);
   return{k:'d:'+id,t:((typeof BR!='undefined'&&BR[h%BR.length])||'Glowby')+' '+it.n,sub:(fl?'Flooring for any room. ':'Pixel wallpaper for the walls or the lower walls. ')+it.w,r:(4.1+(h%9)/10).toFixed(1),rc:(300+h%4000).toLocaleString(),
+<<<<<<< HEAD
+   bought:['100+','200+','500+','1K+'][h%4],rrp:h%3==0?Math.round(it.p*1.2):0,bd:BEST[id]||'',cat:it.cat,p:it.p,act:`buyDecor('${id}')`,btn:own?'Buy another ('+sp+' spare)':'Add to basket'}})}};
+=======
    bought:['100+','200+','500+','1K+'][h%4],rrp:h%3==0?Math.round(it.p*1.2):0,bd:BEST[id]||'',cat:it.cat,p:it.p,act:own?"snd('pop');say('You own this. Open Storage (F) in a room at home and press Decorate.')":`buyDecor('${id}')`,btn:own?'Owned':'Add to basket'}})}};
+>>>>>>> origin/main
 })();
