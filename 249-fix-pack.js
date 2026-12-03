@@ -143,15 +143,23 @@ if(typeof pauseUI=='function'){const pu0=pauseUI;
    hit again for 15 s, and weaker hits fly less far and lie for a shorter time (always flat on the ground). No damage, no penalty. Visual only: after the normal
    tick the person is pinned to the knock position and posed. Reuses NPC/VPED (+ npcAdd people) and the pushPeople shove. */
 {const KD=2.6;let recent=[];
- /* v55.52.9: knocked SIDEWAYS, out of the car's path (right of the car's heading is (hz,-hx)), so the car can never drive over them */
- function knockStart(n,pw){const hx=Math.sin(dr.h||0),hz=Math.cos(dr.h||0),fw=dr.v<0?-1:1,sd=(n.x-dr.x)*hz-(n.z-dr.z)*hx,sg=sd<0?-1:1,
-   dd=sg*(2.4+1.6*pw)-sd,fo=fw*.5*pw;
-  n.kd={t:0,pw,x:n.x,z:n.z,dx:hz*dd+hx*fo,dz:-hx*dd+hz*fo,cd:15,ord:n.m.rotation.order,ry:n.m.rotation.y}}
+ /* v56.0.145: real direction. The walker flies the way the car was moving (distance grows with car speed). An off-centre hit also
+    shoves them to the side they were on. A near head-on hit sends them ~40 degrees to a random side so the car never runs them over.
+    The flight stops short of walls (hit()). */
+ function knockStart(n,pw){const hx=Math.sin(dr.h||0),hz=Math.cos(dr.h||0),fw=dr.v<0?-1:1,sd=(n.x-dr.x)*hz-(n.z-dr.z)*hx,as=Math.abs(sd),
+   sg=as>.15?(sd<0?-1:1):(Math.random()<.5?-1:1);
+  let ux=hx*fw,uz=hz*fw;/* car travel direction */
+  const side=Math.min(1,as/1.4),a=side>.5?sg*side*.9:sg*.7;/* head-on: +-0.7 rad (40 deg); glancing: toward the side they were on */
+  const c=Math.cos(a),s=Math.sin(a),rx=ux*c+uz*s,rz=-ux*s+uz*c;/* turn travel direction by a toward the right side (hz,-hx) when a>0 */
+  const sx=rx,sz=rz;
+  const v=Math.min(40,Math.abs(dr.v)),want=pw*(1.8+v*.22);let L=0;
+  while(L<want&&!hit(n.x+sx*(L+.5),n.z+sz*(L+.5),.3))L+=.5;
+  n.kd={t:0,pw,x:n.x,z:n.z,dx:sx*L,dz:sz*L,cd:15,ord:n.m.rotation.order,ry:n.m.rotation.y,fl:.3+Math.min(.5,L*.04),hp:.25+Math.min(1.2,L*.1)}}
  function knockPose(n,dt){const k=n.kd;k.t+=dt;const T=k.t,pw=k.pw;
-  const fly=Math.min(1,T/.45),ease=1-(1-fly)*(1-fly);
+  const fly=Math.min(1,T/(k.fl||.45)),ease=1-(1-fly)*(1-fly)*(1-fly),hop=Math.sin(Math.PI*fly)*(k.hp||0);
   n.x=k.x+k.dx*ease;n.z=k.z+k.dz*ease;
   const H=1+.7*pw,lay=T<.3?T/.3:T<H?1:Math.max(0,1-(T-H)/(KD-H));/* always flat on the ground; weaker hits just lie there shorter */
-  const m=n.m;m.rotation.order='YXZ';m.rotation.y=k.ry;m.rotation.x=-Math.PI/2*lay;m.position.set(n.x,.12*lay,n.z);
+  const m=n.m;m.rotation.order='YXZ';m.rotation.y=k.ry;m.rotation.x=-Math.PI/2*lay;m.position.set(n.x,.12*lay+hop,n.z);
   const f=Math.sin(T*18)*.5*(T<H?1:.2);n.legs&&n.legs.forEach((l,i)=>{l.rotation.x=f*(i?-1:1)});n.arms&&n.arms.forEach((a,i)=>{a.rotation.x=-2.4*lay;a.rotation.z=(i?1:-1)*(.9+f)*lay})}
  function knockEnd(n){const m=n.m;m.rotation.order=n.kd.ord;m.rotation.x=0;m.position.y=0;n.arms&&n.arms.forEach(a=>{a.rotation.z=0});n.kcd=n.kd.cd;n.kd=null}
  const w0=worldTick;worldTick=function(dt){w0.apply(this,arguments);try{
