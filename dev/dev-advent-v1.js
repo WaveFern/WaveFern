@@ -557,6 +557,7 @@ html body #advr.xm .tl.won{animation:advwon .5s steps(1) infinite}
 @keyframes advwon{0%{box-shadow:inset 0 0 0 3px var(--rc),inset 0 0 0 6px #fff}50%{box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 6px var(--rc)}}
 html body #advr.xm .strip.landed .tl.won{filter:none;transform:scale(1.16)}
 html body #advr.xm .strip{background:#060b1acc}
+html body #advr.xm .mk,html body #advr.xm .mk:before,html body #advr.xm .mk:after{display:none!important}
 html body #advr.xm .mk{width:6px;margin-left:-3px;background:#fff;box-shadow:0 0 0 3px #000}
 html body #advr.xm .mk:before{border-top-color:#ffd75e}html body #advr.xm .mk:after{border-bottom-color:#ffd75e}
 html body #advr.xm .card{background:repeating-conic-gradient(#3a0f1a 0 25%,#310c16 0 50%) 0 0/8px 8px;border:4px solid #000;box-shadow:inset 0 0 0 3px #e6b422,inset 0 0 0 6px #000,inset 0 0 0 9px #7a1420,7px 7px 0 #000}
@@ -770,9 +771,12 @@ html body #advr.xm .cl.later:hover{background:#56101a;color:#fff}
   const red=reduced(),jit=(Math.random()-.5)*TW*.4,X=Wn*TW+TW/2-SW/2+jit,dur=red?1400:(o.dur||6400),os=red?0:Math.min(18,TW*.16);
   /* fast start, long smooth slow-down, then a small overshoot that settles back: it stays in the same tile, so the stop says nothing about the prize */
   /* pull back a little (anticipation), launch hard, then friction: speed falls off exponentially so the last tiles crawl, and the stop settles like a spring */
-  const kf=[],AN=red?0:.1,KE=5.2,ST=.9,pb=red?0:TW*.24;
+  const kf=[],xm=!!(REV&&REV.gift&&REV.gift.theme=='xm'),AN=red||xm?0:.1,KE=5.2,ST=.9,pb=red||xm?0:TW*.24;
+  /* Santa's presents: slow start, speeding up for the anticipation, then the same long friction slow-down onto the prize */
+  const xs=[0];if(xm&&!red){const P=.38,n=120;let a=0;for(let i=1;i<=n;i++){const u=(i-.5)/n*ST;a+=u<P?.12+.88*Math.pow(u/P,2):Math.exp(-KE*(u-P)/(ST-P));xs.push(a)}for(let i=0;i<=n;i++)xs[i]/=a}
   for(let i=0;i<=120;i++){const u=i/120;let x;
-   if(u<AN)x=pb*Math.sin(u/AN*Math.PI/2);
+   if(xm&&!red&&u<ST)x=-X*xs[Math.round(u/ST*120)];
+   else if(u<AN)x=pb*Math.sin(u/AN*Math.PI/2);
    else if(u<ST){const v=(u-AN)/(ST-AN);x=pb+(-X-pb)*(1-Math.exp(-KE*v))/(1-Math.exp(-KE))}
    else{const w=(u-ST)/(1-ST);x=-X-os*Math.exp(-5*w)*Math.sin(w*Math.PI*2.6)}
    kf.push({transform:`translateX(${x.toFixed(2)}px)`})}
