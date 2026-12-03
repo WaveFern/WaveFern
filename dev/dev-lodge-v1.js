@@ -869,7 +869,7 @@ const TOURS=[
  {h:"MEET SANTA",ic:"gift",lines:["Ho ho ho! Well, look who found my lodge!","I'm Santa, and I am SO hungry. My naughty elves hid treats all over town!","Let me show you how it works. It only takes a minute."],fx:()=>{wave(1.5);laugh(2)}},
  {h:"FIND TREATS",ic:"map",lines:["Cookies and candy canes float around the map inside tall glowing beams.","Walk into one to pick it up. Little dots on your minimap show the ones near you.","Picked ones grow back after a few minutes."],show:()=>TCHIP(icon('cookie'),'COOKIE')+TCHIP(icon('cane'),'CANDY CANE')+TCHIP(PXI('map'),'MINIMAP DOTS','near you')},
  {h:"FEED SANTA",ic:"spark",lines:["Bring them here, stand next to me and press E to feed me.","Every treat makes me a bit bigger. Feed me 5 and something special happens..."],show:()=>`<span class=tpp>${[0,1,2,3,4].map(i=>`<i style="animation-delay:${i*.12}s"></i>`).join('')}</span>`+TCHIP(PXI('bolt'),'PRESS E','next to Santa'),fx:()=>safe(()=>bellyBounce(.3),'tb')},
- {h:"THE BURP",ic:"gem",lines:["BUUUURP! A present shoots out of my mouth and bounces on the rug.","Press E on it to open it. First it spins how rare it is, then what is inside."],show:()=>TCHIP('','RARE','55%','r2')+TCHIP('','EPIC','32%','r3')+TCHIP('','LEGENDARY','13%','r4'),fx:()=>safe(()=>burpSound(0),'tb')},
+ {h:"THE BURP",ic:"gem",lines:["BUUUURP! A present shoots out of my mouth and bounces on the rug.","Press E on it to open it. First it spins how rare it is, then what is inside."],show:()=>TCHIP('','EMBER','55%','r2')+TCHIP('','AURORA','32%','r3')+TCHIP('','STARLIGHT','13%','r4'),fx:()=>safe(()=>burpSound(0),'tb')},
  {h:"PRIZES",ic:"keys",lines:["Inside are things you can only get from me: cars, pets and Christmas furniture.","Cars park by your house, pets join you and furniture goes in your Storage."],show:()=>{const LI=window.FW_LODGE_ITEMS,n=t=>LI?LI.list.filter(o=>o.t==t).length:0;return TCHIP(PXI('keys'),'CARS','x'+n('c'))+TCHIP(PXI('spark'),'PETS','x'+n('p'))+TCHIP(PXI('box'),'FURNITURE','x'+n('f'))},fx:()=>laugh(2)},
  {h:"YOUR TURN",ic:"cup",lines:["Here, a starter snack from the elves. Press E next to me to feed me!","Forgot something? Talk to me and pick HOW IT WORKS any time."],show:()=>TCHIP(icon('cookie'),'x1')+TCHIP(icon('cane'),'x1'),last:1}];
 function tourClean(){if(!DLG.el)return;DLG.el.classList.remove('tour');const t=DLG.el.querySelector('.ltour');if(t)t.remove()}
@@ -941,7 +941,7 @@ function rollPrize(){
   const c=LI.byTier(t).filter(o=>!own(o));
   if(c.length){const tot=c.reduce((a,o)=>a+(o.w||1),0);let q=Math.random()*tot,o=c[c.length-1];for(const x of c){if(q<(x.w||1)){o=x;break}q-=x.w||1}
    const pr=o.adv?Object.assign(cr.prizeFrom(o),{rar:t}):prizeOf(o),pc=Math.round((o.w||1)/tot*1000)/10;
-   pr.note=(pr.note||'')+' Chance inside '+(['','','Rare','Epic','Legendary','Exotic'][t])+' presents: '+(pc<1?'under 1':pc)+'%.';return pr}}
+   pr.note=(pr.note||'')+' Chance inside '+(['','','Ember','Aurora','Starlight','Exotic'][t])+' presents: '+(pc<1?'under 1':pc)+'%.';return pr}}
  for(const k of[2,5,3,4]){const c=LI?LI.byTier(k).filter(o=>!cr.owned(o)):[];if(c.length){const o=pk(c);return o.adv?Object.assign(cr.prizeFrom(o),{rar:k}):prizeOf(o)}}
  return cr.prizeFrom(pk(cr.pool()))}
 const tierCol=t=>window.FW_ADVENT.crate.TIERS[clamp(t,0,5)].c;
@@ -1080,8 +1080,8 @@ function openPresent(){const s=st();if(!(s.pr&&!s.pr.done)||!PRES.on||!PRES.read
  for(let i=0;i<5;i++)after(i*.14,()=>{if(!LS('bounce',3+i))safe(()=>sdHit(520*Math.pow(1.12,i),.12,.14,[[1,1,1],[2,.2,.4]],{jit:0}),'tick')});shake(.03);
  after(.8,()=>{emit(PRES_AT[0],PREST+.9,PRES_AT[1],26,{colors:['#ffd75e','#ffffff','#fff6c8'],speed:3,up:3.4,size:.14,life:1,grav:6,floor:PREST+.02});sn('pop');
   const ok=safe(()=>AD.gift({title:"SANTA'S PRESENT",name:"Santa's Present",prize:s.pr,
-   note:"Santa burped this up just for you! The first spin shows how rare it is (Rare, Exotic, Epic or Legendary), the second what is inside.",
-   tierNames:{2:'Rare',5:'Exotic',3:'Epic',4:'Legendary'},rarity:{2:50,5:26,3:17,4:7},theme:'xm',
+   note:"Santa burped this up just for you! The first spin shows how rare it is (Ember, Exotic, Aurora or Starlight), the second what is inside.",
+   tierNames:{5:'Exotic'},rarity:{2:50,5:26,3:17,4:7},theme:'xm',
    /* the card's sounds come from the lodge's recorded set (dev-lodge-sfx-v1.js); each returns false to fall back to the card's own */
    snd:{tick:(t,sl)=>LS('tick',t,sl),hb:v=>LS('hb',v),charge:i=>LS('charge',i),land:t=>LS('land',t),rarity:t=>LS('rarity',t),claim:()=>LS('claim'),open:()=>LS('sparkle',4)},
    pool:t=>{const LI=window.FW_LODGE_ITEMS;return LI?LI.byTier(t).map(o=>({k:o.k,n:o.n,tier:o.tier})):window.FW_ADVENT.crate.pool().filter(o=>o.tier==t)},
