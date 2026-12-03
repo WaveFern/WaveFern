@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.149';
+const GAME_VERSION='v56.0.150';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.150',n:'Garage exterior: stepped red roof, fascia, posts, siding, roller door with lamps and sign, side windows, forecourt markings, props'},
  {v:'v56.0.149',n:'Driving route: shown on the minimap too, plus a next-turn chip; fix: N in the car now opens the map (it closed again at once) (Turn right in 120 m, distance to go)'},
  {v:'v56.0.148',n:'Pedestrians fly the way the car hit them (head-on deflects ~40 deg, speed scales distance, stops at walls); N in the car pauses and opens the map with a road route to your marker'},
  {v:'v56.0.147',n:'Sprocket Rocket ELF BOOST: three elves ride the roof; press Space (or the ELF BOOST button) for a flame-blasting speed surge that shoots them out to tumble, land and wave'},
