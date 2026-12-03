@@ -14,7 +14,7 @@ function wxToday(){if(!S.wx||S.wx.d!==S.day){S.wx={d:S.day,k:S.day<=1?'sun':wxRo
  return WTHR.kinds[S.wx.k]||WTHR.kinds.sun}
 /* the house footprint (it grows with the home wing), where no weather goes */
 function wxHouse(){const g=typeof WGX=='number'?WGX:0;return[-.1,-.4-g,16.1,12.2]}
-function wxInterior(){try{return!!IN||P.z>=(typeof INTERIOR_Z=='number'?INTERIOR_Z:260)||(typeof FEST=='object'&&FEST&&FEST.view)}catch(e){return false}}
+function wxInterior(){try{return!!IN||P.z>=(typeof INTERIOR_Z=='number'?INTERIOR_Z:260)||(typeof FEST=='object'&&FEST&&FEST.view)||!!(window.DCITY&&DCITY.room)}catch(e){return false}}
 
 /* ---------- rain: line segments, animated in the vertex shader ---------- */
 const WTHR_SZ=72,WTHR_HT=22,WTHR_K=(16/13).toFixed(4);/* the camera sits at +16,+13,+16 from what it looks at, so a point at height y lines up on screen with the ground y*16/13 nearer the camera */

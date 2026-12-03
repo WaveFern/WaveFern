@@ -374,6 +374,7 @@ function sweepWorld(){
   if(CPARK&&CPARK.ducks){CPARK.ducks.im.visible=CPARK.ducks.iw.visible=false}/* the ducks are away for the winter */
   glide(px,pz,dt);
   fpTick(dt,live,inner);
+  if(sMesh&&inner)sMesh.visible=false;/* no falling snow inside rooms (brand HQs, airport rooms, shops) */
   if(!live||inner)return;
   /* winter light outdoors */
   const outdoors=!(typeof HIN!='undefined'&&HIN),dayk=1-(S.t<240?0:S.t<300?(S.t-240)/60*.5:S.t<330?.5+(S.t-300)/30*.4:.9);
