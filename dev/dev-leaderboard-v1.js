@@ -23,7 +23,7 @@
  const meName=()=>S.artist||'You';
  /* Real data: Firestore leaderboard/{uid} = {a,day,lis,str,mon,fame,sg,fol,f,t} (see firebase-rules/live/firestore.rules).
     A signed-in player writes only their own row (from the career being played); everyone signed in reads the top rows per category. */
- const CAP=100,TTL=10000,cache={},LBS={st:'idle',err:''};
+ const CAP=100,SHOW=25,TTL=10000,cache={},LBS={st:'idle',err:''};
  const live=()=>typeof FBU!='undefined'&&FBU&&typeof FBF!='undefined'&&FBF&&typeof FBD!='undefined'&&FBD;
  const cl=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v||0)));
  /* the name on the board: the chosen username when the profile feature provides one, else the artist name */
@@ -46,7 +46,7 @@
   const F=FBF,uid=FBU.uid;LBS.st='load';LBS.err='';
   return F.getDocs(F.query(F.collection(FBD,'leaderboard'),F.orderBy(k,'desc'),F.limit(CAP))).then(async sn=>{
    const rows=[];sn.forEach(d=>{const x=d.data();if(x&&typeof x.a=='string'&&!junk(x))rows.push({id:d.id,name:x.a,v:+x[k]||0,me:d.id==uid,fdr:!!x.f})});
-   if(!rows.some(r=>r.me)&&sn.size>=CAP){try{const m=await F.getDoc(F.doc(FBD,'leaderboard',uid));if(m.exists()){const x=m.data();rows.push({id:uid,name:x.a,v:+x[k]||0,me:true,fdr:!!x.f,rk:CAP+'+'})}}catch(e){}}
+   if(!rows.some(r=>r.me)&&sn.size>=CAP){try{const m=await F.getDoc(F.doc(FBD,'leaderboard',uid));if(m.exists()){const x=m.data();rows.push({id:uid,name:x.a,v:+x[k]||0,me:true,fdr:!!x.f,rk:'out'})}}catch(e){}}
    cache[k]={at:Date.now(),rows};LBS.st='ok'},e=>{LBS.st='err';LBS.err=(e&&e.code)||'error';cache[k]={at:Date.now()-TTL+8000,rows:c?c.rows:[]};console.warn('leaderboard read',LBS.err)}).then(()=>{if(document.getElementById('lbd')&&CATS[cur].k==k)draw()})};
  /* returns [{name,v,me,fdr}] sorted high to low */
  LB.board=function(k){const c=cache[k];if(!c||Date.now()-c.at>=TTL)LB.load(k);return c?c.rows:[]};
@@ -90,17 +90,18 @@
  function draw(){
   const c=CATS[cur],rows=LB.board(c.k);
   if(!rows.length){$('ui').innerHTML=css+`<div id=lbd class="box modal" style="width:min(460px,94vw)"><h2>Leaderboard</h2>${tabsH()}<div class="ban n">${esc(emptyMsg())}</div><p class=m><small>${c.u} · tap a player to view their profile · arrows change tab, Esc goes back</small></p><div class=row2><button class=go onclick="LB.close()">Back</button></div></div>`;return}
-  const mi=rows.findIndex(x=>x.me),rk=mi+1,n=rows.length;
-  
-  const rkT=mi>=0&&rows[mi].rk?rows[mi].rk:rk;
-  const ban=rk==1?`<div class=ban>YOU ARE #1 IN ${c.t.toUpperCase()}</div>`:rk<=3?`<div class=ban>TOP 3 IN ${c.t.toUpperCase()}: #${rk}</div>`:`<div class="ban n">You are #${rkT}${rows[mi]&&rows[mi].rk?'':' of '+n}${rk<=10?'. Top 10!':'.'} ${rows[mi-1]?'Next: '+esc(rows[mi-1].name)+' ('+esc(c.fmt(rows[mi-1].v))+')':''}</div>`;
-  const rest=rows.slice(3),lastRow=[];
-  $('ui').innerHTML=css+`<div id=lbd class="box modal${rk==1?' top1':''}" style="width:min(460px,94vw)">${rk<=3?confetti():''}<h2>Leaderboard</h2>
+  /* v56: only the top 25 are listed. Your own standing is a percent (Top X%), from rank/total over the rows read; ties share the best rank. Rules cap a list read at 100 rows, so someone below the 100th row only sees 'outside the top 100'. */
+  const mi=rows.findIndex(x=>x.me),n=rows.length,out=mi>=0&&rows[mi].rk=='out';
+  const rk=mi<0||out?0:1+rows.filter(x=>x.v>rows[mi].v).length;
+  const pct=rk?Math.max(1,Math.ceil(rk/n*100)):0;
+  const ban=rk==1?`<div class=ban>YOU ARE #1 IN ${c.t.toUpperCase()}</div>`:rk&&mi<3?`<div class=ban>TOP ${pct}% IN ${c.t.toUpperCase()}</div>`:mi<0?'':`<div class="ban n">${out?'You are outside the top '+CAP+'.':'You are Top '+pct+'%.'} ${!out&&rows[mi-1]?'Next: '+esc(rows[mi-1].name)+' ('+esc(c.fmt(rows[mi-1].v))+')':''}</div>`;
+  const rest=rows.slice(3,SHOW),lastRow=[];
+  $('ui').innerHTML=css+`<div id=lbd class="box modal${rk==1?' top1':''}" style="width:min(460px,94vw)">${rk&&mi<3?confetti():''}<h2>Leaderboard</h2>
    ${tabsH()}${ban}
    <div class=pod>${[0,1,2].filter(i=>rows[i]).map(i=>podCell(rows[i],i,c)).join('')}</div>
-   <div class=list>${rest.concat(lastRow).map((x,j)=>{const i=j+3;return`<div onclick="LB.view('${x.id}')" class="row${x.me?' me':''}${anim?' a':''}" style="animation-delay:${Math.min(j,12)*.03}s"><b class=r>${x.rk||i+1}</b><span>${esc(x.name)}${dvm(x)}${x.me?' (you)':''}${adx(x)}</span><b>${esc(c.fmt(x.v))}</b></div>`}).join('')}</div>
+   <div class=list>${rest.concat(lastRow).map((x,j)=>{const i=j+3;return`<div onclick="LB.view('${x.id}')" class="row${x.me?' me':''}${anim?' a':''}" style="animation-delay:${Math.min(j,12)*.03}s"><b class=r>${i+1}</b><span>${esc(x.name)}${dvm(x)}${x.me?' (you)':''}${adx(x)}</span><b>${esc(c.fmt(x.v))}</b></div>`}).join('')}</div>
    <p class=m><small>${c.u} · tap a player to view their profile · arrows change tab, Esc goes back</small></p><div class=row2><button class=go onclick="LB.close()">Back</button></div></div>`;
-  const ab=document.querySelector('#lbd .tabs .on');if(ab)ab.scrollIntoView({block:'nearest',inline:'center'});const me=document.querySelector('#lbd .row.me');if(me&&mi>=3)me.scrollIntoView({block:'nearest'})}
+  const ab=document.querySelector('#lbd .tabs .on');if(ab)ab.scrollIntoView({block:'nearest',inline:'center'});const me=document.querySelector('#lbd .row.me');if(me&&mi>=3&&mi<SHOW)me.scrollIntoView({block:'nearest'})}
  LB.view=id=>{try{if(typeof fwProfileOpen=='function')fwProfileOpen('',id)}catch(e){}};
  LB.tab=i=>{cur=(i+CATS.length)%CATS.length;draw()};
  LB.open=function(from){back=from||(typeof TT!='undefined'&&TT.on?'title':'pause');cur=0;for(const k in cache)delete cache[k];draw();LB.push(1).then(()=>{if(document.getElementById('lbd')){delete cache[CATS[cur].k];LB.load(CATS[cur].k)}});addEventListener('keydown',key,true)};
