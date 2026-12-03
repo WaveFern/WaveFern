@@ -3,10 +3,11 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.143';
+const GAME_VERSION='v56.0.144';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v56.0.143',n:'Pause avatar is a square with your worn border, Santa mission icon is a pixel present under the minimap text and blurs with the pause menu, Storage: Paint and Decorate in one button, bar fits'},
+ {v:'v56.0.144',n:'Pause avatar is a square with your worn border, Santa mission icon is a pixel present under the minimap text and blurs with the pause menu, Storage: Paint and Decorate in one button, bar fits'},
+ {v:'v56.0.143',n:'Crates and Santa\'s presents never give a prize you already own'},
  {v:'v56.0.142',n:'Santa treats spread across the whole island instead of near fixed anchors'},
  {v:'v56.0.141',n:'Pet name tags bigger and readable; overlapping tags fade out'},
  {v:'v56.0.140',n:'Sitting: tall seats (Santa throne) found, sit height lowered so you sit on the seat.'},

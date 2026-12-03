@@ -937,11 +937,12 @@ function prizeOf(o){const r={t:o.t,k:o.k,n:o.n,rar:o.tier};
 const RAR={2:620,5:240,3:115,4:25};
 function rollPrize(){
  const LI=window.FW_LODGE_ITEMS,cr=window.FW_ADVENT.crate;let r=Math.random()*1000,t=2;for(const k of[2,5,3,4]){if(r<RAR[k]){t=k;break}r-=RAR[k];t=k}
- if(LI){const own=o=>o.t=='c'?(S.cars||[]).includes(o.i):o.t=='p'?((S.petOwn||[]).includes(o.i)||(S.pets||[]).includes(o.i)):false;
+ if(LI){const own=cr.owned;
   const c=LI.byTier(t).filter(o=>!own(o));
   if(c.length){const tot=c.reduce((a,o)=>a+(o.w||1),0);let q=Math.random()*tot,o=c[c.length-1];for(const x of c){if(q<(x.w||1)){o=x;break}q-=x.w||1}
    const pr=o.adv?Object.assign(cr.prizeFrom(o),{rar:t}):prizeOf(o),pc=Math.round((o.w||1)/tot*1000)/10;
    pr.note=(pr.note||'')+' Chance inside '+(['','','Rare','Epic','Legendary','Exotic'][t])+' presents: '+(pc<1?'under 1':pc)+'%.';return pr}}
+ for(const k of[2,5,3,4]){const c=LI?LI.byTier(k).filter(o=>!cr.owned(o)):[];if(c.length){const o=pk(c);return o.adv?Object.assign(cr.prizeFrom(o),{rar:k}):prizeOf(o)}}
  return cr.prizeFrom(pk(cr.pool()))}
 const tierCol=t=>window.FW_ADVENT.crate.TIERS[clamp(t,0,5)].c;
 function burp(){const s=st(),A=SANTA;cutStart();
