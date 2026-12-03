@@ -15,16 +15,9 @@ const SF=(w,h,d,c,...r)=>SB(w,h,d,ixTone(c,.74),...r);
 const sfPick=(L,i)=>L[((i%L.length)+L.length)%L.length];
 
 /* ---------- 1. street shop fronts ---------- (shop body: x cx-4..cx+4, z 5..11, 3.4 tall; front face z 11, door at cx) */
-const SFRONT={
- '-20':(X,z)=>{/* Motors: a glass showroom front with chrome fins, flags, a tyre stack and a show car on a turntable */
-  SF(7.6,2.4,.06,'#9ad0f0',X,1.4,z+.06);for(let x=-3.6;x<=3.7;x+=1.2)SF(.1,2.4,.12,'#cfd3d8',X+x,1.4,z+.1);SF(8.2,.25,.25,'#cfd3d8',X,2.75,z+.12);SF(8.4,.4,.3,'#1d4f9a',X,3.2,z+.14);SF(1.4,1.9,.08,'#2a2d33',X,.95,z+.1);
-  for(let k=0;k<9;k++)SF(.4,.4,.04,sfPick(['#e03a3a','#ffe066','#3b82f6','#2ecc71'],k),X-3.6+k*.9,3.6,z+.4);SF(8,.03,.03,'#555',X,3.75,z+.4);
-  [-3.9,3.9].forEach(x=>{SF(.08,3,.08,'#cfd3d8',X+x,1.5,z+.9);SF(.6,.9,.03,'#3b82f6',X+x+(x<0?.34:-.34),2.5,z+.9)});
-  for(let j=0;j<4;j++)SF(.7,.22,.7,'#1a1a1a',X+3.1,.11+j*.23,z+.6);SF(.36,.92,.36,'#555',X+3.1,.46,z+.6);
-  SF(2.6,.12,2.6,'#cfd3d8',X+5.8,.06,8.6)}};
-{const c0=cdShop;cdShop=function(s){c0(s);try{const f=SFRONT[String(s.cx)];if(f)f(WX(s.cx),11.03)}catch(e){console.error('shop front',s.cx,e)}}}
+/* Motors' front is built in 93-street-shops.js (SHOPX['-20']), same as Property */
 /* the show car outside Motors (a real car model, on the turntable) */
-{const f0=flushSB;flushSB=function(){f0();try{if(SFCAR)return;const X=WX(-20)+5.8,m=mkS(carb(3,'#e03a3a'));m.scale.setScalar(1.3);m.position.set(X,.12,8.6);m.rotation.y=-.6;scene.add(m);SFCAR=m;col(X-1.4,7.2,X+1.4,10)}catch(e){console.error('show car',e)}}}
+{const f0=flushSB;flushSB=function(){f0();try{if(SFCAR)return;const X=WX(-20)+5.8,m=mkS(carb(3,'#9ea4ac'));m.scale.setScalar(1.3);m.position.set(X,.12,8.6);m.rotation.y=-.6;scene.add(m);SFCAR=m;col(X-1.4,7.2,X+1.4,10)}catch(e){console.error('show car',e)}}}
 let SFCAR=null;
 const SFPETS=[];/* pets standing loose in the Pet Shop room */
 {const u0=update;update=function(dt){u0(dt);try{if(IN&&SFPETS.length&&SFPETS[0].parent===IG[IN.i])SFPETS.forEach(g=>petAnim(g,dt))}catch(e){}}}
