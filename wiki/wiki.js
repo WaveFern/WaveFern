@@ -38,7 +38,7 @@ const fameOf=L=>{const s=(D.fame&&D.fame.starts)||[];let n=0;while(n<s.length&&s
 
 /* ---------- rendering ---------- */
 const $=id=>document.getElementById(id);
-function sideHTML(cur){return `<h3>Navigation</h3><a href="#/home" class="${cur=='home'?'on':''}">Main page</a><a href="#" onclick="return rndPage()">Random page</a><a href="#/versions" class="${cur=='versions'?'on':''}">Recent changes</a><a href="#/contact" class="${cur=='contact'?'on':''}">Contact</a><a href="../">Play the game</a>`+
+function sideHTML(cur){return `<h3>Navigation</h3><a href="#/home" class="${cur=='home'?'on':''}">Main page</a><a href="#" onclick="return rndPage()">Random page</a><a href="#/versions" class="${cur=='versions'?'on':''}">Recent changes</a><a href="../contact/">Contact</a><a href="../">Play the game</a>`+
  CATS.map(c=>`<h3><a href="#/cat-${c.id}">${c.t}</a></h3>`+PAGES.filter(p=>p.cat===c.id&&!p.hide).map(p=>`<a href="#/${p.id}" class="${p.id===cur?'on':''}">${p.t}</a>`).join('')).join('')}
 const acc=()=>'';
 /* Wikipedia-style "Contents" box: numbered, can be hidden, after the lead paragraph on pages with three or more sections */
@@ -76,6 +76,7 @@ window.lbOpen=a=>{let l=document.getElementById('lb');if(!l){l=document.createEl
   addEventListener('keydown',e=>{if(e.key=='Escape')l.classList.remove('on')})}
  const c=a.parentNode.querySelector('figcaption');l.innerHTML=`<figure><img src="${a.getAttribute('href')}" alt=""><figcaption>${c?c.innerHTML:''}</figcaption></figure>`;l.classList.add('on');return false};
 function render(){const h=decodeURIComponent(location.hash.replace(/^#\/?/,'')),[id,sec]=h.split('/'),q=/^search=/.test(h)?h.slice(7):null;
+ if(id=='contact'){location.replace('../contact/');return}/* contact is its own page now */
  TID=0;let html,cur=null;
  if(q!=null)html=searchPage(q);
  else{const p=byId(id||'home');cur=p;
