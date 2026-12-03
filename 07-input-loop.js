@@ -18,7 +18,7 @@ function update(dt){tt+=dt;const play=mode=='play'||mode=='rec'||mode=='drive';
     if(spd>.4){const w=Math.atan2(P.vx,P.vz);let d=w-P.rot;d=Math.atan2(Math.sin(d),Math.cos(d));P.rot+=d*(1-Math.exp(-dt*18))}}}
  else{P.vx=P.vz=0}
  if(mode=='rec')recTick(dt);worldTick(dt);
- if(P.mesh){P.t+=dt*(mv?10:2);const s=mv?.7:.05;if(P.sit&&mode=='play'){P.legs[0].rotation.x=-1.5;P.legs[1].rotation.x=-1.5;P.arms[0].rotation.x=-.6;P.arms[1].rotation.x=-.6}else{P.legs[0].rotation.x=Math.sin(P.t)*s;P.legs[1].rotation.x=-Math.sin(P.t)*s;P.arms[0].rotation.x=-Math.sin(P.t)*s;P.arms[1].rotation.x=Math.sin(P.t)*s}
+ if(P.mesh){P.t+=dt*(mv?10:2);const s=mv?.7:.05;const sp=typeof sitPose=='function'?sitPose():0;if(sp>0){P.legs[0].rotation.x=-1.5*sp;P.legs[1].rotation.x=-1.5*sp;P.arms[0].rotation.x=-.6*sp;P.arms[1].rotation.x=-.6*sp}else{P.legs[0].rotation.x=Math.sin(P.t)*s;P.legs[1].rotation.x=-Math.sin(P.t)*s;P.arms[0].rotation.x=-Math.sin(P.t)*s;P.arms[1].rotation.x=Math.sin(P.t)*s}
   if(mode=='rec'||mode=='cut'){P.arms[1].rotation.x=-1+Math.sin(tt*9)*.3;P.arms[0].rotation.x=-.2}
   P.mesh.position.set(P.x,(mv?Math.abs(Math.sin(P.t))*.06:0)+SY,P.z);P.mesh.rotation.y=cr()?Math.PI/4+Math.sin(tt*.8)*.6:P.rot}
  buildTick();stepTick(dt,mv);near=null;if(mode=='play'){let b=9;INT.concat(dynInt()).forEach(o=>{const d=Math.hypot(o.x-P.x,o.z-P.z);if(d<o.r&&d<b){b=d;near=o}})}
