@@ -1070,7 +1070,7 @@ function stepPresent(dt){if(!PRES.on)return;const g=PRES.g;
 /* after he burps and the present has landed, Santa speaks and offers it */
 function presentTalk(){const A=SANTA;A.busy=0;P.rot=Math.atan2(LX+PRES_AT[0]-P.x,LZ+PRES_AT[1]-P.z);if(!openDlg())return;const el=ensureDlg();el.querySelector('.lpips').innerHTML=pips();CINE.view=0;
  sayLines(["Ho ho ho! Pardon me! That one is for YOU.","Go on, open it! It's a special one, I can feel it in my belly."],null,bt=>{btn(bt,'OPEN THE PRESENT',()=>{closeDlg();openPresent()},'go');btn(bt,'LATER',()=>closeDlg())})}
-function openPresent(){const s=st();if(s.pr&&!s.pr.done&&!PRES.on&&!CUT.on&&!SANTA.busy&&PRES.phase!='fly')placePresent(true,s.pr);if(!(s.pr&&!s.pr.done)||!PRES.on||!PRES.ready||SANTA.busy)return;if(!(mode_()=='play'||mode_()=='menu'))return;
+function openPresent(){const s=st();if(s.pr&&!s.pr.done&&(!PRES.on||!PRES.ready)&&!CUT.on&&PRES.phase!='fly'&&PRES.phase!='settle'&&PRES.phase!='opening'){SANTA.busy=0;placePresent(true,s.pr)}if(!(s.pr&&!s.pr.done)||!PRES.on||!PRES.ready||SANTA.busy)return;if(!(mode_()=='play'||mode_()=='menu'))return;
  const AD=window.FW_ADVENT;if(!AD||typeof AD.gift!='function')return;
  if(mode_()=='play'){try{$('ui').innerHTML=''}catch(e){}mode='menu'}/* menu while it plays out, so nothing else grabs the keys */
  SANTA.busy=1;PRES.phase='opening';PRES.ready=false;CINE.view=7;CINE.tx=(LX+PRES_AT[0]-P.x)*.5;CINE.tz=(LZ+PRES_AT[1]-P.z)*.5;P.rot=Math.atan2(LX+PRES_AT[0]-P.x,LZ+PRES_AT[1]-P.z);
