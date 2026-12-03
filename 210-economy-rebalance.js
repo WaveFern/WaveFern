@@ -78,9 +78,9 @@ const scalePrices=()=>{try{[[typeof GM!='undefined'&&GM,3],[typeof CLM!='undefin
 scalePrices();setTimeout(scalePrices,3000);
 /* ---- energy: walking drains it; the Energy pack in the gear shop slows the drain (capacity x1 to x4) ---- */
 let said=-1;
-/* tuning (energy per real second). A song costs 15 over roughly 40 s of play (~.37/s), so walking and sprinting stay below that, sprint above walk.
+/* tuning (energy per real second). A song costs 15 over roughly 40 s of play (~.37/s), so sprinting is about 1.4x a song's rate and walking well under it; sprint is always ~3x walk.
    Standing still drains nothing. The Energy pack divides both. */
-const MOVE_DRAIN={walk:.08,sprint:.22};
+const MOVE_DRAIN={walk:.16,sprint:.5};/* v56.0.x: was walk .08 / sprint .22. One full bar = ~10 min walking or ~3.3 min sprinting (Energy pack divides it). */
 let lx=null,lz=null,lt=0;
 setInterval(()=>{try{
  const now=performance.now(),el=Math.min(1,(now-lt)/1000);lt=now;
