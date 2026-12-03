@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.167';
+const GAME_VERSION='v56.0.168';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.168',n:'Shop counters: shopkeeper buy screens (cars, pets, guard, property, clothes, phones) are full-screen themed counters instead of the laptop Browser; cars show pictures'},
  {v:'v56.0.167',n:'Motors car shop exterior is now a full dealership building like the Property office: graphite stone, brass lettering, showroom windows with cars on plinths, dark flags and bollards, instead of bright blue and a red car.'},
  {v:'v56.0.166',n:'No falling snow or cozy-light effects inside HQs and other rooms'},
  {v:'v56.0.165',n:'Pet Shop: only the fish are in tanks now. Dogs, cats, the fox and the parrot sit loose on beds, a perch and a cat tree, with a paw rug, water bowls and a leash rack.'},
