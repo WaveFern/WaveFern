@@ -31,7 +31,7 @@ function links(h){return h
 
 function shell(p,pages,cats,article,ver){const title=p.id=='home'?'WaveFern Wiki – Guide to the WaveFern Music Career Game':p.t+' – WaveFern Game Wiki',canon=SITE+url(p.id),
  desc=p.desc.length>300?p.desc.slice(0,297).replace(/\s+\S*$/,'')+'...':p.desc,
- side=`<div class=panel><h3>Navigation</h3><a href="/wiki/"${p.id=='home'?' class=on':''}>Main page</a><a href="/wiki/versions/">Recent changes</a><a href="/">Play the game</a>`+
+ side=`<div class=panel><h3>Navigation</h3><a href="/wiki/"${p.id=='home'?' class=on':''}>Main page</a><a href="/wiki/versions/">Recent changes</a><a href="/">Play the game</a><a href="/contact/">Contact</a>`+
   cats.map(c=>`<h3><a href="/wiki/cat-${c.id}/">${esc(c.t)}</a></h3>`+pages.filter(x=>x.cat==c.id&&!x.hide).map(x=>`<a href="${url(x.id)}"${x.id==p.id?' class=on':''}>${esc(x.t)}</a>`).join('')).join('')+'</div>',
  crumbs=[{n:'WaveFern',u:SITE+'/'},{n:'Wiki',u:SITE+'/wiki/'}];if(p.id!='home')crumbs.push({n:p.t,u:canon});
  const ld={'@context':'https://schema.org','@graph':[{'@type':'Article','headline':p.t,'description':desc,'url':canon,'inLanguage':'en','isPartOf':{'@type':'WebSite','name':'WaveFern Wiki','url':SITE+'/wiki/'},'about':{'@type':'VideoGame','name':'WaveFern','alternateName':'WaveFern game','url':SITE+'/'},'image':p.img?SITE+p.img:SITE+'/og-image.png'},
@@ -55,7 +55,7 @@ function shell(p,pages,cats,article,ver){const title=p.id=='home'?'WaveFern Wiki
  <a class="btn go play" href="/">Play</a>
 </header>
 <div id="wrap"><nav id="side" aria-label="Pages">${side}</nav><main id="main">${article}</main></div>
-<footer>Written for the WaveFern game ${esc(ver)}. Tables are generated from the game's data. <a href="/wiki/#/${p.id}">Open this page in the interactive wiki</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/legal/">Legal</a></footer>
+<footer>Written for the WaveFern game ${esc(ver)}. Tables are generated from the game's data. <a href="/wiki/#/${p.id}">Open this page in the interactive wiki</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/legal/">Legal</a> · <a href="/contact/">Contact</a></footer>
 </body></html>
 `}
 
@@ -90,7 +90,7 @@ function shell(p,pages,cats,article,ver){const title=p.id=='home'?'WaveFern Wiki
 
  const day=new Date().toISOString().slice(0,10),u=(l,f,pr)=>` <url><loc>${SITE}${l}</loc><lastmod>${day}</lastmod><changefreq>${f}</changefreq><priority>${pr}</priority></url>`;
  fs.writeFileSync(path.join(ROOT,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`+
-  [u('/','weekly','1.0'),u('/about/','monthly','0.9'),u('/privacy/','yearly','0.3'),u('/terms/','yearly','0.3'),u('/legal/','yearly','0.3'),u('/wiki/','weekly','0.8'),u('/versions.html','weekly','0.4')].concat(out.filter(p=>p.id!='home').map(p=>u(url(p.id),'weekly',p.hide?'0.4':'0.6'))).join('\n')+'\n</urlset>\n');
+  [u('/','weekly','1.0'),u('/about/','monthly','0.9'),u('/privacy/','yearly','0.3'),u('/terms/','yearly','0.3'),u('/legal/','yearly','0.3'),u('/contact/','yearly','0.3'),u('/wiki/','weekly','0.8'),u('/versions.html','weekly','0.4')].concat(out.filter(p=>p.id!='home').map(p=>u(url(p.id),'weekly',p.hide?'0.4':'0.6'))).join('\n')+'\n</urlset>\n');
 
  const lt=path.join(ROOT,'llms.txt'),ls=fs.readFileSync(lt,'utf8'),list=`<!-- wiki pages: made by tools/wiki-static.js -->\n## Wiki pages\n\n`+
   listed.map(p=>`- [${p.t}](${SITE}/wiki/${p.id}/): ${p.desc}`).join('\n')+'\n<!-- /wiki pages -->';
