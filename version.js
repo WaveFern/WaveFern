@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.159';
+const GAME_VERSION='v56.0.160';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.160',n:'Walking and sprinting drain more energy (walk .08→.16/s, sprint .22→.5/s) so players buy food'},
  {v:'v56.0.159',n:'Player holds Gphone in game'},
  {v:'v56.0.158',n:'Player idle animations: stand still and your character breathes, looks around, stretches, crosses arms, taps a foot, scratches their head'},
  {v:'v56.0.157',n:'Beach Club gig: reminder and stage prompt match the festival set reminder (one hour before, same wording; label shows the set time all day); duplicate morning toast removed'},
