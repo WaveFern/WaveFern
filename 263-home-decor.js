@@ -147,12 +147,16 @@ function apply(){const rf=S.rf||{},rw=S.rw||{},rt=S.rt||{},rooms=PRM.filter(prHa
   if(!tall&&nb&&cur&&cur===nb&&k||!tall&&!f&&k){const t=f;f=k;k=t}
   /* every low wall in the same part of the house shows the lower-wall paper of the room you stand in on its camera face, so none stays plain purple when its own room has no wallpaper */
   if(!tall&&cur&&r[0][0]==cur[0][0]){const c=sty(cur,false);if(c){if(f&&f!==c&&!k)k=f;f=c}}
-  paper(m,f,k,north)}))}
+  paper(m,f,k,north)}));
+ /* the purple panelling under the rail (dev/dev-models-v2.js, group devModelsHouse) is a lower wall too: it lies against the back (z=0) and left (x=0) walls, its inside face takes its room's lower-wall paper */
+ panels().forEach(m=>{const p=m.geometry.parameters,north=p.depth*m.scale.z<p.width*m.scale.x,X=m.position.x+(north?0:.5),Z=m.position.z+(north?.5:0),
+  r=rooms.find(q=>X>=q[2]&&X<q[4]&&Z>=q[3]&&Z<q[5]),f=sty(r,false);if(f)paper(m,f,null,north)})}
+const panels=()=>{const g=scene.children.find(o=>o.name=='devModelsHouse');return g?g.children.filter(m=>{const p=m.isMesh&&m.geometry&&m.geometry.parameters;return p&&p.height==.8&&m.position.y==.6&&Math.min(p.width*m.scale.x,p.depth*m.scale.z)<.05}):[]}
 {const pr0=prRecolour;prRecolour=function(){restore();const r=pr0.apply(this,arguments);try{apply()}catch(e){console.error('home decor',e)}return r}}
 /* the kind of floor under the player at home ('carpet', 'planks', ...), '' when none was bought: the footsteps (dev/dev-footsteps-v1.js) play a carpet sound on carpet */
 window.FW_FLOORKIND=()=>{try{const r=prRoomAt(P.x,P.z),f=r&&DC.fl[(S.rf||{})[r[0]]];return f?f.k:''}catch(e){return ''}};
 /* a loaded save, a new career or a rebuilt wing changes what the rooms should show */
-{let sg='',n=0;const wt=worldTick;worldTick=function(dt){wt(dt);if(++n%15)return;try{const cr=prRoomAt(P.x,P.z),s=JSON.stringify([S.rf,S.rw,S.rt,cr&&cr[0]]);if(s!==sg){sg=s;PRSIG=''}}catch(e){}}}
+{let sg='',n=0;const wt=worldTick;worldTick=function(dt){wt(dt);if(++n%15)return;try{const cr=prRoomAt(P.x,P.z),s=JSON.stringify([S.rf,S.rw,S.rt,cr&&cr[0],panels().length]);if(s!==sg){sg=s;PRSIG=''}}catch(e){}}}
 /* painting a room covers its wallpaper */
 {const po=paintOk;paintOk=function(){try{const k=PNT&&PNT.k;if(k&&S.tins>0){if(S.rw)delete S.rw[k];if(S.rt)delete S.rt[k]}}catch(e){}return po.apply(this,arguments)}}
 
