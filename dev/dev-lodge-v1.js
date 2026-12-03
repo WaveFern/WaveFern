@@ -546,14 +546,7 @@ function icon(k){if(ICON[k])return ICON[k];return safe(()=>{if(!TR){TR=new THREE
   const g=newModel(k);const bb=new THREE.Box3().setFromObject(g),c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());g.position.set(-c.x,-c.y,-c.z);const w=new THREE.Group();w.add(g);w.rotation.set(k=='cookie'?.6:.12,-.55,0);TS.add(w);
   const rad=Math.max(sz.x,sz.y,sz.z);TCm.position.set(0,0,rad*2.7);TCm.lookAt(0,0,0);TR.render(TS,TCm);TS.remove(w);return ICON[k]=TR.domElement.toDataURL()},'icon')||''}
 
-/* ---------- where the treats are hidden: hand-picked meadow, park, street and plaza spots, kept only if the spot is walkable ---------- */
-const SPOTS=[
- [118,-22],[132,-33],[70,-30],[60,-18],[150,-20],[170,-34],[40,-24],[100,-12],[20,-30],[-8,-20],[-40,-28],[-70,-24],[190,-26],[220,-24],
- [95,-62],[60,-95],[130,-70],[20,-72],[165,-120],[30,-120],[80,-130],[150,-52],[102,-98],
- [10,-8],[30,-5],[64,-6],[132,-7],[172,-9],[210,-12],
- [-90,-10],[-110,4],[-60,-40],[240,-10],[270,-20],[250,-40],
- [575,30],[590,60],[620,48],[560,0],[640,40]
-];
+/* ---------- where the treats are hidden: random open-ground spots across the map ---------- */
 const COOLDOWN=150;/* seconds until a picked treat is back */
 let ACTIVE=[],SPOTN=0;const COLL=new THREE.Group();COLL.name='lodgeTreats';WORLD.add(COLL);
 const beamTex=(()=>{const cv=document.createElement('canvas');cv.width=8;cv.height=64;const c=cv.getContext('2d'),g=c.createLinearGradient(0,0,0,64);g.addColorStop(0,'rgba(255,225,140,0)');g.addColorStop(.7,'rgba(255,225,140,.55)');g.addColorStop(1,'rgba(255,240,190,.9)');c.fillStyle=g;c.fillRect(0,0,8,64);return new THREE.CanvasTexture(cv)})();
@@ -561,18 +554,23 @@ const beamMat=new THREE.MeshBasicMaterial({map:beamTex,transparent:true,depthWri
 const beamGeo=new THREE.PlaneGeometry(1.1,5);
 const ringGeo=new THREE.RingGeometry(.55,.72,16),ringMat=new THREE.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:.55,depthWrite:false,side:THREE.DoubleSide});
 const shGeo=new THREE.CircleGeometry(.5,10),shMat=new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.25,depthWrite:false});
+/* v56.0.135: treats spawn at random open ground across the whole map (same collider test the players use, so never in buildings, solid objects, water or out of bounds), NSPOT of them, at least GAP apart and clear of the lodge; a picked treat comes back at a new random spot */
+const NSPOT=24,GAP=55;
+function randSpot(avoid){if(typeof IN!='undefined'&&IN)return null;const x0=Math.max(-100,WB[0]+10),x1=Math.min(650,WB[1]-10),z0=Math.max(-125,WB[2]+10),z1=Math.min(100,WB[3]-10);
+ for(let n=0;n<60;n++){const x=x0+Math.random()*(x1-x0),z=z0+Math.random()*(z1-z0);let ok=false;try{ok=!hit(x,z,1.6)&&(!window.FW_ISLAND||FW_ISLAND.inside(x,z))}catch(e){}
+  if(ok&&Math.hypot(x-LX,z-LZ)>22&&!avoid.some(q=>Math.hypot(x-q[0],z-q[1])<GAP))return[+x.toFixed(1),+z.toFixed(1)]}
+ return null}
 function spawnSpots(){COLL.children.slice().forEach(o=>COLL.remove(o));ACTIVE=[];
- /* v56.0.72: treats are spread out: a spot is skipped if an earlier one is within GAP units (ids stay the original index, so saved cooldowns still match) */
- const GAP=40,kept=[];
- SPOTS.forEach((p,i)=>{let ok=true;try{ok=!hit(p[0],p[1],.7)}catch(e){}if(!ok)return;if(kept.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<GAP))return;kept.push(p);
+ const kept=[];
+ for(let i=0;i<NSPOT;i++){const p=randSpot(kept);if(!p)continue;kept.push(p);
   const kind=i%2?'cane':'cookie',g=new THREE.Group();g.position.set(p[0],0,p[1]);const it=new THREE.Group();it.add(newModel(kind));it.scale.setScalar(kind=='cookie'?1.5:1.35);g.add(it);
   const b1=new THREE.Mesh(beamGeo,beamMat),b2=new THREE.Mesh(beamGeo,beamMat);b1.position.y=2.6;b2.position.y=2.6;b2.rotation.y=Math.PI/2;g.add(b1);g.add(b2);
   const ring=new THREE.Mesh(ringGeo,ringMat);ring.rotation.x=-Math.PI/2;ring.position.y=.06;g.add(ring);
   const sh=new THREE.Mesh(shGeo,shMat);sh.rotation.x=-Math.PI/2;sh.position.y=.03;g.add(sh);
-  COLL.add(g);ACTIVE.push({id:i,kind,x:p[0],z:p[1],g,it,ring,sh,beams:[b1,b2],ph:Math.random()*6,state:'idle',t:0})});
+  COLL.add(g);ACTIVE.push({id:i,kind,x:p[0],z:p[1],g,it,ring,sh,beams:[b1,b2],ph:Math.random()*6,state:'idle',t:0})}
 SPOTN=kept.length;
  refreshSpots()}
-function refreshSpots(){const s=st(),now=Date.now();ACTIVE.forEach(a=>{/* a cooldown further away than the cooldown itself (a clock that was set wrong when it was saved) counts as ready */if((s.cd[a.id]||0)>now+COOLDOWN*1000+5000)s.cd[a.id]=0;const rd=(s.cd[a.id]||0)<=now;if(rd&&a.state=='gone'){a.state='idle';a.g.visible=true;a.it.scale.setScalar(.01);a.t=0;a.pop=1;a.beams.forEach(b=>b.visible=true)}else if(!rd&&a.state=='idle'){a.state='gone';a.g.visible=false}})}
+function refreshSpots(){const s=st(),now=Date.now();ACTIVE.forEach(a=>{/* a cooldown further away than the cooldown itself (a clock that was set wrong when it was saved) counts as ready */if((s.cd[a.id]||0)>now+COOLDOWN*1000+5000)s.cd[a.id]=0;const rd=(s.cd[a.id]||0)<=now;if(rd&&a.state=='gone'){const np=randSpot(ACTIVE.filter(o=>o!==a).map(o=>[o.x,o.z]));if(np){a.x=np[0];a.z=np[1];a.g.position.set(np[0],0,np[1])}a.state='idle';a.g.visible=true;a.it.scale.setScalar(.01);a.t=0;a.pop=1;a.beams.forEach(b=>b.visible=true)}else if(!rd&&a.state=='idle'){a.state='gone';a.g.visible=false}})}
 function collect(a){if(a.state!='idle')return;const s=st();a.state='fly';a.t=0;s.c[a.kind]=(s.c[a.kind]||0)+1;s.cd[a.id]=Date.now()+COOLDOWN*1000;sv();
  emit(a.x-LX,.9,a.z-LZ,16,{colors:a.kind=='cookie'?['#d99a48','#ecb868','#fff6c8']:['#ffffff','#d8322c','#fff6c8'],speed:2.6,up:3,size:.14,life:.8,floor:0});if(!LS('pickup',a.kind)){sn('chime');safe(()=>sdHit(1175,.3,.1,[[1,1,1],[2,.2,.4]],{del:.06,jit:0}),'pk')}
  a.beams.forEach(b=>b.visible=false);toast(a.kind);hudSync(1)}
@@ -846,7 +844,7 @@ function sleighGift(){const SB=window.FW_SONGBOOK,AD=window.FW_ADVENT,sl=SB&&SB.
   snd:{tick:(t,sl2)=>LS('tick',t,sl2),hb:v=>LS('hb',v),charge:i=>LS('charge',i),land:t=>LS('land',t),rarity:t=>LS('rarity',t),claim:()=>LS('claim'),open:()=>LS('sparkle',4)},
   pool:()=>[{k,n:sl.n,tier:4}],onClaim:()=>SB.claimed(),
   onClose:d=>{SANTA.busy=0;if(mode_()=='menu')mode='play';if(d){laugh(3);bubble('Ho ho ho! Merry Christmas! Mind the reindeer!',3.6);wave(1.6)}}}),'sgift');if(!ok){SANTA.busy=0;if(mode_()=='menu')mode='play'}}
-function where(){const n=ACTIVE.filter(a=>a.state=='idle').length;sayLines(["Look for tall glowing sparkly beams out in the meadows, the park, along the streets and even in the city. My elves hid "+(ACTIVE.length||SPOTS.length)+" treats.","Tiny dots on your little map show the ones near you. Pick one up by walking into it.","Picked ones come back after a few minutes. "+(n?n+" are out there right now!":"They're all taken just now. Give the elves a moment!")],()=>menu(),null);DLG.afterLines=1}
+function where(){const n=ACTIVE.filter(a=>a.state=='idle').length;sayLines(["Look for tall glowing sparkly beams out in the meadows, the park, along the streets and even in the city. My elves hid "+(ACTIVE.length||NSPOT)+" treats.","Tiny dots on your little map show the ones near you. Pick one up by walking into it.","Picked ones come back after a few minutes. "+(n?n+" are out there right now!":"They're all taken just now. Give the elves a moment!")],()=>menu(),null);DLG.afterLines=1}
 function talk(){const s=st();if(SANTA.busy||DLG.open)return;if(!inside(P.x,P.z))return;if(!openDlg())return;SANTA.open=0;
  if(!s.seen){s.seen=1;sv();tour(0);return}
  menu(true)}
@@ -1169,10 +1167,10 @@ function sync(){syncSanta(true);const s=st();if(s.pr&&!s.pr.done)placePresent(tr
  if(!SPAWNED&&CLOCK>1.5&&lastS){SPAWNED=true;safe(spawnSpots,'spawn')}
  sec1-=dt;if(sec1<0){sec1=1;safe(refreshSpots,'refresh');
   /* the treats are never allowed to stay missing: if the spawn found fewer than half the spots (the world was still loading, or a save swapped in) or the group lost its place in the world, put them back */
-  if(SPAWNED&&lastS&&(ACTIVE.length<(SPOTN||SPOTS.length)*.5||!COLL.parent)){if(++HEAL<=6||HEAL%20==0)safe(()=>{if(!COLL.parent)WORLD.add(COLL);spawnSpots()},'heal')}else HEAL=0}
+  if(SPAWNED&&lastS&&(ACTIVE.length<NSPOT*.5||!COLL.parent)){if(++HEAL<=6||HEAL%20==0)safe(()=>{if(!COLL.parent)WORLD.add(COLL);spawnSpots()},'heal')}else HEAL=0}
  return t0(dt)}}
 function testFeed(kind){const s=st();if((s.c[kind]||0)<1)s.c[kind]=1;feed(kind)}
-Object.assign(window.FW_LODGE,{icon,newModel,applySanta,SANTA,PRES,ACTIVE:()=>ACTIVE,SPOTS,st,feed,testFeed,talk,openPresent,burp,deflate,setStage,syncSanta,collect,spawnSpots,rollPrize,inside,presentTalk,presentClosed,floorAt,sync,
+Object.assign(window.FW_LODGE,{icon,newModel,applySanta,SANTA,PRES,ACTIVE:()=>ACTIVE,st,feed,testFeed,talk,openPresent,burp,deflate,setStage,syncSanta,collect,spawnSpots,rollPrize,inside,presentTalk,presentClosed,floorAt,sync,
  give(n){const s=st();s.c.cookie+=n||5;s.c.cane+=n||5;sv();hudSync(1)},
  reset(){const s=st();s.f=0;s.pr=null;s.cd={};abortScene();sync();spawnSpots()},
  go(){P.x=LX;P.z=LZ+HD+4;P.rot=Math.PI},goIn(){P.x=LX+1;P.z=LZ+2.5},
