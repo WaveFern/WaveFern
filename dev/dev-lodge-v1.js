@@ -1070,7 +1070,7 @@ function stepPresent(dt){if(!PRES.on)return;const g=PRES.g;
 /* after he burps and the present has landed, Santa speaks and offers it */
 function presentTalk(){const A=SANTA;A.busy=0;P.rot=Math.atan2(LX+PRES_AT[0]-P.x,LZ+PRES_AT[1]-P.z);if(!openDlg())return;const el=ensureDlg();el.querySelector('.lpips').innerHTML=pips();CINE.view=0;
  sayLines(["Ho ho ho! Pardon me! That one is for YOU.","Go on, open it! It's a special one, I can feel it in my belly."],null,bt=>{btn(bt,'OPEN THE PRESENT',()=>{closeDlg();openPresent()},'go');btn(bt,'LATER',()=>closeDlg())})}
-function openPresent(){const s=st();if(!(s.pr&&!s.pr.done)||!PRES.on||!PRES.ready||SANTA.busy)return;if(!(mode_()=='play'||mode_()=='menu'))return;
+function openPresent(){const s=st();if(s.pr&&!s.pr.done&&!PRES.on&&!CUT.on&&!SANTA.busy&&PRES.phase!='fly')placePresent(true,s.pr);if(!(s.pr&&!s.pr.done)||!PRES.on||!PRES.ready||SANTA.busy)return;if(!(mode_()=='play'||mode_()=='menu'))return;
  const AD=window.FW_ADVENT;if(!AD||typeof AD.gift!='function')return;
  if(mode_()=='play'){try{$('ui').innerHTML=''}catch(e){}mode='menu'}/* menu while it plays out, so nothing else grabs the keys */
  SANTA.busy=1;PRES.phase='opening';PRES.ready=false;CINE.view=7;CINE.tx=(LX+PRES_AT[0]-P.x)*.5;CINE.tz=(LZ+PRES_AT[1]-P.z)*.5;P.rot=Math.atan2(LX+PRES_AT[0]-P.x,LZ+PRES_AT[1]-P.z);
@@ -1184,6 +1184,9 @@ function sync(){syncSanta(true);const s=st();if(s.pr&&!s.pr.done)placePresent(tr
 {const t0=tick;tick=function(dt){if(S!==lastS&&S&&S.day!==undefined){lastS=S;safe(sync,'sync');safe(()=>{if(SPAWNED)spawnSpots()},'respawn')}
  if(!SPAWNED&&CLOCK>1.5&&lastS){SPAWNED=true;safe(spawnSpots,'spawn')}
  sec1-=dt;if(sec1<0){sec1=1;safe(refreshSpots,'refresh');
+  /* the present can never stay lost: if Santa still owes you an unopened present but it is not on the rug (a refresh, a save swapped in late, a scene that was cut off), put it back on the rug, ready to open */
+  safe(()=>{const s=st();if(!(lastS&&s.pr&&typeof s.pr=='object'&&!s.pr.done))return;if(SANTA.busy||CUT.on||DLG.open||PRES.phase=='fly'||PRES.phase=='settle'||PRES.phase=='opening')return;
+   if(!PRES.on||!PRES.g.visible||PRES.phase!='rest'||!PRES.ready){if(PRES.on&&PRES.phase=='rest'&&PRES.ready&&!PRES.g.visible)PRES.g.visible=true;else placePresent(true,s.pr)}},'presheal');
   /* the treats are never allowed to stay missing: if the spawn found fewer than half the spots (the world was still loading, or a save swapped in) or the group lost its place in the world, put them back */
   if(SPAWNED&&lastS&&(ACTIVE.length<(SPOTN||SPOTS.length)*.5||!COLL.parent)){if(++HEAL<=6||HEAL%20==0)safe(()=>{if(!COLL.parent)WORLD.add(COLL);spawnSpots()},'heal')}else HEAL=0}
  return t0(dt)}}
