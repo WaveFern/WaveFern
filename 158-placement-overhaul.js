@@ -5,7 +5,7 @@
 (()=>{
 const PS=()=>{const p=S.pset=S.pset||{};if(p.snap===undefined)p.snap=1;if(p.turn===undefined)p.turn=1;if(p.grid===undefined)p.grid=.5;return p};
 const dims=(t,r)=>{const f=F[t];return r%2?[f.d,f.w]:[f.w,f.d]};
-const TW={w:-1,n:0,t:null};let sel=-1,moving=null,drag=null,pType='mouse',setOpen=false,PX=0,PY=0,man=false;
+const TW={w:-1,n:0,t:null};let sel=-1,moving=null,drag=null,pType='mouse',setOpen=false,PBmin=false,PX=0,PY=0,man=false;
 
 /* v47.2.0: the room you are placing in. Downstairs is the house (x 0-16, z -WGX-12); upstairs is the annex floor at x 900, z 320,
    whose walls and stairwell are in ANX.cw */
@@ -128,8 +128,9 @@ body.pbuild canvas{touch-action:none}
 body.pbuild #tch{display:none!important}
 #hud{transition:opacity .25s ease,transform .25s ease}
 body.pbhold #hud{opacity:0;transform:translateY(-14px);pointer-events:none}
-.pb.act>.pbr:first-child>button:not(.go),.pb.act .pbf,.pb.act .pbl,.pb.act .pbs,.pb.act .pbh{display:none}
-.pb.act{overflow:hidden}
+.pb.act>.pbr:first-child>button:not(.go),.pb.act .pbf,.pb.act .pbl,.pb.act .pbs,.pb.act .pbh,.pb.min>.pbr:first-child>button:not(.go):not(.pbmn),.pb.min .pbf,.pb.min .pbl,.pb.min .pbs,.pb.min .pbh,.pb.min .pbdc{display:none}
+.pb.act,.pb.min{overflow:hidden}
+.pb.min>.pbr{margin-bottom:0}
 @keyframes pbin{from{opacity:.4;transform:translateX(-50%) translateY(14px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
 .pb.pbanim{animation:pbin .22s ease-out}
 @media(prefers-reduced-motion:reduce){.pb.pbanim{animation:none}#hud{transition:none}}
@@ -205,24 +206,26 @@ window.PBcat=c=>{SCAT=c;snd('click');buildUI()};
 window.PBq=v=>{SSQ=v;const g=document.getElementById('pbgrid');if(g)g.innerHTML=listHTML();const x=document.getElementById('pbclr');if(x)x.style.display=v?'':'none'};
 window.PBclr=()=>{SSQ='';buildUI();const i=document.getElementById('pbq');if(i)i.focus()};
 
-const paintStoreHTML=()=>`<div class=pbf><p class=m>${S.tins>0?`You have ${S.tins} paint tin${S.tins==1?'':'s'} in storage. Go to any room at home and press E to paint it.`:'No paint in storage. Buy paint tins on Amazoom (computer).'}</p></div>`;
+const paintStoreHTML=()=>`<div class=pbf><p class=m>${S.tins>0?`You have ${S.tins} paint tin${S.tins==1?'':'s'} in storage. Stand in a room at home and press Decorate to paint it.`:'No paint in storage. Buy paint tins on Amazoom (computer).'}</p></div>`;
 buildUI=function(){const s=PS();const wasAct=!!document.querySelector('#ui .pb.act'),oldH=(document.querySelector('#ui .pb')||{}).offsetHeight;S.fd=S.fd||{};const oldp=document.querySelector('#ui .pb'),sl=oldp?oldp.scrollTop:0,ol=document.querySelector('#ui .pbl'),sl2=ol?ol.scrollLeft:0,wasQ=document.activeElement&&document.activeElement.id=='pbq';
  const k=stored(),fd=Object.keys(S.fd).filter(i=>S.fd[i]>0&&FOOD[i]);
  const tab=(t,n)=>`<button class="${SGT==t?'on':''}" onclick="SGT='${t}';buildUI()">${n}</button>`;
  const tg=(key,val,n)=>`<button class="${s[key]==val?'on':''}" onclick="PBset('${key}',${val})">${n}</button>`;
- const q=sel>=0?PL[sel]:null,act=!!hold||!!q,name=hold?F[hold].n:q?F[q.t].n:'';
+ const dr=typeof prRoomAt=='function'&&typeof dcUI=='function'?prRoomAt(P.x,P.z):null,q=sel>=0?PL[sel]:null,act=!!hold||!!q,name=hold?F[hold].n:q?F[q.t].n:'';
  const turn='<button onclick="PBdo(\'rl\')" aria-label="Turn left">↺</button><button onclick="PBdo(\'rr\')" aria-label="Turn right">↻</button>';
  const actRow=hold?`<div class="pbr pbact"><button class=on onclick="PBdo('place')">✔ Place</button>${turn}<button onclick="PBdo('store')">Store</button><button onclick="PBdo('cancel')">${moving?'Undo':'✕'}</button></div>`
   :q?`<div class="pbr pbact"><button class=on onclick="PBdo('move')">✥ Move</button>${turn}<button onclick="PBdo('store')">Store</button><button onclick="PBdo('cancel')">✕</button></div>`:'';
  const body=SGT=='p'?paintStoreHTML():SGT=='f'?(k.length&&!DEV()?`<div class=pbl>${k.map(t=>`<button onclick="holdItem('${t}')"><span>${F[t].n}</span><small>×${S.inv[t]} in storage</small></button>`).join('')}</div>`:k.length?`<div class=pbf><div class=pbsr><input id=pbq type=search placeholder="Search furniture" autocomplete=off spellcheck=false value="${esc2(SSQ)}" oninput="PBq(this.value)"><button id=pbclr class=pbx style="${SSQ?'':'display:none'}" onclick="PBclr()" aria-label="Clear search">✕</button></div><div class="pbc">${catsHTML()}</div><div class="pbl pbg" id=pbgrid>${listHTML()}</div></div>`:'<span class=m>No furniture in storage. Buy furniture on Amazoom (computer).</span>')
   :(fd.length?`<div class="pbl wrap">${fd.map(i=>`<button onclick="eatFood(${i})"><span>${FOOD[i][0]}</span><small>×${S.fd[i]} · +${FOOD[i][2]} energy</small></button>`).join('')}</div>`:'<span class=m>No food in storage. Order from Goober Eats (computer).</span>');
  const sets=setOpen?`<div class=pbs><b>Snap to walls and furniture</b>${tg('snap',1,'On')}${tg('snap',0,'Off')}<b>Turn back to the wall</b>${tg('turn',1,'On')}${tg('turn',0,'Off')}<b>Grid size</b>${tg('grid',.25,'¼')}${tg('grid',.5,'½')}${tg('grid',1,'1')}${tg('grid',0,'Free')}</div>`:'';
- const hint=SGT=='p'?'Paint tins are used in any room at home: press E in the room to paint it.':SGT!='f'?'Tap food to eat it and restore energy.':touch()?(act?'Drag in the room to move it. Green means it fits.':'Tap an item below to place it, or tap a placed item to move it.'+(DEV()?' Search or pick a category to find things faster.':'')):(act?'Click to place · R or right-click: turn · E: store · Enter: place':'Pick an item below, or click a placed item. Drag to move it.');
- $('ui').innerHTML=`<div class="box pb ${act?'act':''}"><div class=pbr><h3>Storage${name?' · '+name:''}</h3>${tab('f','Furniture ('+k.reduce((a,t)=>a+S.inv[t],0)+')')}${tab('d','Food ('+fdN()+')')}${tab('p','Paint ('+(S.tins||0)+')')}<button class="${setOpen?'on':''}" onclick="PBgear()" aria-label="Placement settings">${pxIcon('gear')}</button><button class=go onclick="exitBuild()">Done</button></div>${actRow}${sets}${body}<small class="m pbh">${hint}${hasBed()?'':' · The room needs a bed'}</small></div>`;
+ const hint=SGT=='p'?'Paint tins are used in any room at home: stand in the room and press Decorate.':SGT!='f'?'Tap food to eat it and restore energy.':touch()?(act?'Drag in the room to move it. Green means it fits.':'Tap an item below to place it, or tap a placed item to move it.'+(DEV()?' Search or pick a category to find things faster.':'')):(act?'Click to place · R or right-click: turn · E: store · Enter: place':'Pick an item below, or click a placed item. Drag to move it.');
+ $('ui').innerHTML=`<div class="box pb ${act?'act':PBmin?'min':''}"><div class=pbr><h3>Storage${name?' · '+name:''}</h3>${tab('f','Furniture ('+k.reduce((a,t)=>a+S.inv[t],0)+')')}${tab('d','Food ('+fdN()+')')}${tab('p','Paint ('+(S.tins||0)+')')}<button class="${setOpen?'on':''}" onclick="PBgear()" aria-label="Placement settings">${pxIcon('gear')}</button>${dr?'<button onclick="PBdec()">Decorate</button>':''}<button class=pbmn onclick="PBmini()" aria-label="${PBmin?'Expand Storage':'Collapse Storage'}">${PBmin?'▲ Storage':'▼'}</button><button class=go onclick="exitBuild()">Done</button></div>${actRow}${sets}${body}<small class="m pbh">${hint}${hasBed()?'':' · The room needs a bed'}</small></div>`;
  const n=document.querySelector('#ui .pb');if(n&&oldH&&wasAct!=act&&n.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches){/* panel slides out to a slim bar while you hold an item, and back when you let go */const nh=n.offsetHeight;if(nh!=oldH){try{n.animate([{height:oldH+'px'},{height:nh+'px'}],{duration:240,easing:'ease'})}catch(e){}}n.classList.add('pbanim');setTimeout(()=>n.classList.remove('pbanim'),260)}
  if(n)n.scrollTop=sl;const n2=document.querySelector('#ui .pbl');if(n2&&!DEV())n2.scrollLeft=sl2;if(wasQ){const i=document.getElementById('pbq');if(i){i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}}}};
 window.PBdo=a=>{if(mode!='build')return;if(a=='place')place();else if(a=='rl'){rot(-1);buildUI()}else if(a=='rr'){rot(1);buildUI()}else if(a=='store')store();else if(a=='cancel')cancel();else if(a=='move'&&sel>=0)pickUp(sel)};
 window.PBset=(k,v)=>{PS()[k]=v;snd('click');buildUI()};
+window.PBmini=()=>{PBmin=!PBmin;snd('click');buildUI()};
+window.PBdec=()=>{if(mode!='build')return;const r=prRoomAt(P.x,P.z);if(!r)return;exitBuild();dcUI(r)};
 window.PBgear=()=>{setOpen=!setOpen;snd('click');buildUI()};
 /* v55.12.4: an item you are moving is out of the room and out of Storage. Saving then (switching apps on a phone fires an autosave) used to lose it for good, bed included. The save now counts it as stored. */
 {const s0=saveCode;saveCode=function(){const t=mode=='build'&&hold?hold:null;/* v55.52.31: any held piece counts as stored, not only a moved one */if(t)S.inv[t]=(S.inv[t]||0)+1;try{return s0.apply(this,arguments)}finally{if(t){S.inv[t]--;if(S.inv[t]<=0)delete S.inv[t]}}}}
