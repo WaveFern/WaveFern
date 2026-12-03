@@ -33,15 +33,32 @@ function drRib(){const R=DRT;if(!DRM){DRM=new THREE.Mesh(new THREE.BufferGeometr
 /* the straight guide line would cut through buildings: hide it while driving with a route */
 {const t0=tutTgt;tutTgt=function(){const o=t0.apply(this,arguments);return o&&GDON&&mode=='drive'&&S.gmark&&DRT?null:o}}
 /* open the map from the car */
-{const b0=bigMap;bigMap=function(){if(mode=='drive'&&dr&&!IN){mode='play';b0.apply(this,arguments);if($('bm')){MAPDRV=1;drUpd();mapDraw();
+{const b0=bigMap;bigMap=function(){if(MAPDRV&&$('bm')){closeUI();return}/* N again: back to driving (07-input-loop calls bigMap on N; a separate key listener would fire on the same keypress that opened the map) */
+  if(mode=='drive'&&dr&&!IN){mode='play';b0.apply(this,arguments);if($('bm')){MAPDRV=1;drUpd();mapDraw();
    try{[...document.querySelectorAll('#ui .row2 button')].forEach(b=>{if(/^Taxi/.test(b.textContent)||b.id=='gdtaxi')b.style.display='none'})}catch(e){}
    const h=$('gdhint');if(h)h.textContent=' Game paused. Tap the map to place a marker; the blue route follows the roads. N or Close to drive on.'}else mode='drive';return}
   return b0.apply(this,arguments)}}
 {const c0=closeUI;closeUI=function(){const was=MAPDRV;MAPDRV=0;c0.apply(this,arguments);if(was&&dr&&mode=='play'){mode='drive';DRT_T=0}}}
-addEventListener('keydown',e=>{if(MAPDRV&&$('bm')&&e.key.toLowerCase()=='n'&&!/INPUT|TEXTAREA/.test(e.target.tagName))closeUI()});
 /* route on the map; also refresh it after a marker tap */
 {const d0=mapDraw;mapDraw=function(){d0.apply(this,arguments);try{const c=$('bm');if(!c||!MAPDRV||!S.gmark||!DRT)return;const R=DRT;if(R.length<2)return;const x=c.getContext('2d'),M=MAPZ;
  x.setTransform(M.R,0,0,M.R,0,0);x.lineJoin='round';x.lineCap='round';
  const pt=q=>[mapSX(q[0])*M.z+M.ox,mapSZ(q[1])*M.z+M.oy];
  [['#0a1b3d',6],['#5aa8ff',3.5]].forEach(([col,w])=>{x.strokeStyle=col;x.lineWidth=w;x.beginPath();R.forEach((q,i)=>{const p=pt(q);i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])});x.stroke()})}catch(e){}}}
 {const b0=bigMap;bigMap=function(){b0.apply(this,arguments);try{const c=$('bm');if(c&&MAPDRV)c.addEventListener('pointerup',()=>setTimeout(()=>{drUpd();mapDraw()},0))}catch(e){}}}
+/* v56.0.149: the route on the minimap, and a next-turn chip while driving ("Turn right in 120 m · 400 m to go") */
+{const m0=mmDraw;mmDraw=function(){m0.apply(this,arguments);try{const R=DRT;if(mode!='drive'||!R||R.length<2||!S.gmark||IN)return;const x=mm.getContext('2d'),Sc=.9,
+ tr=()=>{x.beginPath();R.forEach((q,i)=>{const X=75+(q[0]-P.x)*Sc,Z=75+(q[1]-P.z)*Sc;i?x.lineTo(X,Z):x.moveTo(X,Z)})};
+ x.save();x.beginPath();x.rect(0,0,150,150);x.clip();x.lineJoin=x.lineCap='round';x.strokeStyle='#0a1b3d';x.lineWidth=5;tr();x.stroke();x.strokeStyle='#5aa8ff';x.lineWidth=3;tr();x.stroke();
+ const e=R[R.length-1];x.fillStyle='#3d8bff';x.strokeStyle='#fff';x.lineWidth=1.5;x.beginPath();x.arc(75+(e[0]-P.x)*Sc,75+(e[1]-P.z)*Sc,3.5,0,7);x.fill();x.stroke();x.restore()}catch(e){}}}
+let DRH=null;
+function drChip(){const R=DRT,on=mode=='drive'&&!IN&&R&&R.length>1&&S.gmark&&dr;
+ if(!DRH){DRH=document.createElement('div');DRH.style.cssText='position:fixed;left:50%;top:58px;transform:translateX(-50%);z-index:3;pointer-events:none;background:#0b0f0de0;color:#fff;border:2px solid #3d8bff;border-radius:8px;padding:5px 12px;font:700 13px Silkscreen,monospace;text-shadow:0 1px 2px #000;white-space:nowrap;display:none'}
+ if(!DRH.parentNode)document.body.appendChild(DRH);if(!on){DRH.style.display='none';return}
+ const n=R.length;let bi=0,bd=1e9,al=0,acc=0;const ls=[0];for(let i=1;i<n;i++)ls.push(ls[i-1]+Math.hypot(R[i][0]-R[i-1][0],R[i][1]-R[i-1][1]));
+ for(let i=0;i<n-1;i++){const dx=R[i+1][0]-R[i][0],dz=R[i+1][1]-R[i][1],L=ls[i+1]-ls[i]||1,t=Math.max(0,Math.min(L,((dr.x-R[i][0])*dx+(dr.z-R[i][1])*dz)/L)),d=Math.hypot(R[i][0]+dx/L*t-dr.x,R[i][1]+dz/L*t-dr.z);if(d<bd){bd=d;bi=i;acc=ls[i]+t}}
+ const rest=ls[n-1]-acc;let turn=null;
+ for(let i=bi+1;i<n-1;i++){const ax=R[i][0]-R[i-1][0],az=R[i][1]-R[i-1][1],bx=R[i+1][0]-R[i][0],bz=R[i+1][1]-R[i][1],la=Math.hypot(ax,az),lb=Math.hypot(bx,bz);if(la<.01||lb<.01)continue;
+  if((ax*bx+az*bz)/(la*lb)<.8){turn={d:ls[i]-acc,r:(bx/lb)*(az/la)-(bz/lb)*(ax/la)>0};break}}
+ const rs=rest>=1000?(rest/1000).toFixed(1)+' km':Math.round(rest/10)*10+' m',d=turn?Math.round(turn.d/10)*10:0;
+ DRH.textContent=(turn?(turn.r?'Turn right →':'← Turn left')+(d>15?' in '+d+' m':' now'):'Straight on')+' · '+rs+' to go';DRH.style.display='block'}
+{const u0=update;update=function(dt){u0.apply(this,arguments);try{drChip()}catch(e){}}}
