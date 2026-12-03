@@ -1,6 +1,6 @@
 /* ---------- v56.1: buyable floors and pixel wallpaper for every room at home ----------
    Amazoom sells floor styles (planks, herringbone, tiles, concrete, marble, carpet) and pixel wallpaper. A style is
-   bought once and then yours: press E in any room at home, Decorate this room, and pick the floor, the wallpaper for
+   bought once and then yours: open Storage (F) in a room at home, press Decorate, and pick the floor, the wallpaper for
    the upper walls and a wallpaper for the lower walls (the low walls that sit under the window line).
    Reused: the paint system of 123 (PRM rooms, prWalls, prRecolour, paintUI for the Paint tab), azPage and pvModel (the
    spinning shop pictures), dynInt for the prompt. New: the textures, the floor overlay and the Decorate menu.
@@ -112,6 +112,7 @@ function boxUV(g,w,h,d,T){const uv=g.attributes.uv,f=[[d,h],[d,h],[w,d],[w,d],[w
 /* ---- owned styles ---- */
 const owned=()=>S.dcO||(S.dcO={});
 const nOwn=()=>Object.keys(S.dcO||{}).length;
+<<<<<<< HEAD
 /* single use: dcO[id] is how many units were bought; each room that shows the style (floor rf, upper wall rw, lower wall rt) uses one. Spare = bought - in use, so removing or replacing a style in a room hands its unit back, and painting over wallpaper frees it too. Old saves held 1 per style for unlimited use: fixOwn raises the count to what is already placed so nothing placed is lost. */
 const inUse=id=>['rf','rw','rt'].reduce((n,k)=>n+Object.keys(S[k]||{}).filter(r=>S[k][r]==id).length,0);
 const spare=id=>Math.max(0,(+owned()[id]||0)-inUse(id));
@@ -120,6 +121,11 @@ window.decorSpare=spare;
 window.buyDecor=function(id){const it=get(id);if(!it)return;
  if(S.money<it.p)return snd('err');S.money=+(S.money-it.p).toFixed(2);fixOwn();owned()[id]=(+owned()[id]||0)+1;updateVersion();snd('cash');
  say(it.n+' bought ('+spare(id)+' spare). Each unit covers one room. Press E in any room at home and pick Decorate this room.');pcR()};
+=======
+window.buyDecor=function(id){const it=get(id);if(!it)return;if(owned()[id]){snd('pop');return say('You already own '+it.n+'. Open Storage (F) in a room at home and press Decorate.')}
+ if(S.money<it.p)return snd('err');S.money=+(S.money-it.p).toFixed(2);owned()[id]=1;updateVersion();snd('cash');
+ say(it.n+' bought. Open Storage (F) in a room at home and press Decorate.');pcR()};
+>>>>>>> origin/main
 
 /* ---- applying to the rooms ---- */
 const OV=[],WL=[];
@@ -150,8 +156,6 @@ function apply(){fixOwn();const rf=S.rf||{},rw=S.rw||{},rt=S.rt||{},rooms=PRM.fi
   let f=sty(r,tall),k=sty(nb,tall);
   /* a low wall is seen from the room on its north or west side, over its top, but its camera-side face belongs to the room on the south or east side: show the style of the room you are standing in on that face (else the owner's), so what you pick for a room shows on its low walls */
   if(!tall&&nb&&cur&&cur===nb&&k||!tall&&!f&&k){const t=f;f=k;k=t}
-  /* every low wall in the same part of the house shows the lower-wall paper of the room you stand in on its camera face, so none stays plain purple when its own room has no wallpaper */
-  if(!tall&&cur&&r[0][0]==cur[0][0]){const c=sty(cur,false);if(c){if(f&&f!==c&&!k)k=f;f=c}}
   paper(m,f,k,north)}));
  /* the purple panelling under the rail (dev/dev-models-v2.js, group devModelsHouse) is a lower wall too: it lies against the back (z=0) and left (x=0) walls, its inside face takes its room's lower-wall paper */
  panels().forEach(m=>{const p=m.geometry.parameters,north=p.depth*m.scale.z<p.width*m.scale.x,X=m.position.x+(north?0:.5),Z=m.position.z+(north?.5:0),
@@ -172,7 +176,7 @@ const slot=t=>t=='wall'?'rw':t=='low'?'rt':'rf';
 function tabsHTML(){return`<div class=dct>${TABS.map(t=>`<button class="${DS.tab==t[0]?'go':''}" onclick="dcTab('${t[0]}')">${t[1]}</button>`).join('')}</div>`}
 window.dcUI=function(r,tab){DS=DS&&DS.r==r?DS:{r,tab:'',all:false};dcTab(tab||DS.tab||(S.tins>0&&!nOwn()?'paint':nOwn()?'wall':'paint'))};
 window.dcTab=function(t){const r=DS.r;DS.tab=t;mode='menu';
- if(t=='paint'){restore();PNT=null;if(S.tins>0){paintUI(r);const b=$('ui').querySelector('.pnt');if(b)b.insertAdjacentHTML('afterbegin',tabsHTML())}
+ if(t=='paint'){PNT=null;PRSIG='';prRecolour();if(S.tins>0){paintUI(r);const b=$('ui').querySelector('.pnt');if(b)b.insertAdjacentHTML('afterbegin',tabsHTML())}
   else $('ui').innerHTML=`<div class="box modal pnt" style="top:auto;bottom:12px;transform:translateX(-50%);width:min(520px,94vw)">${tabsHTML()}<h3 style="margin:0 0 6px">Paint the ${r[1].toLowerCase()}</h3><p class=m>You have no paint tins. Buy paint on Amazoom (search paint).</p><div class=row2><button class=go onclick="dcDone()">Done</button></div></div>`;return}
  if(PNT){PNT=null;PRSIG='';prRecolour()}
  const sl=slot(t),cur=(S[sl]||{})[r[0]],kind=t=='floor'?'fl':'wp',list=(fixOwn(),Object.keys(owned()).filter(id=>DC[kind][id])),nm=t=='floor'?'floor':t=='low'?'lower walls':'walls';
@@ -187,9 +191,15 @@ window.dcPick=function(id){const sl=slot(DS.tab),rooms=DS.all?[DS.r].concat(PRM.
  fixOwn();let short=0;rooms.forEach(r=>{if(!id)delete o[r[0]];else if(o[r[0]]==id);else if(spare(id)>0)o[r[0]]=id;else short++});
  if(short){snd('err');say(rooms.length==1?'No spare units. Buy more on Amazoom or take it off another room.':short+' room'+(short>1?'s':'')+' left without it: no spare units. Buy more on Amazoom.')}else snd('pop');PRSIG='';updateVersion();prRecolour();dcTab(DS.tab)};
 window.dcDone=function(){PNT=null;PRSIG='';DS=null;closeUI()};
+<<<<<<< HEAD
 {const di=dynInt;dynInt=function(){const a=di.apply(this,arguments);try{if(mode=='play'&&(S.tins>0||nOwn()>0)){const i=a.findIndex(e=>/^Paint this room/.test(e.l));if(i>=0)a.splice(i,1);
  const r=prRoomAt(P.x,P.z);if(r)a.push({x:P.x+1.45,z:P.z,r:1.5,l:'Decorate this room',a:()=>dcUI(r)})}}catch(e){}return a}}
 {const st=document.createElement('style');st.textContent='.dct{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.dct button{flex:1;min-width:70px}.dcs{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;max-height:34vh;overflow:auto}.dcs i{aspect-ratio:1;border:2px solid #000;cursor:pointer;min-height:36px;background-size:cover;image-rendering:pixelated}.dcs i{position:relative}.dcs i b{position:absolute;right:1px;bottom:1px;background:#000c;color:#fff;font:11px Arial;padding:0 4px}.dcs i.off{opacity:.35;cursor:not-allowed}.dcs i.on{outline:3px solid #2fe68a;outline-offset:1px}@media(max-width:520px){.dcs{grid-template-columns:repeat(5,1fr)}}.azhero{background:#232f3e;color:#fff;padding:10px 16px;font:14px Arial,sans-serif}.azhero b{font-size:18px;color:#febd69;display:block}';document.head.appendChild(st)}
+=======
+/* the E prompt is gone: Decorate is a button in Storage (F, 158-placement-overhaul) */
+{const di=dynInt;dynInt=function(){const a=di.apply(this,arguments);try{const i=a.findIndex(e=>/^Paint this room/.test(e.l));if(i>=0)a.splice(i,1)}catch(e){}return a}}
+{const st=document.createElement('style');st.textContent='.dct{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.dct button{flex:1;min-width:70px}.dcs{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;max-height:34vh;overflow:auto}.dcs i{aspect-ratio:1;border:2px solid #000;cursor:pointer;min-height:36px;background-size:cover;image-rendering:pixelated}.dcs i.on{outline:3px solid #2fe68a;outline-offset:1px}@media(max-width:520px){.dcs{grid-template-columns:repeat(5,1fr)}}.azhero{background:#232f3e;color:#fff;padding:10px 16px;font:14px Arial,sans-serif}.azhero b{font-size:18px;color:#febd69;display:block}';document.head.appendChild(st)}
+>>>>>>> origin/main
 
 /* ---- shop pictures: key d:<id> is a floor slab or a wall panel, spun like the furniture ---- */
 {const pm=pvModel;pvModel=function(k){if(typeof k!='string'||k.slice(0,2)!='d:')return pm.apply(this,arguments);if(PVM[k])return PVM[k];
@@ -203,5 +213,9 @@ const BEST={fl_oak:'Best Seller',fl_check:'Best Seller',fl_carg:"Amazoom's Choic
 window.HDEC={DC,items(){const hs2=typeof hs=='function'?hs:(s=>[...s].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)>>>0);
  return Object.keys(DC.fl).concat(Object.keys(DC.wp)).map(id=>{const it=get(id),h=hs2(id),fl=it.cat=='Flooring',sp=spare(id),own=!!(S.dcO&&S.dcO[id]);
   return{k:'d:'+id,t:((typeof BR!='undefined'&&BR[h%BR.length])||'Glowby')+' '+it.n,sub:(fl?'Flooring for any room. ':'Pixel wallpaper for the walls or the lower walls. ')+it.w,r:(4.1+(h%9)/10).toFixed(1),rc:(300+h%4000).toLocaleString(),
+<<<<<<< HEAD
    bought:['100+','200+','500+','1K+'][h%4],rrp:h%3==0?Math.round(it.p*1.2):0,bd:BEST[id]||'',cat:it.cat,p:it.p,act:`buyDecor('${id}')`,btn:own?'Buy another ('+sp+' spare)':'Add to basket'}})}};
+=======
+   bought:['100+','200+','500+','1K+'][h%4],rrp:h%3==0?Math.round(it.p*1.2):0,bd:BEST[id]||'',cat:it.cat,p:it.p,act:own?"snd('pop');say('You own this. Open Storage (F) in a room at home and press Decorate.')":`buyDecor('${id}')`,btn:own?'Owned':'Add to basket'}})}};
+>>>>>>> origin/main
 })();
