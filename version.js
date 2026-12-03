@@ -3,10 +3,15 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.153';
+const GAME_VERSION='v56.0.158';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v56.0.153',n:'Restyled the analytics notice to match the game UI, with a green Allow button'},
+ {v:'v56.0.158',n:'Restyled the analytics notice to match the game UI, with a green Allow button'},
+ {v:'v56.0.157',n:'Beach Club gig: reminder and stage prompt match the festival set reminder (one hour before, same wording; label shows the set time all day); duplicate morning toast removed'},
+ {v:'v56.0.156',n:'Cosy Christmas look: garlands, frosted window, film posters, warm lamps, cream/pine/berry UI trim, tips, Advent countdown, NPC gift bags (switch FW_XMAS_COZY)'},
+ {v:'v56.0.155',n:'Cozy Christmas light: warm lit windows at dusk, lamp pools, golden hour, softer snow, chimney smoke, breath puffs (switch FW_XMAS_COZY)'},
+ {v:'v56.0.154',n:'Cozy sound: dropped the snow hush (the game already has outdoor wind and snow footsteps)'},
+ {v:'v56.0.153',n:'Cozy Christmas sound: quiet snow hush outdoors, sleigh-bell jingle at doors, fire crackle only inside Santa\'s Lodge. One switch FW_XMAS_COZY (auto-off 2 Jan)'},
  {v:'v56.0.152',n:'Santa\'s present: opening it also puts it back on the rug if it was lost'},
  {v:'v56.0.151',n:'Garage exterior: stepped red roof, fascia, posts, siding, roller door with lamps and sign, side windows, forecourt markings, props'},
  {v:'v56.0.150',n:'Santa\'s present can no longer vanish on refresh: it is put back on the rug whenever it is owed'},
