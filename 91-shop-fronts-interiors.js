@@ -2,8 +2,8 @@
    1. The seven shops on your street (Jewellery, Property, Corner shop, Radio, Motors, Pet Shop, Security) were plain
       boxes. Each one now gets a facade in its own theme: cladding, pilasters, cornices, a roof feature (a gem, a house,
       an antenna mast, a bone...), window displays and things out front (fruit crates, a show car, cameras and bollards).
-   2. Motors, Pet Shop and Security had no inside. Each now has its own room (a car showroom, a pet shop with tanks and
-      cages, a security office with a CCTV wall). Talk to the keeper there to pick up a booked appointment, as before.
+   2. Motors, Pet Shop and Security had no inside. Each now has its own room (a car showroom, a pet shop with fish tanks and
+      loose pets (only the fish are caged), a security office with a CCTV wall). Talk to the keeper there to pick up a booked appointment, as before.
    3. The shop fronts on the ground floor of the city towers (CAFE, BAKERY, BOOKS, GYM, BANK and so on, picked when the
       city is built) now have props out front in their theme and open into their own detailed room: food places sell
       you something to eat or drink, the others have a keeper to chat to. The random BARBER front is now a BOUTIQUE so
@@ -15,17 +15,12 @@ const SF=(w,h,d,c,...r)=>SB(w,h,d,ixTone(c,.74),...r);
 const sfPick=(L,i)=>L[((i%L.length)+L.length)%L.length];
 
 /* ---------- 1. street shop fronts ---------- (shop body: x cx-4..cx+4, z 5..11, 3.4 tall; front face z 11, door at cx) */
-const SFRONT={
- '-20':(X,z)=>{/* Motors: a glass showroom front with chrome fins, flags, a tyre stack and a show car on a turntable */
-  SF(7.6,2.4,.06,'#9ad0f0',X,1.4,z+.06);for(let x=-3.6;x<=3.7;x+=1.2)SF(.1,2.4,.12,'#cfd3d8',X+x,1.4,z+.1);SF(8.2,.25,.25,'#cfd3d8',X,2.75,z+.12);SF(8.4,.4,.3,'#1d4f9a',X,3.2,z+.14);SF(1.4,1.9,.08,'#2a2d33',X,.95,z+.1);
-  for(let k=0;k<9;k++)SF(.4,.4,.04,sfPick(['#e03a3a','#ffe066','#3b82f6','#2ecc71'],k),X-3.6+k*.9,3.6,z+.4);SF(8,.03,.03,'#555',X,3.75,z+.4);
-  [-3.9,3.9].forEach(x=>{SF(.08,3,.08,'#cfd3d8',X+x,1.5,z+.9);SF(.6,.9,.03,'#3b82f6',X+x+(x<0?.34:-.34),2.5,z+.9)});
-  for(let j=0;j<4;j++)SF(.7,.22,.7,'#1a1a1a',X+3.1,.11+j*.23,z+.6);SF(.36,.92,.36,'#555',X+3.1,.46,z+.6);
-  SF(2.6,.12,2.6,'#cfd3d8',X+5.8,.06,8.6)}};
-{const c0=cdShop;cdShop=function(s){c0(s);try{const f=SFRONT[String(s.cx)];if(f)f(WX(s.cx),11.03)}catch(e){console.error('shop front',s.cx,e)}}}
+/* Motors' front is built in 93-street-shops.js (SHOPX['-20']), same as Property */
 /* the show car outside Motors (a real car model, on the turntable) */
-{const f0=flushSB;flushSB=function(){f0();try{if(SFCAR)return;const X=WX(-20)+5.8,m=mkS(carb(3,'#e03a3a'));m.scale.setScalar(1.3);m.position.set(X,.12,8.6);m.rotation.y=-.6;scene.add(m);SFCAR=m;col(X-1.4,7.2,X+1.4,10)}catch(e){console.error('show car',e)}}}
+{const f0=flushSB;flushSB=function(){f0();try{if(SFCAR)return;const X=WX(-20)+5.8,m=mkS(carb(3,'#9ea4ac'));m.scale.setScalar(1.3);m.position.set(X,.12,8.6);m.rotation.y=-.6;scene.add(m);SFCAR=m;col(X-1.4,7.2,X+1.4,10)}catch(e){console.error('show car',e)}}}
 let SFCAR=null;
+const SFPETS=[];/* pets standing loose in the Pet Shop room */
+{const u0=update;update=function(dt){u0(dt);try{if(IN&&SFPETS.length&&SFPETS[0].parent===IG[IN.i])SFPETS.forEach(g=>petAnim(g,dt))}catch(e){}}}
 
 /* ---------- interior props shared by the new rooms ---------- */
 const SFI={
@@ -58,12 +53,20 @@ const SFSTREET=[
    build(b,cl,add){ixCounter(b,cl,5,3.2,3,.9,'#6b4a2e','#e8d9a0');b(.4,.26,.36,'#333',5.8,1.19,3.2);[[4.2,'#e84a4a'],[4.5,'#3b82f6']].forEach(q=>b(.24,.06,.24,q[1],q[0],1.07,3.35));
     /* fish tanks on the back wall */
     [1.6,3.3,6.7,8.4].forEach((x,k)=>{b(1.5,.7,.5,'#2a2a30',x,.35,.3);b(1.5,.9,.5,'#1d3a4a',x,1.15,.3);b(1.4,.8,.02,'*5ac8ff',x,1.15,.56);b(1.4,.08,.02,'#e8d9a0',x,.76,.57);for(let j=0;j<3;j++)b(.14,.07,.02,sfPick(['#ff8a30','#ffe066','#e84a8a','#7fe3ff'],j+k),x-.4+j*.38,.95+((j+k)%3)*.2,.58);b(.06,.4,.02,'#2e8b57',x+.55,.9,.58);b(1.56,.08,.56,'#2a2a30',x,1.64,.3)});cl(.8,0,9.2,.6);
-    /* cages with pets */
-    [[.5,4.6],[.5,6.2]].forEach((q,k)=>{b(.9,.8,1.3,'#8a5a36',q[0],.4,q[1]);b(.86,.04,1.26,'#e8d9a0',q[0],.82,q[1]);[-1,1].forEach(e=>{b(.04,.8,.04,'#9aa0a6',q[0]+.43,1.22,q[1]+e*.62);b(.04,.8,.04,'#9aa0a6',q[0]-.43,1.22,q[1]+e*.62)});
-     for(let j=1;j<8;j++)b(.02,.78,.02,'#cfd3d8',q[0]+.43,1.22,q[1]-.62+j*.155);b(.9,.04,1.3,'#9aa0a6',q[0],1.62,q[1]);for(let j=0;j<5;j++)b(.88,.02,.02,'#cfd3d8',q[0],1.63,q[1]-.5+j*.25);b(.2,.08,.2,'#3b82f6',q[0]-.2,.88,q[1]+.35);const p=mkS(petb(k));p.scale.setScalar(.55);add(p,q[0],.84,q[1],Math.PI/2)});cl(0,3.95,.95,6.85);
-    /* bird cage and a cat tree */
-    b(.06,1.6,.06,'#555',8.6,.8,5.6);b(.66,.05,.66,'#e6b422',8.6,1.6,5.6);b(.66,.05,.66,'#e6b422',8.6,2.3,5.6);b(.3,.12,.3,'#e6b422',8.6,2.38,5.6);for(let j=0;j<4;j++){b(.02,.7,.02,'#e6b422',8.29+j*.2,1.95,5.91);b(.02,.7,.02,'#e6b422',8.91,1.95,5.29+j*.2)}b(.4,.03,.03,'#8a5a36',8.6,1.85,5.6);const pr=mkS(petb(2));pr.scale.setScalar(.4);add(pr,8.6,1.6,5.6);cl(8.3,5.3,8.9,5.9);
-    b(.16,1.4,.16,'#c9a46a',8.4,.7,7.2);b(.8,.08,.8,'#a0522d',8.4,.5,7.2);b(.7,.08,.7,'#a0522d',8.4,1.1,7.2);b(.5,.4,.5,'#a0522d',8.4,1.4,7.2);cl(8,6.8,8.8,7.6);
+    /* pets are loose: beds, a perch and a cat tree, no cages (only the fish stay in tanks); rigged pets idle through petAnim below */
+    [[.9,4.6,'#9b3a3a',1],[.9,6.2,'#2f6aa8',3]].forEach(q=>{const x=q[0],z=q[1];b(1.1,.16,1.1,q[2],x,.08,z);[[-.5,0,.1,1.1],[.5,0,.1,1.1],[0,-.5,1.1,.1],[0,.5,1.1,.1]].forEach(r=>b(r[2],.12,r[3],ixShade(q[2],.8),x+r[0],.2,z+r[1]));b(.9,.08,.9,'#e8d9a0',x,.2,z);cl(x-.6,z-.6,x+.6,z+.6);
+     const p=mkS([]);petModel(q[3],p);p.scale.setScalar(.62);add(p,x,.24,z,Math.PI/2);SFPETS.push(p)});
+    [[1.7,4.6],[1.7,6.2]].forEach((q,k)=>{b(.3,.09,.3,k?'#e6b422':'#cfd3d8',q[0],.045,q[1]);b(.24,.02,.24,'*5ac8ff',q[0],.095,q[1])});
+    /* leash and toy rack on the left wall, a paw rug, an ADOPT board */
+    b(.06,.6,1.8,'#6b4a2e',.03,1.8,5.4);for(let j=0;j<5;j++){b(.04,.5,.06,sfPick(['#c0392b','#2f6aa8','#e6b422','#2f8f5a','#e84393'],j),.09,1.75,4.7+j*.35);b(.06,.04,.06,'#cfd3d8',.09,2.05,4.7+j*.35)}
+    b(2.4,.02,1.6,'#2f8f5a',4,.01,5.6);b(2.1,.022,1.3,'#f2ead8',4,.012,5.6);[[-.5,-.2],[-.1,-.4],[.3,-.2],[.7,-.4],[-.6,.3],[-.2,.4]].forEach(q=>{b(.16,.024,.16,'#2f8f5a',4+q[0],.014,5.6+q[1]);b(.07,.024,.07,'#2f8f5a',4+q[0]-.1,.014,5.6+q[1]-.1);b(.07,.024,.07,'#2f8f5a',4+q[0]+.1,.014,5.6+q[1]-.1)});
+    SFI.board(b,add,5,'ADOPT, DON\'T SHOP','#20302a');b(1.6,.05,.08,'#e6b422',5,1.68,.08);
+    /* parrot perch: an open stand and a seed cup, no cage */
+    b(.5,.06,.5,'#555',8.6,.03,5.6);b(.06,1.5,.06,'#555',8.6,.78,5.6);b(.6,.04,.04,'#8a5a36',8.6,1.55,5.6);b(.16,.1,.16,'#e6b422',8.95,1.4,5.6);b(.12,.02,.12,'#c9a46a',8.95,1.46,5.6);cl(8.3,5.3,8.9,5.9);
+    {const pr=mkS([]);petModel(2,pr);pr.scale.setScalar(.45);add(pr,8.5,1.58,5.6,-Math.PI/2);SFPETS.push(pr)}
+    /* cat tree with the cat on the top deck */
+    b(.16,1.4,.16,'#c9a46a',8.4,.7,7.2);b(.8,.08,.8,'#a0522d',8.4,.5,7.2);b(.7,.08,.7,'#a0522d',8.4,1.1,7.2);b(.7,.08,.7,'#a0522d',8.4,1.62,7.2);b(.2,.2,.2,'#e6b422',8.7,1.72,7.45);cl(8,6.8,8.8,7.6);
+    {const ct=mkS([]);petModel(0,ct);ct.scale.setScalar(.5);add(ct,8.35,1.66,7.15,-Math.PI/2);SFPETS.push(ct)}
     /* food sacks and a toy display */
     for(let k=0;k<4;k++)b(.5,.7,.3,sfPick(['#c0392b','#2f8f5a','#3b82f6','#e6b422'],k),2.4+k*.6,.35,7.4);cl(2.1,7.2,4.6,7.6);SFI.display(b,cl,7,4.6,1.6,.7,'#2f8f5a',['#e84a4a','#ffe066','#3b82f6','#ff6ad5'],'jar')}}},
  {cx:-44,lab:'Visit Security Agency',name:'Security',t:'guard',kn:'Viktor (security chief)',kc:{hair:1,hc:0,eyes:4,mouth:1,top:2,tc:6,pc:4,skin:3,body:.75,hgt:.8},no:'Viktor: "Book a consultation on the Security website. Then we talk."',

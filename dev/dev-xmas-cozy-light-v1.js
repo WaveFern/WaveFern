@@ -10,7 +10,7 @@
  const ON=()=>{try{return !!window.FW_XMAS_COZY()}catch(e){return false}};
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const night=()=>S.t<240?0:S.t<300?(S.t-240)/60*.5:S.t<330?.5+(S.t-300)/30*.4:.9;/* same curve as 07-input-loop */
- const indoors=()=>(typeof HIN!='undefined'&&HIN)||mode=='build';
+ const indoors=()=>(typeof HIN!='undefined'&&HIN)||mode=='build'||(typeof wxInterior=='function'&&wxInterior());
  let inited=false,wins=[],pools=null,smoke=null,breath=null,wK=-1,lastOn=false,sMesh=null,sOrig=null;
  const DB=new THREE.Vector2(),ST={t:{value:0},px:{value:1}};
 

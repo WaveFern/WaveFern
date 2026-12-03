@@ -193,8 +193,9 @@ ${Q('Is there a cheat code?',`There is a secret code. That is all this wiki will
 ${Q('Who made the game?',`James Hutchinson and Rowan Burton. See ${L('credits')}.`)}
 ${Q('Why is it called WaveFern?',`It was nearly called FernWave, until that name was forgotten. See ${L('credits/name','The name')}.`)}`});
 
-/* ===================== Contact: a form that sends through Web3Forms, so the address never appears on the site.
+/* ===================== Contact: a form that sends through Web3Forms, plus a plain support email line (SUPPORT_EMAIL, the one place the address lives in the wiki).
    CONTACT_KEY is the Web3Forms access key (safe to be public). While it is empty the page says the form is not open yet. */
+const SUPPORT_EMAIL='support@wavefern.com';
 const CONTACT_KEY='06696629-392c-46ce-8e33-57c060b74007';
 page('contact','Contact','meta',{sum:'Send a message to the people who make the game.',kw:'contact email message feedback bug report help',body:()=>CONTACT_KEY?`
 <p class=lead>Found a bug, got an idea, or just want to say something? Send a message to the people who make WaveFern.</p>
@@ -204,7 +205,8 @@ page('contact','Contact','meta',{sum:'Send a message to the people who make the 
 <label>Message<textarea name=message rows=7 maxlength=1500 required></textarea></label>
 <input type=checkbox name=botcheck class=hp tabindex=-1 autocomplete=off>
 <button type=submit>Send</button> <span id=cstat class=m></span>
-</form>`:`<p class=lead>The contact form is not open yet. Check back soon.</p>`});
+</form>
+<p>Or email <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.</p>`:`<p class=lead>The contact form is not open yet. Check back soon.</p>`});
 /* Contact filter: runs in the browser before anything is sent. It stops swearing, slurs, threats, links, shouting,
    gibberish and repeat sends. The word lists are base64 so the page source does not read as a list of slurs. Anyone
    determined can get round a filter in the browser; it is there to stop casual abuse, not every bad message. */
