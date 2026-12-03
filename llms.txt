@@ -68,6 +68,5 @@ WaveFern (also written "WaveFern game") is a video game: the free browser music 
 - [Secrets](https://wavefern.com/wiki/secrets/): There is a secret code somewhere in WaveFern. What it is, where it goes and what it does is a mystery.
 - [Credits](https://wavefern.com/wiki/credits/): WaveFern was made by James Hutchinson and Rowan Burton.
 - [Frequently asked questions](https://wavefern.com/wiki/faq/): Short answers to common questions. Each one links to the page with the full details.
-- [Contact](https://wavefern.com/wiki/contact/): Found a bug, got an idea, or just want to say something? Send a message to the people who make WaveFern.
 - [How WaveFern songs sound](https://wavefern.com/wiki/song-audio/): How the game makes a playable track for every song you record.
 <!-- /wiki pages -->
