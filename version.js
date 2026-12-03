@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.162';
+const GAME_VERSION='v56.0.163';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.163',n:'Christmas only: Rudolf soundtrack track (Settings > Music, 1 Dec to 1 Jan)'},
  {v:'v56.0.162',n:'News app only talks about you once you are famous (first Fame tier)'},
  {v:'v56.0.161',n:'Sitting is smoother: you ease onto and off seats instead of snapping, sofas and benches have 2-3 seats and you take the nearest, you stand up in front of the seat, the camera no longer jerks while seated, and the phone stays in hand while you sit'},
  {v:'v56.0.160',n:'Walking and sprinting drain more energy (walk .08→.16/s, sprint .22→.5/s) so players buy food'},

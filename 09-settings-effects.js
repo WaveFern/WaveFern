@@ -50,7 +50,7 @@ setInterval(()=>{if(!MU.on||!FX||mode=='load'||PAUSED)return;if(S.t>=300){const 
 /* v55.20.1: skip the automatic click sound if ANY sound was already made since this click began (the button's own sound, even when a slow redraw ran between the two) */
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button')){const t0=e.timeStamp||0;if(SDT>=t0||(SDL.click||0)>=t0)return;snd('click')}});
 /* v26.97: Settings has tabs (Sound, Music, Game, Save) and more options; everything except the volumes lives in OPT (08-music.js) */
-let STAB='sound';const TRN=['Track 1','Track 2','Track 3','Box','Catch','Rocket','Refresh','Froggy','Gem'];
+let STAB='sound';const TRN=['Track 1','Track 2','Track 3','Box','Catch','Rocket','Refresh','Froggy','Gem','Rudolf'];
 const stTog=(l,on,f,n)=>`<div class=so><span>${l}${n?`<small class=m>${n}</small>`:''}</span><button class="${on?'go':''}" onclick="${f};stDraw()">${on?'On':'Off'}</button></div>`;
 const stSl=(l,v,f,c='')=>`<div class=so><span>${l}</span><input type=range min=0 max=100 value=${Math.round(v*100)} oninput="${f}" ${c} style="padding:0"></div>`;
 function stOpt(k,v){OPT[k]=v==null?OPT[k]?0:1:v;svOpt();if(k=='menuMus'||k=='pauseMus')menuSync();if(k=='tags')document.body.classList.toggle('notags',!OPT.tags)}
@@ -74,7 +74,7 @@ function stBody(){const T=STAB;
  if(T=='music'){const a=MU.a[MU.cur],now=MU.pl&&a&&!a.paused&&!MU.hold?TRN[MU.cur]:'Nothing';
   return stTog('Main menu music',OPT.menuMus,"stOpt('menuMus')")+stTog('Pause menu music',OPT.pauseMus,"stOpt('pauseMus')")
   +`<h3 style="margin-top:12px">Soundtrack</h3><p class=m><small>Turn off any track you do not want to hear while you play. With every track off the game is quiet between your own songs.</small></p>`
-  +TRN.map((n,i)=>`<div class=so><span>${n}</span><button onclick="stPrev(${i})">${PRV&&PRV.i==i?'Stop':'Preview'}</button><button class="${OPT.tracks[i]?'go':''}" onclick="stTrack(${i});stDraw()">${OPT.tracks[i]?'On':'Off'}</button></div>`).join('')
+  +TRN.map((n,i)=>!trOk(i)?'':`<div class=so><span>${n}</span><button onclick="stPrev(${i})">${PRV&&PRV.i==i?'Stop':'Preview'}</button><button class="${OPT.tracks[i]?'go':''}" onclick="stTrack(${i});stDraw()">${OPT.tracks[i]?'On':'Off'}</button></div>`).join('')
   +`<div class=so><span>Order</span><button onclick="stOpt('order',OPT.order=='order'?'shuffle':'order');stDraw()">${OPT.order=='order'?'In order':'Shuffle'}</button></div>`
   +`<div class=so><span>Now playing<small class=m>${now}</small></span><button onclick="musSkip();setTimeout(stDraw,700)" ${now=='Nothing'?'disabled':''}>Skip</button></div>`}
  if(T=='game')return stTog('Name tags',OPT.tags,"stOpt('tags')",'Names above people')+`<p class=m><small>Esc pauses and closes menus. Version ${fwShowVer(GAME_VERSION)} · <a href="versions.html" target="_blank" style="color:var(--g)">Version history</a> · <a href="https://buymeacoffee.com/wavefern" target="_blank" rel="noopener" style="color:var(--g)">Buy me a coffee</a></small></p><div class=row2><button onclick="stReset();stDraw()">Reset settings</button></div>`;
