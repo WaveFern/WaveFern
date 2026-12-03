@@ -15,13 +15,7 @@ const SF=(w,h,d,c,...r)=>SB(w,h,d,ixTone(c,.74),...r);
 const sfPick=(L,i)=>L[((i%L.length)+L.length)%L.length];
 
 /* ---------- 1. street shop fronts ---------- (shop body: x cx-4..cx+4, z 5..11, 3.4 tall; front face z 11, door at cx) */
-const SFRONT={
- '-20':(X,z)=>{/* Motors: a muted charcoal glass showroom front with a slim brass line, dark banners, a tyre stack and a silver show car on a turntable */
-  SF(7.6,2.4,.06,'#7f98a8',X,1.4,z+.06);for(let x=-3.6;x<=3.7;x+=1.2)SF(.1,2.4,.12,'#6b7078',X+x,1.4,z+.1);SF(8.2,.25,.25,'#8a8f96',X,2.75,z+.12);SF(8.4,.4,.3,'#16191d',X,3.2,z+.14);SF(8.4,.04,.31,'#b89b5e',X,3.02,z+.15);SF(1.4,1.9,.08,'#1c1e22',X,.95,z+.1);
-  [-3.9,3.9].forEach(x=>{SF(.08,3,.08,'#4a4f55',X+x,1.5,z+.9);SF(.6,.9,.03,'#23272e',X+x+(x<0?.34:-.34),2.5,z+.9)});
-  for(let j=0;j<4;j++)SF(.7,.22,.7,'#1a1a1a',X+3.1,.11+j*.23,z+.6);SF(.36,.92,.36,'#555',X+3.1,.46,z+.6);
-  SF(2.6,.12,2.6,'#6b7078',X+5.8,.06,8.6)}};
-{const c0=cdShop;cdShop=function(s){c0(s);try{const f=SFRONT[String(s.cx)];if(f)f(WX(s.cx),11.03)}catch(e){console.error('shop front',s.cx,e)}}}
+/* Motors' front is built in 93-street-shops.js (SHOPX['-20']), same as Property */
 /* the show car outside Motors (a real car model, on the turntable) */
 {const f0=flushSB;flushSB=function(){f0();try{if(SFCAR)return;const X=WX(-20)+5.8,m=mkS(carb(3,'#9ea4ac'));m.scale.setScalar(1.3);m.position.set(X,.12,8.6);m.rotation.y=-.6;scene.add(m);SFCAR=m;col(X-1.4,7.2,X+1.4,10)}catch(e){console.error('show car',e)}}}
 let SFCAR=null;

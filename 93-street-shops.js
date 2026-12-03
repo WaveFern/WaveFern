@@ -1,13 +1,23 @@
 /* ===== v26.93: the shops on your street, rebuilt =====
    The street shops were coloured boxes (mkShop, 14-world...js) with a door, two windows and a floating name tag, and
    v26.92 stacked a facade on top of that, which overlapped the old door and windows and looked glitchy. Now each street
-   shop except Motors (which keeps its v26.92 showroom) is built from scratch here as one clean building, in
+   shop is built from scratch here as one clean building, in
    realistic colours: stone, brick, render and timber. Every side the camera sees is detailed: a plinth, corner
    pilasters, a cornice and parapet, a proper shopfront (stall risers, framed display windows with things in them,
    a recessed door with a step, a painted fascia with the shop name, wall lamps), side windows, a drainpipe, a roof
    with a hatch and vents, and some fittings that suit the shop. Collision, the way in and the room inside are the same
    as before. Everything is batched (SB), so it costs about one mesh per shop. */
 const SHOPX={
+ '-20':{n:'MOTORS',h:4.6,wall:'#3d4147',band:'#363a40',trim:'#a4a9b0',fas:'#121417',txt:'#d8c48e',door:'#1a1c20',glass:'#8aa0ae',sill:'#6b7078',up:1,
+  win:(X,z,x0,x1,w)=>{/* a car on a plinth in each window, with a slim price plate */const m=(x0+x1)/2,i=m<X?0:1,c=['#aeb4bc','#2b2f36'][i];
+   SB(2.2,.1,.4,'#1a1c20',m,.66,z+.25);SB(1.5,.24,.3,c,m,.86,z+.25);SB(.8,.22,.26,'#1d2a33',m+(i?.1:-.1),1.08,z+.25);SB(.8,.04,.28,c,m+(i?.1:-.1),1.21,z+.25);
+   [-.5,.5].forEach(o=>SB(.3,.3,.32,'#0d0d0f',m+o,.74,z+.25));SB(.5,.14,.02,'#d8c48e',m,.74,z+.43)},
+  extra:(X,z,H)=>{/* brass lettering lamp rail, two dark flag poles with slim banners, bollards, a tyre stack, a service plaque */
+   SB(2,.08,.7,'#121417',X,2.42,z+.35);SB(2.04,.04,.74,'#a4a9b0',X,2.38,z+.35);
+   [-3.9,3.9].forEach(x=>{SB(.08,3.4,.08,'#4a4f55',X+x,1.7,z+.9);SB(.5,1,.03,'#1a1c20',X+x+(x<0?.3:-.3),2.9,z+.9);SB(.5,.05,.04,'#d8c48e',X+x+(x<0?.3:-.3),2.4,z+.9)});
+   [-3.3,-2.2,2.2,3.3].forEach(x=>{SB(.2,.6,.2,'#2c2e33',X+x,.3,z+1.3);SB(.22,.06,.22,'#a4a9b0',X+x,.62,z+1.3)});
+   for(let j=0;j<4;j++)SB(.7,.22,.7,'#1a1a1a',X+3.1,.11+j*.23,z+.35);SB(.36,.92,.36,'#555',X+3.1,.46,z+.35);
+   SB(.14,.24,.02,'#d8c48e',X+1.01,1.6,z+.19);SB(.5,.2,.02,'#d8c48e',X-1.9,2.1,z+.19)}},
  34:{n:'JEWELLERY',h:4.6,wall:'#e6dfd0',band:'#d9d1c0',trim:'#bfae86',fas:'#1f2a24',txt:'#e6c46a',door:'#1f2a24',glass:'#a9c4cc',sill:'#bfae86',up:1,
   win:(X,z,x0,x1,w)=>{/* velvet stands with rings, necklaces and watches */w.forEach((u,k)=>{SB(.3,.36,.18,'#4a1f2e',u,.95,z+.12);SB(.2,.1,.14,['#e6c46a','#e8e8f0','#e84a8a','#7fd0ff'][k%4],u,1.18,z+.13);SB(.06,.06,.06,'#ffffff',u+.06,1.26,z+.16)});SB(x1-x0-.1,.05,.24,'#4a1f2e',(x0+x1)/2,.78,z+.12)},
   extra:(X,z,H)=>{/* gold lettering lamps, a hanging diamond sign, potted bay trees, a gold-trimmed door canopy */
@@ -47,7 +57,7 @@ const SHOPX={
    [-1.8,1.8].forEach(x=>{SB(.4,.12,.2,'#555',X+x,2.95,z+.12);SB(.5,.24,.26,'#f2e6b0',X+x,2.82,z+.3)});
    [-3.3,-2.2,2.2,3.3].forEach(x=>{SB(.24,.8,.24,'#2c2e33',X+x,.4,z+1.1);SB(.26,.1,.26,'#e6b422',X+x,.6,z+1.1)});
    SB(.4,1,.4,'#e6b422',X+4.4,.5,z+.6);SB(.3,.3,.3,'#1c1e22',X+4.4,1.1,z+.6);SB(3.2,.12,.12,'#f4f4f4',X+6,.95,z+.6);for(let k=0;k<5;k++)SB(.3,.13,.13,'#c0392b',X+4.9+k*.6,.95,z+.6);SB(.1,.6,.1,'#555',X+7.5,.3,z+.6)}}};
-/* the street shops in SHOPX skip the old box (Motors still uses it): same collision and way in, no floating name tag */
+/* the street shops in SHOPX skip the old box : same collision and way in, no floating name tag */
 {const m0=mkShop;mkShop=function(cx,k,name,act,lab){if(!SHOPX[cx])return m0(cx,k,name,act,lab);col(cx-4,5,cx+4,11.1);INT.push({x:cx,z:12.6,r:1.6,l:lab,a:act});SHOPX[cx].on=1}}
 function stShop(cx,D){const X=WX(cx),z=11,H=D.h,w=D.wall,tr=D.trim;
  /* body, plinth, string courses (brick/render bands), corner pilasters, cornice and parapet */
