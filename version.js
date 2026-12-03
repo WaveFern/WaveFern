@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.139';
+const GAME_VERSION='v56.0.140';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.140',n:'Sitting: tall seats (Santa throne) found, sit height lowered so you sit on the seat.'},
  {v:'v56.0.139',n:'Wallpaper and flooring are single use: each unit covers one room, buy more for more rooms; old saves keep what is placed'},
  {v:'v56.0.138',n:'Santa mission panel: shows over pause blur, gap under minimap, compact on mobile, X fades it to a pixel book icon'},
  {v:'v56.0.137',n:'Santa\'s presents: new Exotic rarity between Rare and Epic, about 40 more prizes across every rarity (new furniture plus the calendar\'s clothes, wraps and borders), Legendary is twice as rare and each item has its own odds inside its rarity (the Legendary cars are the hardest to get), profile borders look better and are never worn automatically, treats appear in random open places and move after you pick them up, the leaderboard lists the top 25 and shows your place as Top X%'},
