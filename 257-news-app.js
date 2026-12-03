@@ -30,6 +30,8 @@ const person=r=>pk(NAME1,r)+' '+pk(NAME2,r),town=r=>pk(TOWN,r),team=r=>pk(TOWN,r
 const album=r=>pk(WORD1,r)+' '+pk(WORD2,r);
 const artists=()=>{const o=[];try{if(typeof RVN!='undefined')o.push(...RVN)}catch(e){}try{if(typeof ART!='undefined'&&Array.isArray(ART))ART.forEach(a=>{if(a&&a[0]&&!a[8])o.push(a[0])})}catch(e){}return o.length?o:['Vex Valentine','Kid Kaboom','Nyla Knox']};
 const me=()=>S.artist||'You';
+/* news only talks about you once strangers know you: reuses the first Fame tier (fameTier from 16-big-world) */
+const famous=()=>{try{return fameTier()>=1}catch(e){return false}};
 /* ---------- story templates: each returns {h,dek,p[]} ---------- */
 const T={
  world:[r=>{const a=town(r),c=r()<.5?'bike lanes':'free tram rides';return{sc:[['townhall']],h:a+' votes to build '+(r()<.5?'a floating park':'twelve miles of '+c),dek:'Council backs the plan 9 to 4 after a loud public meeting.',p:['Residents of '+a+' packed the town hall on Tuesday night, and by the end most of them had changed their minds.','The plan, first floated three years ago, will cost about $'+(40+Math.floor(r()*60))+' million and open in stages.','Mayor '+person(r)+' called it "the biggest thing '+a+' has done since we got a second bakery".']}},
@@ -62,7 +64,7 @@ const T={
   r=>{return{sc:[['album','Poster wall']],h:'Vinyl is having a moment, again',dek:'Sales of records outpaced CDs for a third year running.',p:['Independent shops report queues on release days.','"People want to hold the thing," said one owner in '+town(r)+'.','Pressing plants are booked solid until the new year.']}}]};
 /* ---------- the day's stories ---------- */
 function chartRows(){const L=+S.listeners||0,rv=(S.rvl&&S.rvl.rv)||[],rows=rv.map(x=>({n:x.n,v:+x.l||0,al:null}));
- const alb=(S.albums||[]).slice(-1)[0];rows.push({n:me(),v:Math.max(L,1),you:1,al:alb?alb.name:null});
+ const alb=(S.albums||[]).slice(-1)[0];if(famous())rows.push({n:me(),v:Math.max(L,1),you:1,al:alb?alb.name:null});
  const names=artists();let i=0;while(rows.length<6&&i<20){const n=names[(hsh(String(S.day))+i*7)%names.length];i++;if(!rows.some(x=>x.n==n))rows.push({n,v:Math.max(2e3,L*(.1+((hsh(n)%90)/100))),al:null})}
  rows.sort((a,b)=>b.v-a.v);rows.forEach((x,k)=>{if(!x.al){const r=rng('al|'+x.n+'|'+Math.floor(S.day/8));x.al=album(r)}});return rows.slice(0,6)}
 /* about 2 in 5 of your brand shoots stir up an argument; picked from the post id so nothing is saved */
@@ -125,11 +127,11 @@ function enrich(s,r){const c=s.cat;if(!s.why)s.why=pk(WHY[c]||WHY.music,r);if(!s
  if(!s.quote){const q=pk(QUOTE[c]||QUOTE.music,r);s.quote=[q,pk(['a local resident','an industry insider','one spokesperson','a longtime fan','an analyst'],r)]}
  s.sum=(s.p[0]+' '+s.p[1]).length<=230?s.p[0]+' '+s.p[1]:s.p[0]}
 const cache={};
-function storiesOf(d){const key=d+'|'+(S.artist||'')+'|'+(d==S.day?[(S.songs||[]).length,(S.albums||[]).length,(S.news||[]).length,(S.igPosts||[]).length,Math.floor(Math.log10(1+(+S.listeners||0)))].join(','):'');
+function storiesOf(d){const key=d+'|'+(S.artist||'')+'|'+(d==S.day?[(S.songs||[]).length,(S.albums||[]).length,(S.news||[]).length,(S.igPosts||[]).length,famous()?1:0,Math.floor(Math.log10(1+(+S.listeners||0)))].join(','):'');
  if(cache[key])return cache[key];const r=rng('news|'+d+'|'+(S.artist||'')),out=[];
  const add=(cat,t,i)=>{const x=t(r);out.push(Object.assign({cat,k:pk(KIND[cat],r),cfg:x.h},x))};
  const pick=(a,i,n)=>a[(d*3+i+hsh(S.artist||'x'))%a.length];
- try{out.push(...playerStories(d))}catch(e){console.warn('news player',e)}
+ try{if(famous())out.push(...playerStories(d))}catch(e){console.warn('news player',e)}
  const mus=T.fillMusic;for(let i=out.length;i<4;i++)add('music',pick(mus,i,0),i);
  [['world',2],['sport',2],['culture',1],['tech',1],['biz',1],['sci',1]].forEach(([c,n])=>{for(let i=0;i<n;i++)add(c,pick(T[c],i,0),i)});
  /* a second music piece from the chart, with the album of the week */
