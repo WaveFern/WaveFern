@@ -6,8 +6,8 @@
 const GAME_VERSION='v56.0.164';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v56.0.164',n:'Motors now has a full dealership building like the Property office: graphite stone, brass lettering, showroom windows with cars on plinths, dark flags and bollards.'},
- {v:'v56.0.163',n:'Motors car shop exterior is now serious and professional: charcoal walls, muted glass, slim brass line, dark banners and a silver show car instead of bright blue, coloured flags and a red car.'},
+ {v:'v56.0.164',n:'Motors car shop exterior is now a full dealership building like the Property office: graphite stone, brass lettering, showroom windows with cars on plinths, dark flags and bollards, instead of bright blue and a red car.'},
+ {v:'v56.0.163',n:'Support email: contact page, Privacy, Terms and Legal now say email support@wavefern.com'},
  {v:'v56.0.162',n:'News app only talks about you once you are famous (first Fame tier)'},
  {v:'v56.0.161',n:'Sitting is smoother: you ease onto and off seats instead of snapping, sofas and benches have 2-3 seats and you take the nearest, you stand up in front of the seat, the camera no longer jerks while seated, and the phone stays in hand while you sit'},
  {v:'v56.0.160',n:'Walking and sprinting drain more energy (walk .08→.16/s, sprint .22→.5/s) so players buy food'},
