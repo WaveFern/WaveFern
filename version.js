@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.134';
+const GAME_VERSION='v56.0.135';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.135',n:'Santa\'s presents: new Exotic rarity between Rare and Epic, about 40 more prizes across every rarity (new furniture plus the calendar\'s clothes, wraps and borders), Legendary is twice as rare and each item has its own odds inside its rarity (the Legendary cars are the hardest to get), profile borders look better and are never worn automatically, treats appear in random open places and move after you pick them up, the leaderboard lists the top 25 and shows your place as Top X%'},
  {v:'v56.0.134',n:'Lower-wall wallpaper now covers the purple panelling under the rail'},
  {v:'v56.0.133',n:'Lower wall wallpaper now covers every low wall in the house from the room you stand in'},
  {v:'v56.0.132',n:'Golf course hedge is solid, sideboards are belly-button high and come in 8 colours, Founder jacket and cap only show when equipped'},

@@ -313,14 +313,104 @@ const fxA=(g,f)=>{if(typeof fxAdd=='function')fxAdd(g,f)};
  for(let i=0;i<9;i++)b.push([.08,.08,.03,GOLD,-.6+i*.15,.52,.51]);
  defF('lx_throne','Santa’s Golden Throne',1.7,1.3,b)}
 
+/* ============================================================ v56: MORE PRIZES ============================================================ */
+/* box-list helpers: ring of n boxes round the y axis, a column of stacked blocks */
+const RG=(b,n,r,y,w,h,col,off)=>{for(let i=0;i<n;i++){const a=i/n*Math.PI*2+(off||0);b.push([w,h,w,typeof col=='function'?col(i):col,Math.cos(a)*r,y,Math.sin(a)*r])}};
+const ST=(b,n,w,h,y0,col,x,z)=>{for(let i=0;i<n;i++)b.push([w,h,w,typeof col=='function'?col(i):col,x||0,y0+i*h,z||0])};
+const PINE='#2a8a46',PIND='#1b6a34',SNOW='#f4f8fb',ICE='#bfe6ff',PINK='#e84393',BLUE='#2f6fb5';
+const bow=(b,x,y,z,c)=>b.push([.1,.08,.1,c||GOLD,x,y,z],[.16,.06,.06,c||GOLD,x-.1,y,z],[.16,.06,.06,c||GOLD,x+.1,y,z]);
+const gift=(b,w,h,d,c,r,x,y,z)=>b.push([w,h,d,c,x,y+h/2,z],[w+.02,h,.06,r,x,y+h/2,z],[.06,h,d+.02,r,x,y+h/2,z],[w+.02,.04,.06,r,x,y+h,z]);
+/* ---- RARE ---- */
+{const b=[[1.1,.08,.14,'#6b4122',0,1.1,0],[.1,1.1,.1,'#6b4122',-.5,.55,0],[.1,1.1,.1,'#6b4122',.5,.55,0],[1.2,.06,.3,'#6b4122',0,.04,0]];
+ [[-.35,RED,'#fff'],[0,'#2f9e4f','#d8232a'],[.35,'#d23a3a','#2f9e4f']].forEach(([x,c,t])=>b.push([.04,.04,.04,GOLD,x,1.1,0],[.2,.34,.08,c,x,.9,.02],[.22,.07,.1,t,x,1.04,.02],[.12,.1,.08,c,x+.02,.68,.03]));
+ defF('lx_stocking','Stocking Rack',1.2,.4,b)}
+{const b=[];gift(b,.9,.5,.9,RED,GOLD,0,0,0);gift(b,.6,.4,.6,'#2f9e4f',WHT,.05,.5,0);gift(b,.34,.3,.34,BLUE,'#ffd23f',-.03,.9,0);bow(b,-.03,1.24,0,GOLD);gift(b,.4,.3,.4,PINK,WHT,.62,0,.2);
+ defF('lx_giftstack','Gift Stack',1.4,1,b)}
+{const b=[[.9,.05,.4,'#5a3a22',0,.025,0]];[-.28,0,.28].forEach((x,i)=>{const h=.3+i%2*.14;b.push([.14,h,.14,[WHT,'#f6e9d0',WHT][i],x,.05+h/2,0],[.04,.08,.04,'*ffb938',x,.05+h+.04,0],[.07,.03,.07,'#e8b923',x,.05+h/2,0])});
+ defF('lx_candles','Candle Trio',.9,.4,b)}
+{const b=[[.4,.1,.4,'#7a4d2a',0,.05,0],[.1,.18,.1,'#5a3a22',0,.19,0]];[[.62,.32],[.5,.52],[.38,.7],[.24,.88]].forEach(([w,y],i)=>b.push([w,.2,w,i%2?PINE:PIND,0,y,0]));b.push([.1,.1,.1,'*ffe066',0,1.08,0]);
+ for(let i=0;i<8;i++){const a=i*2.4;b.push([.05,.05,.05,['#ff4b4b','#ffd23f','#3fa9ff'][i%3],Math.cos(a)*(.22-i*.012),.34+i*.09,Math.sin(a)*(.22-i*.012)])}
+ defF('lx_minitree','Mini Christmas Tree',.5,.5,b)}
+{const b=[[1.5,.1,.5,'#8a5a36',0,.45,0],[1.5,.2,.1,SNOW,0,.55,-.2],[.1,.4,.5,'#6b4122',-.65,.2,0],[.1,.4,.5,'#6b4122',.65,.2,0],[1.5,.4,.08,'#8a5a36',0,.7,-.24],[1.5,.08,.58,SNOW,0,.52,0]];
+ for(let i=0;i<5;i++)b.push([.08,.08,.08,i%2?RED:WHT,-.6+i*.3,.9,-.24]);defF('lx_snowbench','Snowy Bench',1.5,.6,b)}
+{const b=[[.8,.06,.8,'#7a4d2a',0,.5,0],[.1,.5,.1,'#5a3a22',-.34,.25,-.34],[.1,.5,.1,'#5a3a22',.34,.25,-.34],[.1,.5,.1,'#5a3a22',-.34,.25,.34],[.1,.5,.1,'#5a3a22',.34,.25,.34],[.5,.04,.5,WHT,0,.55,0]];
+ [[-.1,0],[.18,.1]].forEach(([x,z],i)=>b.push([.2,.16,.2,'#f4f4f4',x,.65,z],[.2,.03,.2,'#7a4d2a',x,.74,z],[.17,.06,.17,'#fff',x,.78,z],[.04,.04,.04,RED,x+.04,.82,z]));b.push([.1,.1,.1,GOLD,-.3,.58,.3],[.1,.04,.1,RED,.3,.55,.3]);
+ defF('lx_cocoatable','Cocoa Table',.9,.9,b)}
+/* ---- EXOTIC (new rarity between Rare and Epic) ---- */
+{const b=[[.8,.14,.8,'#8a5a36',0,.07,0],[.86,.04,.86,GOLD,0,.15,0]]; for(let y=0;y<5;y++)for(let i=0;i<10;i++){const a=i/10*Math.PI*2,r=Math.sin((y+.6)/5.6*Math.PI)*.34+.04;b.push([.12,.14,.12,(y+i)%2?'#d6efff':'#a8d8f5',Math.cos(a)*r,.3+y*.15,Math.sin(a)*r])}
+ b.push([.1,.18,.1,'#2a8a46',0,.4,0],[.22,.1,.22,PINE,0,.34,0],[.14,.1,.14,PINE,0,.48,0],[.06,.06,.06,'*ffe066',0,.56,0]);
+ for(let i=0;i<10;i++)b.push([.025,.025,.025,'#fff',Math.cos(i*2.1)*.22,.45+(i*.07)%.3,Math.sin(i*2.1)*.22]);
+ defF('lx_snowglobe','Giant Snow Globe',.9,.9,b,g=>{fxA(g,t=>{g.rotation.y=Math.sin(t*.6)*.12})})}
+{const D=ICE,L='#e8f6ff',b=[[.9,.14,.5,L,0,.07,0],[.46,.34,.8,D,0,.5,0],[.34,.5,.34,D,0,.88,.34],[.3,.24,.32,L,0,1.16,.5],[.1,.1,.06,'#ff4b4b',0,1.14,.68]];
+ [[-1,.3],[1,.3],[-1,-.3],[1,-.3]].forEach(([x,z])=>b.push([.1,.34,.1,D,x*.18,.2,z]));
+ [-1,1].forEach(s=>{b.push([.04,.3,.04,'#fff',s*.1,1.46,.5],[.04,.2,.04,'#fff',s*.18,1.62,.5],[.14,.04,.04,'#fff',s*.14,1.5,.5]);b.push([.04,.04,.02,INK,s*.07,1.22,.67])});
+ for(let i=0;i<6;i++)b.push([.04,.04,.04,'*ffffff',-.18+i*.07,.7+(i%3)*.12,-.4]);
+ defF('lx_icedeer','Ice Reindeer Statue',.9,.9,b)}
+{const V='#a3202f',b=[[1.9,.12,.9,'#7a1a2a',0,.06,0],[1.9,.4,.8,V,0,.32,0],[1.9,.5,.2,V,0,.7,-.34],[.16,.5,.8,'#7a1a2a',-.9,.6,0],[.16,.5,.8,'#7a1a2a',.9,.6,0],[1.7,.12,.7,'#c13445',0,.58,.05]];
+ b.push([.5,.14,.5,GOLD,-.9,.3,.5],[.5,.14,.5,GOLD,.9,.3,.5],[1.9,.08,.1,GOLD,0,.1,.42],[.14,.5,.14,RED,-.9,1.0,.4],[.14,.5,.14,RED,.9,1.0,.4]);
+ for(let i=0;i<5;i++)b.push([.1,.1,.06,i%2?GOLD:WHT,-.7+i*.35,.94,-.46]);defF('lx_sleighsofa','Sleigh Sofa',2,1,b)}
+{const b=[[1.2,.1,1.2,SNOW,0,.05,0],[.9,.5,.8,'#b8783c',0,.35,0],[1,.1,.9,'#8a5a36',0,.65,0],[1.1,.1,1,SNOW,0,.75,0],[1,.06,.9,SNOW,0,.83,0],[.3,.4,.3,'#c0392b',.3,.9,.2],[.34,.08,.34,SNOW,.3,1.14,.2],[.22,.5,.04,'#7a4d2a',0,.35,.41],[.12,.12,.04,'*ffe9a8',-.28,.45,.41],[.12,.12,.04,'*ffe9a8',.28,.45,.41]];
+ for(let i=0;i<8;i++)b.push([.1,.1,.1,i%2?RED:'#fff',-.45+i*.13,.68,.46],[.08,.08,.08,['#ffd23f','#46e083','#ff4b4b'][i%3],-.4+i*.11,.82,.2+(i%2)*.3]);
+ ST(b,3,.07,.07,.9,SNOW,-.25,-.1);defF('lx_gingerhouse','Gingerbread House',1.3,1.3,b)}
+{const b=[[3,.06,.08,'#8a8f96',0,.04,0],[3,.06,.08,'#8a8f96',0,.04,.5],[.5,.34,.34,RED,-1.1,.26,.25],[.42,.2,.34,'#2f9e4f',-1.1,.55,.25],[.12,.2,.12,GOLD,-1.25,.75,.25],[.38,.3,.34,BLUE,-.5,.22,.25],[.38,.3,.34,'#e6b422',0,.22,.25],[.38,.3,.34,PINK,.5,.22,.25],[.38,.3,.34,'#46c0a0',1,.22,.25]];
+ [-1.2,-1,-.6,-.4,-.1,.1,.4,.6,.9,1.1].forEach((x,i)=>b.push([.14,.14,.04,'#3a3f46',x,.1,.04],[.14,.14,.04,'#3a3f46',x,.1,.46]));for(let i=0;i<4;i++)b.push([.06,.1,.06,['#fff','#ffd23f','#fff','#ffd23f'][i],-.5+i*.5,.42,.25]);
+ defF('lx_toytrain','Toy Train Set',3,.7,b,g=>{fxA(g,t=>{g.position.x=Math.sin(t*.8)*.05})})}
+{const b=[];for(let i=0;i<24;i++){const a=i/23*Math.PI,x=Math.cos(a)*.9,y=Math.sin(a)*.9+.1;b.push([.14,.14,.14,i%2?GOLD:'#f4c0c0',x,y,0])}
+ b.push([.2,.1,.2,GOLD,-.9,.05,0],[.2,.1,.2,GOLD,.9,.05,0]);for(let i=0;i<12;i++){const a=(i+.5)/12*Math.PI,x=Math.cos(a)*.9,y=Math.sin(a)*.9+.1;b.push([.1,.1,.1,['*ff4b4b','*ffd23d','*46e083','*3fa9ff'][i%4],x,y-.12,.1])}
+ defF('lx_lightarch','Twinkle Light Arch',2,.4,b)}
+/* ---- EPIC ---- */
+{const b=[[.6,.1,.6,'#7a1a2a',0,.05,0],[.34,.6,.28,'#1a2a6c',0,.45,0],[.4,.5,.3,RED,0,.98,0],[.42,.06,.32,GOLD,0,.76,0],[.28,.28,.26,'#f4c8a6',0,1.38,0],[.14,.08,.04,WHT,0,1.3,.14],[.04,.04,.02,INK,-.06,1.42,.14],[.04,.04,.02,INK,.06,1.42,.14],[.34,.5,.3,INK,0,1.8,0],[.38,.06,.34,GOLD,0,1.58,0],[.06,.18,.06,RED,0,2.14,0],
+  [.1,.5,.14,RED,-.26,1.0,0],[.1,.5,.14,RED,.26,1.0,0],[.1,.1,.1,WHT,-.26,.7,0],[.1,.1,.1,WHT,.26,.7,0],[.1,.4,.1,'#1a2a6c',-.1,.2,0],[.1,.4,.1,'#1a2a6c',.1,.2,0]];
+ for(let i=0;i<4;i++)b.push([.05,.05,.02,GOLD,-.1+(i%2)*.2,.9+Math.floor(i/2)*.2,.16]);b.push([.14,.5,.06,'#d9b27a',.34,1.0,.08]);
+ defF('lx_nutcracker','Giant Nutcracker',.8,.6,b,g=>{const pv=pivot(g,0,1.48,0,m=>m.position.y>1.45);fxA(g,t=>{pv.rotation.y=Math.sin(t*.9)*.35})})}
+{const b=[[1,.12,1,'#f4f4f4',0,.06,0]];for(let i=0;i<8;i++){const w=.9-i*.09;b.push([w,.2,w,i%2?WHT:RED,0,.22+i*.2,0]);if(i%3==2)RG(b,6,w/2+.02,.22+i*.2,.1,.1,GOLD)}
+ b.push([.12,.3,.12,'#2f9e4f',0,2.0,0],[.3,.1,.1,'*ffe066',0,2.25,0],[.1,.3,.1,'*ffe066',0,2.25,0]);for(let i=0;i<6;i++){const a=i/6*6.283;b.push([.12,.12,.12,['#ff4b4b','#3fa9ff','#46e083'][i%3],Math.cos(a)*.64,.14,Math.sin(a)*.64])}
+ defF('lx_candytower','Candy Tower',1,1,b,g=>{const pv=pivot(g,0,2.25,0,m=>m.position.y>2.2);fxA(g,t=>{pv.rotation.y=t*1.4})})}
+{const b=[[1.6,.8,.7,'#f4f8fb',0,.5,0],[.5,.5,.5,'#f4f8fb',.9,.7,.0],[.34,.2,.36,'#f4f8fb',1.2,.7,0],[.06,.06,.06,INK,1.35,.8,.12],[.06,.06,.06,INK,1.35,.8,-.12],[.1,.08,.1,INK,1.4,.7,0],[.16,.16,.1,'#f4f8fb',.75,1.05,.2],[.16,.16,.1,'#f4f8fb',.75,1.05,-.2]];
+ [[-.6,.3],[.6,.3],[-.6,-.3],[.6,-.3]].forEach(([x,z])=>b.push([.22,.34,.22,'#f4f8fb',x,.17,z]));b.push([.7,.1,.74,RED,0,.9,0],[.1,.1,.78,GOLD,0,.96,0]);
+ for(let i=0;i<6;i++)b.push([.06,.06,.06,'#cfe8f7',-.5+i*.2,.92,.38]);defF('lx_polarbear','Polar Bear Statue',1.6,.8,b)}
+{const b=[[.9,.5,.9,SNOW,0,.25,0],[.7,.5,.7,SNOW,0,.75,0],[.5,.4,.5,SNOW,0,1.2,0],[.46,.1,.5,GOLD,0,1.5,0],[.1,.5,.1,GOLD,-.14,1.65,0],[.1,.5,.1,GOLD,.14,1.65,0],[.1,.5,.1,GOLD,0,1.7,0],[.34,.08,.34,GOLD,0,1.46,0],[.06,.06,.06,INK,-.1,1.25,.26],[.06,.06,.06,INK,.1,1.25,.26],[.08,.08,.2,'#f08a24',0,1.18,.3],[.06,.06,.04,RED,0,1.9,0]];
+ for(let i=0;i<5;i++)b.push([.07,.07,.06,INK,-.12+i*.06,1.07+Math.abs(i-2)*-.02,.26]);b.push([.14,.7,.14,'#6b4122',-.55,.9,0],[.1,.3,.06,'#6b4122',-.62,1.1,0],[.14,.7,.14,'#6b4122',.55,.9,0],[.8,.12,.1,'#d23a3a',0,.92,.34],[.12,.4,.1,'#d23a3a',.2,.74,.34]);
+ defF('lx_snowking','Snow King',1.2,1,b)}
+{const b=[];for(let i=0;i<16;i++){const a=i/15*Math.PI,x=Math.cos(a)*1.0,y=Math.sin(a)*1.0+.2;b.push([.2,.2,.2,i%2?RED:WHT,x,y,0])}
+ [-1,1].forEach(s=>{ST(b,2,.24,.2,0,'#7a4d2a',s,0)});for(let i=0;i<5;i++){const a=(i+.5)/5*Math.PI;b.push([.12,.14,.12,GOLD,Math.cos(a)*1.0,Math.sin(a)*1.0-.04,0],[.06,.1,.06,GOLD,Math.cos(a)*1.0,Math.sin(a)*1.0-.18,0])}
+ defF('lx_bellarch','Jingle Bell Arch',2.4,.5,b,g=>{fxA(g,t=>{g.rotation.z=Math.sin(t*1.5)*.012})})}
+/* ---- LEGENDARY ---- */
+{const b=[[.9,.14,.9,'#eef4f8',0,.07,0],[.2,.9,.2,'#7a4d2a',0,.55,0]];for(let l=0;l<6;l++){const w=1.7-l*.26;RG(b,Math.max(6,12-l*2),w*.38,.6+l*.34,.28,.26,i=>(i%2?'#2f9e4f':'#1f7a3a'));RG(b,Math.max(6,12-l*2),w*.38,.6+l*.34+.1,.1,.1,i=>['*ff4b4b','*ffd23d','*46e083','*3fa9ff'][i%4],.3)}
+ b.push([.3,.3,.3,GOLD,0,2.7,0],[.5,.1,.1,'*ffe066',0,2.7,0],[.1,.5,.1,'*ffe066',0,2.7,0],[.1,.1,.5,'*ffe066',0,2.7,0]);for(let i=0;i<8;i++){gift(b,.3,.24,.3,['#d23a3a','#2f6fb5','#e8b923','#e84393'][i%4],WHT,Math.cos(i)*.8,0,Math.sin(i)*.8)}
+ defF('lx_xmastree','Grand Christmas Tree',1.9,1.9,b,g=>{const pv=pivot(g,0,2.7,0,m=>m.position.y>2.6);fxA(g,t=>{pv.rotation.y=t*1.5})})}
+{const A=['#46e083','#6fd8ff','#9d7bff','#46e083'],b=[[.5,.3,.5,'#dfe6ea',-1.3,.15,0],[.5,.3,.5,'#dfe6ea',1.3,.15,0],[.3,2,.3,'#dfe6ea',-1.3,1.3,0],[.3,2,.3,'#dfe6ea',1.3,1.3,0],[3,.3,.34,'#dfe6ea',0,2.4,0],[3.2,.12,.4,GOLD,0,2.62,0]];
+ for(let i=0;i<14;i++){const x=-1.1+i*.17;b.push([.14,.7+Math.sin(i*1.1)*.3,.1,'*'+['46e083','6fd8ff','9d7bff','46e083'][i%4].replace('#',''),x,1.8,0])}
+ for(let i=0;i<8;i++)b.push([.06,.06,.06,'*ffffff',-1.2+i*.34,2.1+(i%3)*.12,.1]);
+ defF('lx_auroragate','Aurora Gate',3.2,.6,b,g=>{fxA(g,t=>{g.children.forEach((c,i)=>{if(i>=6&&i<20)c.scale.y=1+Math.sin(t*1.6+i)*.12})})})}
+{const b=[[3.2,.14,1.4,'#7a1a2a',0,.07,0],[2.6,.5,1,GOLD,0,.4,0],[2.2,.4,.9,'#a3202f',0,.8,0],[.3,.9,.9,GOLD,-1.2,.7,0],[1.6,.06,.9,GOLD,0,1.02,0]];
+ [-1,1].forEach(s=>{b.push([3,.06,.1,GOLD,0,.06,s*.62],[.2,.5,.2,GOLD,1.6,.6,s*.6],[.2,.2,.2,GOLD,1.8,.9,s*.6])});for(let i=0;i<5;i++)gift(b,.4,.3,.4,['#d23a3a','#2f6fb5','#2f9e4f','#e84393','#e8b923'][i],WHT,-.6+i*.35,1.02,(i%2-.5)*.3);
+ for(let i=0;i<6;i++){const x=1.3+i*.17;b.push([.06,.06,.06,'#f4f4f4',x+.3,.36,0])}
+ b.push([.3,.3,.3,'#8a5a36',2.0,.3,0],[.2,.2,.3,'#8a5a36',2.2,.4,0],[.04,.4,.04,'#d9d9d9',2.1,.7,0],[.34,.04,.04,'#d9d9d9',2.1,.9,0]);
+ defF('lx_goldsleigh','Golden Sleigh Display',3.4,1.5,b)}
+{const b=[[1.4,.2,1.4,'#eef4f8',0,.1,0]];for(let l=0;l<7;l++){const w=1.1-l*.13;b.push([w,.4,w,l%2?'#a8d8f5':'#d6efff',0,.4+l*.38,0]);b.push([w*.5,.4,w*1.1,'*bfe6ff',0,.4+l*.38,0],[w*1.1,.4,w*.5,'*bfe6ff',0,.4+l*.38,0])}
+ b.push([.3,.5,.3,'*ffffff',0,3.3,0],[.7,.16,.16,'*ffe066',0,3.3,0],[.16,.7,.16,'*ffe066',0,3.3,0]);RG(b,8,.8,.2,.12,.3,'*ffffff');
+ defF('lx_crystaltree','Crystal Spire',1.4,1.4,b,g=>{const pv=pivot(g,0,3.3,0,m=>m.position.y>3.1);fxA(g,t=>{pv.rotation.y=t*1.1;pv.position.y=3.3+Math.sin(t*2)*.05})})}
+
 /* ============================================================ THE PRIZE LIST ============================================================ */
-/* tier 2 = Rare, 3 = Epic, 4 = Legendary (the advent calendar's tier numbers and colours) */
+/* tier 2 = Rare, 5 = Exotic (new, between Rare and Epic), 3 = Epic, 4 = Legendary (the advent calendar's tier numbers and colours) */
+/* Sub-rarity: w is the item's weight inside its rarity (a car or the elf is 1-2 in about 100, a plain piece of furniture 6-8), so a Legendary present
+   nearly always holds furniture and now and then a pet, but the cars are very hard to get, not impossible. */
+const fur=(keys,tier,w)=>keys.map(key=>({t:'f',key,k:'f:'+key,n:F[key].n,tier,w}));
 const list=[
- ...['lx_gumlamp','lx_pepstool','lx_cookiejar','lx_bellwreath','lx_fence'].map(key=>({t:'f',key,k:'f:'+key,n:F[key].n,tier:2})),
- ...['lx_rockdeer','lx_carousel','lx_elfbench','lx_soldier'].map(key=>({t:'f',key,k:'f:'+key,n:F[key].n,tier:3})),
- {t:'c',i:CAR1,k:'c:'+CAR1,n:CARS[CAR1].n,tier:4},{t:'c',i:CAR2,k:'c:'+CAR2,n:CARS[CAR2].n,tier:4},{t:'p',i:ELF,k:'p:'+ELF,n:PETS[ELF][0],tier:4},
- ...Object.keys(P5).map(k=>({t:'p',i:+k,k:'p:'+k,n:P5[k].n,tier:P5[k].tier})),
- ...['lx_northpole','lx_throne'].map(key=>({t:'f',key,k:'f:'+key,n:F[key].n,tier:4}))];
-const byTier=t=>list.filter(o=>o.tier==t);
-window.FW_LODGE_ITEMS={list,byTier,CAR1,CAR2,ELF,PETS:[ELF,...Object.keys(P5).map(Number)]};
+ ...fur(['lx_gumlamp','lx_pepstool','lx_cookiejar','lx_bellwreath','lx_fence','lx_stocking','lx_giftstack','lx_candles','lx_minitree','lx_snowbench','lx_cocoatable'],2,8),
+ ...fur(['lx_snowglobe','lx_icedeer','lx_sleighsofa','lx_gingerhouse','lx_toytrain','lx_lightarch'],5,7),
+ ...fur(['lx_rockdeer','lx_carousel','lx_elfbench','lx_soldier','lx_nutcracker','lx_candytower','lx_snowking','lx_bellarch'],3,6),
+ ...fur(['lx_polarbear'],3,3),
+ {t:'c',i:CAR1,k:'c:'+CAR1,n:CARS[CAR1].n,tier:4,w:1},{t:'c',i:CAR2,k:'c:'+CAR2,n:CARS[CAR2].n,tier:4,w:1},{t:'p',i:ELF,k:'p:'+ELF,n:PETS[ELF][0],tier:4,w:3},
+ ...Object.keys(P5).map(k=>({t:'p',i:+k,k:'p:'+k,n:P5[k].n,tier:P5[k].tier,w:P5[k].tier==4?3:P5[k].tier==3?4:6})),
+ ...fur(['lx_northpole','lx_throne'],4,4),...fur(['lx_xmastree','lx_auroragate','lx_goldsleigh','lx_crystaltree'],4,5)];
+/* the advent calendar's own prize pool (clothes, furniture, car wraps, profile borders) is shared: Ember is Rare, the lower half of Aurora is Exotic, the upper half Epic, Starlight is Legendary.
+   Costly pieces are less likely than cheap ones inside their rarity. Built on first use because the borders and the calendar load before this file but the pool is lazy. */
+let EXTRA=null;
+function extra(){if(EXTRA)return EXTRA;EXTRA=[];const A=window.FW_ADVENT&&window.FW_ADVENT.crate;if(!A)return EXTRA;
+ const P=A.pool().filter(o=>o.tier>=2),au=P.filter(o=>o.tier==3).sort((a,b)=>a.v-b.v),half=Math.ceil(au.length/2);
+ P.forEach(o=>{const tier=o.tier==3?(au.indexOf(o)<half?5:3):o.tier;EXTRA.push(Object.assign({},o,{tier,adv:1,w:Math.max(2,Math.round(7-Math.log10(Math.max(o.v,10))))}))});return EXTRA}
+const byTier=t=>list.filter(o=>o.tier==t).concat(extra().filter(o=>o.tier==t));
+window.FW_LODGE_ITEMS={list,byTier,extra,CAR1,CAR2,ELF,PETS:[ELF,...Object.keys(P5).map(Number)]};
 })();

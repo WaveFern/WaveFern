@@ -126,7 +126,11 @@
  /* ---------- Christmas crates: rarity tiers, the prize pool, and the models ---------- */
  /* rarity comes from the item's price (Christmas items have no shop price, so dev-xmas-items-v1.js gives each a value) */
  const TIERS=[{n:'Frost',c:'#8fc3e8',min:0,odds:52,flat:30},{n:'Holly',c:'#3fbf6a',min:150,odds:28,flat:28},{n:'Ember',c:'#f08a24',min:500,odds:13,flat:20},
-  {n:'Aurora',c:'#b57cff',min:1500,odds:6,flat:14},{n:'Starlight',c:'#ffd23f',min:5000,odds:1,flat:8}];
+  {n:'Aurora',c:'#b57cff',min:1500,odds:6,flat:14},{n:'Starlight',c:'#ffd23f',min:5000,odds:1,flat:8},
+  /* v56: Exotic sits between Ember (Rare) and Aurora (Epic) but is tier 5 so saved tiers 0-4 keep their meaning. Only Santa's presents (the lodge) drop it: min and odds keep the calendar from ever rolling it. */
+  {n:'Exotic',c:'#2ec4b6',min:1e9,odds:0,flat:0}];
+ /* the look of a tier (colours, sounds, bursts) by how rare it feels: Exotic is level 3, Aurora 4, Starlight 5 */
+ const LV=[0,1,2,4,5,3];
  const tierOf=v=>{let t=0;TIERS.forEach((x,i)=>{if(v>=x.min)t=i});return t};
  /* car wraps: pattern number in dev-garage-v1.js, name, value, body colour used for the picture */
  const WRAPS=[[23,'Candy Cane Wrap',600,'#2f8f5a'],[24,'Snowfall Wrap',900,'#2a3f6b'],[25,'Gift Ribbon Wrap',1600,'#1f7a3a'],[26,'Tinsel Garland Wrap',3800,'#7b1e3a'],[27,'Northern Glow Wrap',8000,'#22252b'],[28,'Starlight Foil Wrap',15000,'#1c1d28']];
@@ -162,7 +166,7 @@
   const sv=Sv()||{},r={t:o.t,k:o.k,n:o.n,rar:o.tier};
   if(o.t=='f'){const have=(sv.inv&&sv.inv[o.key])||0;r.key=o.key;r.note=have?'DUPLICATE: you already have '+have+' of these, so this is another one. Delivered to your Storage.':'Delivered to your Storage. Press F at home to place it.'}
   if(o.t=='k'){r.id=o.id;const dup=(sv.wr||[]).includes(o.id);r.note=dup?'DUPLICATE: already in your wardrobe, so this one is a spare.':'In your wardrobe now. Wear it from the wardrobe in your bedroom.'}
-  if(o.t=='b'){r.bid=o.bid;const P=window.FW_PBORDER,dup=P&&P.own(o.bid);r.note=dup?'DUPLICATE: you already own this border, so this one is a spare.':'A new profile picture border'+(P&&P.eq()?'. Change it any time in your Wardrobe (PROFILE BORDER).':', worn from now on. Change it any time in your Wardrobe (PROFILE BORDER).')}
+  if(o.t=='b'){r.bid=o.bid;const P=window.FW_PBORDER,dup=P&&P.own(o.bid);r.note=dup?'DUPLICATE: you already own this border, so this one is a spare.':'A new profile picture border. It is not worn by itself: pause, open your profile, tap the pencil and pick it.'}
   if(o.t=='w'){r.pat=o.pat;const dup=sv.wraps&&sv.wraps[o.pat];r.note=dup?"DUPLICATE: you already own this wrap, so this one is a spare.":"Unlocked in Tom's Garage: pick a car, then Pattern. Wraps are free to apply."}
   return r}
  /* a wrapped Christmas present: red box, lid, white ribbon cross and a big bow */
@@ -711,7 +715,7 @@ html body #advr.xm .cl.later:hover{background:#56101a;color:#fff}
  function flash(stage,col,ms){const f=document.createElement('div');f.className='fl';f.style.background=col;stage.appendChild(f);f.animate([{opacity:.7},{opacity:.7,offset:.2},{opacity:0}],{duration:ms||500,easing:'steps(4,end)'}).onfinish=()=>f.remove()}
  function shake(el,amp,ms){el.animate([{transform:'translate(0,0)'},{transform:`translate(${-amp}px,${amp*.6}px)`},{transform:`translate(${amp}px,${-amp*.6}px)`},{transform:`translate(${-amp*.6}px,${-amp}px)`},{transform:`translate(${amp*.6}px,${amp}px)`},{transform:'translate(0,0)'}],{duration:ms||400,iterations:2})}
  /* ---- v55.53: the satisfying roll. Presentation only: the prize, odds and save were fixed before spin() runs. ---- */
- const TFREQ=[392,440,523,659,880],TNAME=['','NICE!','GREAT!','AMAZING!','LEGENDARY!'];
+ const TFREQ=[392,440,523,587,659,880],TNAME=['','NICE!','GREAT!','WOW!','AMAZING!','LEGENDARY!'];
  const reduced=()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){return false}};
  const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
  /* rising "charging" tones for the wind-up */
@@ -721,25 +725,25 @@ html body #advr.xm .cl.later:hover{background:#56101a;color:#fff}
   r.animate([{transform:'translate(-50%,-50%) scale(.1)',opacity:1},{transform:`translate(-50%,-50%) scale(${big?6:4})`,opacity:0}],{duration:big?800:560,easing:'cubic-bezier(.1,.7,.3,1)'}).onfinish=()=>r.remove()}
  function rays(stage,col){const r=document.createElement('div');r.className='advrays';r.style.setProperty('--rc',col);stage.insertBefore(r,stage.firstChild);
   r.animate([{opacity:0,transform:'translate(-50%,-50%) rotate(0) scale(.4)'},{opacity:1,offset:.15},{opacity:1,transform:'translate(-50%,-50%) rotate(110deg) scale(1)'}],{duration:4200,easing:'ease-out',fill:'forwards'})}
- function banner(stage,T,t){const b=document.createElement('div');b.className='advban';b.textContent=TNAME[t];b.style.color=T.c;stage.appendChild(b);
+ function banner(stage,T,t){const b=document.createElement('div');b.className='advban';b.textContent=TNAME[LV[t]];b.style.color=T.c;stage.appendChild(b);
   b.animate([{transform:'translate(-50%,0) scale(2.6)',opacity:0},{transform:'translate(-50%,0) scale(.9)',opacity:1,offset:.3},{transform:'translate(-50%,0) scale(1)',opacity:1,offset:.4},{transform:'translate(-50%,-18px) scale(1)',opacity:1,offset:.85},{transform:'translate(-50%,-30px) scale(1)',opacity:0}],{duration:1500,easing:'ease-out'}).onfinish=()=>b.remove()}
  /* the landing: everything scales with the tier (0 Frost ... 4 Starlight) */
- function celebrate(stage,w,T,t){
-  const col=TIERS[t].c,red=reduced(),card=stage.closest('.card');
+ function celebrate(stage,w,T,t0){
+  const t=LV[t0],col=TIERS[t0].c,red=reduced(),card=stage.closest('.card');
   ring(stage,col,t>=3);
-  burst(w,col,[14,28,46,80,130][t]);
+  burst(w,col,[14,28,46,62,80,130][t]);
   /* a gift that names its own tiers (Santa's Lodge) says the rarity in its own banner, so the calendar's NICE!/GREAT! would only cover it */
-  if(t>=1&&!(REV&&REV.gift&&REV.gift.tierNames))banner(stage,TIERS[t],t);
-  if(t>=2)flash(stage,col,[0,0,380,560,820][t]);
-  if(t>=3){rays(stage,col);sparkle(w,[0,0,0,16,34][t])}
-  if(!red){if(t>=1)shake(stage,[0,3,5,8,12][t],[0,300,360,460,640][t]);if(t>=3&&card)shake(card,t==4?6:3,520)}
+  if(t>=1&&!(REV&&REV.gift&&REV.gift.tierNames))banner(stage,TIERS[t0],t0);
+  if(t>=2)flash(stage,col,[0,0,380,470,560,820][t]);
+  if(t>=3){rays(stage,col);sparkle(w,[0,0,0,10,16,34][t])}
+  if(!red){if(t>=1)shake(stage,[0,3,5,6,8,12][t],[0,300,360,410,460,640][t]);if(t>=3&&card)shake(card,t==5?6:3,520)}
   /* sound: a rising run of bell notes, longer the rarer it is, then the full jingle for the top tier */
-  const f=TFREQ[t],run=[[1,1.5],[1,1.25,1.5],[1,1.25,1.5,2],[1,1.25,1.5,2,2.5],[1,1.25,1.5,2,2.5,3]][t];
+  const f=TFREQ[t],run=[[1,1.5],[1,1.25,1.5],[1,1.25,1.5,2],[1,1.25,1.5,2,2.25],[1,1.25,1.5,2,2.5],[1,1.25,1.5,2,2.5,3]][t];
   if(!gsnd('land',t)){safe(()=>{run.forEach((m,i)=>sdHit(f*m,.9,.1,TINE,{del:i*.075,jit:0,rev:.35}));sdHit(f/2,.6,.14,WOOD,{jit:0});if(t>=2)sdNz(.5,3000,.05,{q:2,f2:800})},'fan');
-  if(t==4)setTimeout(()=>jingle(),500)}
-  buzz([[20],[25,40,25],[30,50,30,50,40],[40,60,40,60,40,60,80],[50,60,50,60,50,60,50,60,160]][t]);
+  if(t==5)setTimeout(()=>jingle(),500)}
+  buzz([[20],[25,40,25],[30,50,30,50,40],[35,55,35,55,40,50],[40,60,40,60,40,60,80],[50,60,50,60,50,60,50,60,160]][t]);
   /* sparkles keep falling on a big win */
-  if(t>=3&&!red){let n=0;const iv=setInterval(()=>{if(!REV||REV.o!==stage.closest('#advr')||++n>5){clearInterval(iv);return}sparkle(w,t==4?10:5)},520)}}
+  if(t>=3&&!red){let n=0;const iv=setInterval(()=>{if(!REV||REV.o!==stage.closest('#advr')||++n>5){clearInterval(iv);return}sparkle(w,t==5?10:5)},520)}}
  /* the case opening: the strip starts fast and slows onto the prize (tick for every tile, pitched by its rarity, a heartbeat as it
     crawls, a small overshoot and settle), SKIP jumps to the end, and the landing celebrates by rarity. The roll was made and saved before this starts. */
  /* o (optional): fill() gives a random filler tile, win the winning tile, tile(it) its html, dur the spin time, noTease, land(stage,w,T) */
@@ -778,7 +782,7 @@ html body #advr.xm .cl.later:hover{background:#56101a;color:#fff}
     if(hot)hot.classList.remove('hot');hot=tiles[idx];hot.classList.add('hot');
     /* slow ticks are fuller and louder; rare tiles ring in their own pitch */
     const slow=Math.min(1,dt/200);
-    if(dt>34&&!gsnd('tick',it.tier,slow))safe(()=>{if(it.tier>=2)sdHit(TFREQ[it.tier]*2,.18+.2*slow,.05+.07*slow,TINE,{jit:0,rev:.15});sdHit(520+it.tier*60,.05+.05*slow,.05+.1*slow,WOOD,{jit:.01})},'tk');
+    if(dt>34&&!gsnd('tick',LV[it.tier],slow))safe(()=>{if(LV[it.tier]>=2)sdHit(TFREQ[LV[it.tier]]*2,.18+.2*slow,.05+.07*slow,TINE,{jit:0,rev:.15});sdHit(520+LV[it.tier]*60,.05+.05*slow,.05+.1*slow,WOOD,{jit:.01})},'tk');
     if(slow>.6)buzz(8)}
    /* heartbeat while it crawls to a stop: the closer to the end, the heavier */
    if(p>.72&&p<.99&&now-hb>Math.max(260,620-(p-.72)*900)){hb=now;if(!gsnd('hb',.35+(p-.72)*1.6))safe(()=>sdHit(70,.22,.22,WOOD,{jit:0,bend:.5}),'hb');stage.style.setProperty('--vg',(.25+(p-.72)).toFixed(2));
@@ -840,7 +844,7 @@ html body #advr.xm .cl.later:hover{background:#56101a;color:#fff}
   const o=REV.o;
   spin(stage,pr,()=>{if(!REV||REV.o!==o)return;
    /* the rarity is in: say it big, then the strip swaps for the items of that rarity */
-   const T=pr.rar,b=document.createElement('div');gsnd('rarity',T);b.className='advban';b.textContent=tnm(T).toUpperCase()+'!';b.style.color=TIERS[T].c;stage.appendChild(b);
+   const T=pr.rar,b=document.createElement('div');gsnd('rarity',LV[T]);b.className='advban';b.textContent=tnm(T).toUpperCase()+'!';b.style.color=TIERS[T].c;stage.appendChild(b);
    b.animate([{transform:'translate(-50%,0) scale(2.6)',opacity:0},{transform:'translate(-50%,0) scale(.9)',opacity:1,offset:.25},{transform:'translate(-50%,0) scale(1)',opacity:1,offset:.35},{transform:'translate(-50%,0) scale(1)',opacity:1,offset:.85},{transform:'translate(-50%,-20px) scale(1)',opacity:0}],{duration:1500,easing:'ease-out'}).onfinish=()=>b.remove();
    setTimeout(()=>{if(!REV||REV.o!==o)return;const s0=REV.strip;if(s0){s0.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'}).onfinish=()=>s0.remove();REV.strip=null}
     setTimeout(()=>{if(!REV||REV.o!==o)return;stage.classList.remove('spin');safe(()=>sdNz(.3,1600,.08,{q:2,f2:400}),'wh');

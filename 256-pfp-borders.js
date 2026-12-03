@@ -2,7 +2,7 @@
    A border is a square pixel-art frame drawn on a 16x16 grid around your own profile picture (the drawn avatar, the 3D
    press shot / selfie and uploaded pixel pictures), so it stays chunky at any size. The nine Christmas borders only drop
    from the Christmas crates of the advent calendar (dev/dev-advent-v1.js reads FW_PBORDER.defs for its prize pool).
-   Saved in S.pbd = {id: how many you own} and S.pbs = the id you wear ('' = none). The first border you get is worn at once.
+   Saved in S.pbd = {id: how many you own} and S.pbs = the id you wear ('' = none). A new border is never worn by itself: you choose it in the inventory.
    Choose or remove one: pause menu > Profile > pencil icon (not while playing).
    Loads after every script that wraps pfp / igxPortrait / pxURL, so its wrappers are the outermost. Test hook: window.FW_PBORDER. */
 (function(){
@@ -14,26 +14,41 @@ const tierOf=v=>{let t=0;TIER.forEach((x,i)=>{if(v>=x.min)t=i});return t};
 const bk=(th,n)=>Math.floor((th+Math.PI)/(Math.PI*2)*n)%n;
 const hsl=(h,s,l)=>`hsl(${Math.round(h)},${s}%,${l}%)`;
 /* each def: c(o,th,x,y) gives the colour of a ring cell. o = 0 outer ring, 1 inner ring. th = angle. */
+/* v56: every border has a base pattern c (as before), a gem colour g for its four corners and the middle of each side, and a bevel/shadow added by paint() */
+const nz=(x,y)=>((x*73856093^y*19349663)>>>0)%7;
 const DEFS=[
- {id:'cane',n:'Candy Cane Frame',v:90,c:(o,th)=>bk(th,24)%2?'#fdfdfd':'#d8232a'},
- {id:'pine',n:'Pine Garland',v:140,c:(o,th,x,y)=>o?(bk(th,14)%3==1&&(x+y)%2?'#f2c14e':'#2e8b3f'):((x*7+y*13)%5?'#1f6b34':'#16502a')},
- {id:'holly',n:'Holly Wreath',v:260,c:(o,th)=>{const b=bk(th,12);if(b%4==1)return o?'#ff5a4d':'#d8232a';return o?'#34a04a':'#1d5c2c'}},
- {id:'snow',n:'Snowflake Frame',v:380,c:(o,th)=>{const b=bk(th,16);return b%4==0?'#ffffff':o?'#8fc3e8':'#cfe8f7'}},
- {id:'ginger',n:'Gingerbread Trim',v:650,c:(o,th)=>o?(bk(th,20)%2?'#fdfdfd':'#d98e4a'):'#8b5a2b'},
- {id:'lights',n:'Twinkle Lights',v:1100,c:(o,th)=>o?['#ff4b4b','#ffd23f','#46e083','#3fa9ff'][bk(th,16)%4]:'#1c2a1f'},
- {id:'ribbon',n:'Gift Ribbon Frame',v:2600,c:(o,th,x,y)=>(y<=2&&Math.abs(x-7.5)<=2.5)?'#fdfdfd':o?'#d8232a':'#f2c14e'},
- {id:'aurora',n:'Northern Lights',v:3200,c:(o,th)=>{const t=Math.abs(((th+Math.PI)/(Math.PI*2))*2-1);return hsl(140+t*140,80,o?62:44)}},
- {id:'star',n:'Golden Star Crown',v:7500,c:(o,th)=>bk(th,8)%2==0&&o?'#ffffff':o?'#ffe27a':'#b8860b'}
+ {id:'cane',n:'Candy Cane Frame',v:90,g:'#f2c14e',c:(o,th)=>bk(th,24)%2?(o?'#ffffff':'#f1dede'):(o?'#e0262e':'#a8151c')},
+ {id:'pine',n:'Pine Garland',v:140,g:'#d8232a',c:(o,th,x,y)=>o?(nz(x,y)<2?'#4cb85c':nz(x,y)<5?'#2e8b3f':'#237a35'):((x*7+y*13)%5?'#1f6b34':'#134523')},
+ {id:'cocoa',n:'Hot Cocoa Mug',v:200,g:'#fff3d6',c:(o,th,x,y)=>o?(y%2^x%2?'#8a5a3a':'#7a4a2c'):'#4a2a18'},
+ {id:'holly',n:'Holly Wreath',v:260,g:'#e8283a',c:(o,th,x,y)=>{const b=bk(th,12);if(b%4==1)return o?'#ff5a4d':'#d8232a';return nz(x,y)<3?(o?'#47bf5e':'#2a7a3a'):(o?'#34a04a':'#1d5c2c')}},
+ {id:'mistle',n:'Mistletoe',v:330,g:'#ffffff',c:(o,th,x,y)=>bk(th,10)%5==2?(o?'#f4f4f4':'#d9dfe6'):o?(nz(x,y)<3?'#8fd06a':'#5fae48'):'#2f6b2a'},
+ {id:'snow',n:'Snowflake Frame',v:380,g:'#ffffff',c:(o,th,x,y)=>{const b=bk(th,16);return b%4==0?'#ffffff':o?(nz(x,y)<2?'#cfe8f7':'#8fc3e8'):'#5d98c8'}},
+ {id:'bells',n:'Jingle Bells',v:520,g:'#ffe27a',c:(o,th,x,y)=>bk(th,8)%2?(o?'#ffd23f':'#c79a18'):(o?'#d8232a':'#8c1018')},
+ {id:'ginger',n:'Gingerbread Trim',v:650,g:'#ff5a8a',c:(o,th,x,y)=>o?(bk(th,20)%2?'#fdfdfd':'#d98e4a'):(nz(x,y)<2?'#a46a35':'#8b5a2b')},
+ {id:'crystal',n:'Ice Crystals',v:900,g:'#ffffff',c:(o,th,x,y)=>{const q=nz(x,y);return o?(q<2?'#ffffff':q<5?'#bfe6ff':'#7cc4f0'):(q<3?'#4a9ad0':'#2f78b4')}},
+ {id:'lights',n:'Twinkle Lights',v:1100,g:'#fff7c8',c:(o,th)=>o?['#ff4b4b','#ffd23f','#46e083','#3fa9ff'][bk(th,16)%4]:'#14221a'},
+ {id:'peppermint',n:'Peppermint Swirl',v:1700,g:'#46e083',c:(o,th,x,y)=>((x+y)>>1)%2?(o?'#ffffff':'#e8e8f0'):(o?'#ee2a3a':'#b81426')},
+ {id:'ribbon',n:'Gift Ribbon Frame',v:2600,g:'#ffffff',c:(o,th,x,y)=>(y<=2&&Math.abs(x-7.5)<=2.5)?'#fdfdfd':o?'#d8232a':'#f2c14e'},
+ {id:'aurora',n:'Northern Lights',v:3200,g:'#ffffff',c:(o,th)=>{const t=Math.abs(((th+Math.PI)/(Math.PI*2))*2-1);return hsl(140+t*140,80,o?62:44)}},
+ {id:'reindeer',n:'Reindeer Trail',v:4200,g:'#ff2a2a',c:(o,th,x,y)=>bk(th,12)%3==0?(o?'#e8d2b0':'#b89868'):o?'#a0673a':'#6b4122'},
+ {id:'star',n:'Golden Star Crown',v:7500,g:'#ffffff',c:(o,th,x,y)=>bk(th,8)%2==0&&o?'#ffffff':o?(nz(x,y)<2?'#fff0a8':'#ffe27a'):'#b8860b'},
+ {id:'santa',n:"Santa's Belt",v:9000,g:'#f2f2f2',c:(o,th,x,y)=>o?'#e02a2a':'#8f1414'}
 ];
 const DEF={};DEFS.forEach(d=>{DEF[d.id]=d;d.tier=tierOf(d.v)});
 /* square frame: the two outer cells of the 16x16 picture. pa = steps evenly round the square (a diamond angle), turned into th so the patterns above run round the frame */
 /* cells of the frame: [i,j,o,th] */
 const FR=[];for(let j=0;j<16;j++)for(let i=0;i<16;i++){const d=Math.min(i,j,15-i,15-j);if(d<2){const dx=i-7.5,dy=j-7.5,m=Math.abs(dx)+Math.abs(dy);let t=Math.atan2(dy,dx);FR.push([i,j,d?1:0,t])}}
 /* paint the frame onto a square canvas context of size W (cells of W/16) */
-function paint(x,W,id){const d=DEF[id];if(!d)return;const cs=W/16;x.save();x.imageSmoothingEnabled=false;x.globalCompositeOperation='source-over';
- FR.forEach(c=>{x.fillStyle=d.c(c[2],c[3],c[0],c[1]);x.fillRect(c[0]*cs,c[1]*cs,cs+.5,cs+.5)});
- /* dark pixel corners and an inner shadow line so the frame reads as a solid game frame */
- x.fillStyle='rgba(0,0,0,.55)';[[0,0],[15,0],[0,15],[15,15]].forEach(q=>x.fillRect(q[0]*cs,q[1]*cs,cs+.5,cs+.5));
+function paint(x,W,id){const d=DEF[id];if(!d)return;const cs=W/16,R=(i,j,w,h,f)=>{x.fillStyle=f;x.fillRect(i*cs,j*cs,w*cs+.5,h*cs+.5)};x.save();x.imageSmoothingEnabled=false;x.globalCompositeOperation='source-over';
+ const CORN=(i,j)=>(i<2||i>13)&&(j<2||j>13),MID=(i,j)=>(i==7||i==8)&&(j<2||j>13)||(j==7||j==8)&&(i<2||i>13);
+ FR.forEach(c=>{const i=c[0],j=c[1];if(CORN(i,j)){R(i,j,1,1,d.g);return}if(MID(i,j)){R(i,j,1,1,d.g);return}R(i,j,1,1,d.c(c[2],c[3],i,j))});
+ /* bevel: light top and left edge of the outer ring, dark bottom and right edge, a dark line where the frame meets the picture */
+ R(1,0,14,.22,'rgba(255,255,255,.4)');R(0,1,.22,14,'rgba(255,255,255,.4)');R(1,15.78,14,.22,'rgba(0,0,0,.45)');R(15.78,1,.22,14,'rgba(0,0,0,.45)');
+ R(2,1.8,12,.2,'rgba(0,0,0,.5)');R(2,14,12,.2,'rgba(0,0,0,.5)');R(1.8,2,.2,12,'rgba(0,0,0,.5)');R(14,2,.2,12,'rgba(0,0,0,.5)');
+ /* gems: a dark outline round each corner and middle jewel with a bright pixel in it */
+ [[0,0],[14,0],[0,14],[14,14],[7,0],[7,14],[0,7],[14,7]].forEach(([i,j])=>{R(i,j,2,.2,'rgba(0,0,0,.55)');R(i,j+1.8,2,.2,'rgba(0,0,0,.55)');R(i,j,.2,2,'rgba(0,0,0,.55)');R(i+1.8,j,.2,2,'rgba(0,0,0,.55)');R(i+.4,j+.4,.55,.55,'rgba(255,255,255,.75)')});
+ /* rounded outside corners: the very corner pixel is clear */
+ x.globalCompositeOperation='destination-out';[[0,0],[15,0],[0,15],[15,15]].forEach(q=>R(q[0],q[1],1,1,'#000'));
  x.restore()}
 /* ---------- ownership ---------- */
 const own=id=>{const s=Sv();return!!(s&&s.pbd&&s.pbd[id]>0&&DEF[id])};
@@ -51,7 +66,7 @@ const ownIn=(n,id,d)=>{d=d||slotData(n);return!!(d&&DEF[id]&&d.pbd&&d.pbd[id]>0)
 function part(){const i=eq();return i?{pb:i}:{}}
 /* a pointer into the other career is re-checked once per session; a reset or deleted career clears it */
 let VER=0;function verify(){if(VER)return;const p=ptr();if(!p||p.s==slotN())return;VER=1;(window.requestIdleCallback||setTimeout)(()=>safe(()=>{if(!ownIn(p.s,p.id)){setPtr(null);redraw();safe(()=>fwProfileSync(1),'sync')}},'ver2'))}
-function give(id){const s=Sv();if(!s||!DEF[id])return false;if(!s.pbd||typeof s.pbd!='object')s.pbd={};s.pbd[id]=(s.pbd[id]||0)+1;if(!eq())s.pbs=id;
+function give(id){const s=Sv();if(!s||!DEF[id])return false;if(!s.pbd||typeof s.pbd!='object')s.pbd={};s.pbd[id]=(s.pbd[id]||0)+1;/* v56: a new border is never worn on its own; pick it in the BORDERS inventory */
  safe(()=>updateVersion(),'ver');return true}
 function redraw(){safe(()=>{if(typeof mode!='undefined'&&mode=='phone'&&typeof phR=='function')phR();else if(typeof app!='undefined'&&app&&typeof pcR=='function')pcR()},'redraw')}
 function equip(id,n){const s=Sv();if(!s)return false;n=n||slotN();

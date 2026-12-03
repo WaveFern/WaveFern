@@ -7,7 +7,7 @@
    COLLECT   Cookies and candy canes float around the map (sparkle beams, minimap dots). Walk into one to pick it up. They come back
              after a few minutes. Press E next to Santa to feed him.
    FEEDING   Each treat flies into his mouth, he chomps, and he grows (belly first, then all of him). On the 5th he inhales, shakes, BURPS and
-             a present shoots out of his mouth and bounces on the rug. Open it: it rolls Rare / Epic / Legendary with the advent calendar's
+             a present shoots out of his mouth and bounces on the rug. Open it: it rolls Rare / Exotic / Epic / Legendary (62 / 24 / 11.5 / 2.5 %, then a weighted pick inside the rarity) with the advent calendar's
              own crate roll (FW_ADVENT.crate: same prize pool, same tier odds, same grant code). Then he shrinks back and is hungry again.
    STATE     S.lodge={f:feedings this round, t:total feedings, n:presents opened, c:{cookie,cane}, seen, cd:{spot:readyAt}, pr:prize waiting} (lazy).
    HOOK      window.FW_LODGE (test hook, bottom of file). */
@@ -34,7 +34,7 @@ const inside=(x,z)=>x>LX-HW+.4&&x<LX+HW-.4&&z>LZ-HD+.4&&z<LZ+HD-.4;
 const st=()=>{let o=S.lodge;if(!o||typeof o!='object')o=S.lodge={};
  for(const k of['f','t','n','seen','tour'])if(typeof o[k]!='number')o[k]=0;
  if(!o.c||typeof o.c!='object')o.c={};if(typeof o.c.cookie!='number')o.c.cookie=0;if(typeof o.c.cane!='number')o.c.cane=0;
- if(!o.cd||typeof o.cd!='object')o.cd={};if(o.pr&&typeof o.pr!='object')o.pr=null;return o};
+ if(!o.cd||typeof o.cd!='object')o.cd={};if(!Array.isArray(o.sp))o.sp=[];if(o.pr&&typeof o.pr!='object')o.pr=null;return o};
 
 /* ---------- boxes, merged into a few meshes (the game's vertex-coloured box batches) ---------- */
 const mkB=()=>({a:[],n:0});
@@ -561,18 +561,28 @@ const beamMat=new THREE.MeshBasicMaterial({map:beamTex,transparent:true,depthWri
 const beamGeo=new THREE.PlaneGeometry(1.1,5);
 const ringGeo=new THREE.RingGeometry(.55,.72,16),ringMat=new THREE.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:.55,depthWrite:false,side:THREE.DoubleSide});
 const shGeo=new THREE.CircleGeometry(.5,10),shMat=new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.25,depthWrite:false});
-function spawnSpots(){COLL.children.slice().forEach(o=>COLL.remove(o));ACTIVE=[];
- /* v56.0.72: treats are spread out: a spot is skipped if an earlier one is within GAP units (ids stay the original index, so saved cooldowns still match) */
- const GAP=40,kept=[];
- SPOTS.forEach((p,i)=>{let ok=true;try{ok=!hit(p[0],p[1],.7)}catch(e){}if(!ok)return;if(kept.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<GAP))return;kept.push(p);
+/* v56: the treats are in random places. SPOTS are only anchors that say where the walkable land is: a new place is a random point within 32 m of an anchor that
+   is clear of every building, wall, fence and placed item (checked at the point and in a ring round it), outside the lodge and GAP away from every other treat.
+   Each treat's place is saved in S.lodge.sp (same index as its cooldown); a picked treat comes back, after its cooldown, somewhere else. */
+const GAP=45,RING=[[3,0],[-3,0],[0,3],[0,-3],[2.1,2.1],[-2.1,2.1],[2.1,-2.1],[-2.1,-2.1]];
+function clearAt(x,z){try{if(hit(x,z,1.4))return false;if(RING.some(q=>hit(x+q[0],z+q[1],.5)))return false}catch(e){return false}
+ return !(x>LX-HW-6&&x<LX+HW+6&&z>LZ-HD-6&&z<LZ+HD+14)}
+function randSpot(others){for(let n=0;n<80;n++){const a=SPOTS[Math.floor(Math.random()*SPOTS.length)],r=Math.sqrt(Math.random())*32,t=Math.random()*6.283,x=Math.round((a[0]+Math.cos(t)*r)*10)/10,z=Math.round((a[1]+Math.sin(t)*r)*10)/10;
+  if(clearAt(x,z)&&!others.some(q=>Math.hypot(x-q[0],z-q[1])<GAP))return[x,z]}
+ for(let n=0;n<40;n++){const a=SPOTS[Math.floor(Math.random()*SPOTS.length)],x=a[0]+(Math.random()-.5)*30,z=a[1]+(Math.random()-.5)*30;if(clearAt(x,z)&&!others.some(q=>Math.hypot(x-q[0],z-q[1])<GAP*.5))return[Math.round(x*10)/10,Math.round(z*10)/10]}
+ return null}
+function treatPlace(a,p){a.x=p[0];a.z=p[1];a.g.position.set(p[0],0,p[1])}
+function spawnSpots(){COLL.children.slice().forEach(o=>COLL.remove(o));ACTIVE=[];const s=st(),kept=[];
+ SPOTS.forEach((anchor,i)=>{let p=s.sp[i];if(!Array.isArray(p)||p.length!=2||!(+p[0]==+p[0])||!clearAt(p[0],p[1])||kept.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<GAP*.5)){p=randSpot(kept);if(!p)return;s.sp[i]=p}
+  kept.push(p);
   const kind=i%2?'cane':'cookie',g=new THREE.Group();g.position.set(p[0],0,p[1]);const it=new THREE.Group();it.add(newModel(kind));it.scale.setScalar(kind=='cookie'?1.5:1.35);g.add(it);
   const b1=new THREE.Mesh(beamGeo,beamMat),b2=new THREE.Mesh(beamGeo,beamMat);b1.position.y=2.6;b2.position.y=2.6;b2.rotation.y=Math.PI/2;g.add(b1);g.add(b2);
   const ring=new THREE.Mesh(ringGeo,ringMat);ring.rotation.x=-Math.PI/2;ring.position.y=.06;g.add(ring);
   const sh=new THREE.Mesh(shGeo,shMat);sh.rotation.x=-Math.PI/2;sh.position.y=.03;g.add(sh);
   COLL.add(g);ACTIVE.push({id:i,kind,x:p[0],z:p[1],g,it,ring,sh,beams:[b1,b2],ph:Math.random()*6,state:'idle',t:0})});
-SPOTN=kept.length;
+SPOTN=kept.length;sv();
  refreshSpots()}
-function refreshSpots(){const s=st(),now=Date.now();ACTIVE.forEach(a=>{/* a cooldown further away than the cooldown itself (a clock that was set wrong when it was saved) counts as ready */if((s.cd[a.id]||0)>now+COOLDOWN*1000+5000)s.cd[a.id]=0;const rd=(s.cd[a.id]||0)<=now;if(rd&&a.state=='gone'){a.state='idle';a.g.visible=true;a.it.scale.setScalar(.01);a.t=0;a.pop=1;a.beams.forEach(b=>b.visible=true)}else if(!rd&&a.state=='idle'){a.state='gone';a.g.visible=false}})}
+function refreshSpots(){const s=st(),now=Date.now();ACTIVE.forEach(a=>{/* a cooldown further away than the cooldown itself (a clock that was set wrong when it was saved) counts as ready */if((s.cd[a.id]||0)>now+COOLDOWN*1000+5000)s.cd[a.id]=0;const rd=(s.cd[a.id]||0)<=now;if(rd&&a.state=='gone'){/* it comes back somewhere else */const o=ACTIVE.filter(b=>b!==a).map(b=>[b.x,b.z]),np=randSpot(o);if(np){treatPlace(a,np);s.sp[a.id]=np;sv()}a.state='idle';a.g.visible=true;a.it.scale.setScalar(.01);a.t=0;a.pop=1;a.beams.forEach(b=>b.visible=true)}else if(!rd&&a.state=='idle'){a.state='gone';a.g.visible=false}})}
 function collect(a){if(a.state!='idle')return;const s=st();a.state='fly';a.t=0;s.c[a.kind]=(s.c[a.kind]||0)+1;s.cd[a.id]=Date.now()+COOLDOWN*1000;sv();
  emit(a.x-LX,.9,a.z-LZ,16,{colors:a.kind=='cookie'?['#d99a48','#ecb868','#fff6c8']:['#ffffff','#d8322c','#fff6c8'],speed:2.6,up:3,size:.14,life:.8,floor:0});if(!LS('pickup',a.kind)){sn('chime');safe(()=>sdHit(1175,.3,.1,[[1,1,1],[2,.2,.4]],{del:.06,jit:0}),'pk')}
  a.beams.forEach(b=>b.visible=false);toast(a.kind);hudSync(1)}
@@ -915,20 +925,25 @@ function ring(c,col,rad,dur){const m=new THREE.Mesh(new THREE.RingGeometry(.9,1,
  tween(dur||.8,k=>{const s=.4+k*rad;m.scale.set(s,s,1);m.material.opacity=.8*(1-k)},()=>{root.remove(m);m.geometry.dispose();m.material.dispose()},easeOutSine)}
 
 /* ---------- the big moment: 5th treat. He inhales, swells, shakes, holds his breath ... BURP ---------- */
-/* the prize: Rare, Epic or Legendary at the advent calendar's odds ratio for its top three tiers (13:6:1), then any of Santa's own prizes
+/* the prize: Rare, Exotic, Epic or Legendary (RAR below), then a weighted pick among Santa's own prizes and the advent pool's
    of that rarity (dev-lodge-items-v1.js). A car or the elf you already own is skipped; if you own all of them, a piece of furniture of that rarity. */
 function prizeOf(o){const r={t:o.t,k:o.k,n:o.n,rar:o.tier};
  if(o.t=='f'){r.key=o.key;const have=(S.inv&&S.inv[o.key])||0;r.note=(have?'Another one for your collection. ':'')+'Delivered to your Storage. Press F at home to place it.'}
  if(o.t=='c'){r.i=o.i;r.note='Top speed '+((CARS[o.i]&&CARS[o.i].mph)||80)+' mph. It is parked outside your house: walk up to it and press E.'+(S.garage?'':' Your garage is unlocked too.')}
  if(o.t=='p'){r.i=o.i;r.note=(S.pets||[]).length<3?'Your new pet follows you around now and adds +1 song quality.':'A new pet for your crew. Press P to put it in one of your three pet slots.'}
  return r}
+/* v56: rarity odds per 1000 (Legendary used to be 1 in 20, now 1 in 40), then a weighted pick inside the rarity (each item's w in dev-lodge-items-v1.js: the cars are 1, plain
+   furniture 6-8), so the Legendary car is very hard to get but never impossible. Owned cars and pets are left out of the pick. */
+const RAR={2:620,5:240,3:115,4:25};
 function rollPrize(){
- const cr=window.FW_ADVENT.crate,LI=window.FW_LODGE_ITEMS,od=[2,3,4].map(t=>cr.TIERS[t].odds),tot=od.reduce((a,b)=>a+b,0);let r=Math.random()*tot,t=2;for(let i=0;i<3;i++){if(r<od[i]){t=2+i;break}r-=od[i];t=2+i}
+ const LI=window.FW_LODGE_ITEMS,cr=window.FW_ADVENT.crate;let r=Math.random()*1000,t=2;for(const k of[2,5,3,4]){if(r<RAR[k]){t=k;break}r-=RAR[k];t=k}
  if(LI){const own=o=>o.t=='c'?(S.cars||[]).includes(o.i):o.t=='p'?((S.petOwn||[]).includes(o.i)||(S.pets||[]).includes(o.i)):false;
-  let c=LI.byTier(t).filter(o=>!own(o));if(!c.length)c=LI.byTier(t).filter(o=>o.t=='f');if(c.length)return prizeOf(pk(c))}
- for(let d=0;d<5;d++)for(const tt of[t-d,t+d]){if(tt<2||tt>4)continue;const c=cr.pool().filter(o=>o.tier==tt);if(c.length)return cr.prizeFrom(pk(c))}
+  const c=LI.byTier(t).filter(o=>!own(o));
+  if(c.length){const tot=c.reduce((a,o)=>a+(o.w||1),0);let q=Math.random()*tot,o=c[c.length-1];for(const x of c){if(q<(x.w||1)){o=x;break}q-=x.w||1}
+   const pr=o.adv?Object.assign(cr.prizeFrom(o),{rar:t}):prizeOf(o),pc=Math.round((o.w||1)/tot*1000)/10;
+   pr.note=(pr.note||'')+' Chance inside '+(['','','Rare','Epic','Legendary','Exotic'][t])+' presents: '+(pc<1?'under 1':pc)+'%.';return pr}}
  return cr.prizeFrom(pk(cr.pool()))}
-const tierCol=t=>window.FW_ADVENT.crate.TIERS[clamp(t,0,4)].c;
+const tierCol=t=>window.FW_ADVENT.crate.TIERS[clamp(t,0,5)].c;
 function burp(){const s=st(),A=SANTA;cutStart();
  /* decide the present now, and save it, so closing the tab can never lose or re-roll it */
  const pr=rollPrize();s.pr=Object.assign({},pr,{done:0});s.f=0;sv();
@@ -1064,8 +1079,8 @@ function openPresent(){const s=st();if(!(s.pr&&!s.pr.done)||!PRES.on||!PRES.read
  for(let i=0;i<5;i++)after(i*.14,()=>{if(!LS('bounce',3+i))safe(()=>sdHit(520*Math.pow(1.12,i),.12,.14,[[1,1,1],[2,.2,.4]],{jit:0}),'tick')});shake(.03);
  after(.8,()=>{emit(PRES_AT[0],PREST+.9,PRES_AT[1],26,{colors:['#ffd75e','#ffffff','#fff6c8'],speed:3,up:3.4,size:.14,life:1,grav:6,floor:PREST+.02});sn('pop');
   const ok=safe(()=>AD.gift({title:"SANTA'S PRESENT",name:"Santa's Present",prize:s.pr,
-   note:"Santa burped this up just for you! The first spin shows how rare it is (Rare, Epic or Legendary), the second what is inside.",
-   tierNames:{2:'Rare',3:'Epic',4:'Legendary'},rarity:{2:55,3:32,4:13},theme:'xm',
+   note:"Santa burped this up just for you! The first spin shows how rare it is (Rare, Exotic, Epic or Legendary), the second what is inside.",
+   tierNames:{2:'Rare',5:'Exotic',3:'Epic',4:'Legendary'},rarity:{2:50,5:26,3:17,4:7},theme:'xm',
    /* the card's sounds come from the lodge's recorded set (dev-lodge-sfx-v1.js); each returns false to fall back to the card's own */
    snd:{tick:(t,sl)=>LS('tick',t,sl),hb:v=>LS('hb',v),charge:i=>LS('charge',i),land:t=>LS('land',t),rarity:t=>LS('rarity',t),claim:()=>LS('claim'),open:()=>LS('sparkle',4)},
    pool:t=>{const LI=window.FW_LODGE_ITEMS;return LI?LI.byTier(t).map(o=>({k:o.k,n:o.n,tier:o.tier})):window.FW_ADVENT.crate.pool().filter(o=>o.tier==t)},
