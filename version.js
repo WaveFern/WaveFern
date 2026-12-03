@@ -4,9 +4,10 @@
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
 <<<<<<< HEAD
-const GAME_VERSION='v56.0.135';
+const GAME_VERSION='v56.0.136';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.136',n:'Sitting: tall seats (Santa throne) found, sit height lowered so you sit on the seat.'},
  {v:'v56.0.135',n:'Wallpaper and flooring are single use: each unit covers one room, buy more for more rooms; old saves keep what is placed'},
 =======
 const GAME_VERSION='v56.0.138';
