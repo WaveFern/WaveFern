@@ -1,6 +1,6 @@
 # Releases: quiet patches all week, one drop on release day
 
-**Release day: Thursday.** Everything else ships the moment it is merged. The in-game "New version" notice only appears for a drop (a new major); patches reload in silently the next time the game opens or is refreshed.
+**Release day: Thursday.** Everything else ships the moment it is merged. The in-game "New version" notice appears for every new build (patches too, shown as its v2.N number); open tabs check every 20 s while visible and on tab focus.
 
 **Before merging a big feature to `main` on any day but Thursday, Claude asks James first ("really merge this now?").** Bug fixes and small tweaks merge any day without asking.
 

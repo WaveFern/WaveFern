@@ -2,7 +2,7 @@
    Santa asks for 12 verses of a Christmas album: one verse can be finished per real day (British date, same as the advent calendar).
    Quality bars scale with fame tier (60 % of the table for a new artist, 100 % from tier 8). Each day the verse has a small song order (release N songs of at least quality Q, sometimes in 2 different genres, the last one needs a 80+ hit).
    Missing a day costs nothing but time, so most players finish around day 20 of December. Done = Santa gives the sleigh (CARS "Santa's Sleigh").
-   Tracking wraps upl() (a song uploaded from Drafts). Saved in S.lodge.sb = {on, v, dk (date key), n, g[], top, vd (day the last verse was finished), got, ts}.
+   Missions are filled by FW_SONGBOOK.give(draftId): a draft is handed to Santa (removed from Drafts, never released). Saved in S.lodge.sb = {on, v, dk (date key), n, g[], top, vd (day the last verse was finished), got, ts}.
    Hook: window.FW_SONGBOOK (the lodge file draws the dialogue). Test: FW_SONGBOOK.cheat() finishes the current verse. */
 (function(){
 if(!(window.FW_LODGE_LIVE&&window.FW_LODGE_LIVE())||/[?&]nolodge/.test(location.search))return;
@@ -64,19 +64,21 @@ const ping=t=>safe(()=>{if(!pingEl){pingEl=document.createElement('div');pingEl.
  pingEl.textContent=t;pingEl.style.opacity='1';clearTimeout(pingT);pingT=setTimeout(()=>{if(pingEl)pingEl.style.opacity='0'},4500)},'ping');
 function verseDone(b){b.v++;b.vd=b.dk;sv();const fin=b.v>=V.length;
  safe(()=>{snd('chime');setTimeout(()=>snd('cash'),150)},'snd');
- ping(fin?"SANTA'S SONGBOOK COMPLETE! Go and see Santa for your sleigh!":"SANTA'S SONGBOOK: verse "+b.v+" of "+V.length+" done! Next verse tomorrow.");
+ ping(fin?"SANTA'S SONGBOOK COMPLETE! Go and see Santa for your sleigh!":"SANTA'S SONGBOOK: mission "+b.v+" of "+V.length+" done! Next mission tomorrow.");
  try{window.dispatchEvent(new CustomEvent('fw-songbook',{detail:{v:b.v}}))}catch(e){}}
 /* a song was uploaded: does it count? */
 function record(s){const b=st();if(!b||!b.on||b.v>=V.length||b.vd===b.dk)return;const o=need(b),q=+s.q||0,g=String(s.g||s.genre||'');
  b.ts++;if(q>=o[1]){b.n++;if(g&&!b.g.includes(g))b.g.push(g);if(q>b.top)b.top=q;if(g=='Christmas')b.x++}
  sv();const p=progress();
  if(p&&p.met)verseDone(b);
- else if(q>=o[1])ping("Santa's Songbook: "+Math.min(b.n,o[0])+"/"+o[0]+" songs today"+(o[2]>1?' · '+b.g.length+'/'+o[2]+' genres':'')+(o[3]?' · best '+Math.round(b.top)+'/'+o[3]:'')+(o[4]?' · Christmas '+Math.min(b.x,o[4])+'/'+o[4]:''));
- else ping("Santa's Songbook: that one was under quality "+o[1]+", so it doesn't count today")}
-safe(()=>{if(typeof upl=='function'){const u0=upl;upl=function(id){const n0=S.songs.length,r=u0.apply(this,arguments);try{if(S.songs.length>n0)record(S.songs[S.songs.length-1])}catch(e){console.warn('songbook',e)}return r}}},'wrap');
+ else if(q>=o[1])ping("Santa's Songbook: "+Math.min(b.n,o[0])+"/"+o[0]+" songs handed in today"+(o[2]>1?' · '+b.g.length+'/'+o[2]+' genres':'')+(o[3]?' · best quality '+Math.round(b.top)+'/'+o[3]:'')+(o[4]?' · Christmas '+Math.min(b.x,o[4])+'/'+o[4]:''));
+ else ping("Santa's Songbook: that song is under quality "+o[1]+", so it doesn't count")}
 /* Santa's Sleigh in CARS (made in dev-xmas-items-v1.js) */
 const sleigh=()=>{const i=typeof CARS!='undefined'?CARS.findIndex(c=>c.n=="Santa's Sleigh"):-1;return i<0?null:{i,n:CARS[i].n}};
 window.FW_SONGBOOK={V,progress,sleigh,
+ /* hand Santa an unreleased draft: it leaves your Drafts (it is never released) and counts toward today's mission */
+ give(id){const b=st();if(!b||!b.on||b.v>=V.length||b.vd===b.dk||!Array.isArray(S.drafts))return 'no';const i=S.drafts.findIndex(d=>d.id==id);if(i<0)return 'no';const d=S.drafts[i];if((+d.q||0)<need(b)[1])return 'low';
+  S.drafts.splice(i,1);record({q:d.q,g:d.g});return 'ok'},
  accept(){const b=st();if(!b)return false;b.on=1;sv();return true},
  canClaim(){const b=st();return !!b&&b.v>=V.length&&!b.got},
  /* the lodge calls this once the sleigh card has been claimed */
@@ -84,4 +86,37 @@ window.FW_SONGBOOK={V,progress,sleigh,
  cheat(){const b=st();if(!b||b.v>=V.length)return false;b.on=1;b.n=99;b.g=['A','B'];b.top=100;b.x=9;b.vd='';verseDone(b);return true},
  reset(){const o=root();if(o)o.sb=null;sv()}};
 if(!window.FW_DEV){try{delete window.FW_SONGBOOK.cheat;delete window.FW_SONGBOOK.reset}catch(e){}}
+/* ---------- always-on mission tracker: a small panel on the left of the screen while you are walking around (also shown over the pause blur; hidden in the computer, phone, menus or a Santa dialogue).
+   Sits 14px under the minimap label / band panel, compressed on phones, X fades it to a pixel book icon for the session (tap the icon to bring it back).
+   One 600 ms check that only touches the page when the text or visibility changes. ---------- */
+safe(()=>{let el=null,ic=null,last='',vis=null,hid=0,cmp=null,tp='';
+ const lines=()=>{const p=progress();if(!p||p.got)return null;
+  if(!p.on)return["SANTA'S SONGBOOK","Talk to Santa at the lodge to start the missions."];
+  if(p.fin)return["SANTA'S SONGBOOK DONE","Go to Santa and take your sleigh!"];
+  if(p.doneToday)return["MISSION "+p.v+" OF "+p.total+" DONE","Next mission tomorrow."];
+  const need="Give Santa "+p.needN+" song"+(p.needN>1?'s':'')+" with quality "+p.q+"+"+(p.needG>1?", "+p.needG+" genres":"")+(p.needX?", "+p.needX+" Christmas":"")+(p.needTop?", one with quality "+p.needTop+"+":"");
+  return["MISSION "+(p.v+1)+" OF "+p.total,need,"Handed in: "+Math.min(p.n,p.needN)+"/"+p.needN+(p.needG>1?" · genres "+p.g+"/"+p.needG:"")+(p.needX?" · Christmas "+Math.min(p.x,p.needX)+"/"+p.needX:"")+(p.needTop?" · best "+Math.round(p.top)+"/"+p.needTop:""),"Keep songs in Drafts and give them to Santa at the lodge."]};
+ const small=()=>{try{return innerWidth<700||matchMedia('(pointer:coarse)').matches}catch(e){return innerWidth<700}};
+ const css='position:fixed;left:10px;z-index:60;background:#2a0508ee;border:3px solid #000;box-shadow:inset 0 0 0 2px #e6b422,4px 4px 0 #000a;color:#fff;font:700 11px/1.45 Silkscreen,ui-monospace,monospace;letter-spacing:.5px;display:none;transition:opacity .35s';
+ const fade=(a,b)=>{a.style.opacity='0';setTimeout(()=>{a.style.display='none'},350);b.style.opacity='0';b.style.display='block';requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.opacity='1'}))};
+ const place=()=>{let y=0;try{[ml,document.getElementById('mpb')].forEach(e=>{if(e&&e.style.display!='none'&&e.offsetParent!==null)y=Math.max(y,e.getBoundingClientRect().bottom)});if(mm&&mm.style.display!='none')y=Math.max(y,mm.getBoundingClientRect().bottom)}catch(e){}
+  if(!y&&tp)return;const t=y?Math.round(y+14)+'px':'34%';if(t!==tp){tp=t;el.style.top=ic.style.top=t}};
+ const build=()=>{el=document.createElement('div');el.setAttribute('aria-live','off');el.style.cssText=css+';padding:7px 24px 7px 10px;max-width:230px;pointer-events:none';
+  const x=document.createElement('button');x.type='button';x.textContent='X';x.setAttribute('aria-label','Hide mission panel');x.style.cssText='position:absolute;top:1px;right:1px;width:20px;height:20px;padding:0;background:#000a;color:#ffd75e;border:2px solid #000;font:700 11px Silkscreen,monospace;cursor:pointer;pointer-events:auto';
+  x.onclick=e=>{e.stopPropagation();hid=1;fade(el,ic)};el.appendChild(x);el._x=x;
+  ic=document.createElement('button');ic.type='button';ic.setAttribute('aria-label','Show mission panel');ic.style.cssText=css+';width:34px;height:34px;padding:6px;color:#ffd75e;cursor:pointer;pointer-events:auto;font-size:18px';
+  try{ic.innerHTML=pxIcon('book')}catch(e){ic.textContent='M'}
+  ic.onclick=e=>{e.stopPropagation();hid=0;fade(ic,el)};
+  document.body.appendChild(el);document.body.appendChild(ic)};
+ const tick=()=>{let L=null;try{L=(typeof mode!='undefined'&&(mode=='play'||(mode=='pause'&&typeof PAUSED!='undefined'&&PAUSED)))?lines():null}catch(e){}
+  if(!L){if(el&&vis!==false){el.style.display=ic.style.display='none';vis=false}return}
+  if(!el)build();
+  const c=small(),t=L.join('\n');
+  if(t!==last||c!==cmp){last=t;cmp=c;[...el.childNodes].forEach(n=>{if(n!==el._x)n.remove()});
+   const rows=c?[L[0].replace(' OF ','/').replace('MISSION ','MISSION ')+(L[2]&&L[0].indexOf('DONE')<0?' · '+L[2].replace('Handed in: ',''):'')]:L;
+   el.style.maxWidth=c?'170px':'230px';el.style.fontSize=c?'10px':'11px';
+   rows.forEach((x,i)=>{const d=document.createElement('div');d.textContent=x;if(i==0)d.style.cssText='color:#ffd75e;font-size:'+(c?'10':'12')+'px;'+(c?'':'margin-bottom:2px');else if(i==3)d.style.cssText='color:#bbb;font-size:10px;margin-top:3px';else if(i==2)d.style.color='#9bf0b0';el.insertBefore(d,el._x)})}
+  place();
+  if(vis!==true){vis=true;if(hid){ic.style.display='block';ic.style.opacity='1';el.style.display='none'}else{el.style.display='block';el.style.opacity='1';ic.style.display='none'}}};
+ setInterval(tick,600)},'hud');
 })();

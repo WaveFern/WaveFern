@@ -10,5 +10,5 @@
  let sc=null;
  if(typeof update=='function'){const u0=update;update=function(dt){u0(dt);
   try{if(P.sit&&mode=='play'){P.x=P.sit.x;P.z=P.sit.z;if(!sc)sc=[camT.x,camT.z];const k=Math.min(1,dt*6);sc[0]+=(P.x-sc[0])*k;sc[1]+=(P.z-sc[1])*k;
-   camT.x=sc[0];camT.z=sc[1];cam.position.set(camT.x+16,13,camT.z+16);cam.lookAt(camT.x,.8,camT.z);if(P.mesh)P.mesh.position.set(P.x,-.2,P.z)}else sc=null}catch(e){}}}
+   camT.x=sc[0];camT.z=sc[1];cam.position.set(camT.x+16,13,camT.z+16);cam.lookAt(camT.x,.8,camT.z);if(P.mesh)P.mesh.position.set(P.x,sitY(),P.z)}else sc=null}catch(e){}}}
 })();

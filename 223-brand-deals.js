@@ -2,7 +2,7 @@
    Companies with parody names of real brands (Conversa, Monstar Energy, Ray-Bam, Supremo, Leevi's, Beatz by Dro, Pepzi, Adadas,
    Koka-Cola, Samsong, Nyke, Guchi, Appel, Lewis Vitton) write to you in Messages, less often than artists. Their profile picture is their logo,
    drawn on a canvas here (no images are fetched). Bigger brands need a higher Fame Level (BRD.tiers).
-   - rarity: each morning a 12% chance, never within 8 days of the last offer, never while a deal is open. Needs Fame Level 20,
+   - rarity: each morning a 12% chance, never within 8 days of the last offer, never while a deal is open. Needs Fame Level 20 and 80k monthly listeners,
      an artist name and a song. Label HQ is not in the App Barn: the first offer's chat has a Download Label HQ link.
    - the Label HQ app (82-label-hq.js, gated by 101/106) is the Brand deals app (offers, the active job, past deals, the brand
      roster). The record-label team upgrades live in each label's own app (225-label-apps.js).
@@ -17,9 +17,12 @@
 const fm=n=>'$'+Math.round(n).toLocaleString('en-US');
 const fl=()=>{try{return fameLevel()||0}catch(e){return 0}};
 const BRD=window.BRD={};
+/* sponsors only write to artists with 80k+ monthly listeners (test careers skip it). Deals already signed stay. */
+const bigEnough=()=>{try{return !!S.cheat||(S.listeners||0)>=MIN_ML}catch(e){return false}};
 
 /* ---------- brands and their logos ---------- */
-const FAME=[20,60,110,170,240],FLOOR=[2000,6000,18000,60000,180000],TRIP_FAME=45,TRIP_P=.38,CHANCE=.12,COOL=8,EXPIRE=4,TICKET_LEAD=90;
+const FAME=[20,60,110,170,240],FLOOR=[2000,6000,18000,60000,180000],TRIP_FAME=45,TRIP_P=.38,CHANCE=.12,COOL=8,EXPIRE=4,TICKET_LEAD=90,MIN_ML=80000;
+BRD.minListeners=MIN_ML;
 const HQC={converse:'tor',monster:'la',rayban:'bcn',supreme:'nyc',levis:'bue',beats:'mel',pepsi:'rio',adidas:'ber',cocacola:'jnb',samsung:'sel',nike:'lon',gucci:'rom',apple:'sha',lv:'par'};
 const STAR=(x,cx,cy,r,ri)=>{x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?ri:r;x[i?'lineTo':'moveTo'](cx+Math.cos(a)*q,cy+Math.sin(a)*q)}x.closePath()};
 const POLY=(x,pts)=>{x.beginPath();pts.forEach((p,i)=>x[i?'lineTo':'moveTo'](p[0],p[1]));x.closePath()};
@@ -69,7 +72,7 @@ BRD.mood=['Confident','Playful','Candid','Cool','Hero'];
 BRD.light=['Warm','Cool','Neon','Mono'];
 
 function monthly(){const h=Array.isArray(S.hist)?S.hist:[];let t=0;for(let i=h.length-1;i>=0&&h[i].d>S.day-31;i--)t+=+h[i].e||0;return t}
-function pickBrand(){const L=fl(),last=(st().list.slice(-1)[0]||{}).b,pool=[];BR.forEach(b=>{if(FAME[b.t]<=L&&b.id!=last)for(let i=0;i<1+b.t;i++)pool.push(b)});return pool.length?pool[Math.floor(Math.random()*pool.length)]:null}
+function pickBrand(){if(!bigEnough())return null;const L=fl(),last=(st().list.slice(-1)[0]||{}).b,pool=[];BR.forEach(b=>{if(FAME[b.t]<=L&&b.id!=last)for(let i=0;i<1+b.t;i++)pool.push(b)});return pool.length?pool[Math.floor(Math.random()*pool.length)]:null}
 function pickDest(){try{if(typeof WT_DEST=='undefined'||!Array.isArray(WT_DEST)||!WT_DEST.length)return null;return WT_DEST[Math.floor(Math.random()*WT_DEST.length)]}catch(e){return null}}
 const placeOf=id=>{try{return id&&id!='home'?wtPlace(wtDest(id)):'your home city'}catch(e){return'abroad'}};
 BRD.place=o=>placeOf(o.d);
@@ -127,7 +130,7 @@ function daily(){const s=st();
  s.list.forEach(o=>{if(o.st==0&&S.day>o.exp)o.st=4;
   if(o.st==1&&!o.tk&&T()&&!T().abroad()&&!book(o)){o.st=5;note(o,'We could not book a flight for you in time, so we gave the shoot to another artist.')}
   if(o.st==1&&S.day>o.due+(T()&&T().loc()==o.d?3:0)){o.st=5;note(o,'We could not wait any longer and booked another artist for this campaign. We hope to work with you again.')}});
- if(!(S.artist&&fl()>=FAME[0]&&S.songs&&S.songs.length))return;
+ if(!(S.artist&&fl()>=FAME[0]&&bigEnough()&&S.songs&&S.songs.length))return;
  if(s.list.some(o=>o.st==0||o.st==1)||S.day-s.last<COOL||Math.random()>CHANCE)return;mk()}
 {const w0=wakeUp;wakeUp=function(){const r=w0.apply(this,arguments);try{daily()}catch(e){console.error('brand deals',e)}return r}}
 /* a lost ticket loses the job */

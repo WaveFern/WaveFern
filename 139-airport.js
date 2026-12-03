@@ -519,7 +519,7 @@ function buildCabin(){if(AP.cgrp)return;const G=xgNew(),g=AP.cgrp=new THREE.Grou
  AP.clight=new THREE.HemisphereLight('#fff6e8','#9a9aa8',.2);g.add(AP.clight)}
 function placeSeatMarker(tk){const r=parseInt(tk.seat),L=tk.seat.slice(-1);AP.cnpc.forEach(n=>n.c.g.visible=n.seat!=tk.seat);if(AP.seatM){AP.seatM.visible=true;AP.seatM.position.set(CX+ROWU(r),1.9,AZ+SEATV[L]);AP.seatM.userData={r,L}}}
 function seatXZ(tk){const r=parseInt(tk.seat),L=tk.seat.slice(-1);return{x:CX+ROWU(r),z:AZ+SEATV[L],ax:CX+ROWU(r),az:AZ+3}}
-function sitDown(){const tk=AP.tk;if(!tk||AP.ph!='board')return;const s=seatXZ(tk);P.sit={x:s.x,z:s.z};P.rot=-Math.PI/2;if(AP.seatM)AP.seatM.visible=false;try{snd('pop')}catch(e){}
+function sitDown(){const tk=AP.tk;if(!tk||AP.ph!='board')return;const s=seatXZ(tk);P.sit={x:s.x,z:s.z,y:seatY(s.x,s.z)};P.rot=-Math.PI/2;if(AP.seatM)AP.seatM.visible=false;try{snd('pop')}catch(e){}
  AP.ph='sit';say('Seatbelt on. The doors close and '+tk.fl+' pushes back...');setTimeout(()=>{if(AP.ph=='sit')takeOff()},1800)}
 function cabinInts(){const a=[],tk=AP.tk;if(!tk)return a;const s=seatXZ(tk);
  if(AP.ph=='board')a.push({x:s.ax,z:s.az,r:1.3,l:'Sit in '+tk.seat+' (your seat)',a:sitDown});
