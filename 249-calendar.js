@@ -91,7 +91,7 @@ function calRemind(){if(!S||!S.artist||typeof mode!='undefined'&&(mode=='load'||
  const c=st(),r=c.rem&&typeof c.rem=='object'?c.rem:(c.rem={}),now=TRAVEL.now(),today=S.day;
  all().forEach(e=>{if(e.k=='fe'||e.s||r[e.key+':'+e.d]||e.d<today)return;
   if(e.tm){const p=e.tm.split(':'),mn=(+p[0]||0)*60+(+p[1]||0),a=e.d*1440+mn+(mn<360?1440:0),dt=a-now;
-   if(dt<=60&&dt>(e.k=='bc'?-120:0)){r[e.key+':'+e.d]=1;say(dt>0?TY[e.k][0]+' at '+e.tm+': '+e.t+' (in '+Math.max(1,Math.round(dt))+' min)':e.t+' is on now! Head to the stage.')}}
+   if(dt<=60&&dt>(e.k=='bc'?-120:0)){r[e.key+':'+e.d]=1;say(e.k=='bc'?(dt>0?'Your set at Sunset Beach Club starts at '+e.tm+'. Head to the steps of the stage!':'Your set at Sunset Beach Club is on now! Head to the steps of the stage.'):dt>0?TY[e.k][0]+' at '+e.tm+': '+e.t+' (in '+Math.max(1,Math.round(dt))+' min)':e.t+' is on now! Head to the stage.')}}
   else if(e.d==today&&e.k!='fl'){r[e.key+':'+e.d]=1;say('Today: '+e.t)}});
  Object.keys(r).forEach(k=>{if(+k.split(':')[1]<today-2)delete r[k]})}
 setInterval(()=>{try{calRemind()}catch(e){}},1000);
