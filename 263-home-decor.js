@@ -112,7 +112,6 @@ function boxUV(g,w,h,d,T){const uv=g.attributes.uv,f=[[d,h],[d,h],[w,d],[w,d],[w
 /* ---- owned styles ---- */
 const owned=()=>S.dcO||(S.dcO={});
 const nOwn=()=>Object.keys(S.dcO||{}).length;
-<<<<<<< HEAD
 /* single use: dcO[id] is how many units were bought; each room that shows the style (floor rf, upper wall rw, lower wall rt) uses one. Spare = bought - in use, so removing or replacing a style in a room hands its unit back, and painting over wallpaper frees it too. Old saves held 1 per style for unlimited use: fixOwn raises the count to what is already placed so nothing placed is lost. */
 const inUse=id=>['rf','rw','rt'].reduce((n,k)=>n+Object.keys(S[k]||{}).filter(r=>S[k][r]==id).length,0);
 const spare=id=>Math.max(0,(+owned()[id]||0)-inUse(id));
@@ -120,12 +119,7 @@ function fixOwn(){const o=owned();Object.keys(DC.fl).concat(Object.keys(DC.wp)).
 window.decorSpare=spare;
 window.buyDecor=function(id){const it=get(id);if(!it)return;
  if(S.money<it.p)return snd('err');S.money=+(S.money-it.p).toFixed(2);fixOwn();owned()[id]=(+owned()[id]||0)+1;updateVersion();snd('cash');
- say(it.n+' bought ('+spare(id)+' spare). Each unit covers one room. Press E in any room at home and pick Decorate this room.');pcR()};
-=======
-window.buyDecor=function(id){const it=get(id);if(!it)return;if(owned()[id]){snd('pop');return say('You already own '+it.n+'. Open Storage (F) in a room at home and press Decorate.')}
- if(S.money<it.p)return snd('err');S.money=+(S.money-it.p).toFixed(2);owned()[id]=1;updateVersion();snd('cash');
- say(it.n+' bought. Open Storage (F) in a room at home and press Decorate.');pcR()};
->>>>>>> origin/main
+ say(it.n+' bought ('+spare(id)+' spare). Each unit covers one room. Open Storage (F) in a room at home and press Decorate.');pcR()};
 
 /* ---- applying to the rooms ---- */
 const OV=[],WL=[];
@@ -191,15 +185,9 @@ window.dcPick=function(id){const sl=slot(DS.tab),rooms=DS.all?[DS.r].concat(PRM.
  fixOwn();let short=0;rooms.forEach(r=>{if(!id)delete o[r[0]];else if(o[r[0]]==id);else if(spare(id)>0)o[r[0]]=id;else short++});
  if(short){snd('err');say(rooms.length==1?'No spare units. Buy more on Amazoom or take it off another room.':short+' room'+(short>1?'s':'')+' left without it: no spare units. Buy more on Amazoom.')}else snd('pop');PRSIG='';updateVersion();prRecolour();dcTab(DS.tab)};
 window.dcDone=function(){PNT=null;PRSIG='';DS=null;closeUI()};
-<<<<<<< HEAD
-{const di=dynInt;dynInt=function(){const a=di.apply(this,arguments);try{if(mode=='play'&&(S.tins>0||nOwn()>0)){const i=a.findIndex(e=>/^Paint this room/.test(e.l));if(i>=0)a.splice(i,1);
- const r=prRoomAt(P.x,P.z);if(r)a.push({x:P.x+1.45,z:P.z,r:1.5,l:'Decorate this room',a:()=>dcUI(r)})}}catch(e){}return a}}
-{const st=document.createElement('style');st.textContent='.dct{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.dct button{flex:1;min-width:70px}.dcs{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;max-height:34vh;overflow:auto}.dcs i{aspect-ratio:1;border:2px solid #000;cursor:pointer;min-height:36px;background-size:cover;image-rendering:pixelated}.dcs i{position:relative}.dcs i b{position:absolute;right:1px;bottom:1px;background:#000c;color:#fff;font:11px Arial;padding:0 4px}.dcs i.off{opacity:.35;cursor:not-allowed}.dcs i.on{outline:3px solid #2fe68a;outline-offset:1px}@media(max-width:520px){.dcs{grid-template-columns:repeat(5,1fr)}}.azhero{background:#232f3e;color:#fff;padding:10px 16px;font:14px Arial,sans-serif}.azhero b{font-size:18px;color:#febd69;display:block}';document.head.appendChild(st)}
-=======
 /* the E prompt is gone: Decorate is a button in Storage (F, 158-placement-overhaul) */
 {const di=dynInt;dynInt=function(){const a=di.apply(this,arguments);try{const i=a.findIndex(e=>/^Paint this room/.test(e.l));if(i>=0)a.splice(i,1)}catch(e){}return a}}
-{const st=document.createElement('style');st.textContent='.dct{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.dct button{flex:1;min-width:70px}.dcs{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;max-height:34vh;overflow:auto}.dcs i{aspect-ratio:1;border:2px solid #000;cursor:pointer;min-height:36px;background-size:cover;image-rendering:pixelated}.dcs i.on{outline:3px solid #2fe68a;outline-offset:1px}@media(max-width:520px){.dcs{grid-template-columns:repeat(5,1fr)}}.azhero{background:#232f3e;color:#fff;padding:10px 16px;font:14px Arial,sans-serif}.azhero b{font-size:18px;color:#febd69;display:block}';document.head.appendChild(st)}
->>>>>>> origin/main
+{const st=document.createElement('style');st.textContent='.dct{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.dct button{flex:1;min-width:70px}.dcs{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;max-height:34vh;overflow:auto}.dcs i{aspect-ratio:1;border:2px solid #000;cursor:pointer;min-height:36px;background-size:cover;image-rendering:pixelated}.dcs i{position:relative}.dcs i b{position:absolute;right:1px;bottom:1px;background:#000c;color:#fff;font:11px Arial;padding:0 4px}.dcs i.off{opacity:.35;cursor:not-allowed}.dcs i.on{outline:3px solid #2fe68a;outline-offset:1px}@media(max-width:520px){.dcs{grid-template-columns:repeat(5,1fr)}}.azhero{background:#232f3e;color:#fff;padding:10px 16px;font:14px Arial,sans-serif}.azhero b{font-size:18px;color:#febd69;display:block}';document.head.appendChild(st)}
 
 /* ---- shop pictures: key d:<id> is a floor slab or a wall panel, spun like the furniture ---- */
 {const pm=pvModel;pvModel=function(k){if(typeof k!='string'||k.slice(0,2)!='d:')return pm.apply(this,arguments);if(PVM[k])return PVM[k];
@@ -213,9 +201,5 @@ const BEST={fl_oak:'Best Seller',fl_check:'Best Seller',fl_carg:"Amazoom's Choic
 window.HDEC={DC,items(){const hs2=typeof hs=='function'?hs:(s=>[...s].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)>>>0);
  return Object.keys(DC.fl).concat(Object.keys(DC.wp)).map(id=>{const it=get(id),h=hs2(id),fl=it.cat=='Flooring',sp=spare(id),own=!!(S.dcO&&S.dcO[id]);
   return{k:'d:'+id,t:((typeof BR!='undefined'&&BR[h%BR.length])||'Glowby')+' '+it.n,sub:(fl?'Flooring for any room. ':'Pixel wallpaper for the walls or the lower walls. ')+it.w,r:(4.1+(h%9)/10).toFixed(1),rc:(300+h%4000).toLocaleString(),
-<<<<<<< HEAD
    bought:['100+','200+','500+','1K+'][h%4],rrp:h%3==0?Math.round(it.p*1.2):0,bd:BEST[id]||'',cat:it.cat,p:it.p,act:`buyDecor('${id}')`,btn:own?'Buy another ('+sp+' spare)':'Add to basket'}})}};
-=======
-   bought:['100+','200+','500+','1K+'][h%4],rrp:h%3==0?Math.round(it.p*1.2):0,bd:BEST[id]||'',cat:it.cat,p:it.p,act:own?"snd('pop');say('You own this. Open Storage (F) in a room at home and press Decorate.')":`buyDecor('${id}')`,btn:own?'Owned':'Add to basket'}})}};
->>>>>>> origin/main
 })();
