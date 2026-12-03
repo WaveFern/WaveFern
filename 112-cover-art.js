@@ -69,7 +69,7 @@ function genCover(o){const cfgKey=o.cfg?JSON.stringify(o.cfg):'',key=[o.seed,o.t
   R_(P.ink,23,0,2,48);R_(P.ink,0,23,48,2)}
  else if(tpl==7){/* portrait */
   sky(P.t,P.h,0,48,4);const cx=24,cy=22;for(let y=0;y<48;y++)for(let q=0;q<48;q++){const an=Math.atan2(y-cy,q-cx);if(Math.floor((an+Math.PI)/(Math.PI/8))%2==0)R_(cvMix(cvMix(P.t,P.h,y/48),P.sun,.18),q,y,1,1)}
-  C_(cvMix(P.h,P.sun,.4),cx,cy-2,15);C_(P.sun,cx,cy-2,13);try{x.save();x.scale(5,5);fig(x,Object.assign({},o.cfg),-1.2,1.3);x.restore()}catch(e){x.restore()}R_(P.ink,0,44,48,4)}
+  C_(cvMix(P.h,P.sun,.4),cx,cy-2,15);C_(P.sun,cx,cy-2,13);try{igxCoverFace(x,Object.assign({},o.cfg),o.cfg===ch)}catch(e){try{x.save();x.scale(5,5);fig(x,Object.assign({},o.cfg),-1.2,1.3);x.restore()}catch(e2){x.restore()}}R_(P.ink,0,44,48,4)}
  else if(tpl==8){/* synthwave */
   sky(P.ink,P.t,0,18,3);sky(P.t,P.h,18,29,2);stars(16,P.wh);const cx=24;
   for(let y=-13;y<0;y++){const w=Math.floor(Math.sqrt(169-y*y));if(y>-9&&(y+13)%3==0)continue;R_(cvMix(P.sun,P.acc,(y+13)/13),cx-w,28+y,w*2+1,1)}

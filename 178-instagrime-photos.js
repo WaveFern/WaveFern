@@ -199,6 +199,8 @@ function igxPortrait(c,mine){const key=(mine?'me|':'')+JSON.stringify(c);if(IGX.
  const o=document.createElement('canvas');o.width=W*2;o.height=H*2;const ox=o.getContext('2d');ox.imageSmoothingEnabled=false;ox.drawImage(k,0,0,W*2,H*2);
  const n=Object.keys(IGX.PF);if(n.length>300)delete IGX.PF[n[0]];return IGX.PF[key]=o.toDataURL()}
 /* swap the 16x16 faces in the HTML that PA.ig / PA.msg build for the portrait of the same look */
+/* album/song cover face: the same 3D render as the profile pictures, drawn into a cover's 48x48 space (cover canvases are 96px, scaled 2x) */
+function igxCoverFace(x,c,mine){const cv=igxRender([{c,mine},],{shot:'med',xs:[0],ry:-.3,lc:{amb:'#d0d0d0',key:'#fff0e0',rim:'#9fd8ff'},pose:'none'},96,96);x.save();x.imageSmoothingEnabled=false;x.drawImage(cv,0,0,48,48);x.restore()}
 function igxSwapFaces(html,list){if(typeof html!='string'||!IGX.on)return html;try{list.forEach(([u,c,mine])=>{if(u&&c&&html.indexOf(u)>=0)html=html.split(u).join(igxPortrait(c,mine))})}catch(e){console.warn('portraits',e)}return html}
 {const ig0=PA.ig;PA.ig=function(){const h=ig0.apply(this,arguments),L=[];if(!S.pfpIg)L.push([pfp(ch),ch,1]);
  try{const seen=new Set,add=c=>{if(!c)return;const u=pf2(c);if(!seen.has(u)){seen.add(u);L.push([u,c])}};IGF.forEach(q=>add(q.cfg));if(igv=='prof'&&typeof findU=='function')add(findU(igu));if(igv=='post'&&igp&&!igp.mine)add(igp.cfg)}catch(e){}
