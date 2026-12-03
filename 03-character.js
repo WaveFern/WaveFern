@@ -59,6 +59,7 @@ function buildChar(c){
  {const hv=c.hgt!=null?c.hgt:c===ch?0.5:(Math.random()+Math.random()+Math.random())/3;g.scale.y=.84+hv*.32}
  /* a guitar strap across the chest (used by Panic Man Dan), from one shoulder down to the opposite hip */
  if(c.strap)B(g,.07,.98,.03,'#1a1a1a',0,.82,d/2+.025).rotation.z=-.62;
+ g.userData.head=h;/* v56.0.152: idle animations (267) move the head */
  return{g,legs,arms}}
 const P={x:4.5,z:3.8,rot:Math.PI/4,mesh:null,legs:[],arms:[],t:0,moving:0};
 function refresh(){const o=buildChar(ch);if(P.mesh)scene.remove(P.mesh);P.mesh=o.g;P.legs=o.legs;P.arms=o.arms;scene.add(o.g)}
