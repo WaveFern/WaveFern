@@ -145,7 +145,12 @@
   const door=new Set(Object.values(PLAN).filter(p=>p.t!='x').map(p=>p.n));
   for(let i=out.length-1;i>=0;i--)if(door.has(out[i].n)||door.has(out[i].key))out.splice(i,1);
   out.forEach(o=>o.tier=tierOf(o.v));return POOL=out}
+ /* v56.0.143: every prize can only be won once. owned(o) is true for anything already in the save (furniture in storage or placed in the house, clothes, borders, wraps, cars, pets); rolls leave owned prizes out. */
+ const owned=o=>{const s=Sv()||{};if(o.t=='f')return !!(s.inv&&s.inv[o.key]>0)||(typeof PL!='undefined'&&Array.isArray(PL)&&PL.some(q=>q&&q.t==o.key));
+  if(o.t=='k')return (s.wr||[]).includes(o.id);if(o.t=='b')return !!(window.FW_PBORDER&&window.FW_PBORDER.own(o.bid));if(o.t=='w')return !!(s.wraps&&s.wraps[o.pat]);
+  if(o.t=='c')return (s.cars||[]).includes(o.i);if(o.t=='p')return (s.petOwn||[]).includes(o.i)||(s.pets||[]).includes(o.i);return false};
  const byTier=t=>pool().filter(o=>o.tier==t);
+ const fresh=t=>byTier(t).filter(o=>!owned(o));
  const pick=a=>a[Math.floor(Math.random()*a.length)];
  /* the real roll: choose a tier by the odds, then any item in it. Every crate is drawn on its own, so you can get the same item again. */
  function rollItem(s,d){
@@ -154,10 +159,10 @@
   const boost=had?0:before*3,force=!had&&(d||0)>=22,od=TIERS.map(x=>x.odds);od[4]+=boost;od[0]-=boost;
   let r=Math.random()*od.reduce((x,y)=>x+y,0),t=0;for(let i=0;i<od.length;i++){if(r<od[i]){t=i;break}r-=od[i];t=i}
   if(force)t=4;
-  for(let d=0;d<TIERS.length;d++)for(const tt of[t-d,t+d]){if(tt<0||tt>=TIERS.length)continue;const c=byTier(tt);if(c.length)return pick(c)}
-  return pick(pool())}
+  for(let d=0;d<TIERS.length;d++)for(const tt of[t-d,t+d]){if(tt<0||tt>=TIERS.length)continue;const c=fresh(tt);if(c.length)return pick(c)}
+  const left=pool().filter(o=>!owned(o));return pick(left.length?left:pool())}
  /* the Christmas Eve present: three different Legendary (top tier) items, as many different kinds as possible, unowned ones first */
- function legendPrize(){const s=Sv()||{},all=byTier(4).slice(),own=o=>o.t=='f'?!!(s.inv&&s.inv[o.key]):o.t=='k'?(s.wr||[]).includes(o.id):o.t=='b'?!!(window.FW_PBORDER&&window.FW_PBORDER.own(o.bid)):o.t=='w'?!!(s.wraps&&s.wraps[o.pat]):false;
+ function legendPrize(){const s=Sv()||{},all=byTier(4).slice(),own=owned;
   const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   sh(all);all.sort((x,y)=>own(x)-own(y));const out=[],kinds={};
   all.forEach(o=>{if(out.length<3&&!kinds[o.t]){kinds[o.t]=1;out.push(o)}});all.forEach(o=>{if(out.length<3&&!out.includes(o))out.push(o)});
@@ -934,7 +939,7 @@ html body #advr.xm .cl.later:hover{background:#56101a;color:#fff}
   const w=W;W=null;if(w){w.style.transition='opacity .25s';w.style.opacity='0';setTimeout(()=>w.remove(),260)}
   if(typeof mode!='undefined'&&mode=='menu')mode='play';safe(()=>g.onClose&&g.onClose(done),'gclose')}
 
- window.FW_ADVENT={gift,open,close,now,ready,resolve,PLAN,ORDER,setTest,claimed,pic,itemModel,Viewer,crate:{TIERS,pool,rollItem,WRAPS,tierOf,prizeFrom,grant}};
+ window.FW_ADVENT={gift,open,close,now,ready,resolve,PLAN,ORDER,setTest,claimed,pic,itemModel,Viewer,crate:{TIERS,pool,owned,rollItem,WRAPS,tierOf,prizeFrom,grant}};
 
  /* ---------- dev panel: calendar-only test dates ---------- */
  if(DEV)safe(()=>{
