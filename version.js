@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.152';
+const GAME_VERSION='v56.0.153';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.153',n:'Your player now holds the Gphone in game: arm up, phone in hand, head tilted, lowers when you close it'},
  {v:'v56.0.152',n:'Santa\'s present: opening it also puts it back on the rug if it was lost'},
  {v:'v56.0.151',n:'Garage exterior: stepped red roof, fascia, posts, siding, roller door with lamps and sign, side windows, forecourt markings, props'},
  {v:'v56.0.150',n:'Santa\'s present can no longer vanish on refresh: it is put back on the rug whenever it is owed'},
