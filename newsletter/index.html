@@ -131,7 +131,7 @@ footer{padding:36px 0 0;color:var(--m);font-size:13px}
 @media(max-width:700px){#ed .row{grid-template-columns:1fr}#acct{padding-left:0;border:0}#top nav a:not(.btn){display:none}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="christmas.css?v=1"></head><body>
+<link rel="stylesheet" href="christmas.css?v=2"></head><body>
 <div id="top"><a class="px" href="/">WaveFern</a><nav><a href="/wiki/">Wiki</a><a href="/versions.html">All versions</a><a class="btn" href="/">Play</a><span id="acct"></span></nav><div id="bar"></div></div>
 <main>
 <div id="feed">
@@ -337,4 +337,6 @@ footer{padding:36px 0 0;color:var(--m);font-size:13px}
  initAuth();
 })();
 </script>
-</body></html>
+<script>/* snow drifts with the scroll (parallax, seamless 200px tile) */
+(function(){var d=document.documentElement,t=0;function u(){t=0;d.style.setProperty('--snow-y',(((-scrollY*.5)%200)+200)%200+'px')}
+addEventListener('scroll',function(){t||(t=requestAnimationFrame(u))},{passive:true});u()})()</script></body></html>
