@@ -86,19 +86,37 @@ window.FW_SONGBOOK={V,progress,sleigh,
  cheat(){const b=st();if(!b||b.v>=V.length)return false;b.on=1;b.n=99;b.g=['A','B'];b.top=100;b.x=9;b.vd='';verseDone(b);return true},
  reset(){const o=root();if(o)o.sb=null;sv()}};
 if(!window.FW_DEV){try{delete window.FW_SONGBOOK.cheat;delete window.FW_SONGBOOK.reset}catch(e){}}
-/* ---------- always-on mission tracker: a small panel on the left of the screen while you are walking around (hidden when paused, in the computer, phone, menus or a Santa dialogue).
+/* ---------- always-on mission tracker: a small panel on the left of the screen while you are walking around (also shown over the pause blur; hidden in the computer, phone, menus or a Santa dialogue).
+   Sits 14px under the minimap label / band panel, compressed on phones, X fades it to a pixel book icon for the session (tap the icon to bring it back).
    One 600 ms check that only touches the page when the text or visibility changes. ---------- */
-safe(()=>{let el=null,last='',vis=null;
+safe(()=>{let el=null,ic=null,last='',vis=null,hid=0,cmp=null,tp='';
  const lines=()=>{const p=progress();if(!p||p.got)return null;
   if(!p.on)return["SANTA'S SONGBOOK","Talk to Santa at the lodge to start the missions."];
   if(p.fin)return["SANTA'S SONGBOOK DONE","Go to Santa and take your sleigh!"];
   if(p.doneToday)return["MISSION "+p.v+" OF "+p.total+" DONE","Next mission tomorrow."];
   const need="Give Santa "+p.needN+" song"+(p.needN>1?'s':'')+" with quality "+p.q+"+"+(p.needG>1?", "+p.needG+" genres":"")+(p.needX?", "+p.needX+" Christmas":"")+(p.needTop?", one with quality "+p.needTop+"+":"");
   return["MISSION "+(p.v+1)+" OF "+p.total,need,"Handed in: "+Math.min(p.n,p.needN)+"/"+p.needN+(p.needG>1?" · genres "+p.g+"/"+p.needG:"")+(p.needX?" · Christmas "+Math.min(p.x,p.needX)+"/"+p.needX:"")+(p.needTop?" · best "+Math.round(p.top)+"/"+p.needTop:""),"Keep songs in Drafts and give them to Santa at the lodge."]};
- const tick=()=>{let L=null;try{L=(typeof mode!='undefined'&&mode=='play'&&!(typeof PAUSED!='undefined'&&PAUSED))?lines():null}catch(e){}
-  if(!L){if(el&&vis!==false){el.style.display='none';vis=false}return}
-  if(!el){el=document.createElement('div');el.setAttribute('aria-live','off');el.style.cssText='position:fixed;left:10px;top:34%;z-index:60;max-width:230px;padding:7px 10px;background:#2a0508ee;border:3px solid #000;box-shadow:inset 0 0 0 2px #e6b422,4px 4px 0 #000a;color:#fff;font:700 11px/1.45 Silkscreen,ui-monospace,monospace;letter-spacing:.5px;pointer-events:none;display:none';document.body.appendChild(el)}
-  const t=L.join('\n');if(t!==last){last=t;el.textContent='';L.forEach((x,i)=>{const d=document.createElement('div');d.textContent=x;if(i==0)d.style.cssText='color:#ffd75e;font-size:12px;margin-bottom:2px';else if(i==3)d.style.cssText='color:#bbb;font-size:10px;margin-top:3px';else if(i==2)d.style.color='#9bf0b0';el.appendChild(d)})}
-  if(vis!==true){el.style.display='block';vis=true}};
+ const small=()=>{try{return innerWidth<700||matchMedia('(pointer:coarse)').matches}catch(e){return innerWidth<700}};
+ const css='position:fixed;left:10px;z-index:60;background:#2a0508ee;border:3px solid #000;box-shadow:inset 0 0 0 2px #e6b422,4px 4px 0 #000a;color:#fff;font:700 11px/1.45 Silkscreen,ui-monospace,monospace;letter-spacing:.5px;display:none;transition:opacity .35s';
+ const fade=(a,b)=>{a.style.opacity='0';setTimeout(()=>{a.style.display='none'},350);b.style.opacity='0';b.style.display='block';requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.opacity='1'}))};
+ const place=()=>{let y=0;try{[ml,document.getElementById('mpb')].forEach(e=>{if(e&&e.style.display!='none'&&e.offsetParent!==null)y=Math.max(y,e.getBoundingClientRect().bottom)});if(mm&&mm.style.display!='none')y=Math.max(y,mm.getBoundingClientRect().bottom)}catch(e){}
+  if(!y&&tp)return;const t=y?Math.round(y+14)+'px':'34%';if(t!==tp){tp=t;el.style.top=ic.style.top=t}};
+ const build=()=>{el=document.createElement('div');el.setAttribute('aria-live','off');el.style.cssText=css+';padding:7px 24px 7px 10px;max-width:230px;pointer-events:none';
+  const x=document.createElement('button');x.type='button';x.textContent='X';x.setAttribute('aria-label','Hide mission panel');x.style.cssText='position:absolute;top:1px;right:1px;width:20px;height:20px;padding:0;background:#000a;color:#ffd75e;border:2px solid #000;font:700 11px Silkscreen,monospace;cursor:pointer;pointer-events:auto';
+  x.onclick=e=>{e.stopPropagation();hid=1;fade(el,ic)};el.appendChild(x);el._x=x;
+  ic=document.createElement('button');ic.type='button';ic.setAttribute('aria-label','Show mission panel');ic.style.cssText=css+';width:34px;height:34px;padding:6px;color:#ffd75e;cursor:pointer;pointer-events:auto;font-size:18px';
+  try{ic.innerHTML=pxIcon('book')}catch(e){ic.textContent='M'}
+  ic.onclick=e=>{e.stopPropagation();hid=0;fade(ic,el)};
+  document.body.appendChild(el);document.body.appendChild(ic)};
+ const tick=()=>{let L=null;try{L=(typeof mode!='undefined'&&(mode=='play'||(mode=='pause'&&typeof PAUSED!='undefined'&&PAUSED)))?lines():null}catch(e){}
+  if(!L){if(el&&vis!==false){el.style.display=ic.style.display='none';vis=false}return}
+  if(!el)build();
+  const c=small(),t=L.join('\n');
+  if(t!==last||c!==cmp){last=t;cmp=c;[...el.childNodes].forEach(n=>{if(n!==el._x)n.remove()});
+   const rows=c?[L[0].replace(' OF ','/').replace('MISSION ','MISSION ')+(L[2]&&L[0].indexOf('DONE')<0?' · '+L[2].replace('Handed in: ',''):'')]:L;
+   el.style.maxWidth=c?'170px':'230px';el.style.fontSize=c?'10px':'11px';
+   rows.forEach((x,i)=>{const d=document.createElement('div');d.textContent=x;if(i==0)d.style.cssText='color:#ffd75e;font-size:'+(c?'10':'12')+'px;'+(c?'':'margin-bottom:2px');else if(i==3)d.style.cssText='color:#bbb;font-size:10px;margin-top:3px';else if(i==2)d.style.color='#9bf0b0';el.insertBefore(d,el._x)})}
+  place();
+  if(vis!==true){vis=true;if(hid){ic.style.display='block';ic.style.opacity='1';el.style.display='none'}else{el.style.display='block';el.style.opacity='1';ic.style.display='none'}}};
  setInterval(tick,600)},'hud');
 })();
