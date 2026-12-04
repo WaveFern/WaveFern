@@ -1,0 +1,5 @@
+Contact: mailto:support@wavefern.com
+Expires: 2027-12-04T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://wavefern.com/security.txt
+Policy: https://wavefern.com/contact/
