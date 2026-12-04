@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.174';
+const GAME_VERSION='v56.0.175';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.175',n:'Motors exterior: real transparent glass, hollow showroom with real car models, pavement kept on the plot'},
  {v:'v56.0.174',n:'Motors exterior: black cladding, shield badge, glass showroom with a white and a yellow car, black door pillars, slab pavement'},
  {v:'v56.0.173',n:'Sitting: you snap onto the seat, no sit animation, and a chair tucked under a table no longer lifts you onto the tabletop height.'},
  {v:'v56.0.172',n:'Contact page: copy email button'},
