@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.182';
+const GAME_VERSION='v56.0.183';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.183',n:'More cars: Land Rova canvas tilt runs all the way to the back, with a rear window'},
  {v:'v56.0.182',n:'More cars: BMV 1N wide box-flared arches with the wheels pushed out to fill them; supercars priced like the real ones (Adventador 1.5M, F41 3M, Chirano 4.5M, Jeskoh 6M)'},
  {v:'v56.0.181',n:'More cars: smoother rounded bodies and roofs, fender humps, real height-to-length proportions, Enyak lowered to real SUV shape, details closer to each inspiration'},
  {v:'v56.0.180',n:'More cars: F41 wing joined to its stilts, 1N lower intakes and side gills, Rova split windscreen, Enyak silver rails, Jeskoh roof scoop'},
