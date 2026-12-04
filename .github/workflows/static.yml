@@ -62,7 +62,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/tz" terser@5.51.4
           TERSER_DIR="$RUNNER_TEMP/tz" node tools/build-prod-bundle.js
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           # Upload entire repository
           path: '.'
