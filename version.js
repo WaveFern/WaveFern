@@ -3,10 +3,11 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.184';
+const GAME_VERSION='v56.0.185';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v56.0.184',n:'Festival boost: +3% monthly listeners the morning after a festival day, shown in the summary.'},
+ {v:'v56.0.185',n:'Festival boost: +3% monthly listeners the morning after a festival day, shown in the summary.'},
+ {v:'v56.0.184',n:'Motors shop: cars show View and buy, a full-screen 3D showroom with a big spinning car, stats, price and the Buy button; card pictures spin on hover (no second hover model); Land Rova wider'},
  {v:'v56.0.183',n:'Festival days no longer count as idle: with no release on a festival day, monthly listeners grow as on a release day instead of slumping.'},
  {v:'v56.0.182',n:'Profile border replaces the green outline instead of covering the picture'},
  {v:'v56.0.181',n:'Profile borders only show on your public profile, not on Spotifly, Instagrime or elsewhere'},
