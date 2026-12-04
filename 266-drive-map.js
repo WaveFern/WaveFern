@@ -33,7 +33,7 @@ function drRib(){const R=DRT;if(!DRM){DRM=new THREE.Mesh(new THREE.BufferGeometr
 /* the straight guide line would cut through buildings: hide it while driving with a route */
 {const t0=tutTgt;tutTgt=function(){const o=t0.apply(this,arguments);return o&&GDON&&mode=='drive'&&S.gmark&&DRT?null:o}}
 /* open the map from the car */
-{const b0=bigMap;bigMap=function(){if(MAPDRV&&$('bm')){closeUI();return}/* N again: back to driving (07-input-loop calls bigMap on N; a separate key listener would fire on the same keypress that opened the map) */
+{const b0=bigMap;bigMap=function(){if($('bm')){closeUI();return}/* N while the map is open closes it; the inner wrappers append rows, so a second render stacked the taxi and pop-up blocks *//* N again: back to driving (07-input-loop calls bigMap on N; a separate key listener would fire on the same keypress that opened the map) */
   if(mode=='drive'&&dr&&!IN){mode='play';b0.apply(this,arguments);if($('bm')){MAPDRV=1;drUpd();mapDraw();
    try{[...document.querySelectorAll('#ui .row2 button')].forEach(b=>{if(/^Taxi/.test(b.textContent)||b.id=='gdtaxi')b.style.display='none'})}catch(e){}
    const h=$('gdhint');if(h)h.textContent=' Game paused. Tap the map to place a marker; the blue route follows the roads. N or Close to drive on.'}else mode='drive';return}

@@ -37,6 +37,12 @@ function mapDraw(){const c=$('bm');if(!c)return;const x=c.getContext('2d'),M=MAP
  x.font='9px Silkscreen,monospace';x.textAlign='center';x.fillStyle='#fff';x.fillText('N',24,9.5);
  const mt=[10,20,25,50,100,200].find(m=>m*kx>=55)||200,bw=mt*kx,bx=12,by=M.H-14;x.fillStyle='#0b0f0dd0';mapPill(x,bx-6,by-15,bw+12,22,5);x.fill();
  x.fillStyle='#fff';x.fillRect(bx,by,bw,3);x.fillRect(bx,by-4,2,7);x.fillRect(bx+bw-2,by-4,2,7);x.fillText(mt+' m',bx+bw/2,by-5);x.textAlign='start';
+ /* legend (bottom right) and a survey frame with edge ticks, so it reads as a printed map */
+ {const L=[['#4f9a55','Park'],['#4aa3df','Water'],['#555963','Road'],['#8fa6b8','Building'],['#2f6fd6','P  Parking'],['#e8524a','Pop-up']],lw=84,lh2=12,lx=M.W-lw-8,ly=M.H-L.length*lh2-18;x.font='8px Silkscreen,monospace';x.textBaseline='middle';
+  x.fillStyle='#0b0f0dd0';mapPill(x,lx-5,ly-12,lw+10,L.length*lh2+20,5);x.fill();x.fillStyle='#ffd24a';x.textAlign='start';x.fillText('LEGEND',lx,ly-5);
+  L.forEach(([c,t],i)=>{const y=ly+4+i*lh2;x.fillStyle=c;x.fillRect(lx,y-3,9,7);x.strokeStyle='#000';x.lineWidth=1;x.strokeRect(lx+.5,y-2.5,8,6);x.fillStyle='#fff';x.fillText(t,lx+14,y+.5)});x.textBaseline='alphabetic'}
+ x.strokeStyle='#0b0f0d';x.lineWidth=5;x.strokeRect(0,0,M.W,M.H);x.strokeStyle='#e8e2c8';x.lineWidth=1;x.strokeRect(3.5,3.5,M.W-7,M.H-7);
+ for(let i=1;i<20;i++){const a=M.W*i/20,b=M.H*i/20,l=i%5?3:6;x.beginPath();x.moveTo(a,4);x.lineTo(a,4+l);x.moveTo(a,M.H-4);x.lineTo(a,M.H-4-l);x.moveTo(4,b);x.lineTo(4+l,b);x.moveTo(M.W-4,b);x.lineTo(M.W-4-l,b);x.stroke()}
  /* soft edge */const v=x.createLinearGradient(0,0,0,M.H);v.addColorStop(0,'#0003');v.addColorStop(.06,'#0000');v.addColorStop(.94,'#0000');v.addColorStop(1,'#0003');x.fillStyle=v;x.fillRect(0,0,M.W,M.H);
  const zl=$('bmz');if(zl)zl.textContent=(Math.round(k*10)/10)+'x';c.style.cursor=k>1?'grab':'default'}
 function bigMap(){if(mode!='play')return;mode='menu';const d=Math.round(cityX()-P.x),B='width:34px;height:34px;padding:0;font-weight:700';

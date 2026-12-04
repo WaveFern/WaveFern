@@ -185,7 +185,9 @@ function mapPaint(x,sx,sz,kx,kz,mini){const W=x.canvas.width,H=x.canvas.height,v
   [['#0000002e',r*.25,r*.3,r],['#2a6230',0,0,r],['#4d9a4f',-r*.25,-r*.3,r*.5]].forEach(([c,dx,dz,rr])=>{x.fillStyle=c;x.beginPath();on.forEach(([X,Z])=>{x.moveTo(X+dx+rr,Z+dz);x.arc(X+dx,Z+dz,rr,0,Math.PI*2)});x.fill()})}
  /* pavements, then asphalt, then centre lines */
  x.fillStyle='#a8a59c';RH.forEach(h=>rect([h[1],h[0]-PO,h[2],h[0]+PO],'#a8a59c'));RVV.forEach(v=>rect([v[0]-PO,v[1],v[0]+PO,v[2]],'#a8a59c'));
- ROADS.forEach(r=>rect([r[0],r[1],Math.max(r[2],r[0]+2/kx),Math.max(r[3],r[1]+2/kz)],'#3a3d44'));
+ /* big map: a dark casing round every road, then a lighter fill, so roads read as proper roads (the minimap keeps one flat colour) */
+ if(!mini){const e=Math.max(1,1.4*Math.min(kx,kz)/1.0);ROADS.forEach(r=>rect([r[0]-e/kx,r[1]-e/kz,Math.max(r[2],r[0]+2/kx)+e/kx,Math.max(r[3],r[1]+2/kz)+e/kz],'#16181d'))}
+ ROADS.forEach(r=>rect([r[0],r[1],Math.max(r[2],r[0]+2/kx),Math.max(r[3],r[1]+2/kz)],mini?'#3a3d44':'#555963'));
  if(ROAD_W*kx>=7){x.strokeStyle='#e8d9a0';x.lineWidth=Math.max(1,.18*kx);x.setLineDash([Math.max(2,2.4*kx),Math.max(2,2.6*kx)]);x.beginPath();
   RH.forEach(h=>{x.moveTo(sx(h[1]),sz(h[0]));x.lineTo(sx(h[2]),sz(h[0]))});RVV.forEach(v=>{x.moveTo(sx(v[0]),sz(v[1]));x.lineTo(sx(v[0]),sz(v[2]))});x.stroke();x.setLineDash([])}
  /* building footprints */
