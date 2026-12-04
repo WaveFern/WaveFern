@@ -41,7 +41,7 @@ body #advr .lgt .tl{filter:none}
 `;document.head.appendChild(st)}
 const safe=(f,t)=>{try{return f()}catch(e){if(!safe[t]){safe[t]=1;console.warn('songbook '+t,e)}}};
 /* [songs, min quality, different genres, one song of at least this quality (0 = none), songs in the Christmas genre (dev-christmas-genre-v1.js; ignored when that genre is off)] */
-const V=[[2,45,1,0,0],[2,45,1,0,0],[2,45,1,0,0],[2,55,2,0,1],[2,55,2,0,1],[2,55,2,0,1],[3,55,2,0,1],[3,55,2,0,1],[3,55,2,0,1],[3,65,2,0,2],[3,65,2,0,2],[3,60,2,80,2]];
+const V=[[2,45,1,0,0],[2,45,1,0,0],[2,45,1,0,0],[2,55,1,0,0],[2,55,1,0,0],[2,55,1,0,0],[3,55,1,0,0],[3,55,1,0,0],[3,55,1,0,0],[3,65,1,0,0],[3,65,1,0,0],[3,60,1,80,0]];
 const FM=typeof Intl!='undefined'?new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}):null;
 const clock=()=>{try{return window.FW_ADVENT&&window.FW_ADVENT.now?window.FW_ADVENT.now():Date.now()}catch(e){return Date.now()}};
 const dayKey=()=>FM?FM.format(new Date(clock())):new Date(clock()).toISOString().slice(0,10);
@@ -77,7 +77,7 @@ function record(s){const b=st();if(!b||!b.on||b.v>=V.length||b.vd===b.dk)return;
 const sleigh=()=>{const i=typeof CARS!='undefined'?CARS.findIndex(c=>c.n=="Santa's Sleigh"):-1;return i<0?null:{i,n:CARS[i].n}};
 window.FW_SONGBOOK={V,progress,sleigh,
  /* hand Santa an unreleased draft: it leaves your Drafts (it is never released) and counts toward today's mission */
- give(id){const b=st();if(!b||!b.on||b.v>=V.length||b.vd===b.dk||!Array.isArray(S.drafts))return 'no';const i=S.drafts.findIndex(d=>d.id==id);if(i<0)return 'no';const d=S.drafts[i];if((+d.q||0)<need(b)[1])return 'low';
+ give(id){const b=st();if(!b||!b.on||b.v>=V.length||b.vd===b.dk||!Array.isArray(S.drafts))return 'no';const i=S.drafts.findIndex(d=>d.id==id);if(i<0)return 'no';const d=S.drafts[i];if(d.g!=='Christmas')return 'xmas';if((+d.q||0)<need(b)[1])return 'low';
   S.drafts.splice(i,1);record({q:d.q,g:d.g});return 'ok'},
  accept(){const b=st();if(!b)return false;b.on=1;sv();return true},
  canClaim(){const b=st();return !!b&&b.v>=V.length&&!b.got},
