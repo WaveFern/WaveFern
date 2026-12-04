@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.189';
+const GAME_VERSION='v56.0.190';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.190',n:'Chirano: removed the floating dark line above the roof'},
  {v:'v56.0.189',n:'Festival boost: +3% monthly listeners the morning after a festival day, shown in the summary.'},
  {v:'v56.0.188',n:'Santa\'s Songbook: Santa only takes Christmas songs, so the different-genres rule is gone'},
  {v:'v56.0.187',n:'Security: content-security policy on every page, account page framing guard'},
