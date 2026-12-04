@@ -211,20 +211,20 @@
    ${own.length?'':'<p class=gm>You do not own a car yet. Book one on the Cars website on your PC.</p>'}
    <div class=gl>${CARS.map((c,i)=>{const o=own.includes(i),cu=cust(i),img=thumb(i);if(c.xm)return xmCard(c,i,o,img);return`<div class="gc ${o?'':'lk'}">${o?`<span class=tag>BAY ${i+1}</span>`:''}
      ${img?`<img src="${img}" alt="${c.n}" style="${o?'':'filter:grayscale(1) brightness(.7)'}">`:`<div class=gi>${o?'':'NOT OWNED'}</div>`}
-     <h3>${c.n}</h3><p><span class=dot style="background:${o&&cu&&okHex(cu.c)?cu.c:c.c}"></span>${o?(cu&&patOk(cu.p)&&cu.p?PATS[cu.p]:cu?'Custom paint':'Stock paint'):'Not owned'}</p>
+     <h3>${c.n}</h3><p><span class=dot style="background:${o&&cu&&okHex(cu.c)?cu.c:c.c}"></span>${o?(cu&&patOk(cu.p)&&cu.p?PATS[cu.p]:cu?'Custom paint':'Stock paint'):'Not owned'}</p>${window.carStatBars?carStatBars(i):''}
      <button class=go ${o?'':'disabled'} onclick="gcOpen(${i})">${o?'Customise':'Locked'}</button>${o?`<button style="margin-top:6px" ${window.pcIsOut&&pcIsOut(own.indexOf(i))?'disabled':''} onclick="gcDrive(${i})">${window.pcIsOut&&pcIsOut(own.indexOf(i))?'Parked outside':'Drive'}</button>`:''}</div>`}).join('')}</div>
    <div class=gf>${mechBtn()}<button onclick="closeUI()">Leave garage</button></div></div>`}
  /* event cars (xm: Christmas prizes) are shown with their picture; they keep their own livery. Live: they stand outside by the house; /dev/: they live in the garage and Drive takes them out */
  function xmCard(c,i,o,img){return`<div class="gc ${o?'':'lk'}"><span class=tag>${o?'EVENT':'EVENT PRIZE'}</span>
      ${img?`<img src="${img}" alt="${c.n}" style="${o?'':'filter:grayscale(1) brightness(.7)'}">`:`<div class=gi>EVENT</div>`}
-     <h3>${c.n}</h3><p><span class=dot style="background:${c.c}"></span>${o?'Event livery':'Win it at an event'}</p>
+     <h3>${c.n}</h3><p><span class=dot style="background:${c.c}"></span>${o?'Event livery':'Win it at an event'}</p>${window.carStatBars?carStatBars(i):''}
      ${o&&window.FW_DEV?(()=>{const out=window.pcIsOut&&pcIsOut((S.cars||[]).indexOf(i));return`<button class=go ${out?'disabled':''} onclick="gcDrive(${i})">${out?'Parked outside':'Drive'}</button>`})():`<button class=go disabled>${o?'Parked by your house':'Locked'}</button>`}</div>`}
  function mechBtn(){try{const m=window.mechanicInfo&&mechanicInfo();return m&&m.n?`<button class=go ${S.money<m.fee?'disabled':''} onclick="mechanicPay()">Mechanic: bring ${m.n>1?'all '+m.n+' cars':'car'} home · ${mny(m.fee)}</button>`:''}catch(e){return''}}
  function carUI(i){css();if(!DR||DR.i!=i)DR=Object.assign({i:i},savedLook(i));const cu=DR,cn=n=>(COLS.concat(PCOLS).find(x=>x[1]==n)||[n,n])[0],pn=patOk(cu.p)?cu.p:0;
   const tot=cost(i,cu),can=S.money>=tot,sv=savedLook(i),dirty=!same(cu,sv);
   $('ui').innerHTML=`<div class="box modal gar" id="gar">${head}
    <div class=gb><span>Wallet <b>${mny(S.money)}</b></span><span>Preview is free</span></div>
-   <div class=gp><div><div id=gcvs></div><div class=gcar><span>${CARS[i].n}</span><b>Bay ${i+1}</b></div><div class=gk style="margin-top:10px;${pn>0?'':'opacity:.5'}"><h4>Pattern colour <span>${pn>0?cn(cu.c2):'pick a pattern first'}</span></h4><div class=gw>${PCOLS.map(x=>chip(x[1],x[1]==cu.c2,`gcSet(${i},'c2','${x[1]}')`,x[0],pcolP(x[1]))).join('')}</div></div></div>
+   <div class=gp><div><div id=gcvs></div><div class=gcar><span>${CARS[i].n}</span><b>Bay ${i+1}</b></div>${window.carStatBars?carStatBars(i):''}<div class=gk style="margin-top:10px;${pn>0?'':'opacity:.5'}"><h4>Pattern colour <span>${pn>0?cn(cu.c2):'pick a pattern first'}</span></h4><div class=gw>${PCOLS.map(x=>chip(x[1],x[1]==cu.c2,`gcSet(${i},'c2','${x[1]}')`,x[0],pcolP(x[1]))).join('')}</div></div></div>
    <div>
     <div class=gk><h4>Paint colour <span>${cn(cu.c)}</span></h4><div class=gw>${COLS.map(x=>chip(x[1],x[1]==cu.c,`gcSet(${i},'c','${x[1]}')`,x[0],x[1].toLowerCase()==CARS[i].c.toLowerCase()?0:colP(x[1]))).join('')}</div></div>
     <div class=gk><h4>Pattern <span>${PATS[pn]}</span></h4><div class=gt>${SHOW.concat(PATS.map((x,q)=>q).filter(q=>q>=WRAP0&&wrapOwned(q))).map(k=>`<button type=button class="${k==pn?'on':''}" aria-pressed="${k==pn?'true':'false'}" onclick="gcSet(${i},'p',${k})"><img alt="" src="${pthumb(i,cu,k)}">${PATS[k]}<em>${k>=WRAP0?'wrap':k?mny(patP(k)):'free'}</em></button>`).join('')}</div></div>
