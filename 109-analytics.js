@@ -26,8 +26,22 @@ if(typeof lbSign=='function'){const o=lbSign;lbSign=function(){const had=!!S.lab
 if(typeof wakeUp=='function'){const o=wakeUp;wakeUp=function(){const r=o.apply(this,arguments);try{if([7,30,100,365,1000].includes(S.day))anLog('day_milestone',{milestone:S.day})}catch(e){}return r}}
 /* one-time notice */
 function anNotice(){let seen=0;try{seen=localStorage.getItem('fw_an_seen')}catch(e){}if(seen||!AN_OK)return;
- const d=document.createElement('div');d.id='annote';d.style.cssText='position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:9999;max-width:min(440px,92vw);background:#000;color:#f2f2f2;border:2px solid #2fe68a;padding:10px 12px;font-size:12px;line-height:1.4';
- d.innerHTML='Allow anonymous stats? WaveFern can use Google Analytics to count visits and key game events (like starting a career). We send no names, emails or saves. You can change this any time in Settings &gt; Game. <a href="privacy/" target="_blank" rel="noopener" style="color:#2fe68a">Privacy Policy</a><div style="margin-top:8px;display:flex;gap:8px"><button id=anok>Allow</button><button id=anoff>No thanks</button></div>';
+ /* v55.x: restyled to match the game UI and the wavefern.com pages: black box, 2px border, Silkscreen title, green Allow with a soft glow (off for prefers-reduced-motion), plain bordered No thanks of the same size */
+ if(!document.getElementById('annote-css')){const st=document.createElement('style');st.id='annote-css';st.textContent=
+ '#annote{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9999;width:min(460px,92vw);box-sizing:border-box;background:#000;color:#f2f2f2;border:2px solid #2fe68a;padding:12px 14px;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace}'+
+ '#annote b{display:block;font:700 13px Silkscreen,ui-monospace,monospace;color:#f2f2f2;margin-bottom:6px;padding-bottom:5px;border-bottom:2px solid #2fe68a}'+
+ '#annote a{color:#2fe68a}'+
+ '#annote .anrow{margin-top:10px;display:flex;gap:8px}'+
+ '#annote button{flex:1;font:inherit;font-size:13px;padding:7px 10px;cursor:pointer;box-shadow:none;border:2px solid #2e2e2e;background:#161616;color:#cfcfcf}'+
+ '#annote button:hover{background:#262626;border-color:#6a6a6a;color:#f2f2f2}'+
+ '#annote button:focus-visible{outline:2px solid #fff;outline-offset:2px}'+
+ '#annote button#anok{order:2;flex:1.4;background:#2fe68a;border-color:#2fe68a;color:#04120a;font-weight:700;animation:anglow 2.4s ease-in-out infinite}'+
+ '#annote button#anok:hover{filter:brightness(1.12);animation-play-state:paused;box-shadow:0 0 12px 2px #2fe68a99}'+
+ '#annote button#anoff{order:1}'+
+ '@keyframes anglow{0%,100%{box-shadow:0 0 0 0 #2fe68a00}50%{box-shadow:0 0 12px 2px #2fe68a88}}'+
+ '@media (prefers-reduced-motion:reduce){#annote button#anok{animation:none}}';document.head.appendChild(st)}
+ const d=document.createElement('div');d.id='annote';d.setAttribute('role','dialog');d.setAttribute('aria-label','Anonymous stats');
+ d.innerHTML='<b>ALLOW ANONYMOUS STATS?</b>WaveFern can use Google Analytics to count visits and key game events (like starting a career). We send no names, emails or saves. You can change this any time in Settings &gt; Game. <a href="privacy/" target="_blank" rel="noopener">Privacy Policy</a><div class="anrow"><button id=anoff>No thanks</button><button id=anok>Allow</button></div>';
  const done=()=>{try{localStorage.setItem('fw_an_seen','1')}catch(e){}d.remove()};
  document.body.appendChild(d);d.querySelector('#anok').onclick=()=>{done();anSet(true);anLog('game_start')};d.querySelector('#anoff').onclick=()=>{anSet(false);done()}}
 addEventListener('load',()=>{setTimeout(()=>{anNotice();if(AN.on){anLoad();anLog('game_start')}},1500)});
