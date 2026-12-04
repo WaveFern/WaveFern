@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.192';
+const GAME_VERSION='v56.0.193';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.193',n:'Rudolf joins the soundtrack, plays only 1 Dec to 6 Jan'},
  {v:'v56.0.192',n:'Owner talk box looks match the trade: dealer, pets, security, property, mechanic, hotel, shop'},
  {v:'v56.0.191',n:'Shop, hotel and venue owners wave when you walk in and talk in Santa\'s talk box (272-owner-talk.js)'},
  {v:'v56.0.190',n:'Chirano: removed the floating dark line above the roof'},
