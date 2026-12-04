@@ -3,10 +3,12 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.181';
+const GAME_VERSION='v56.0.183';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v56.0.181',n:'Santa\'s Songbook: Santa only takes Christmas songs, so the different-genres rule is gone'},
+ {v:'v56.0.183',n:'Festival days no longer count as idle: with no release on a festival day, monthly listeners grow as on a release day instead of slumping.'},
+ {v:'v56.0.182',n:'Profile border replaces the green outline instead of covering the picture'},
+ {v:'v56.0.181',n:'Profile borders only show on your public profile, not on Spotifly, Instagrime or elsewhere'},
  {v:'v56.0.180',n:'Eight new cars live in the Motors shop (Fiato Cinquo, Land Rova, Skodo Enyak, BMV 1N, Lamborgoni Adventador, Ferrario F41, Bugotti Chirano, Kenigzag Jeskoh); classics bought in stock colour, stats bars on every car'},
  {v:'v56.0.179',n:'Car stats: top speed, acceleration and rating bars on every car in the shop and Tom\'s garage'},
  {v:'v56.0.178',n:'Classic cars: a car with stockColor is bought in its factory colour (repaint still works)'},
