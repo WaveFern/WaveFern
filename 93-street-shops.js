@@ -8,16 +8,23 @@
    with a hatch and vents, and some fittings that suit the shop. Collision, the way in and the room inside are the same
    as before. Everything is batched (SB), so it costs about one mesh per shop. */
 const SHOPX={
- '-20':{n:'MOTORS',h:4.6,wall:'#3d4147',band:'#363a40',trim:'#a4a9b0',fas:'#121417',txt:'#d8c48e',door:'#1a1c20',glass:'#8aa0ae',sill:'#6b7078',up:1,
-  win:(X,z,x0,x1,w)=>{/* a car on a plinth in each window, with a slim price plate */const m=(x0+x1)/2,i=m<X?0:1,c=['#aeb4bc','#2b2f36'][i];
-   SB(2.2,.1,.4,'#1a1c20',m,.66,z+.25);SB(1.5,.24,.3,c,m,.86,z+.25);SB(.8,.22,.26,'#1d2a33',m+(i?.1:-.1),1.08,z+.25);SB(.8,.04,.28,c,m+(i?.1:-.1),1.21,z+.25);
-   [-.5,.5].forEach(o=>SB(.3,.3,.32,'#0d0d0f',m+o,.74,z+.25));SB(.5,.14,.02,'#d8c48e',m,.74,z+.43)},
-  extra:(X,z,H)=>{/* brass lettering lamp rail, two dark flag poles with slim banners, bollards, a tyre stack, a service plaque */
-   SB(2,.08,.7,'#121417',X,2.42,z+.35);SB(2.04,.04,.74,'#a4a9b0',X,2.38,z+.35);
-   [-3.9,3.9].forEach(x=>{SB(.08,3.4,.08,'#4a4f55',X+x,1.7,z+.9);SB(.5,1,.03,'#1a1c20',X+x+(x<0?.3:-.3),2.9,z+.9);SB(.5,.05,.04,'#d8c48e',X+x+(x<0?.3:-.3),2.4,z+.9)});
-   [-3.3,-2.2,2.2,3.3].forEach(x=>{SB(.2,.6,.2,'#2c2e33',X+x,.3,z+1.3);SB(.22,.06,.22,'#a4a9b0',X+x,.62,z+1.3)});
-   for(let j=0;j<4;j++)SB(.7,.22,.7,'#1a1a1a',X+3.1,.11+j*.23,z+.35);SB(.36,.92,.36,'#555',X+3.1,.46,z+.35);
-   SB(.14,.24,.02,'#d8c48e',X+1.01,1.6,z+.19);SB(.5,.2,.02,'#d8c48e',X-1.9,2.1,z+.19)}},
+ '-20':{n:'MOTORS',h:4.6,wall:'#2b2e34',band:'#31353b',trim:'#0e1012',fas:'#16181c',txt:'#d8c48e',door:'#0e1012',glass:'#b8d4e4',sill:'#2a2d33',up:0,badge:1,Wx:[[-3.65,-1.75],[1.75,3.65]],
+  win:(X,z,x0,x1,w)=>{/* showroom: a white car left, a yellow one right, on a dark plinth, with white vinyl diamonds and dashes across the glass */const m=(x0+x1)/2,i=m<X?0:1,c=['#f2f2f2','#f2c21b'][i];
+   SB(1.7,.06,.7,'#15171a',m,.64,z+.3);SB(1.4,.24,.3,c,m,.8,z+.3);SB(.75,.22,.26,'#1d2a33',m+(i?.1:-.1),1.02,z+.3);SB(.75,.04,.28,c,m+(i?.1:-.1),1.15,z+.3);
+   [-.45,.45].forEach(o=>SB(.3,.3,.32,'#0d0d0f',m+o,.7,z+.3));
+   [1.55,1.95].forEach((y,r)=>{for(let u=x0+.15+r*.12;u<x1-.2;u+=.42){SB(.09,.09,.01,'#fff',u,y,z+.04);SB(.22,.045,.01,'#fff',u+.19,y,z+.04)}})},
+  extra:(X,z,H)=>{/* shield badge on the black cladding, panel seams, black pillars either side of the door with small white dealer text, dark roof rail, grey slab pavement, bollards */
+   [-2.8,-1.4,1.4,2.8].forEach(x=>SB(.03,1.4,.02,'#2a2d33',X+x,3.75,z+.012));
+   const sh=[[1.5,.15],[1.5,.15],[1.44,.15],[1.3,.15],[1.12,.15],[.92,.15],[.7,.15],[.46,.15],[.22,.12]];let y=4.45;
+   sh.forEach(([w,h])=>{SB(w,h,.05,'#c9a227',X,y,z+.045);SB(w-.22,h,.07,'#1a2236',X,y,z+.055);y-=h});
+   SB(.1,.5,.08,'#e6c46a',X,3.98,z+.065);[-1,1].forEach(s=>{SB(.1,.3,.08,'#e6c46a',X+s*.2,4.08,z+.065);SB(.08,.2,.08,'#e6c46a',X+s*.34,4.2,z+.065)});SB(.5,.06,.08,'#e6c46a',X,3.7,z+.065);
+   [-1,1].forEach(s=>{const px=X+s*1.43;SB(.64,2.3,.1,'#101215',px,1.3,z+.05);SB(.7,.12,.14,'#9a9ea4',px,.06,z+.07);
+    const t=ixSign('OFFICIAL DEALER','#ffffff','#101215',.6,.2,{border:null,ff:'Silkscreen,monospace'});t.position.set(px,.95,z+.115);scene.add(t);
+    for(let a=0;a<4;a++)for(let b=0;b<2;b++)SB(.07,.05,.02,'#fff',px-.1+a*.07,1.34+b*.07,z+.11)});
+   SB(8.4,.05,.05,'#14161a',X,H+1.05,z-.1);SB(8.4,.05,.05,'#14161a',X,H+.75,z-.1);for(let x=-4;x<=4.1;x+=1.0)SB(.05,.4,.05,'#14161a',X+x,H+.9,z-.1);
+   SB(8.8,.03,2.4,'#8c9197',X,.015,z+1.25);for(let k=1;k<4;k++)SB(.03,.035,2.4,'#767b82',X-4.4+k*2.2,.017,z+1.25);for(let k=1;k<3;k++)SB(8.8,.035,.03,'#767b82',X,.017,z+k*.8);
+   [-3.3,3.3].forEach(x=>{SB(.2,.6,.2,'#2c2e33',X+x,.3,z+1.9);SB(.22,.06,.22,'#9a9ea4',X+x,.62,z+1.9)});
+   for(let j=0;j<4;j++)SB(.7,.22,.7,'#1a1a1a',X+4.9,.11+j*.23,z-.5)}},
  34:{n:'JEWELLERY',h:4.6,wall:'#e6dfd0',band:'#d9d1c0',trim:'#bfae86',fas:'#1f2a24',txt:'#e6c46a',door:'#1f2a24',glass:'#a9c4cc',sill:'#bfae86',up:1,
   win:(X,z,x0,x1,w)=>{/* velvet stands with rings, necklaces and watches */w.forEach((u,k)=>{SB(.3,.36,.18,'#4a1f2e',u,.95,z+.12);SB(.2,.1,.14,['#e6c46a','#e8e8f0','#e84a8a','#7fd0ff'][k%4],u,1.18,z+.13);SB(.06,.06,.06,'#ffffff',u+.06,1.26,z+.16)});SB(x1-x0-.1,.05,.24,'#4a1f2e',(x0+x1)/2,.78,z+.12)},
   extra:(X,z,H)=>{/* gold lettering lamps, a hanging diamond sign, potted bay trees, a gold-trimmed door canopy */
@@ -70,7 +77,7 @@ function stShop(cx,D){const X=WX(cx),z=11,H=D.h,w=D.wall,tr=D.trim;
  /* roof: hatch, vents, an AC unit */
  SB(.9,.4,.9,'#8a8f96',X-2.6,H+.38,6.4);SB(1,.06,1,'#5a5f66',X-2.6,H+.6,6.4);SB(1.1,.6,.8,'#c3c7cc',X+2.4,H+.48,6.2);SB(.6,.05,.5,'#4a4f55',X+2.4,H+.8,6.2);SB(.14,.5,.14,'#5a5f66',X+.5,H+.43,6);
  /* shopfront: stall risers, framed display windows, recessed door with a step, fascia, wall lamps */
- const W=[[X-3.65,X-1.15],[X+1.15,X+3.65]];
+ const W=D.Wx?D.Wx.map(([a,b])=>[X+a,X+b]):[[X-3.65,X-1.15],[X+1.15,X+3.65]];
  W.forEach(([a,b])=>{const m=(a+b)/2,L=b-a;SB(L,.55,.1,tr,m,.28,z+.05);SB(L+.1,.06,.2,D.sill,m,.58,z+.1);SB(L,1.65,.02,D.glass,m,1.43,z+.02);
   SB(L+.08,.08,.1,tr,m,2.28,z+.06);SB(.08,1.7,.1,tr,a,1.43,z+.06);SB(.08,1.7,.1,tr,b,1.43,z+.06);SB(.05,1.65,.08,tr,m,1.43,z+.05);SB(L,.05,.08,tr,m,1.95,z+.05);
   if(D.bars)for(let x=a+.2;x<b;x+=.25)SB(.03,1.6,.03,'#2a2a2a',x,1.43,z+.08);
@@ -95,5 +102,6 @@ function stShop(cx,D){const X=WX(cx),z=11,H=D.h,w=D.wall,tr=D.trim;
  SB(.1,H+.4,.1,'#3a3d42',X+4.08,(H+.4)/2,5.25);SB(.16,.1,.16,'#3a3d42',X+4.08,.05,5.25);SB(.26,.2,.12,'#3a3d42',X+4.08,H+.35,5.2);SB(.08,.5,.4,'#d8d4c8',X+4.04,.7,7.8);
  D.extra(X,z,H);
  /* painted fascia lettering (smooth canvas text, like the shop room signs) */
+ if(D.badge)return;/* Motors carries a shield badge instead of fascia lettering */
  const sg=ixSign(D.n,D.txt,D.fas,4.6,.5,{border:null,ff:'Silkscreen,monospace'});sg.position.set(X,2.72,z+.145);scene.add(sg)}
 {const f=flushSB;flushSB=function(){warpWorld();try{for(const k in SHOPX)if(SHOPX[k].on&&!SHOPX[k].built){SHOPX[k].built=1;stShop(+k,SHOPX[k])}}catch(e){console.error('street shops',e)}f()}}
