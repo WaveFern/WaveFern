@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.177';
+const GAME_VERSION='v56.0.178';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.178',n:'More-cars fixes: floating mirrors and stray parts removed, BMV 1N now white and closer to the real coupe, Skodo Enyak now black'},
  {v:'v56.0.177',n:'Eight more cars for the Motors shop (held dark): Fiato Cinquo, Land Rova Series Won, Skodo Enyak, BMV 1N Coupe, Lamborgoni Adventador, Ferrario F41, Bugotti Chirano, Kenigzag Jeskoh; each has top speed, 0-60 and power'},
  {v:'v56.0.176',n:'Motors exterior: black cladding, shield badge, real transparent glass, hollow showroom with real car models, slab pavement kept on the plot'},
  {v:'v56.0.175',n:'World map: N closes the open map instead of stacking its panels; road casings, legend and survey frame'},
