@@ -194,7 +194,7 @@ const colOf=i=>{let col=CARS[i].c;try{const cu=S.carCust&&S.carCust[i];if(cu&&/^
 /* shop cards after the normal ones (the older pages cut every car after the sleigh off the list) */
 if(typeof PA=='object'&&PA&&PA.cars&&typeof cardOf=='function'&&(!HELD||DEV)){const p0=PA.cars;PA.cars=function(){const h=String(p0.apply(this,arguments));
  try{const mine=SPEC.map((s,j)=>I0+j).filter(i=>!h.includes('data-pv="c:'+i+'"')).map(i=>{const c=CARS[i];
-   return cardOf('c:'+i,c.n,'Top speed '+c.mph+' mph · 0-60 in '+c.acc+' s · '+c.hp+' hp'+(c.classic?' · Classic':''),
+   return cardOf('c:'+i,c.n,'Top speed '+c.mph+' mph · 0-60 in '+c.acc+' s · '+c.hp+' horsepower'+(c.classic?' · Classic':''),
     S.cars.includes(i)?'<small class=m>Owned</small>':`<button class=go ${S.money<c.p?'disabled':''} onclick="book('car',${i})">Book · ${$$(c.p)}</button>`)}).join('');
   const k=h.lastIndexOf('data-pv="c:');if(k<0||!mine)return h;const e=h.indexOf('</div>',k);return e<0?h:h.slice(0,e+6)+mine+h.slice(e+6)}catch(e){console.warn('more cars shop',e);return h}}}
 
