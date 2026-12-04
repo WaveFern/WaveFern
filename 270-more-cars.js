@@ -33,20 +33,35 @@ const SPEC=[
   box(W*.5,.025,.02,0,.4,L/2-.002,CHR,0);box(W*.5,.012,.5,0,h.ry(.95)-.012,-.18,'#3a3a3c',1);box(W*.52,.03,.06,0,h.ry(.95)-.01,-.44,'#3a3a3c',1);
   for(let i=0;i<5;i++)box(W*.5,.015,.012,0,.44-i*.035,-L/2-.004,BLK,1);
   [-1,1].forEach(s=>{cyl(.085,.085,.04,s*.27,.46,L/2-.012,CHR,0,14,Math.PI/2);cyl(.115,.115,.02,s*.27,.46,L/2-.02,CHR,0,14,Math.PI/2)})}},
-{k:'rova',n:'Land Rova Series Won',p:22000,c:'#7d9a6b',mph:45,acc:26,hp:52,classic:1,
- L:2.2,W:.98,r:.21,yb:.27,fo:.64,ro:-.62,
- top:[[-1.1,.84],[.3,.84],[.3,.76],[1.1,.76]],noseY:.7,
- cab:[[-1.09,.84],[-1.09,1.28],[.32,1.28],[.34,.84]],cw:.88,sm:0,cabCol:'#c9b98a',glass:0,
- rim:'#8a8f96',spk:0,
- hl:[],tl:[[.36,.62,-1.108,.07,.05,0,TAIL]],
- x(h){const{box,cyl,L,W}=h;
-  /* flat windscreen, side cut-outs, round lamps in the wings, grille panel, spare on the bonnet */
-  box(W*.8,.34,.025,0,1.0,.345,GL,0);box(.03,.36,.03,0,1.0,.36,h.col,0);box(W*.84,.03,.03,0,1.17,.36,h.col,0);[-1,1].forEach(s=>box(.014,.3,.7,s*(W*.44+.006),1.0,-.1,GL,0));
-  [-1,1].forEach(s=>{cyl(.08,.08,.05,s*.36,.7,L/2+.008,LAMP,2,14,Math.PI/2);box(.18,.06,.16,s*(W/2-.02),.78,L/2-.14,DRK,1)});
-  box(W*.62,.2,.03,0,.62,L/2+.006,DRK,1);for(let i=0;i<4;i++)box(W*.62,.012,.034,0,.56+i*.045,L/2+.012,CHR,0);
-  cyl(.17,.17,.1,0,.84,.66,RB,1,14);box(W*.4,.14,.012,0,1.1,-1.097,GL,0);cyl(.1,.1,.11,0,.84,.66,'#8a8f96',0,10);
-  box(W+.03,.05,.1,0,.33,L/2-.02,DRK,1);box(W+.03,.05,.1,0,.33,-L/2+.02,DRK,1);
-  [-1,1].forEach(s=>box(.1,.06,.06,s*(W/2+.05),1.0,.28,DRK,1))}},
+{k:'rova',n:'Land Rova Series Won',p:22000,c:'#3f5a2c',mph:45,acc:26,hp:52,classic:1,
+ L:2.2,W:.98,r:.23,yb:.29,fo:.64,ro:-.6,
+ top:[[-1.1,.82],[.2,.82],[.2,.74],[1.1,.74]],noseY:.74,
+ cab:[[-1.09,.82],[-1.09,1.25],[-1.05,1.29],[.2,1.29],[.24,1.25],[.24,.82]],cw:.9,sm:0,cabCol:'#66704a',glass:0,nomir:1,
+ rim:'#3f5a2c',spk:0,
+ hl:[],tl:[[.4,.5,-1.106,.06,.06,0,TAIL]],
+ x(h){const{box,cyl,L,W}=h,G='#b9bdb5',C=h.col,D=dk(C,.7),F=L/2;
+  /* galvanised windscreen frame with two panes, folded-flat look */
+  box(W*.84,.36,.02,0,1.02,.26,GL,0);[-1,0,1].forEach(s=>box(.035,.4,.04,s*W*.42,1.02,.265,G,0));box(W*.88,.035,.04,0,1.22,.265,G,0);box(W*.88,.04,.05,0,.83,.265,G,0);
+  /* canvas tilt: door-top window frames, rear window, roof seam and tie-down rail */
+  [-1,1].forEach(s=>{const x=s*(W*.45+.004);box(.012,.28,.34,x,1.04,.03,GL,0);box(.016,.03,.38,x,1.19,.03,G,0);box(.016,.03,.38,x,.89,.03,G,0);[-.15,.21].forEach(z=>box(.016,.33,.03,x,1.04,z,G,0));
+   box(.014,.02,1.3,s*(W*.45+.005),.86,-.44,D,1)});
+  box(W*.4,.14,.012,0,1.1,-1.097,GL,0);box(W*.9,.012,1.32,0,1.296,-.43,dk('#66704a',.85),1);
+  /* bonnet: raised centre panel with seams, spare wheel lying on it by the windscreen */
+  box(W*.52,.025,.76,0,.752,.7,C,0);[-1,1].forEach(s=>{box(.012,.02,.8,s*W*.27,.75,.7,D,1);box(.26,.012,.86,s*(W/2-.13),.746,.67,dk(C,.92),0)});
+  cyl(.2,.2,.11,0,.81,.45,RB,1,18);cyl(.12,.12,.12,0,.81,.45,C,0,14);cyl(.04,.04,.125,0,.81,.45,'#55595f',1,8);
+  /* front: tall mesh grille between round headlamps, wing-front side lamps and amber indicators */
+  box(W*.26,.32,.03,0,.56,F+.004,'#1d1f1c',1);for(let i=0;i<7;i++)box(W*.26,.008,.034,0,.41+i*.05,F+.008,G,0);for(let i=0;i<6;i++)box(.008,.32,.034,(i-2.5)*.045,.56,F+.008,G,0);
+  [-1,1].forEach(s=>{cyl(.085,.085,.04,s*.24,.6,F+.004,G,0,16,Math.PI/2);cyl(.068,.068,.045,s*.24,.6,F+.008,LAMP,2,16,Math.PI/2);
+   cyl(.028,.028,.03,s*.42,.66,F+.006,'#f4f1e6',2,10,Math.PI/2);cyl(.025,.025,.03,s*.34,.66,F+.006,AMB,2,10,Math.PI/2);
+   box(.2,.012,.8,s*(W/2-.1),.745,.7,dk(C,1.08),0)});
+  /* galvanised bumper on dumb-irons, chassis rails, axles, exhaust */
+  box(W+.16,.09,.06,0,.36,F+.08,G,0);[-1,1].forEach(s=>{box(.06,.08,.1,s*.3,.37,F+.03,BLK,1);box(.07,.07,L*.92,s*.3,.3,0,BLK,1)});
+  box(W*.7,.06,.06,0,.2,h.s.fo,BLK,1);box(W*.7,.06,.06,0,.2,h.s.ro,BLK,1);cyl(.1,.1,.12,0,.2,h.s.fo,BLK,1,10,Math.PI/2,0,0);cyl(.025,.025,1.2,-W*.22,.24,-.2,'#6b5a4a',1,6,Math.PI/2);
+  /* tub: door seams, hinges and handle, galvanised top capping, tailgate */
+  [-1,1].forEach(s=>{const x=s*(W/2+.004);[-.12,.24].forEach(z=>box(.012,.46,.014,x,.58,z,D,1));[.42,.72].forEach(y=>box(.02,.05,.04,x+s*.006,y,.22,G,0));box(.02,.025,.06,x+s*.006,.72,-.06,G,0);
+   box(.03,.02,1.34,x,.83,-.43,G,0)});
+  box(W-.06,.012,.016,0,.8,-F-.004,D,1);[-1,1].forEach(s=>box(.012,.46,.016,s*(W/2-.04),.56,-F-.004,D,1));
+  box(W+.03,.06,.08,0,.34,-F+.02,DRK,1)}},
 {k:'enyak',n:'Skodo Enyak',p:40000,c:'#15171a',mph:90,acc:6.5,hp:295,
  L:2.5,W:1.02,r:.21,yb:.2,fo:.8,ro:-.78,
  top:[[-1.25,.58],[-1.2,.66],[-.9,.66],[.56,.62],[.84,.58],[1.1,.53],[1.25,.47]],noseY:.38,
@@ -163,7 +178,7 @@ function gen(s0,col){const s=Object.assign({},s0),sm=s.sm==null?2:s.sm,{L,W,r,yb
   s.tl.forEach(l=>{if(l[0]===0)box(l[3],l[4],.03,0,l[1],l[2],l[6],2);else[-1,1].forEach(sd=>box(l[3],l[4],.03,sd*l[0],l[1],l[2],l[6],2))});
   box(W*.26,.06,.012,0,yb+.1,-L/2-.006,'#f2f2f2',1);box(W*.26,.06,.012,0,yb+.1,L/2+.006,'#f2f2f2',1);
   const dz=(s.cab[0][0]+s.cab[s.cab.length-1][0])/2,sh=s.cab[0][1]-yb-.12;box(W+.008,sh,.014,0,yb+.05+sh/2,dz,dkc,1);
-  {const lp=s.cab[s.cab.length-1];[-1,1].forEach(sd=>box(.09,.06,.07,sd*(Wc2/2+.05),lp[1]+.07,lp[0]-.1,col))}
+  if(!s.nomir){const lp=s.cab[s.cab.length-1];[-1,1].forEach(sd=>box(.09,.06,.07,sd*(Wc2/2+.05),lp[1]+.07,lp[0]-.1,col))}
   box(W+.006,.035,fo-ro-2*ra-.04,0,yb+.03,(fo+ro)/2,dk(col,.45),1);
   s.x(Object.assign({},h,{L,W,col,ry,s}))})}
 
