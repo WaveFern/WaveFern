@@ -127,7 +127,7 @@ const SPEC=[
  hl:[[.38,.42,1.349,.18,.04,0,'#e8fbff']],tl:[[.0,.5,-1.352,.9,.04,0,TAIL]],
  x(h){const{box,cyl,L,W}=h;
   /* black spine over roof and deck, wide oval grille, accent line down the flank, quad exhausts, low spoiler */
-  box(.06,.03,1.2,0,h.ry(.84)+.005,-.35,BLK,0);box(.3,.012,.8,0,.575,-.95,BLK,0);
+  box(.3,.012,.8,0,.575,-.95,BLK,0);
   cyl(.135,.135,.018,0,.34,L/2+.002,CHR,0,18,Math.PI/2);box(.27,.17,.018,0,.25,L/2+.002,CHR,0);cyl(.115,.115,.022,0,.34,L/2+.004,BLK,1,18,Math.PI/2);box(.23,.15,.022,0,.25,L/2+.004,BLK,1);[-1,1].forEach(s=>box(.2,.07,.02,s*W*.32,.2,L/2+.003,BLK,1));box(W+.012,.1,1.3,0,.2,.01,BLK,1);
   [-1,1].forEach(s=>{for(let a=-95,n=0;n<14;n++,a+=14){const q=a*Math.PI/180,q2=(a+14)*Math.PI/180,R=.22,zc=-.05,yc=.32,z1=zc+R*Math.cos(q),y1=yc+R*Math.sin(q),z2=zc+R*Math.cos(q2),y2=yc+R*Math.sin(q2);box(.012,.034,Math.hypot(z2-z1,y2-y1)+.01,s*(W/2+.007),(y1+y2)/2,(z1+z2)/2,'#d9dde3',0,-Math.atan2(y2-y1,z2-z1))}box(.04,.16,.5,s*(W/2+.005),.26,-.62,BLK,1)});
   [-.12,.12].forEach(x=>[.22,.3].forEach(y=>box(.1,.05,.04,x,y,-L/2-.015,'#55595f',1)));
