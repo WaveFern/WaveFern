@@ -97,6 +97,13 @@ if(typeof gpSf=='function'){const g0=gpSf;gpSf=function(){let h=g0.apply(this,ar
  h=h.replace(/(<div class=gstb>[\s\S]*?)(<\/div><div class=gsb>)/,(_,a,b)=>a+`<button class="${on?'on':''}" onclick="PH.sft='se';phR()">Settings</button>`+b);
  if(on)h=h.replace(/<div class=gsb>[\s\S]*<\/div><\/div>$/,()=>`<div class=gsb>${sfSettings(1)}</div></div>`);return h}}
 const st=document.createElement('style');st.textContent='.sfset{padding:20px;color:#fff;display:flex;flex-direction:column;gap:16px}.sfset h1{margin:0}.sfsetc{background:#181818;border:3px solid #000;border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px}.sfsetc h2{margin:0;font-size:15px}.sfsetr{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.sfsetr input{flex:1;min-width:0}.sfsetnav.on{color:#a66bff}';document.head.appendChild(st);
+/* Classic cars: a car row with stockColor (its real factory colour) is bought in that colour and any leftover paint job is cleared;
+   the player can still repaint it in the garage. Data-driven: set stockColor (and classic:1) on the CARS row, nothing else. */
+{const stock=i=>{const c=CARS[i];if(c&&c.stockColor&&/^#[0-9a-f]{6}$/i.test(c.stockColor))c.c=c.stockColor;return c};
+ const bx=window.buyX;
+ if(typeof bx=='function')window.buyX=buyX=function(t,i){const n=(S.cars||[]).length;const r=bx.apply(this,arguments);
+  try{if(t=='car'&&(S.cars||[]).length>n){const c=stock(i);if(c&&c.stockColor&&S.carCust)delete S.carCust[i];if(typeof parkCars=='function')parkCars()}}catch(e){console.error('stock colour',e)}return r};
+ window.addEventListener('load',()=>{try{CARS.forEach((c,i)=>stock(i))}catch(e){}})}
 })();
 
 /* v55.21.8: Settings opened from the main menu lists only options that do something there. Rows that only change the in-game
