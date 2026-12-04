@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.198';
+const GAME_VERSION='v56.0.199';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.199',n:'Pawspot counter: unslop, collar-tag name, kennel-card pets in the game\'s pixel voice'},
  {v:'v56.0.198',n:'Rudolf track swapped for new file'},
  {v:'v56.0.197',n:'Owner talk box unslop: game pixel and mono voice, a name object per trade, no textures'},
  {v:'v56.0.196',n:'Main menu and pause menu music is now the new track (audio/menu-pause.mp3)'},
