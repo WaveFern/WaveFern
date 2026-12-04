@@ -3,18 +3,13 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.185';
+const GAME_VERSION='v56.0.180';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v56.0.185',n:'Motors shop: car cards say horsepower instead of hp'},
- {v:'v56.0.184',n:'More cars: Land Rova redone from a Series I photo (bronze green, olive canvas, galvanised windscreen and bumper, mesh grille between round lamps, spare on the bonnet, door hinges, chassis); Motors shop cards all the same height'},
- {v:'v56.0.183',n:'More cars: Land Rova canvas tilt runs all the way to the back, with a rear window'},
- {v:'v56.0.182',n:'More cars: BMV 1N wide box-flared arches with the wheels pushed out to fill them; supercars priced like the real ones (Adventador 1.5M, F41 3M, Chirano 4.5M, Jeskoh 6M)'},
- {v:'v56.0.181',n:'More cars: smoother rounded bodies and roofs, fender humps, real height-to-length proportions, Enyak lowered to real SUV shape, details closer to each inspiration'},
- {v:'v56.0.180',n:'More cars: F41 wing joined to its stilts, 1N lower intakes and side gills, Rova split windscreen, Enyak silver rails, Jeskoh roof scoop'},
- {v:'v56.0.179',n:'More cars: closer to their inspirations (Chirano horseshoe grille and C-line, F41 round tail lights, Adventador hex lights, Fiato chrome lamp rings); still no logos'},
- {v:'v56.0.178',n:'More-cars fixes: floating mirrors and stray parts removed, BMV 1N now white and closer to the real coupe, Skodo Enyak now black'},
- {v:'v56.0.177',n:'Eight more cars for the Motors shop (held dark): Fiato Cinquo, Land Rova Series Won, Skodo Enyak, BMV 1N Coupe, Lamborgoni Adventador, Ferrario F41, Bugotti Chirano, Kenigzag Jeskoh; each has top speed, 0-60 and power'},
+ {v:'v56.0.180',n:'Eight new cars live in the Motors shop (Fiato Cinquo, Land Rova, Skodo Enyak, BMV 1N, Lamborgoni Adventador, Ferrario F41, Bugotti Chirano, Kenigzag Jeskoh); classics bought in stock colour, stats bars on every car'},
+ {v:'v56.0.179',n:'Car stats: top speed, acceleration and rating bars on every car in the shop and Tom\'s garage'},
+ {v:'v56.0.178',n:'Classic cars: a car with stockColor is bought in its factory colour (repaint still works)'},
+ {v:'v56.0.177',n:'Motors shop: the shield badge on the black front is replaced by a MOTORS sign in the game\'s pixel lettering'},
  {v:'v56.0.176',n:'Motors exterior: black cladding, shield badge, real transparent glass, hollow showroom with real car models, slab pavement kept on the plot'},
  {v:'v56.0.175',n:'World map: N closes the open map instead of stacking its panels; road casings, legend and survey frame'},
  {v:'v56.0.174',n:'Best graphics: worn Christmas lights merged into 5 meshes and coat trim no longer casts shadows (about 5,000 fewer shadow casters); cozy light, smoke and snow tuning now stay on while driving and on the phone'},

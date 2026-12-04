@@ -12,11 +12,9 @@ const SHOPX={
   win:(X,z,x0,x1,w)=>{/* a real car model inside each showroom bay (white left, yellow right), white vinyl diamonds and dashes across the glass */const m=(x0+x1)/2,i=m<X?0:1;
    try{const g=mkS(carList(3,['#f2f2f2','#f2c21b'][i],true)),bb=new THREE.Box3().setFromObject(g),sz=bb.getSize(new THREE.Vector3());g.scale.setScalar(1.75/Math.max(sz.x,sz.z));g.rotation.y=i?-.45:.45;g.position.set(m,.5,10.1);scene.add(g)}catch(e){console.error('showroom car',e)}
    [1.55,1.95].forEach((y,r)=>{for(let u=x0+.15+r*.12;u<x1-.2;u+=.42){SB(.09,.09,.01,'#fff',u,y,z+.045);SB(.22,.045,.01,'#fff',u+.19,y,z+.045)}})},
-  extra:(X,z,H)=>{/* shield badge on the black cladding, panel seams, black pillars either side of the door with small white dealer text, dark roof rail, grey slab pavement, bollards */
+  extra:(X,z,H)=>{/* MOTORS sign (ixSign, pixel Silkscreen like the other shop names) on the black cladding, panel seams, black pillars either side of the door with small white dealer text, dark roof rail, grey slab pavement, bollards */
    [-2.8,-1.4,1.4,2.8].forEach(x=>SB(.03,1.4,.02,'#2a2d33',X+x,3.75,z+.012));
-   const sh=[[1.5,.15],[1.5,.15],[1.44,.15],[1.3,.15],[1.12,.15],[.92,.15],[.7,.15],[.46,.15],[.22,.12]];let y=4.45;
-   sh.forEach(([w,h])=>{SB(w,h,.05,'#c9a227',X,y,z+.045);SB(w-.22,h,.07,'#1a2236',X,y,z+.055);y-=h});
-   SB(.1,.5,.08,'#e6c46a',X,3.98,z+.065);[-1,1].forEach(s=>{SB(.1,.3,.08,'#e6c46a',X+s*.2,4.08,z+.065);SB(.08,.2,.08,'#e6c46a',X+s*.34,4.2,z+.065)});SB(.5,.06,.08,'#e6c46a',X,3.7,z+.065);
+   {const t=ixSign('MOTORS','#e6d29a','#0b0c0e',3.6,.85,{border:'#d8c48e',ff:'Silkscreen,monospace',k:.5,stroke:'rgba(0,0,0,.8)'});t.position.set(X,3.75,z+.075);scene.add(t)}
    [-1,1].forEach(s=>{const px=X+s*1.43;SB(.64,2.3,.1,'#101215',px,1.3,z+.05);
     const t=ixSign('OFFICIAL DEALER','#ffffff','#101215',.6,.2,{border:null,ff:'Silkscreen,monospace'});t.position.set(px,.95,z+.115);scene.add(t);
     for(let a=0;a<4;a++)for(let b=0;b<2;b++)SB(.07,.05,.02,'#fff',px-.1+a*.07,1.34+b*.07,z+.11)});
@@ -104,6 +102,6 @@ function stShop(cx,D){const X=WX(cx),z=11,H=D.h,w=D.wall,tr=D.trim,GL=[];
  D.extra(X,z,H);
  /* painted fascia lettering (smooth canvas text, like the shop room signs) */
  if(GL.length){const gm=new THREE.Mesh(boxGeo(GL),new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.16,depthWrite:false}));gm.renderOrder=5;scene.add(gm)}
- if(D.badge)return;/* Motors carries a shield badge instead of fascia lettering */
+ if(D.badge)return;/* Motors draws its own sign in extra() */
  const sg=ixSign(D.n,D.txt,D.fas,4.6,.5,{border:null,ff:'Silkscreen,monospace'});sg.position.set(X,2.72,z+.145);scene.add(sg)}
 {const f=flushSB;flushSB=function(){warpWorld();try{for(const k in SHOPX)if(SHOPX[k].on&&!SHOPX[k].built){SHOPX[k].built=1;stShop(+k,SHOPX[k])}}catch(e){console.error('street shops',e)}f()}}

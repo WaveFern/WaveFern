@@ -8,11 +8,11 @@
    Stat fields on every row (read by the stats card): mph = top speed (the in-game drive cap, see 63-car-speed), acc = 0-60 mph
    seconds, hp = power; `classic:1` marks the old cars (Fiato, Land Rova, Ferrario).
    Save: the cars are indices in CARS appended after the lodge cars and the Disbimp. Never reorder. They are always pushed (so
-   indices never shift); only their shop cards wait behind HELD (/dev/ only). On release day set HELD=false.
+   indices never shift); HELD=false since v56.0.180 so the shop cards are live.
    Shop: the pages of 14/dev-xmas-items hide every car after the sleigh, so this file adds its own cards back, after the
    normal ones, in price order (needs to load before 269 so its picture wrapper sees them). HOOK window.FW_MORECARS = {i, geo(k,col), spec}. */
 (function(){
-const HELD=true;
+const HELD=false;
 if(typeof THREE=='undefined'||typeof CARS=='undefined'||typeof carBuild!='function'||typeof carList!='function')return;
 const DEV=!!window.FW_DEV;
 
@@ -21,7 +21,7 @@ const GL='#4b6f86',RB='#1b1b1d',BLK='#17181c',CHR='#c9ced6',DRK='#2b2c30',LAMP='
    nose's top edge; cab = cabin polygon [z,y] (first and last points sit on the body line); cw = cabin width share;
    rim/spk = rim colour and spoke count (0 = solid disc); hl/tl = front/rear lamps [x,y,z,w,h,tiltX,colour,round] mirrored left/right */
 const SPEC=[
-{k:'fiato',n:'Fiato Cinquo',p:9000,c:'#d9d0a8',mph:40,acc:22,hp:18,classic:1,
+{k:'fiato',n:'Fiato Cinquo',p:9000,c:'#d9d0a8',stockColor:'#d9d0a8',mph:40,acc:22,hp:18,classic:1,
  L:1.7,W:.82,r:.14,yb:.13,fo:.5,ro:-.5,
  top:[[-.85,.44],[-.78,.54],[-.5,.57],[.4,.57],[.64,.48],[.8,.42]],noseY:.34,
  cab:[[-.6,.56],[-.55,.8],[-.4,.92],[.0,.95],[.22,.88],[.42,.58]],cw:.9,rf:.6,
@@ -33,7 +33,7 @@ const SPEC=[
   box(W*.5,.025,.02,0,.4,L/2-.002,CHR,0);box(W*.5,.012,.5,0,h.ry(.95)-.012,-.18,'#3a3a3c',1);box(W*.52,.03,.06,0,h.ry(.95)-.01,-.44,'#3a3a3c',1);
   for(let i=0;i<5;i++)box(W*.5,.015,.012,0,.44-i*.035,-L/2-.004,BLK,1);
   [-1,1].forEach(s=>{cyl(.085,.085,.04,s*.27,.46,L/2-.012,CHR,0,14,Math.PI/2);cyl(.115,.115,.02,s*.27,.46,L/2-.02,CHR,0,14,Math.PI/2)})}},
-{k:'rova',n:'Land Rova Series Won',p:22000,c:'#3f5a2c',mph:45,acc:26,hp:52,classic:1,
+{k:'rova',n:'Land Rova Series Won',p:22000,c:'#3f5a2c',stockColor:'#3f5a2c',mph:45,acc:26,hp:52,classic:1,
  L:2.2,W:.98,r:.23,yb:.29,fo:.64,ro:-.6,
  top:[[-1.1,.82],[.2,.82],[.2,.74],[1.1,.74]],noseY:.74,
  cab:[[-1.09,.82],[-1.09,1.25],[-1.05,1.29],[.2,1.29],[.24,1.25],[.24,.82]],cw:.9,sm:0,cabCol:'#66704a',glass:0,nomir:1,
@@ -107,7 +107,7 @@ const SPEC=[
   for(let i=0;i<6;i++)box(W*.46,.02,.05,0,.535-i*.0,-.7-i*.1,BLK,1);
   box(W*.5,.02,.5,0,.52,-1.05,BLK,1);cyl(.1,.1,.06,0,.34,-L/2-.02,'#55595f',1,6,Math.PI/2);
   box(W*.92,.03,.1,0,.22,-L/2+.04,BLK,1)}},
-{k:'f41',n:'Ferrario F41',p:3000000,c:'#c0192b',mph:135,acc:4.2,hp:471,classic:1,
+{k:'f41',n:'Ferrario F41',p:3000000,c:'#c0192b',stockColor:'#c0192b',mph:135,acc:4.2,hp:471,classic:1,
  L:2.45,W:1.12,r:.18,yb:.12,fo:.8,ro:-.8,
  top:[[-1.225,.5],[-1.17,.54],[-.6,.54],[.4,.38],[.95,.3],[1.225,.24]],noseY:.2,
  cab:[[-.62,.54],[-.4,.74],[.06,.74],[.42,.4]],cw:.84,rf:.62,fb:.045,
