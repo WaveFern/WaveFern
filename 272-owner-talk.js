@@ -28,20 +28,30 @@ const TH={/* trade -> card look: --c1/--c2 card, --ac accent, --ink text, --bt b
  shop:{c1:'#2d3436',c2:'#1b2022',ac:'#7fc4b8',go1:'#5aa99b',go2:'#418578',gi:'#fff',pat:'repeating-linear-gradient(135deg,#ffffff05 0 12px,#0000 12px 24px)',rule:'linear-gradient(90deg,#7fc4b8,#41685f)'}};
 const THR=[[/car dealer/,'car'],[/pet/,'pet'],[/security/,'guard'],[/agent|property|estate|sales/,'prop'],[/mechanic|garage|coach/,'mech'],[/Reception|hotel|check in/i,'hotel'],[/./,'shop']];
 function themeFor(t){for(const[re,k]of THR)if(re.test(t))return k}
-{const st=document.createElement('style');st.textContent=Object.keys(TH).map(k=>{const t=TH[k];return `#lodged[data-th=${k}]{--ac:${t.ac};--ink:${t.ink||'#f2f4f6'}}
-#lodged[data-th=${k}] .lcard{background:${t.pat},linear-gradient(${t.c1},${t.c2});border:1px solid ${t.ac}88;border-radius:6px;box-shadow:0 10px 36px #000a,0 0 0 1px #000;padding-top:22px}
-#lodged[data-th=${k}] .lcard:before{height:5px;background:${t.rule};border:0;border-radius:6px 6px 0 0}
-#lodged[data-th=${k}] .lpf{border:1px solid ${t.ac};border-radius:4px;box-shadow:0 0 0 3px #0006;background:${t.lt?'#ddd2b8':'#0c1118'}}
-#lodged[data-th=${k}] .lpf:after{box-shadow:inset 0 0 14px #0006;border-radius:4px}
-#lodged[data-th=${k}].talk .lpf{animation:none}
-#lodged[data-th=${k}] .lnm b{font:600 15px/1.2 system-ui,Segoe UI,sans-serif;letter-spacing:.14em;color:${t.lt?t.ac:t.ac};text-shadow:none}
-#lodged[data-th=${k}] .lnm small{font:12px system-ui,sans-serif;letter-spacing:.06em;color:${t.lt?'#5c5a4a':'#ffffffa8'};text-transform:uppercase}
-body #lodged[data-th=${k}] .ltx{box-shadow:none;font:15px/1.5 system-ui,Segoe UI,sans-serif;color:var(--ink);text-shadow:none;background:${t.lt?'#fffaf0cc':'#00000055'};border:1px solid ${t.ac}55;border-radius:4px}
+/* Look: the game's own voice (3 px black edge, hard offset shadow, mono body, pixel name) with each trade's card colour and one object for the name:
+   dealer = number plate, pets = collar tag, security = ID badge, property = brass plaque, mechanic = workshop stencil, hotel = engraved desk plate, shop = price tag. */
+const PLATE={
+ car:"background:#f2c200;color:#111;border:3px solid #111;border-radius:4px;padding:3px 12px;box-shadow:inset 0 0 0 2px #f2c200,inset 0 0 0 3px #1118",
+ pet:"background:#e6d3a3;color:#3d4a2a;border:3px solid #3d4a2a;border-radius:18px 18px 18px 3px;padding:3px 14px 3px 12px",
+ guard:"background:#f4f6fa;color:#0e1623;border:3px solid #000;border-left:12px solid #4d79b3;padding:3px 12px",
+ prop:"font:600 17px/1.2 Georgia,'Times New Roman',serif!important;letter-spacing:3px!important;color:#2a1f08;background:linear-gradient(#e6cf86,#b8964a);border:2px solid #4a3a14;padding:3px 16px;text-shadow:0 1px 0 #f3e3ae!important",
+ mech:"background:repeating-linear-gradient(135deg,#f08a24 0 8px,#d9760f 8px 16px);color:#111;border:3px solid #111;padding:3px 12px;transform:rotate(-1.2deg)",
+ hotel:"font:600 17px/1.2 Georgia,'Times New Roman',serif!important;letter-spacing:4px!important;color:#e6cb92;border-top:2px solid #e6cb92;border-bottom:2px solid #e6cb92;padding:4px 8px",
+ shop:"background:#f3ecdb;color:#1d2224;padding:4px 14px 4px 22px;clip-path:polygon(12px 0,100% 0,100% 100%,12px 100%,0 50%)"};
+{const st=document.createElement('style');st.textContent=Object.keys(TH).map(k=>{const t=TH[k];return `#lodged[data-th=${k}]{--ac:${t.ac}}
+#lodged[data-th=${k}] .lcard{background:linear-gradient(${t.c1},${t.c2});border:3px solid #000;border-radius:0;box-shadow:inset 0 0 0 2px ${t.ac}55,7px 7px 0 #000b;padding-top:18px}
+#lodged[data-th=${k}] .lcard:before{display:none}
+#lodged[data-th=${k}] .lpf{border:3px solid #000;border-radius:0;box-shadow:inset 0 0 0 2px ${t.ac},0 0 0 2px ${t.c2};background:${t.lt?'#cfc3a6':'#0c1118'}}
+#lodged[data-th=${k}] .lpf:after{box-shadow:inset 0 0 14px #0007;border-radius:0}
+#lodged[data-th=${k}] .lnm{align-items:center;gap:12px;margin-bottom:8px}
+#lodged[data-th=${k}] .lnm b{display:inline-block;font:700 15px/1.2 Silkscreen,ui-monospace,monospace;letter-spacing:2px;text-shadow:none;${PLATE[k]}}
+#lodged[data-th=${k}] .lnm small{font:12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:0;text-transform:none;color:${t.lt?'#5a5340':'#ffffffb0'}}
+body #lodged[data-th=${k}] .ltx{box-shadow:none;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;color:${t.lt?t.ink:'#f4f5f7'};text-shadow:none;background:${t.lt?'#fffaf0cc':'#0000004d'};border:2px solid #000;border-radius:0}
 #lodged[data-th=${k}] .ltx:after{background:${t.ac}}
-#lodged[data-th=${k}] .lhint{color:${t.lt?'#5c5a4a':'#ffffff80'}}
-#lodged[data-th=${k}] .lbt button{font:600 12px system-ui,Segoe UI,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:${t.lt?'#fffaf0':'#ffffff0f'};color:${t.lt?t.ink:'#f2f4f6'};border:1px solid ${t.ac}66;border-radius:4px;box-shadow:none;padding:9px 14px}
-#lodged[data-th=${k}] .lbt button.go{background:linear-gradient(${t.go1},${t.go2});color:${t.gi};border-color:${t.go2}}
-#lodged[data-th=${k}] .lbt button:hover:not(:disabled){filter:brightness(1.12);transform:none;border-color:${t.ac}}`}).join('\n');document.head.appendChild(st)}
+#lodged[data-th=${k}] .lhint{color:${t.lt?'#5a5340':'#ffffff80'}}
+#lodged[data-th=${k}] .lbt button{font:700 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:0;text-transform:none;background:${t.lt?'#fffaf0':'#ffffff12'};color:${t.lt?t.ink:'#f4f5f7'};border:3px solid #000;border-radius:0;box-shadow:inset 0 -4px 0 #0005;padding:8px 14px}
+#lodged[data-th=${k}] .lbt button.go{background:linear-gradient(${t.go1},${t.go2});color:${t.gi};box-shadow:inset 0 -4px 0 #0004}
+#lodged[data-th=${k}] .lbt button:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-2px)}`}).join('\n');document.head.appendChild(st)}
 const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),OW=[],WD=2.6;
 const rm=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function isChar(n){return n.userData&&n.userData.head&&n.userData.lim}
