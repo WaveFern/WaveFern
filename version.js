@@ -6,7 +6,7 @@
 const GAME_VERSION='v56.0.184';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v56.0.184',n:'Santa\'s Songbook: Santa only takes Christmas songs, so the different-genres rule is gone'},
+ {v:'v56.0.184',n:'Motors shop: cars show View and buy, a full-screen 3D showroom with a big spinning car, stats, price and the Buy button; card pictures spin on hover (no second hover model); Land Rova wider'},
  {v:'v56.0.183',n:'Festival days no longer count as idle: with no release on a festival day, monthly listeners grow as on a release day instead of slumping.'},
  {v:'v56.0.182',n:'Profile border replaces the green outline instead of covering the picture'},
  {v:'v56.0.181',n:'Profile borders only show on your public profile, not on Spotifly, Instagrime or elsewhere'},
