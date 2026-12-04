@@ -48,7 +48,7 @@ const blocked=(x,z)=>x>FESTR[0]&&x<FESTR[2]&&z>FESTR[1]&&z<FESTR[3]||x>398&&x<43
 const inBox=(B,x,z,m)=>x>B[0]+m&&x<B[2]-m&&z>B[1]+m&&z<B[3]-m;
 const hoodAt=(x,z)=>HOODS.find(h=>inBox(h.box,x,z,-2));
 const clsAt=(x,z)=>z<50?2:x<240?0:1;
-const PV=1.4,RW=[6,6.5,7];
+const PV=typeof PAVE=='number'?PAVE:1.2,RW=[1,1,1].map(()=>(typeof ROAD_HALF=='number'?ROAD_HALF:5)*2);
 const RS=[],STREETS=[];
 /* ---------- polyline helpers ---------- */
 function cr(P,seg){const o=[];for(let i=0;i<P.length-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];for(let s=0;s<seg;s++){const t=s/seg,t2=t*t,t3=t2*t;o.push([0,1].map(k=>.5*(2*p1[k]+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3)))}}o.push(P[P.length-1].slice());return o}
@@ -57,25 +57,24 @@ const tan=(P,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],dx=b[
 const nearRoad=(x,z,skip)=>{let m=1e9;for(const r of RS){if(skip&&skip(r))continue;const d=Math.hypot(r[0]-x,r[1]-z)-r[2];if(d<m)m=d}return m};
 const nearExisting=(x,z,m)=>ROADS.some(r=>x>r[0]-m&&x<r[2]+m&&z>r[1]-m&&z<r[3]+m);
 /* ---------- roads ---------- */
-const ROAD={0:{a:'#34373c',p:'#9e9a90',k:'#7d7a72'},1:{a:'#3a3d44',p:'#b9b5ab',k:'#8f8c84'},2:{a:'#2e3137',p:'#d8d2c2',k:'#b0a998'}};
-function drawStreet(st){const P=st.pts,R=ROAD[st.cls],w=st.w;
+/* same look as the city roads (roadH/roadV in 31-wide-roads): ROAD_HALF, PAVE, asphalt #3a3d44, pavement #b9b5ab, dashes #e8d9a0 2 long every 5 */
+const RH2=typeof ROAD_HALF=='number'?ROAD_HALF:5,PV2=typeof PAVE=='number'?PAVE:1.2,ROAD={a:'#3a3d44',p:'#b9b5ab',d:'#e8d9a0'};
+function drawStreet(st){const P=st.pts,R=ROAD,w=st.w;let run=0;
  for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),yaw=Math.atan2(dx,dz),mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2,nx=dz/L,nz=-dx/L;
   bx(w,.04,L+.9,R.a,mx,-.03,mz,yaw);
   const endCut=st.cul&&i>P.length-4,startCut=i<st.skipPave,endJ=st.p1&&i>P.length-1-Math.ceil((st.p1+PV+2)/3);
-  if(!startCut&&!endCut&&!endJ){const o=w/2+PV/2;[1,-1].forEach(s=>{bx(PV,.06,L+.9,R.p,mx+nx*o*s,-.02,mz+nz*o*s,yaw);bx(.22,.1,L+.9,R.k,mx+nx*(w/2+.11)*s,-.01,mz+nz*(w/2+.11)*s,yaw)})}
-  if(i%2==1&&!startCut&&!endCut)bx(.16,.02,1.5,st.cls==2?'#f2efe6':'#e8d9a0',mx,0,mz,yaw);
-  if(st.cls==0&&rnd()<.12)bx(rr(.6,1.4),.02,rr(.5,1.2),'#26282c',mx+nx*rr(-w/3,w/3),-.005,mz+nz*rr(-w/3,w/3),rr(0,3));/* potholes and patches */
-  if(i%9==4)bx(.7,.02,.7,'#55585e',mx+nx*w*.28,-.004,mz+nz*w*.28,yaw)}
+  if(!startCut&&!endCut&&!endJ){const o=w/2+PV/2;[1,-1].forEach(s=>bx(PV,.06,L+.9,R.p,mx+nx*o*s,-.02,mz+nz*o*s,yaw))}
+  if(!startCut&&!endCut){for(let t=Math.ceil(run/5)*5;t<run+L;t+=5){const f=(t-run)/L;bx(.16,.02,2,R.d,a[0]+dx*f,0,a[1]+dz*f,yaw)}}run+=L}
  const patch=(p,t,L)=>bx(w,.1,L,R.a,p[0],-.03,p[1],Math.atan2(t[0],t[1]));
  if(st.p0)patch(P[0],tan(P,0),st.p0+2*PV+.6);if(st.p1)patch(P[P.length-1],tan(P,P.length-1),st.p1+2*PV+.6);
- if(st.cul){const e=P[P.length-1],Rb=st.bulb;[0,.5236,1.0472].forEach(a=>bx(Rb*1.5+2.6,.06,Rb*1.5+2.6,R.p,e[0],-.02,e[1],a));[0,.5236,1.0472].forEach(a=>bx(Rb*1.5,.04,Rb*1.5,R.a,e[0],-.005,e[1],a));
+ if(st.cul){const e=P[P.length-1],Rb=st.bulb;[0,.5236,1.0472].forEach(a=>bx(Rb*1.5+2.6,.06,Rb*1.5+2.6,ROAD.p,e[0],-.02,e[1],a));[0,.5236,1.0472].forEach(a=>bx(Rb*1.5,.04,Rb*1.5,ROAD.a,e[0],-.005,e[1],a));
   if(st.cls>0){[0,.5236,1.0472].forEach(a=>bx(3,.14,3,'#5aa04f',e[0],.05,e[1],a));tree(e[0],e[1],st.cls==2?1.3:1)}}
  /* street sign at the mouth */
  if(st.p0&&st.parent){const p=P[Math.min(P.length-1,Math.ceil((st.p0/2+PV+2)/3))],t=tan(P,1),s=w/2+PV-.3;const x=p[0]-t[1]*s,z=p[1]+t[0]*s;bx(.12,2.6,.12,'#6b7078',x,1.3,z);bx(1.6,.4,.06,'#2f7a4a',x,2.45,z,Math.atan2(t[0],t[1])+Math.PI/2)}
 }
 function addStreet(pts,cls,o){const st=Object.assign({pts,cls,w:o.w||RW[cls],skipPave:0},o);STREETS.push(st);SUB.roads.push(st);pts.forEach(p=>RS.push([p[0],p[1],st.w/2,st]));
  if(st.cul){const e=pts[pts.length-1];for(let a=0;a<6.3;a+=.6)RS.push([e[0]+Math.cos(a)*st.bulb*.7,e[1]+Math.sin(a)*st.bulb*.7,st.bulb*.3+.5,st])}return st}
-function spine(ctrl,cls,o){return addStreet(resamp(cr(ctrl,12),3),cls,Object.assign({w:8,main:1},o))}
+function spine(ctrl,cls,o){return addStreet(resamp(cr(ctrl,12),3),cls,Object.assign({main:1},o,{w:RW[0]}))}
 function branches(par,gap,opt){const P=par.pts;let i=Math.round(rr(5,8));
  while(i<P.length-7){const side=rnd()<.5?1:-1,t=tan(P,i),n=[-t[1]*side,t[0]*side],x0=P[i][0],z0=P[i][1],B=(hoodAt(x0,z0)||{}).box;if(!B||(opt.only&&!opt.only(x0,z0))){i+=3;continue}
   const step=3,pts=[[x0,z0]],parentSkip=r=>r[3]===par&&Math.hypot(r[0]-x0,r[1]-z0)<par.w/2+gap*.6,bulbR=opt.bulb;
@@ -213,12 +212,12 @@ function paintMap(x,sx,sz,kx,kz,mini){const W=x.canvas.width,H=x.canvas.height,k
 /* ---------- build ---------- */
 function build(){const t0=performance.now();
  /* rough: a through road leaving the south road twice */
- const sR=spine([[-118,98],[-117,113],[-100,125],[-70,130],[-40,124],[-8,131],[26,126],[60,132],[94,127],[126,133],[146,121],[148,98]],0,{p0:10,p1:10,w:7});
+ const sR=spine([[-118,98],[-117,113],[-100,125],[-70,130],[-40,124],[-8,131],[26,126],[60,132],[94,127],[126,133],[146,121],[148,98]],0,{p0:10,p1:10});
  /* middle: from the city road at x 508, west to a turning circle */
  const sM=spine([[508.5,118],[486,124],[458,119],[430,126],[400,121],[372,127],[350,123]],1,{p0:10,cul:1,bulb:9});
  /* high: from Park Avenue's north end, round the north and east of the festival ground */
- const sH=spine([[203.7,-66],[205,-90],[206,-110],[214,-128],[234,-139],[270,-142],[310,-139],[350,-143],[390,-140],[426,-139],[444,-128],[448,-106],[446,-78],[449,-50],[447,-26]],2,{p0:10,cul:1,bulb:10,w:8.5});
- const loop=(ctrl,cls,par)=>addStreet(resamp(cr(ctrl,12),3),cls,{w:RW[cls]+.5,main:1,parent:par,p0:par.w,p1:par.w,skipPave:Math.ceil((par.w/2+PV+1)/3)+1});
+ const sH=spine([[203.7,-66],[205,-90],[206,-110],[214,-128],[234,-139],[270,-142],[310,-139],[350,-143],[390,-140],[426,-139],[444,-128],[448,-106],[446,-78],[449,-50],[447,-26]],2,{p0:10,cul:1,bulb:10});
+ const loop=(ctrl,cls,par)=>addStreet(resamp(cr(ctrl,12),3),cls,{w:RW[cls],main:1,parent:par,p0:par.w,p1:par.w,skipPave:Math.ceil((par.w/2+PV+1)/3)+1});
  loop([[-100,125.5],[-104,150],[-90,172],[-55,181],[-15,175],[25,183],[65,177],[100,182],[128,168],[141,146],[146.5,124]],0,sR);
  loop([[372,127],[361,150],[374,176],[410,185],[450,179],[480,160],[486,124]],1,sM);
  branches(sR,24,{lmin:34,lmax:60,minpts:6,sp0:9,sp1:14,bulb:8});
