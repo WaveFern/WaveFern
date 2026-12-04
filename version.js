@@ -6,6 +6,7 @@
 const GAME_VERSION='v56.0.193';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.193',n:'Golden Sleigh Display no longer drops from Santa\'s presents (owners keep theirs)'},
  {v:'v56.0.193',n:'Suburbs: merged with main'},
  {v:'v56.0.192',n:'Owner talk box looks match the trade: dealer, pets, security, property, mechanic, hotel, shop'},
  {v:'v56.0.192',n:'Suburbs file renamed 273-suburbs.js after merging main'},
