@@ -39,6 +39,7 @@ Previously: None. v56.0.0 (2026-11-26) released everything that was held: News a
 |---|---|---|
 | Santa's Lodge (feed Santa treats, burp present) | `dev/dev-lodge-v1.js` | `FW_LODGE_LIVE()` (`dev/dev-lodge-gate-v1.js`): FW_DEV, or live from 1 Dec 2026 00:00 London |
 | Disbimp car (detailed hypercar, DISBIMP livery, Cars shop) | `dev/dev-disbimp-car-v1.js` | `FW_DEV` |
+| Gramophone Awards gala (first-person red carpet, autographs, photo wall poses, faces, suits, trophy per award, bigger hall, no performances) | `dev/dev-awards-gala-v1.js` (used by `dev/dev-awards-show-v1.js`) | `FW_DEV` |
 
 ## Avoiding merge pain
 The old pain was never the numbers: every PR edited the same few lines (`GAME_VERSION`, the top history entry, the `?v=` tags), so any two open PRs conflicted and each was renumbered by hand (55 of the last 300 commits are "Merge main; renumber").

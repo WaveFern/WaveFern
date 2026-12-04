@@ -74,6 +74,10 @@ function playerStories(d){const o=[],a=me(),songs=S.songs||[],alb=S.albums||[],L
  songs.forEach(s=>{if(s.diss&&s.day==d)o.push({cat:'music',you:1,k:'stage',cfg:'ch',h:a+' drops diss track "'+s.title+'" aimed at '+s.diss,dek:'The industry is watching to see how '+s.diss+' answers.',
   p:['"'+s.title+'" landed this week and is already being passed around group chats.','The track takes direct aim at '+s.diss+', and people are calling the second verse "disrespectful, in the best way".','So far '+s.diss+' has stayed quiet. A reply is widely expected. '+a+' said only: "I said what I said."','Streams in the first day: '+fmt(s.streams||0)+'.'],
   why:'Diss tracks are the fastest way to get noticed and the fastest way to start a feud. Whoever answers best usually wins the week.',next:s.diss+' has not replied yet. Replies usually land within a few days, often with a harder verse.',quote:['I said what I said.',a],facts:[['Target',s.diss],['Track',s.title],['First-day streams',fmt(s.streams||0)]]})});
+ /* red carpet photos from the Gramophone Awards (posted by the photo wall in dev-awards-gala-v1.js) */
+ (S.igPosts||[]).forEach(x=>{if(x.awd&&x.day==d){const no=x.awd.no,ord=no+(['th','st','nd','rd'][(no%100>10&&no%100<14)?0:no%10>3?0:no%10]||'th');o.push({cat:'music',you:1,k:'stage',cfg:'ch',post:x,h:a+' stuns on the red carpet at the '+ord+' Gramophone Awards',dek:'A "'+x.awd.pose+'" moment at the photo wall had the photographers shouting for more.',
+  p:[a+' arrived at the Golden Hall at sunset, stopping to sign photos and shirts for the fans along the barrier.','At the photo wall it was "'+x.awd.pose+'" all the way, and the pictures went up on Instagrime minutes later.','Inside, the nominees took their seats for the biggest night in music.'],
+  why:'The red carpet is where the night is won before a single envelope is opened.',next:'All eyes on the winners list.',quote:['Whatever happens, tonight I get to say I was here.',a],facts:[['Ceremony',ord],['Pose',x.awd.pose],['Day',String(d)]]})}});
  /* a brand photoshoot that split opinion (the same pick Instagrime uses for its mixed-reaction posts) */
  (S.igPosts||[]).forEach(x=>{if(x.brand&&x.day==d&&ctrlShoot(x)){const bn=((typeof BRD!='undefined'&&BRD.by&&BRD.by(x.brand))||{}).n||'a big brand';o.push({cat:'music',you:1,k:'fit',cfg:'ch',h:a+'\'s new '+bn+' campaign has everyone arguing',dek:'Half the internet calls it bold. The other half wants it taken down.',
   p:['The shoot for '+bn+' went up on Instagrime this week and the replies have not stopped.','Supporters call it "the first honest campaign in years". Critics say it "tries way too hard".','Neither side is quiet, and '+bn+' has not commented.'],
@@ -150,7 +154,7 @@ const SCENES={music:[['stage','Stadium'],['stage','Club'],['studio','Control roo
  sci:[['lab'],['observatory'],['park','Snow'],['observatory'],['park','Lake dock'],['lab']]};
 function sceneFor(s){const L=s.sc||SCENES[s.cat]||SCENES.music;let pr=L;if(s.cat=='music'&&s.k=='album')pr=L.filter(x=>x[0]=='album');else if(s.cat=='music'&&s.k=='studio')pr=L.filter(x=>x[0]=='studio');if(!pr.length)pr=L;
  const c=pr[hsh(s.id+'sc')%pr.length],sc=IGXS&&IGXS[c[0]];if(!sc)return null;const vs=sc.V||[sc],bd=c[1]?vs.findIndex(v=>v.n==c[1]):0;return{scene:c[0],bd:bd<0?0:bd}}
-function img(s){try{const cfg=s.cfg=='ch'?{...ch}:lk(String(s.cfg||s.h)),sc=sceneFor(s)||{};return postPic({id:s.nid,kind:s.k,cap:s.h,u:s.by,cfg,cfg2:null,scene:sc.scene,bd:sc.bd})}catch(e){return''}}
+function img(s){try{if(s.post)return postPic(s.post);const cfg=s.cfg=='ch'?{...ch}:lk(String(s.cfg||s.h)),sc=sceneFor(s)||{};return postPic({id:s.nid,kind:s.k,cap:s.h,u:s.by,cfg,cfg2:null,scene:sc.scene,bd:sc.bd})}catch(e){return''}}
 const END='<div class=end>You are all caught up. See you tomorrow.</div>';
 const dayName=d=>d==S.day?'Today':d==S.day-1?'Yesterday':'Day '+d;
 /* ---------- look ---------- */
