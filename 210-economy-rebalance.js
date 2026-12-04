@@ -30,7 +30,7 @@ function step(L0,rel,st,day){const P=press(day);let m;if(st.slow>0){st.slow--;m=
  const g=rate(L0)*m*(st.p||1)*(1-.25*P),idle=rel?1:IDLE*(1-P);let tgt=Math.floor(L0*Math.exp(g*FIX*idle)+ADD*(rel?1:.2)*(1-P));
  if(!rel&&P>0&&L0>1e3){tgt=Math.min(tgt,Math.floor(L0*(1-.012*P*(.5+Math.random()))));st.dec=1}else st.dec=0;
  const cap=Math.floor(L0*Math.exp(g*FIX*CAPX)+ADD*1.5);return{tgt,cap}}
-window.__ecoStep=step;
+window.__ecoStep=step;/* a festival day counts like a release day: no idle slump when nothing was released that day */
 /* the official listener count only changes at night: catalogue boosts, gifts and stream bursts during the day cannot inflate it */
 setInterval(()=>{try{if(typeof S=='object'&&S&&S.eco&&S.eco.L!=null&&!S.cheat){const m=Math.floor(S.eco.L*1.02+30);if(S.listeners>m)S.listeners=m}}catch(e){}},1000);
 const w0=wakeUp;wakeUp=function(){let L0=0;try{L0=+S.listeners||0;if(S.eco&&S.eco.L!=null)L0=S.eco.L;else if((S.day||1)<=1)L0=0}catch(e){}
@@ -38,7 +38,7 @@ const w0=wakeUp;wakeUp=function(){let L0=0;try{L0=+S.listeners||0;if(S.eco&&S.ec
  try{if(S.cheat)return r0;
   S.eco=S.eco||{slow:0,catch:0};if(!S.eco.p)S.eco.p=.9+Math.random()*.2;
   if(!(S.mlDiv>=4)){S.mlDiv=4+Math.floor(Math.random()*6)}
-  const rel=(S.songs||[]).some(s=>s.day==S.day-1),T=step(L0,rel,S.eco,S.day);let tgt=T.tgt,cap=T.cap;
+  const fd=(()=>{try{return FEST.adm===S.day-1||festPhaseOf(S.day-1)=='fest'}catch(e){return false}})(),rel=fd||(S.songs||[]).some(s=>s.day==S.day-1),T=step(L0,rel,S.eco,S.day);let tgt=T.tgt,cap=T.cap;
   if(L0<1){tgt=cap=54+Math.floor(Math.random()*14)}
   const Ln=+S.listeners||0,Lf=S.eco.dec?Math.max(1,Math.min(cap,tgt)):Math.min(cap,Math.max(Ln,tgt)),h=S.hist&&S.hist[S.hist.length-1],md=S.mlDiv;
   /* streams of the last 31 days must add up to listeners x divisor: set last night's streams to fill the gap */
