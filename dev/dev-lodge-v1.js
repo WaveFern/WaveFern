@@ -763,12 +763,12 @@ function filmRender(sc){if(!LBLS){LBLS=[];safe(()=>sc.traverse(o=>{if(o.isSprite
 const FCAM=new THREE.PerspectiveCamera(20,1,.2,40);let FR=null,faceN=0,faceBad=0;
 const FL=[new THREE.AmbientLight(0xfff2e0,.8),new THREE.DirectionalLight(0xfff0dc,.9),new THREE.DirectionalLight(0xffb070,.35)];FL[1].position.set(1.6,2.6,3.2);FL[2].position.set(-2.4,1.2,-1);
 function facePort(){if(faceBad>3||!DLG.el)return;const cv=DLG.el.querySelector('.lpg');if(!cv||!cv.offsetWidth)return;if((faceN++)&1)return;
- const A=SANTA;try{if(!FR){FR=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:false});FR.setPixelRatio(1);FR.setClearColor(0,0);['outputEncoding','toneMapping','toneMappingExposure','physicallyCorrectLights'].forEach(q=>{if(q in renderer)FR[q]=renderer[q]})}
+ const A=DLG.cfg?DLG.cfg.rig:SANTA;try{if(!FR){FR=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:false});FR.setPixelRatio(1);FR.setClearColor(0,0);['outputEncoding','toneMapping','toneMappingExposure','physicallyCorrectLights'].forEach(q=>{if(q in renderer)FR[q]=renderer[q]})}
   const S=Math.min(160,Math.round(cv.offsetWidth));if(FR.getSize(new THREE.Vector2()).x!==S)FR.setSize(S,S,false);
-  const k=A.g*SB,h=new THREE.Vector3(0,.62,0);A.root.updateMatrixWorld(true);A.head.localToWorld(h);const yaw=(A.look||0)*.6+.08;
+  const k=A.fk||A.g*SB,h=new THREE.Vector3(0,A.hy==null?.62:A.hy,0);A.root.updateMatrixWorld(true);if(A.hc)h.copy(A.hc());else A.head.localToWorld(h);const yaw=A.yaw?A.yaw():(A.look||0)*.6+.08;
   FCAM.position.set(h.x+Math.sin(yaw)*5.6*k,h.y+.15*k,h.z+Math.cos(yaw)*5.6*k);FCAM.lookAt(h.x,h.y-.05*k,h.z);FCAM.aspect=1;FCAM.updateProjectionMatrix();
-  const bl=A.blob.visible;A.blob.visible=false;FL.forEach(l=>{A.root.add(l);if(l.target){A.root.add(l.target);l.target.position.set(0,1.9,0)}});
-  try{FR.render(A.root,FCAM)}finally{FL.forEach(l=>{A.root.remove(l);if(l.target)A.root.remove(l.target)});A.blob.visible=bl}
+  const bl=A.blob&&A.blob.visible;if(A.blob)A.blob.visible=false;FL.forEach(l=>{A.root.add(l);if(l.target){A.root.add(l.target);l.target.position.set(0,1.9,0)}});
+  try{FR.render(A.root,FCAM)}finally{FL.forEach(l=>{A.root.remove(l);if(l.target)A.root.remove(l.target)});if(A.blob)A.blob.visible=bl}
   if(!cv.classList.contains('on'))cv.classList.add('on')}catch(e){faceBad++;soft(e,'face')}}
 function cutStart(){if(CUT.on)return;CUT.on=1;CUT.t=0;CUT.done=0;CUT.w=0;CUT.rest=0;CUT.id=-1;CUT.dim=0;CUT.red=0;CUT.heat=0;CUT.kick=0;LBLS=null;bars.classList.add('on');document.body.classList.add('lodgefilm')}
 function cutEnd(now){if(!CUT.on&&!now)return;
@@ -818,16 +818,18 @@ function pips(){const f=st().f;return Array.from({length:5},(_,i)=>`<i class="${
 function ensureDlg(){if(DLG.el)return DLG.el;const e=document.createElement('div');e.id='lodged';e.setAttribute('role','dialog');e.setAttribute('aria-label','Santa');
  e.innerHTML=`<div class=lcard><div class=lhd><div class=lpf><canvas class=lpt width=16 height=16></canvas><canvas class=lpg></canvas></div><div class=lnm><b>SANTA</b><small>Santa's Lodge</small></div><div class=lpips title="Treats fed this round">${pips()}</div></div><div class=ltx></div><div class=lbt></div><div class=lhint>Click or press Enter to continue &middot; Esc to leave</div></div>`;
  document.body.appendChild(e);portrait(e.querySelector('.lpt'));e.addEventListener('click',ev=>{if(ev.target.closest('button'))return;skipText()});return DLG.el=e}
-function openDlg(){const m=mode_();if(!(m=='play'||m=='menu'))return false;if(m=='play'){DLG.mode0='play';try{$('ui').innerHTML=''}catch(e){}mode='menu'}ensureDlg();DLG.open=true;DLG.el.classList.add('on');DLG.el.querySelector('.lpips').innerHTML=pips();CINE.tx=(LX+SNX-P.x)*.35;CINE.tz=(LZ+SNZ-P.z)*.35;return true}
-function closeDlg(keepMode){if(!DLG.open)return;DLG.open=false;DLG.token=(DLG.token||0)+1;if(DLG.el)DLG.el.classList.remove('on');tourClean();SANTA.open=0;SANTA.talk=0;applySanta();if(!keepMode){CINE.tx=CINE.tz=0;if(mode_()=='menu')mode='play'}}
+function dlgHead(cfg){const e=ensureDlg();DLG.cfg=cfg||null;e.setAttribute('aria-label',cfg?cfg.name:'Santa');e.querySelector('.lnm b').textContent=cfg?cfg.name:'SANTA';e.querySelector('.lnm small').textContent=cfg?cfg.sub||'':"Santa's Lodge";e.querySelector('.lpips').style.display=cfg?'none':'';
+ if(cfg){e.querySelector('.lpg').classList.remove('on');e.querySelector('.lpt').style.visibility='hidden'}else e.querySelector('.lpt').style.visibility=''}
+function openDlg(cfg){const m=mode_();if(!(m=='play'||m=='menu'))return false;if(m=='play'){DLG.mode0='play';try{$('ui').innerHTML=''}catch(e){}mode='menu'}dlgHead(cfg);DLG.open=true;DLG.el.classList.add('on');DLG.el.querySelector('.lpips').innerHTML=pips();if(!cfg){CINE.tx=(LX+SNX-P.x)*.35;CINE.tz=(LZ+SNZ-P.z)*.35}return true}
+function closeDlg(keepMode){if(!DLG.open)return;DLG.open=false;DLG.token=(DLG.token||0)+1;if(DLG.el)DLG.el.classList.remove('on');tourClean();SANTA.open=0;SANTA.talk=0;applySanta();{const c=DLG.cfg;DLG.cfg=null;if(c&&c.onClose)safe(()=>c.onClose(),'dclose')}if(!keepMode){CINE.tx=CINE.tz=0;if(mode_()=='menu')mode='play'}}
 /* say lines one by one (a click moves on), each typed out with little voice blips and a flapping jaw; then call done */
 function sayLines(lines,done,btnsFn){const tok=DLG.token=(DLG.token||0)+1;let i=0;const el=DLG.el,tx=el.querySelector('.ltx'),bt=el.querySelector('.lbt');bt.innerHTML='';
  const next=()=>{if(tok!=DLG.token||!DLG.open)return;if(i>=lines.length){DLG.advance=null;if(btnsFn)btnsFn(bt);else done&&done();return}typeLine(lines[i++],tx,el)};DLG.advance=next;next()}
-function typeLine(text,tx,el){el.classList.add('talk');DLG.text=text;DLG.n=0;DLG.full=false;tx.textContent='';el.querySelector('.lhint').style.visibility='visible';const tok=DLG.token,A=SANTA;
+function typeLine(text,tx,el){el.classList.add('talk');DLG.text=text;DLG.n=0;DLG.full=false;tx.textContent='';el.querySelector('.lhint').style.visibility='visible';const tok=DLG.token,A=DLG.cfg?DLG.cfg.rig:SANTA,vp=DLG.cfg&&DLG.cfg.pitch||115;
  const step=()=>{if(tok!=DLG.token||!DLG.open)return;if(DLG.n>=text.length){DLG.full=true;A.talk=0;el.classList.remove('talk');return}
-  const ch=text[DLG.n++];tx.textContent=text.slice(0,DLG.n);if(/[a-z]/i.test(ch)&&DLG.n%2){if(!LS('syl'))voice(115+Math.random()*60,.09,.12,{bend:1.25,lp:420});A.talk=.16+Math.random()*.16}else if(ch==' '||/[.,!?]/.test(ch)){A.talk=.02}
+  const ch=text[DLG.n++];tx.textContent=text.slice(0,DLG.n);if(/[a-z]/i.test(ch)&&DLG.n%2){if(!LS('syl'))voice(vp+Math.random()*60,.09,.12,{bend:1.25,lp:420});A.talk=.16+Math.random()*.16}else if(ch==' '||/[.,!?]/.test(ch)){A.talk=.02}
   DLG.timer=setTimeout(step,/[.!?]/.test(ch)?170:/,/.test(ch)?90:26)};step()}
-function skipText(){if(!DLG.open)return;if(!DLG.full){clearTimeout(DLG.timer);DLG.n=DLG.text.length;DLG.el.querySelector('.ltx').textContent=DLG.text;DLG.full=true;SANTA.talk=0;DLG.el.classList.remove('talk');return}if(DLG.advance)DLG.advance()}
+function skipText(){if(!DLG.open)return;if(!DLG.full){clearTimeout(DLG.timer);DLG.n=DLG.text.length;DLG.el.querySelector('.ltx').textContent=DLG.text;DLG.full=true;SANTA.talk=0;if(DLG.cfg)DLG.cfg.rig.talk=0;DLG.el.classList.remove('talk');return}if(DLG.advance)DLG.advance()}
 function btn(bt,label,fn,cls,img,dis){const b=document.createElement('button');b.type='button';b.className=cls||'';b.disabled=!!dis;b.innerHTML=(img?`<img src="${img}" alt="">`:'')+label;b.onclick=()=>{sn('click');fn()};bt.appendChild(b);return b}
 function menu(first,pre){const s=st(),f=s.f,el=ensureDlg(),carry=s.c.cookie+s.c.cane;el.querySelector('.lhint').style.visibility='hidden';el.querySelector('.lpips').innerHTML=pips();
  let line;if(pre)line=pre;else if(s.pr&&!s.pr.done)line="Your present is waiting for you on the rug! Go on, open it. Ho ho ho!";
@@ -857,6 +859,9 @@ function sleighGift(){const SB=window.FW_SONGBOOK,AD=window.FW_ADVENT,sl=SB&&SB.
   pool:()=>[{k,n:sl.n,tier:4}],onClaim:()=>SB.claimed(),
   onClose:d=>{SANTA.busy=0;if(mode_()=='menu')mode='play';if(d){laugh(3);bubble('Ho ho ho! Merry Christmas! Mind the reindeer!',3.6);wave(1.6)}}}),'sgift');if(!ok){SANTA.busy=0;if(mode_()=='menu')mode='play'}}
 function where(){const n=ACTIVE.filter(a=>a.state=='idle').length;sayLines(["Look for tall glowing sparkly beams out in the meadows, the park, along the streets and even in the city. My elves hid "+(ACTIVE.length||SPOTS.length)+" treats.","Tiny dots on your little map show the ones near you. Pick one up by walking into it.","Picked ones come back after a few minutes. "+(n?n+" are out there right now!":"They're all taken just now. Give the elves a moment!")],()=>menu(),null);DLG.afterLines=1}
+/* the same box for any other character (shop and hotel owners, 272-owner-talk.js): cfg {name, sub, lines[], buttons[{label,fn,go}], rig {root, head, fk, hy, yaw()}, pitch, onClose}; a button closes the box, then runs fn */
+function talkTo(cfg){if(DLG.open||SANTA.busy||!cfg||!cfg.rig||!cfg.lines)return false;cfg.rig.talk=0;if(!openDlg(cfg))return false;const el=ensureDlg();
+ sayLines(cfg.lines,null,bt=>{(cfg.buttons||[]).forEach(b=>btn(bt,b.label,()=>{closeDlg();if(b.fn)b.fn()},b.go?'go':''));btn(bt,'BYE',()=>closeDlg());el.querySelector('.lhint').style.visibility='hidden'});return true}
 function talk(){const s=st();if(SANTA.busy||DLG.open)return;if(!inside(P.x,P.z))return;if(!openDlg())return;SANTA.open=0;
  if(!s.seen){s.seen=1;sv();tour(0);return}
  menu(true)}
@@ -1191,7 +1196,7 @@ function sync(){syncSanta(true);const s=st();if(s.pr&&!s.pr.done)placePresent(tr
   if(SPAWNED&&lastS&&(ACTIVE.length<(SPOTN||SPOTS.length)*.5||!COLL.parent)){if(++HEAL<=6||HEAL%20==0)safe(()=>{if(!COLL.parent)WORLD.add(COLL);spawnSpots()},'heal')}else HEAL=0}
  return t0(dt)}}
 function testFeed(kind){const s=st();if((s.c[kind]||0)<1)s.c[kind]=1;feed(kind)}
-Object.assign(window.FW_LODGE,{icon,newModel,applySanta,SANTA,PRES,ACTIVE:()=>ACTIVE,SPOTS,st,feed,testFeed,talk,openPresent,burp,deflate,setStage,syncSanta,collect,spawnSpots,rollPrize,inside,presentTalk,presentClosed,floorAt,sync,
+Object.assign(window.FW_LODGE,{talkTo,dlg:()=>DLG,icon,newModel,applySanta,SANTA,PRES,ACTIVE:()=>ACTIVE,SPOTS,st,feed,testFeed,talk,openPresent,burp,deflate,setStage,syncSanta,collect,spawnSpots,rollPrize,inside,presentTalk,presentClosed,floorAt,sync,
  give(n){const s=st();s.c.cookie+=n||5;s.c.cane+=n||5;sv();hudSync(1)},
  reset(){const s=st();s.f=0;s.pr=null;s.cd={};abortScene();sync();spawnSpots()},
  go(){P.x=LX;P.z=LZ+HD+4;P.rot=Math.PI},goIn(){P.x=LX+1;P.z=LZ+2.5},

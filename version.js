@@ -6,7 +6,8 @@
 const GAME_VERSION='v56.0.191';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v56.0.191',n:'Suburbs: curved streets, cul-de-sacs and houses on empty land NE of town in three classes (rough Cinder Flats, middle Maple Heights, high Hillcrest Estates with gates, walls, pools, cars on drives); 272-suburbs.js, ?nosuburbs skips it'},
+ {v:'v56.0.191',n:'Suburbs: curved streets, cul-de-sacs and houses on empty land NE of town in three classes (rough Cinder Flats, middle Maple Heights, high Hillcrest Estates with gates, walls, pools, cars on drives); 273-suburbs.js, ?nosuburbs skips it'},
+ {v:'v56.0.191',n:'Shop, hotel and venue owners wave when you walk in and talk in Santa\'s talk box (272-owner-talk.js)'},
  {v:'v56.0.190',n:'Chirano: removed the floating dark line above the roof'},
  {v:'v56.0.189',n:'Festival boost: +3% monthly listeners the morning after a festival day, shown in the summary.'},
  {v:'v56.0.188',n:'Santa\'s Songbook: Santa only takes Christmas songs, so the different-genres rule is gone'},
