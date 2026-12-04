@@ -6,6 +6,7 @@
 const GAME_VERSION='v56.0.192';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.192',n:'Owner talk box looks match the trade: dealer, pets, security, property, mechanic, hotel, shop'},
  {v:'v56.0.192',n:'Suburbs file renamed 273-suburbs.js after merging main'},
  {v:'v56.0.191',n:'Suburbs: curved streets, cul-de-sacs and houses on empty land NE of town in three classes (rough Cinder Flats, middle Maple Heights, high Hillcrest Estates with gates, walls, pools, cars on drives); 273-suburbs.js, ?nosuburbs skips it'},
  {v:'v56.0.191',n:'Shop, hotel and venue owners wave when you walk in and talk in Santa\'s talk box (272-owner-talk.js)'},

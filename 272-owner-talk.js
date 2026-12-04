@@ -18,6 +18,30 @@ const LINES=[[/car dealer/,["Looking for a new ride?","Have a good look around. 
  [/mechanic/,["Bring the car over, I will make it shine.","New paint, new pattern. Your pick."]],
  [/Reception|check in|hotel/i,["Welcome! Would you like a room for the night?","Breakfast is on us, and the lift is just over there."]],
  [/./,["Hello, welcome in!","Have a look around, and shout if you need anything."]]];
+const TH={/* trade -> card look: --c1/--c2 card, --ac accent, --ink text, --bt button, --go1/--go2 main button, --pat texture, --rule top rule */
+ car:{c1:'#23272e',c2:'#14171c',ac:'#c9d1db',go1:'#d7dde6',go2:'#aab3bf',gi:'#111',pat:'repeating-linear-gradient(45deg,#ffffff06 0 2px,#0000 2px 4px)',rule:'linear-gradient(90deg,#c9d1db,#6b7480 60%,#c9d1db)'},
+ pet:{c1:'#f1e8d6',c2:'#e2d6bd',ac:'#5f7a52',ink:'#2f3a2a',go1:'#6f8d5f',go2:'#587348',gi:'#fff',pat:'radial-gradient(circle,#5f7a5214 1.5px,#0000 2px) 0 0/14px 14px',rule:'linear-gradient(90deg,#5f7a52,#a3b58f)',lt:1},
+ guard:{c1:'#1a2536',c2:'#0e1623',ac:'#7fa6d6',go1:'#4d79b3',go2:'#365b8e',gi:'#fff',pat:'repeating-linear-gradient(135deg,#ffffff05 0 6px,#0000 6px 12px)',rule:'repeating-linear-gradient(135deg,#7fa6d6 0 8px,#1a2536 8px 16px)'},
+ prop:{c1:'#16302a',c2:'#0d1f1b',ac:'#cdb06a',go1:'#cdb06a',go2:'#a88f4f',gi:'#1b1608',pat:'linear-gradient(#ffffff08 1px,#0000 1px) 0 0/100% 22px,linear-gradient(90deg,#ffffff08 1px,#0000 1px) 0 0/22px 100%',rule:'linear-gradient(90deg,#cdb06a,#7a6a3c)'},
+ mech:{c1:'#2a2b2d',c2:'#171819',ac:'#f08a24',go1:'#f08a24',go2:'#c26a12',gi:'#1a0f02',pat:'repeating-linear-gradient(0deg,#ffffff05 0 1px,#0000 1px 3px)',rule:'repeating-linear-gradient(135deg,#f08a24 0 10px,#1c1c1d 10px 20px)'},
+ hotel:{c1:'#3a1f2b',c2:'#22121a',ac:'#e0c48a',go1:'#e0c48a',go2:'#b99d62',gi:'#241408',pat:'repeating-linear-gradient(90deg,#e0c48a14 0 1px,#0000 1px 18px)',rule:'linear-gradient(90deg,#e0c48a,#8d7440 50%,#e0c48a)'},
+ shop:{c1:'#2d3436',c2:'#1b2022',ac:'#7fc4b8',go1:'#5aa99b',go2:'#418578',gi:'#fff',pat:'repeating-linear-gradient(135deg,#ffffff05 0 12px,#0000 12px 24px)',rule:'linear-gradient(90deg,#7fc4b8,#41685f)'}};
+const THR=[[/car dealer/,'car'],[/pet/,'pet'],[/security/,'guard'],[/agent|property|estate|sales/,'prop'],[/mechanic|garage|coach/,'mech'],[/Reception|hotel|check in/i,'hotel'],[/./,'shop']];
+function themeFor(t){for(const[re,k]of THR)if(re.test(t))return k}
+{const st=document.createElement('style');st.textContent=Object.keys(TH).map(k=>{const t=TH[k];return `#lodged[data-th=${k}]{--ac:${t.ac};--ink:${t.ink||'#f2f4f6'}}
+#lodged[data-th=${k}] .lcard{background:${t.pat},linear-gradient(${t.c1},${t.c2});border:1px solid ${t.ac}88;border-radius:6px;box-shadow:0 10px 36px #000a,0 0 0 1px #000;padding-top:22px}
+#lodged[data-th=${k}] .lcard:before{height:5px;background:${t.rule};border:0;border-radius:6px 6px 0 0}
+#lodged[data-th=${k}] .lpf{border:1px solid ${t.ac};border-radius:4px;box-shadow:0 0 0 3px #0006;background:${t.lt?'#ddd2b8':'#0c1118'}}
+#lodged[data-th=${k}] .lpf:after{box-shadow:inset 0 0 14px #0006;border-radius:4px}
+#lodged[data-th=${k}].talk .lpf{animation:none}
+#lodged[data-th=${k}] .lnm b{font:600 15px/1.2 system-ui,Segoe UI,sans-serif;letter-spacing:.14em;color:${t.lt?t.ac:t.ac};text-shadow:none}
+#lodged[data-th=${k}] .lnm small{font:12px system-ui,sans-serif;letter-spacing:.06em;color:${t.lt?'#5c5a4a':'#ffffffa8'};text-transform:uppercase}
+body #lodged[data-th=${k}] .ltx{box-shadow:none;font:15px/1.5 system-ui,Segoe UI,sans-serif;color:var(--ink);text-shadow:none;background:${t.lt?'#fffaf0cc':'#00000055'};border:1px solid ${t.ac}55;border-radius:4px}
+#lodged[data-th=${k}] .ltx:after{background:${t.ac}}
+#lodged[data-th=${k}] .lhint{color:${t.lt?'#5c5a4a':'#ffffff80'}}
+#lodged[data-th=${k}] .lbt button{font:600 12px system-ui,Segoe UI,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:${t.lt?'#fffaf0':'#ffffff0f'};color:${t.lt?t.ink:'#f2f4f6'};border:1px solid ${t.ac}66;border-radius:4px;box-shadow:none;padding:9px 14px}
+#lodged[data-th=${k}] .lbt button.go{background:linear-gradient(${t.go1},${t.go2});color:${t.gi};border-color:${t.go2}}
+#lodged[data-th=${k}] .lbt button:hover:not(:disabled){filter:brightness(1.12);transform:none;border-color:${t.ac}}`}).join('\n');document.head.appendChild(st)}
 const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x),OW=[],WD=2.6;
 const rm=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function isChar(n){return n.userData&&n.userData.head&&n.userData.lim}
@@ -33,7 +57,7 @@ function adopt(o,g){const A=g.userData.lim.arms;let orig=o.a;const ow={o,g,arms:
  function act(){const run=()=>orig&&orig.apply(o,arguments),L=window.FW_LODGE;if(!L||!L.talkTo||mode!='play'||!shown(g))return run();
   const[nm,role]=parse(o),lbl=String(o.l||'').toUpperCase();
   g.rotation.y=Math.atan2(P.x-wpos(g).x,P.z-wpos(g).z);ow.t=-1;
-  if(!L.talkTo({name:nm.toUpperCase(),sub:role,lines:linesFor(o,role),pitch:/Mara|Vera|Poppy|Gus/.test(nm)?170:115,
+  if(!L.talkTo({name:nm.toUpperCase(),sub:role,lines:linesFor(o,role),theme:themeFor(role+' '+(o.l||'')),pitch:/Mara|Vera|Poppy|Gus/.test(nm)?170:115,
    rig:{root:g,head:g.userData.head,fk:.62,hc:()=>{g.updateMatrixWorld(true);const c=new THREE.Box3().setFromObject(g.userData.head.children[0]).getCenter(new THREE.Vector3());return c}/* children[0] is the head cube itself (hair and hats sit around it) */,yaw:()=>g.rotation.y,talk:0},buttons:[{label:lbl,fn:run,go:1}]}))return run()}}
 function scan(){if(mode!='play'||document.hidden)return;
  for(const o of INT){if(o._ow||o._owx>6||!o.l||typeof o.x!='number'||!OWN.test(o.l))continue;
