@@ -39,6 +39,7 @@ const w0=wakeUp;wakeUp=function(){let L0=0;try{L0=+S.listeners||0;if(S.eco&&S.ec
   S.eco=S.eco||{slow:0,catch:0};if(!S.eco.p)S.eco.p=.9+Math.random()*.2;
   if(!(S.mlDiv>=4)){S.mlDiv=4+Math.floor(Math.random()*6)}
   const fd=(()=>{try{return FEST.adm===S.day-1||festPhaseOf(S.day-1)=='fest'}catch(e){return false}})(),rel=fd||(S.songs||[]).some(s=>s.day==S.day-1),T=step(L0,rel,S.eco,S.day);let tgt=T.tgt,cap=T.cap;
+  /* festival boost: +3% on the night after a festival day */if(fd&&L0>=1){tgt=Math.ceil(tgt*1.03);cap=Math.ceil(cap*1.03);S.eco.fb=1}else S.eco.fb=0;
   if(L0<1){tgt=cap=54+Math.floor(Math.random()*14)}
   const Ln=+S.listeners||0,Lf=S.eco.dec?Math.max(1,Math.min(cap,tgt)):Math.min(cap,Math.max(Ln,tgt)),h=S.hist&&S.hist[S.hist.length-1],md=S.mlDiv;
   /* streams of the last 31 days must add up to listeners x divisor: set last night's streams to fill the gap */
@@ -49,6 +50,7 @@ const w0=wakeUp;wakeUp=function(){let L0=0;try{L0=+S.listeners||0;if(S.eco&&S.ec
    const dS=tot-(h.st||0),e1=+(tot*PAY*MF(Lf)*EARLY(Lf)*upkeep(S.day)).toFixed(2),dE=e1-(+h.e||0);
    S.streams=(S.streams||0)+dS;h.st=tot;h.e=e1;
    S.money=+Math.max(0,S.money+dE).toFixed(2);S.earn=+((S.earn||0)+dE).toFixed(2)}
+  try{if(S.eco.fb){const bx=document.querySelector('#ui .box.modal'),cs=bx&&bx.querySelector('.cards');if(cs&&!bx.querySelector('.fwfb')){const p=document.createElement('p');p.className='m fwfb';p.style.margin='6px 0';p.innerHTML='<b style="color:#ff6ad5">Festival boost:</b> +3% monthly listeners from the festival.';cs.after(p)}}}catch(e){}
   S.listeners=Lf;S.eco.L=Lf;S.monthStreams=Lf*md;
   if(Array.isArray(S.mlHist)){const m=S.mlHist[S.mlHist.length-1];if(m)m.ml=Lf}
   /* the morning summary was drawn before this adjustment: redraw its three numbers with the final figures */
