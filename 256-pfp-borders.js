@@ -1,10 +1,9 @@
 /* ===== v55.52.15: PROFILE PICTURE BORDERS (Christmas crates) =====
-   A border is a square pixel-art frame drawn on a 16x16 grid around your own profile picture (the drawn avatar, the 3D
-   press shot / selfie and uploaded pixel pictures), so it stays chunky at any size. The nine Christmas borders only drop
+   A border is a square pixel-art frame drawn on a 16x16 grid over your profile picture on your public profile page and pause-menu profile only (not Spotifly, Instagrime or anywhere else), so it stays chunky at any size. The nine Christmas borders only drop
    from the Christmas crates of the advent calendar (dev/dev-advent-v1.js reads FW_PBORDER.defs for its prize pool).
    Saved in S.pbd = {id: how many you own} and S.pbs = the id you wear ('' = none). A new border is never worn by itself: you choose it in the inventory.
    Choose or remove one: pause menu > Profile > pencil icon (not while playing).
-   Loads after every script that wraps pfp / igxPortrait / pxURL, so its wrappers are the outermost. Test hook: window.FW_PBORDER. */
+   Test hook: window.FW_PBORDER. */
 (function(){
 const safe=(f,t)=>{try{return f()}catch(e){if(!safe[t]){safe[t]=1;console.warn('pborder '+t,e)}}};
 const Sv=()=>{const s=typeof S!='undefined'?S:null;return s&&typeof s=='object'&&s.day!==undefined?s:null};
@@ -74,18 +73,7 @@ function equip(id,n){const s=Sv();if(!s)return false;n=n||slotN();
  if(!id)setPtr(null);else setPtr({s:n,id});
  if(n==slotN())s.pbs=id||'';
  safe(()=>updateVersion(),'ver');safe(()=>autoSave(),'save');redraw();safe(()=>snd(id?'ping':'pop'),'snd');safe(()=>fwProfileSync(1),'sync');return true}
-/* ---------- applying the border to your own picture (async decode, then every <img> still showing the old one is swapped) ---------- */
-const C=new Map(),PEND=new Set();
-function deco(u){const id=eq();if(!id||typeof u!='string'||u.slice(0,5)!='data:')return u;const k=id+'|'+u;if(C.has(k))return C.get(k);
- if(!PEND.has(k)){PEND.add(k);const im=new Image();
-  im.onload=()=>{PEND.delete(k);safe(()=>{const w=im.naturalWidth||16,W=Math.min(256,Math.max(64,Math.round(w/16)*16)),o=document.createElement('canvas');o.width=o.height=W;
-    const x=o.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(im,0,0,W,W);paint(x,W,id);const nu=o.toDataURL();
-    if(C.size>150)C.clear();C.set(k,nu);document.querySelectorAll('img').forEach(i=>{if(i.getAttribute('src')===u)i.src=nu})},'deco')};
-  im.onerror=()=>PEND.delete(k);im.src=u}
- return u}
-if(typeof pfp=='function'){const p0=pfp;pfp=function(c){const u=p0.apply(this,arguments);return(arguments.length==0||(typeof ch!='undefined'&&c===ch))?deco(u):u}}
-if(typeof igxPortrait=='function'){const g0=igxPortrait;igxPortrait=function(c,mine){const u=g0.apply(this,arguments);return mine?deco(u):u}}
-if(typeof pxURL=='function'){const x0=pxURL;pxURL=function(code){const u=x0.apply(this,arguments);const s=Sv();return u&&code&&arguments.length<2&&s&&(code===s.pfpSp||code===s.pfpIg)?deco(u):u}}
+/* v56.0.178: the border is NOT baked into pfp/igxPortrait/pxURL any more, so Spotifly, Instagrime and the rest of the game show plain pictures. It only shows on the profile page (ring) and the pause-menu profile picture. */
 /* frame only (transparent middle), laid over the profile page picture of any size */
 const RC={};
 function ring(id,W){if(!DEF[id])return'';W=W||96;const k=id+W;if(RC[k])return RC[k];const o=document.createElement('canvas');o.width=o.height=W;paint(o.getContext('2d'),W,id);return RC[k]=o.toDataURL()}
@@ -136,5 +124,5 @@ const css=document.createElement('style');css.textContent=`
 document.head.appendChild(css);
 /* pause menu picture (86-google-signin.js): square, with the worn border laid over it */
 if(typeof pauseUI=='function'){const u0=pauseUI;pauseUI=function(){const r=u0.apply(this,arguments);safe(()=>{const a=document.querySelector('#pzm .pzav'),i=eq();if(a&&i&&!a.querySelector('.pzbd')){const m=document.createElement('img');m.className='pzbd';m.alt='';m.src=ring(i,96);a.appendChild(m)}},'pzbd');return r}}
-window.FW_PBORDER={part,ring,ptr,ownIn,slotData,defs:DEFS,tiers:TIER,own,eq,give,equip,pick,paint,model,deco,stand};
+window.FW_PBORDER={part,ring,ptr,ownIn,slotData,defs:DEFS,tiers:TIER,own,eq,give,equip,pick,paint,model,stand};
 })();
