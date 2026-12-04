@@ -32,7 +32,7 @@ const SPEC=[
   box(W+.04,.045,.06,0,.2,L/2+.02,CHR,0);box(W+.04,.045,.06,0,.2,-L/2-.02,CHR,0);
   box(W*.5,.025,.02,0,.4,L/2-.002,CHR,0);
   for(let i=0;i<5;i++)box(W*.5,.015,.012,0,.44-i*.035,-L/2-.004,BLK,1);
-  [-1,1].forEach(s=>{cyl(.065,.065,.04,s*.29,.46,L/2-.01,CHR,0,14,Math.PI/2)})}},
+  [-1,1].forEach(s=>{cyl(.085,.085,.04,s*.27,.46,L/2-.012,CHR,0,14,Math.PI/2);cyl(.115,.115,.02,s*.27,.46,L/2-.02,CHR,0,14,Math.PI/2)})}},
 {k:'rova',n:'Land Rova Series Won',p:22000,c:'#7d9a6b',mph:45,acc:26,hp:52,classic:1,
  L:2.2,W:.98,r:.21,yb:.27,fo:.64,ro:-.62,
  top:[[-1.1,.84],[.3,.84],[.3,.76],[1.1,.76]],noseY:.7,
@@ -77,12 +77,12 @@ const SPEC=[
  top:[[-1.3,.46],[-1.2,.5],[-.7,.52],[.2,.48],[1.0,.34],[1.3,.2]],noseY:.16,
  cab:[[-.74,.5],[-.3,.74],[.12,.74],[.6,.4]],cw:.8,
  rim:'#2b2c30',spk:5,
- hl:[],tl:[[.36,.44,-1.304,.3,.04,0,TAIL],[.0,.44,-1.304,.06,.04,0,TAIL]],
+ hl:[],tl:[],
  x(h){const{box,cyl,L,W}=h;
   /* angled Y light bars, sharp nose, big side intakes, ribbed engine cover, hexagonal exhaust */
   [-1,1].forEach(s=>{box(.3,.02,.04,s*.34,.26,1.0,'#e8fbff',2,-.32,s*.08,0);box(.16,.02,.04,s*.5,.3,.88,'#e8fbff',2,-.1,-s*.5,0);
    box(.05,.2,.6,s*(W/2+.005),.26,-.58,BLK,1);box(.012,.1,.5,s*(W/2+.008),.2,.3,dk(h.col,.7),1)});
-  box(W*.6,.03,.14,0,.12,L/2-.02,BLK,1,-.3);
+  box(W*.6,.03,.14,0,.12,L/2-.02,BLK,1,-.3);[-1,1].forEach(s=>cyl(.075,.075,.025,s*.36,.42,-L/2-.006,TAIL,2,6,Math.PI/2));
   for(let i=0;i<6;i++)box(W*.46,.02,.05,0,.535-i*.0,-.7-i*.1,BLK,1);
   box(W*.5,.02,.5,0,.52,-1.05,BLK,1);cyl(.1,.1,.06,0,.34,-L/2-.02,'#55595f',1,6,Math.PI/2);
   box(W*.92,.03,.1,0,.22,-L/2+.04,BLK,1)}},
@@ -91,11 +91,11 @@ const SPEC=[
  top:[[-1.225,.5],[-1.17,.54],[-.6,.54],[.4,.38],[.95,.3],[1.225,.24]],noseY:.2,
  cab:[[-.62,.54],[-.4,.74],[.06,.74],[.42,.4]],cw:.86,
  rim:'#c9ced6',spk:5,
- hl:[[.34,.34,1.0,.2,.04,.15,'#fff6c8'],[.34,.2,1.224,.12,.06,0,'#ffab2e']],tl:[[.38,.46,-1.228,.2,.07,0,TAIL],[.0,.46,-1.228,.1,.07,0,TAIL]],
+ hl:[[.34,.34,1.0,.2,.04,.15,'#fff6c8'],[.34,.2,1.224,.12,.06,0,'#ffab2e']],tl:[],
  x(h){const{box,cyl,L,W}=h;
   /* big rear wing on stilts with end plates, louvres over the engine, scoop on the nose, side vents, centre exhaust */
   [-1,1].forEach(s=>{box(.03,.2,.3,s*(W/2-.02),.82,-L/2+.06,dk(h.col,.8),0);box(.04,.2,.04,s*.3,.62,-L/2+.1,BLK,1);box(.012,.1,.5,s*(W/2+.006),.28,-.6,BLK,1)});
-  box(W-.02,.03,.3,0,.9,-L/2+.06,dk(h.col,.8),0,.1);
+  box(W-.02,.03,.3,0,.9,-L/2+.06,dk(h.col,.8),0,.1);box(W-.3,.2,.02,0,.4,-L/2-.004,BLK,1);[-1,1].forEach(s=>[.05,.16].forEach(x=>cyl(.05,.05,.025,s*x*1.2+s*.12,.4,-L/2-.012,TAIL,2,14,Math.PI/2)));box(W+.012,.06,1.5,0,.17,0,BLK,1);
   for(let i=0;i<7;i++)box(.56,.015,.05,0,.56,-.6-i*.075,BLK,1);
   box(.3,.05,.3,0,.34,.5,BLK,1,-.2);box(W*.5,.03,.08,0,.14,L/2-.02,BLK,1);cyl(.05,.05,.1,0,.2,-L/2-.03,'#8a8f96',0,8,Math.PI/2)}},
 {k:'chi',n:'Bugotti Chirano',p:520000,c:'#1f4a99',mph:155,acc:2.4,hp:1479,
@@ -107,8 +107,8 @@ const SPEC=[
  x(h){const{box,cyl,L,W}=h;
   /* black spine over roof and deck, wide oval grille, accent line down the flank, quad exhausts, low spoiler */
   box(.26,.012,.55,0,.845,-.2,BLK,0);box(.3,.012,.8,0,.575,-.95,BLK,0);
-  box(W*.46,.12,.02,0,.28,L/2+.003,BLK,1);[-1,1].forEach(s=>cyl(.06,.06,.02,s*W*.23,.28,L/2+.004,BLK,1,12,Math.PI/2));
-  [-1,1].forEach(s=>{box(.012,.03,1.1,s*(W/2+.007),.32,-.1,'#d9dde3',0,.04);box(.04,.16,.5,s*(W/2+.005),.26,-.62,BLK,1)});
+  cyl(.135,.135,.018,0,.34,L/2+.002,CHR,0,18,Math.PI/2);box(.27,.17,.018,0,.25,L/2+.002,CHR,0);cyl(.115,.115,.022,0,.34,L/2+.004,BLK,1,18,Math.PI/2);box(.23,.15,.022,0,.25,L/2+.004,BLK,1);[-1,1].forEach(s=>box(.2,.07,.02,s*W*.32,.2,L/2+.003,BLK,1));box(W+.012,.1,1.3,0,.2,.01,BLK,1);
+  [-1,1].forEach(s=>{for(let a=-95,n=0;n<14;n++,a+=14){const q=a*Math.PI/180,q2=(a+14)*Math.PI/180,R=.22,zc=-.05,yc=.32,z1=zc+R*Math.cos(q),y1=yc+R*Math.sin(q),z2=zc+R*Math.cos(q2),y2=yc+R*Math.sin(q2);box(.012,.034,Math.hypot(z2-z1,y2-y1)+.01,s*(W/2+.007),(y1+y2)/2,(z1+z2)/2,'#d9dde3',0,-Math.atan2(y2-y1,z2-z1))}box(.04,.16,.5,s*(W/2+.005),.26,-.62,BLK,1)});
   [-.12,.12].forEach(x=>[.22,.3].forEach(y=>box(.1,.05,.04,x,y,-L/2-.015,'#55595f',1)));
   box(W*.9,.025,.14,0,.57,-L/2+.06,BLK,0)}},
 {k:'jes',n:'Kenigzag Jeskoh',p:700000,c:'#eeeeea',mph:160,acc:2.5,hp:1600,
