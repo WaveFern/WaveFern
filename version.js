@@ -3,10 +3,11 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.187';
+const GAME_VERSION='v56.0.188';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v56.0.187',n:'Festival boost: +3% monthly listeners the morning after a festival day, shown in the summary.'},
+ {v:'v56.0.188',n:'Festival boost: +3% monthly listeners the morning after a festival day, shown in the summary.'},
+ {v:'v56.0.187',n:'Security: content-security policy on every page, account page framing guard'},
  {v:'v56.0.186',n:'Added a web app manifest (install WaveFern as an app) and a security.txt contact file'},
  {v:'v56.0.185',n:'Restyled the analytics notice to match the game UI, with a green Allow button'},
  {v:'v56.0.184',n:'Motors shop: cars show View and buy, a full-screen 3D showroom with a big spinning car, stats, price and the Buy button; card pictures spin on hover (no second hover model); Land Rova wider'},
