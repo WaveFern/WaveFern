@@ -66,7 +66,7 @@ let markDirty=1;const markNew=[];{const add0=THREE.Object3D.prototype.add;THREE.
    const solid=m&&!Array.isArray(m)&&m.isMeshLambertMaterial&&!m.transparent&&m.opacity>=1;
    /* v55.19.0: flat pieces lying on the ground (roads, floors, rugs) have nothing under them to shade, so they only receive */
    let flat=FLAT.get(o);if(flat===undefined){flat=false;try{const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();o.updateWorldMatrix(true,false);FB.copy(g.boundingBox).applyMatrix4(o.matrixWorld);flat=FB.max.y<.12&&FB.max.y-FB.min.y<.12}catch(e){}FLAT.set(o,flat)}
-   o.castShadow=on&&!!solid&&!flat;o.receiveShadow=on&&!!solid;
+   o.castShadow=on&&!!solid&&!flat&&!o.userData.nosh;o.receiveShadow=on&&!!solid;
   });
  }
  function frameFx(){
