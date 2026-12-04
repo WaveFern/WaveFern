@@ -3,7 +3,7 @@
    of the festival ground from Park Avenue). Streets are straight town roads pushed into RH/RVV/ROADS/RNAME, so the map,
    road names, traffic graph (trafGraph + buildTraffic), pedestrians (morePeople) and drive-map routes are the town's own.
    Reused: road look of roadH/roadV (31), house() look (16), carList cars baked into each house mesh, tree()/lamp() shapes,
-   HW/HR/TG colours, SBM, CT see-through fade (19/38), CTD.hfp map footprints (38), col(), POIS.
+   HW/HR/TG colours, SBM, CTD.hfp map footprints (38), col(), POIS.
    New: lot placement and the per-class house builders. Hook FW_SUBURBS; `?nosuburbs` skips it. */
 (()=>{
 if(/[?&]nosuburbs/.test(location.search)||typeof THREE=='undefined'||typeof SBM=='undefined'||typeof ROADS=='undefined')return;
@@ -86,15 +86,15 @@ function house(cx,cz,a,w,d,cls,sb,fw){const ca=Math.cos(a),sa=Math.sin(a),W=(lx,
  car=(lx,lz,cl)=>{const ids=CAR_IDS[cl];if(!ids.length)return;const p=W(lx,lz);bakeCar(pk(ids),pk(CARC[cl]),p[0],p[1],a+(rnd()<.5?0:Math.PI)+rr(-.05,.05),cl==0&&rnd()<.4?rr(-.03,.03):0)},
  tr=(lx,lz,s)=>{const p=W(lx,lz);tree(p[0],p[1],s)},
  fl=(lx,lz,len)=>{b(len,.25,.6,'#5a3e2a',lx,0,lz);for(let x=-len/2+.3;x<len/2;x+=.5)b(.22,.22,.22,pk(FLOW),lx+x,.25,lz)};
- TGT={b:[],g:[]};let H=3,bw=w,bd=d,bsh=0;
+ let H=3,bw=w,bd=d,bsh=0;
  if(cls==0){/* rough */const h=rr(2.4,2.8),wall=pk(LOW_WALL),roof=pk(LOW_ROOF);H=h+.5;
-  b(w,h,d,wall,0,0,0);b(w+.4,.25,d+.4,roof,0,h,0);if(rnd()<.5)b(w*.6,.3,d*.6,dkc(roof,.8),0,h+.25,0);b(w+.05,.4,d+.05,dkc(wall,.8),0,0,0);
+  b(w,h,d,wall,0,0,0);b(w+.4,.25,d+.4,roof,0,h,0);if(rnd()<.5)b(w*.6,.3,d*.6,dkc(roof,.8),0,h+.25,0);b(w+.3,.4,d+.3,dkc(wall,.8),0,0,0);
   b(1,1.9,.12,rnd()<.25?'#7a6a52':'#4a3220',-w*.22,0,front+.03);b(1.5,.2,.8,'#8d8a82',-w*.22,0,front+.45);b(.9,.08,.6,'#6a5a48',-w*.22,1.95,front+.3);
   for(let i=0;i<2;i++){const lx=w*.12+i*w*.28,boarded=rnd()<.45;b(1,1,.12,boarded?'#6a553e':'#a9c9d8',lx,1,front+.02);b(1.2,.1,.16,'#777',lx,.92,front+.06);if(boarded){b(1.1,.14,.16,'#8a7050',lx,1.25,front+.08,.1);b(1.1,.14,.16,'#8a7050',lx,1.65,front+.08,-.1)}}
   if(rnd()<.4)b(2.6,.7,.05,pk(['#c0392b','#e6b422','#3b82f6','#8e44ad']),w*.22,.4,front+.02);
   if(rnd()<.5){b(.1,.5,.1,'#999',w*.3,h+.25,d*.2);b(.6,.6,.08,'#ddd',w*.3,h+.5,d*.2,.6)}/* satellite dish */
   b(.8,1.2,.8,'#8a5a4a',w*.28,h+.4,-d*.2);
-  b(w+1.5,.03,sb+.5,'#8a7b5e',0,0,front+sb*.5);
+  b(w+1.5,.05,sb+.5,'#8a7b5e',0,0,front+sb*.5);
   b(.7,1,.7,'#2f6b4f',w/2+.9,0,front+.8);b(.6,.5,.6,'#222',w/2+.9,0,front+1.6,.4);
   for(let i=0;i<Math.round(rr(1,4));i++)b(rr(.5,1.3),rr(.3,.9),rr(.5,1.2),pk(['#6b6f73','#7a4b3a','#8a8576','#4a6a8a','#a09070','#222']),rr(-w/2,w/2),0,front+rr(1.2,sb),rr(0,6));
   if(rnd()<.25)b(1.8,.5,.8,'#6b5a8a',-w/2-1.2,0,front+1.5,.3);
@@ -102,18 +102,18 @@ function house(cx,cz,a,w,d,cls,sb,fw){const ca=Math.cos(a),sa=Math.sin(a),W=(lx,
   if(rnd()<.45){/* washing line out back */b(.08,1.8,.08,'#888',-w/2+.5,0,-d/2-2.5);b(.08,1.8,.08,'#888',w/2-.5,0,-d/2-2.5);b(w-1,.04,.04,'#ccc',0,1.75,-d/2-2.5);for(let x=-w/2+1.2;x<w/2-1;x+=.9)b(.6,.6,.04,pk(FLOW),x,1.1,-d/2-2.5)}
   if(rnd()<.35)b(2,1.8,2,'#7d7f84',-w/2+1,0,-d/2-3.5);/* tin shed */
   if(rnd()<.6){const len=fw||w+4,posts=Math.round(len/2.4),gap=rnd()<.5?1:0;b(len,.05,.05,'#8a8d92',0,1,front+sb-.7);if(!gap)b(len,.05,.05,'#8a8d92',0,.3,front+sb-.7);for(let i=0;i<=posts;i++)if(!(gap&&i==1))b(.1,1.1,.1,'#7d8187',-len/2+i*len/posts,0,front+sb-.7,i==2?.2:0)}
-  if(rnd()<.45){b(3.4,.03,sb+1,'#7d705a',w/2+2.4,0,front+sb*.5);car(w/2+2.4,front+sb*.5,0)}
+  if(rnd()<.45){b(3.4,.1,sb+1,'#7d705a',w/2+2.4,0,front+sb*.5);car(w/2+2.4,front+sb*.5,0)}
   if(rnd()<.3)tr(rr(-w/2-2,w/2+2),front+sb*.5,.8)}
  else if(cls==1){/* middle */const two=rnd()<.4,h=two?5.6:rr(3,3.4),gw=3.6,wall=pk(HW),roof=pk(HR),sh=-gw/2,gx=sh+w/2+gw/2,gf=-d*.15+d*.35;H=h+.9;bw=w+gw;bsh=0;
   b(w,h,d,wall,sh,0,0);b(w+.6,.3,d+.6,roof,sh,h,0);b(w*.8,.3,d*.8,dkc(roof,.85),sh,h+.3,0);b(w*.5,.3,d*.5,dkc(roof,.7),sh,h+.6,0);b(.6,1,.6,'#8a5a4a',sh+w*.3,h+.9,-d*.2);b(.8,.12,.8,'#5a3a2a',sh+w*.3,h+1.9,-d*.2);
-  b(w+.05,.45,d+.05,dkc(wall,.82),sh,0,0);b(w+.5,.1,.14,'#7d8288',sh,h-.05,front+.33);b(.08,h,.08,'#7d8288',sh+w/2-.12,0,front+.05);/* gutter + downpipe (as cdHouse in 38) */
+  b(w+.3,.45,d+.3,dkc(wall,.82),sh,0,0);b(w+.5,.1,.14,'#7d8288',sh,h-.05,front+.33);b(.08,h,.08,'#7d8288',sh+w/2-.12,0,front+.05);/* gutter + downpipe (as cdHouse in 38) */
   const dx=sh-w*.2;b(1.16,2.1,.06,'#f0ece4',dx,0,front+.02);b(.08,.08,.08,'#e6b422',dx+.3,.9,front+.12);b(.3,.2,.03,'#2a2a2e',dx-.8,1.6,front+.03);b(1,1.95,.12,pk(['#5a3a22','#2d5a8d','#8d2d2d','#2e6b4f']),dx,0,front+.03);
   /* porch */b(2.6,.2,1.6,'#c9c3b5',dx,0,front+.8);b(2.8,.18,1.8,dkc(roof,.9),dx,2.35,front+.9);b(.18,2.35,.18,'#f4f0e6',dx-1.2,0,front+1.6);b(.18,2.35,.18,'#f4f0e6',dx+1.2,0,front+1.6);b(.3,.3,.3,'#ffe9a8',dx+.8,1.9,front+.12);
   const n=Math.max(2,Math.floor(w/3));[1.2].concat(two?[3.7]:[]).forEach(y=>{for(let i=0;i<n;i++){const lx=sh-w/2+(i+.5)*w/n;if(Math.abs(lx-dx)<1.3&&y<2)continue;b(1.1,1.2,.12,'#bfe3ff',lx,y,front+.02);b(.06,1.2,.05,'#fff',lx,y,front+.09);b(1.1,.06,.05,'#fff',lx,y+.6,front+.09);b(1.3,.12,.2,'#fff',lx,y-.12,front+.08);b(.25,1.2,.08,dkc(roof,1.1),lx-.7,y,front+.04);b(.25,1.2,.08,dkc(roof,1.1),lx+.7,y,front+.04);if(y<2&&rnd()<.6)fl(lx,front+.5,1.2)}});
   if(two&&rnd()<.5){b(1.6,1.1,1.2,wall,sh+w*.2,h+.2,d*.15);b(1.8,.25,1.4,roof,sh+w*.2,h+1.3,d*.15);b(.9,.7,.08,'#bfe3ff',sh+w*.2,h+.4,d*.15+.62)}/* dormer */
   b(gw,2.6,d*.7,dkc(wall,.95),gx,0,-d*.15);b(gw+.4,.3,d*.7+.4,dkc(roof,.9),gx,2.6,-d*.15);b(2.7,2.1,.1,'#e4e4e4',gx,0,gf+.03);for(let y=.5;y<2;y+=.5)b(2.7,.04,.12,'#c8c8c8',gx,y,gf+.05);b(.25,.25,.2,'#ffe9a8',gx+1.6,2.3,gf+.1);
   if(rnd()<.3){b(.08,.8,1.1,'#fff',gx,2.9,gf-.1);b(.5,.06,.06,'#e05a2a',gx,3,gf+.4)}/* hoop */
-  b(3.2,.04,front+sb-gf+.2,'#a9a69c',gx,0,(gf+front+sb)/2);b(1,.04,sb,'#bdb9ae',dx,0,front+sb/2+.8);
+  b(3.2,.08,front+sb-gf+.2,'#a9a69c',gx,0,(gf+front+sb)/2);b(1,.05,sb,'#bdb9ae',dx,0,front+sb/2+.8);
   if(rnd()<.8)car(gx,gf+Math.min(3.4,(front+sb-gf)*.55),1);
   b(.6,.9,.6,'#2a5a8a',gx+2,0,gf+.6);b(.6,.9,.6,'#3a3d44',gx+2,0,gf+1.4);
   const len=fw||w+gw+3;if(rnd()<.45){const p=Math.round(len/.9);for(let i=0;i<=p;i++){const lx=-len/2+i*len/p;if(Math.abs(lx-gx)<1.9||Math.abs(lx-dx)<.7)continue;b(.14,.85,.1,'#f2f2f2',lx,0,front+sb-.9)}b(len,.08,.06,'#f2f2f2',0,.62,front+sb-.9);b(len,.08,.06,'#f2f2f2',0,.25,front+sb-.9)}
@@ -125,13 +125,13 @@ function house(cx,cz,a,w,d,cls,sb,fw){const ca=Math.cos(a),sa=Math.sin(a),W=(lx,
   if(rnd()<.7)tr(sh-w/2-1.2,front+2,1.1);if(rnd()<.5)tr(sh+w*.1,-d/2-4,1.3)}
  else{/* high */const mansion=w>=14.5,hw=w,hd=d,gw=6.6,h=6.4,wall=pk(HI_WALL),roof=pk(HI_ROOF),sh=-gw/2,fr=hd/2;H=h+1.5;bw=hw+gw;bd=hd;w=hw;d=hd;
   b(hw,h,hd,wall,sh,0,0);b(hw+.9,.35,hd+.9,roof,sh,h,0);b(hw*.82,.35,hd*.82,dkc(roof,.88),sh,h+.35,0);b(hw*.55,.4,hd*.55,dkc(roof,.75),sh,h+.7,0);b(1,2.4,1,'#8a5a4a',sh+hw*.3,h+.4,-hd*.2);b(1,2.2,1,'#8a5a4a',sh-hw*.3,h+.4,hd*.1);
-  b(hw+.1,.5,hd+.1,dkc(wall,.85),sh,0,0);b(hw+.2,.18,.25,'#fff',sh,3.15,fr+.08);/* plinth + floor band */
+  b(hw+.3,.5,hd+.3,dkc(wall,.85),sh,0,0);b(hw+.24,.18,.3,'#fff',sh,3.15,fr+.08);/* plinth + floor band */
   const n=Math.floor(hw/3.3);for(let f=0;f<2;f++)for(let i=0;i<n;i++){const lx=sh-hw/2+(i+.5)*hw/n;if(Math.abs(lx-sh)<1.4&&f==0)continue;b(1.4,1.8,.12,'#bfe3ff',lx,.8+f*3.2,fr+.02);b(1.7,.14,.24,'#fff',lx,.66+f*3.2,fr+.09);b(1.7,.14,.18,'#fff',lx,2.62+f*3.2,fr+.08);b(.08,1.8,.14,'#fff',lx,.8+f*3.2,fr+.05)}
   b(1.6,2.6,.14,'#2a1a10',sh,0,fr+.03);b(4.4,.3,2.2,'#f4f0e6',sh,3.05,fr+1.1);[-1.9,1.9].forEach(o=>{b(.42,3.05,.42,'#fff',sh+o,0,fr+2);b(.6,.2,.6,'#f4f0e6',sh+o,0,fr+2)});b(3.6,.2,1.4,'#d9d4c8',sh,0,fr+1.5);b(4.6,.12,.12,'#fff',sh,3.6,fr+2.15);for(let x=-2;x<=2;x+=.5)b(.08,.4,.08,'#fff',sh+x,3.35,fr+2.15);/* portico + balcony */
   [-1.2,1.2].forEach(o=>{b(.25,.5,.25,'#222',sh+o,1.6,fr+.2);b(.18,.25,.18,'#ffe9a8',sh+o,1.75,fr+.25)});
   if(mansion){b(hw*.45,h-1.2,4.5,dkc(wall,.97),sh-hw*.2,0,-hd/2-2.2);b(hw*.45+.6,.3,5.1,roof,sh-hw*.2,h-1.2,-hd/2-2.2)}/* rear wing, inside the lot */
   const gx=sh+hw/2+gw/2,gf=-hd*.1+hd*.325;b(gw,3.3,hd*.65,dkc(wall,.96),gx,0,-hd*.1);b(gw+.6,.35,hd*.65+.6,roof,gx,3.3,-hd*.1);[-1.6,1.6].forEach(o=>{b(2.8,2.4,.1,'#d8dce0',gx+o,0,gf+.03);for(let y=.6;y<2.4;y+=.6)b(2.8,.04,.12,'#bfc4c9',gx+o,y,gf+.05)});
-  const dl=fr+sb-gf;b(5.8,.05,dl+.2,'#c9c3b2',gx,0,(gf+fr+sb)/2);b(1.4,.05,sb-.2,'#c9c3b2',sh,0,fr+sb/2+.9);for(let z=gf+1.5;z<fr+sb-1.5;z+=2.5){b(.2,.35,.2,'#ffe9a8',gx-3.1,0,z);b(.2,.35,.2,'#ffe9a8',gx+3.1,0,z)}
+  const dl=fr+sb-gf;b(5.8,.09,dl+.2,'#b9b3a2',gx,0,(gf+fr+sb)/2);b(1.4,.06,sb-.2,'#c9c3b2',sh,0,fr+sb/2+.9);for(let z=gf+1.5;z<fr+sb-1.5;z+=2.5){b(.2,.35,.2,'#ffe9a8',gx-3.1,0,z);b(.2,.35,.2,'#ffe9a8',gx+3.1,0,z)}
   if(rnd()<.9){car(gx-1.5,gf+Math.min(4.2,dl*.55),2);if(rnd()<.75)car(gx+1.5,gf+Math.min(4.2,dl*.55),2)}
   /* walls, pillars, iron gate */
   const lzw=fr+sb-1.2,xs=sh-hw/2-1.8,xe=gx+gw/2+1.8,gl=gx-3,gr=gx+3,
@@ -144,10 +144,8 @@ function house(cx,cz,a,w,d,cls,sb,fw){const ca=Math.cos(a),sa=Math.sin(a),W=(lx,
   if(rnd()<.6){const px=sh+hw*.28;b(6,.08,4,'#e8e4d8',px,0,-hd/2-3.6);b(5.2,.1,3.2,'#4aa3df',px,0,-hd/2-3.6);[-1,1].forEach(o=>b(.8,.35,1.9,'#fff',px+3.6,0,-hd/2-3.6+o))}
   if(rnd()<.45){const fx=sh-hw*.32,fz=fr+sb*.5;b(2.6,.35,2.6,'#d8d2c4',fx,0,fz);b(1.8,.3,1.8,'#7ec8e3',fx,.3,fz);b(.5,1.1,.5,'#d8d2c4',fx,.3,fz);b(1,.2,1,'#d8d2c4',fx,1.4,fz)}
   tr(sh-hw/2-1,fr+2.8,1.4);tr(xe-1,-hd/2-3,1.6);if(mansion)tr(sh+hw*.25,-hd/2-5,1.5)}
- /* collision for the body, then one mesh + see-through fade */
- {const p=W(cls==0?0:-0,0);colRot(p[0],p[1],a,bw,bd,.9)}
- const mat=new THREE.MeshLambertMaterial({vertexColors:true,transparent:true}),me=new THREE.Mesh(geomOf(TGT),mat);me.name='suburbHouse';me.matrixAutoUpdate=false;scene.add(me);NMESH++;TGT=null;
- {const c=Math.abs(ca),s=Math.abs(sa),hx=(bw*c+bd*s)/2,hz=(bw*s+bd*c)/2;CT.push({mat,x0:cx-hx,x1:cx+hx,z0:cz-hz,z1:cz+hz,h:H,sub:1})}
+ /* collision for the body; house geometry is baked into the opaque tile meshes (no fade) */
+ {const p=W(0,0);colRot(p[0],p[1],a,bw,bd,.9)}
  SUB.houses.push([cx,cz,cls,a,bw,bd]);nHouse++;
  try{const c=Math.abs(ca),s=Math.abs(sa),hx=(bw*c+bd*s)/2,hz=(bw*s+bd*c)/2;CTD.hfp.push([cx-hx,cz-hz,cx+hx,cz+hz,cls==0?'#6b5a48':cls==1?'#a0522d':'#4a4f58'])}catch(e){}}
 /* ---------- lots ---------- */
@@ -184,6 +182,4 @@ function build(){const t0=performance.now(),RHW=RW[0]/2;
  SUB.stats={houses:nHouse,parked:nCar,streets:STREETS.length,boxes:NBOX,meshes:NMESH,traffic:TRAF.length,newCars:SUB.stats.newCars,ms:Math.round(performance.now()-t0)};
  HOODS.forEach(h=>{const hs=SUB.houses.filter(q=>hoodAt(q[0],q[1])===h);if(!hs.length)return;POIS.push([hs.reduce((s,q)=>s+q[0],0)/hs.length,hs.reduce((s,q)=>s+q[1],0)/hs.length,h.n,h.c])})}
 try{build()}catch(e){console.error('suburbs',e)}
-/* the see-through fade (fadeT, 19/38) is only called from the loop east of x 440; call it for the suburbs west of that */
-if(typeof trafTick=='function'){const t0=trafTick;trafTick=function(dt){const r=t0.apply(this,arguments);try{if((mode=='play'||mode=='drive')&&!IN&&P.x<=440)fadeT(Math.min(dt||0,.1))}catch(e){}return r}}
 })();
