@@ -62,17 +62,23 @@ const SPEC=[
 {k:'bmv',n:'BMV 1N Coupe',p:48000,c:'#f4f4f2',mph:120,acc:4.9,hp:335,
  L:2.35,W:1.04,r:.185,yb:.13,fo:.72,ro:-.72,
  top:[[-1.175,.56],[-1.1,.6],[-.74,.6],[.5,.6],[.82,.55],[1.175,.5]],noseY:.42,
- cab:[[-.78,.6],[-.52,.88],[.06,.9],[.44,.6]],cw:.86,rf:.75,fb:.035,
+ cab:[[-.78,.6],[-.52,.88],[.06,.9],[.44,.6]],cw:.86,rf:.75,fb:.02,tr:.05,
  rim:'#b9bec6',spk:5,
  hl:[],tl:[[.38,.56,-1.178,.2,.07,0,TAIL],[.2,.56,-1.178,.1,.05,0,'#fff6c8']],
  x(h){const{box,cyl,L,W}=h;
+  /* box-flared arches: a thick lip around each wheel standing out from the body, no logo */
+  {const{ext}=h,S=h.s,R0=S.r+.03,R1=S.r+.1,yb=S.yb,c2=dk(h.col,.96);
+   [[S.fo,.9],[S.ro,1]].forEach(([zc,k])=>[-1,1].forEach(sd=>{const a=[];for(let i=0;i<=14;i++){const q=i/14*Math.PI;a.push([zc+Math.cos(q)*R1,yb+Math.sin(q)*R1])}
+    for(let i=14;i>=0;i--){const q=i/14*Math.PI;a.push([zc+Math.cos(q)*R0,yb+Math.sin(q)*R0])}
+    const x0=sd>0?W/2-.02:-W/2-.075*k,x1=sd>0?W/2+.075*k:-W/2+.02;ext(a,x0,x1,c2);
+   }))}
   /* twin round headlights, twin kidney-shaped grilles, bonnet bulge, flared arches, stubby tail with lip spoiler and twin pipes */
   [-1,1].forEach(s=>{cyl(.075,.075,.03,s*.38,.5,L/2-.01,'#e8fbff',2,14,Math.PI/2);cyl(.09,.09,.02,s*.38,.5,L/2-.018,BLK,1,14,Math.PI/2);
    box(.13,.12,.03,s*.1,.44,L/2+.004,BLK,1,0,0,s*.12);box(.11,.1,.012,s*.1,.44,L/2+.02,'#2b2c30',1,0,0,s*.12);
    
    box(.07,.06,.12,s*.26,.2,-L/2-.02,'#8a8f96',0);box(.12,.03,.4,s*.22,.615,.55,h.col,0)});
   box(W*.3,.1,.02,0,.25,L/2+.004,BLK,1);[-1,1].forEach(s=>{box(.16,.08,.02,s*.34,.26,L/2+.004,BLK,1);box(.012,.05,.1,s*(W/2+.004),.38,.42,BLK,1)});box(W-.2,.03,.14,0,.6,-L/2+.06,dk(h.col,.8),0)}},
-{k:'adv',n:'Lamborgoni Adventador',p:210000,c:'#e6c010',mph:145,acc:2.9,hp:700,
+{k:'adv',n:'Lamborgoni Adventador',p:1500000,c:'#e6c010',mph:145,acc:2.9,hp:700,
  L:2.6,W:1.2,r:.19,yb:.1,fo:.84,ro:-.82,
  top:[[-1.3,.46],[-1.2,.5],[-.7,.52],[.2,.48],[1.0,.34],[1.3,.2]],noseY:.16,
  cab:[[-.74,.5],[-.3,.74],[.12,.74],[.6,.4]],cw:.8,rf:.72,fb:.05,sm:1,
@@ -86,7 +92,7 @@ const SPEC=[
   for(let i=0;i<6;i++)box(W*.46,.02,.05,0,.535-i*.0,-.7-i*.1,BLK,1);
   box(W*.5,.02,.5,0,.52,-1.05,BLK,1);cyl(.1,.1,.06,0,.34,-L/2-.02,'#55595f',1,6,Math.PI/2);
   box(W*.92,.03,.1,0,.22,-L/2+.04,BLK,1)}},
-{k:'f41',n:'Ferrario F41',p:260000,c:'#c0192b',mph:135,acc:4.2,hp:471,classic:1,
+{k:'f41',n:'Ferrario F41',p:3000000,c:'#c0192b',mph:135,acc:4.2,hp:471,classic:1,
  L:2.45,W:1.12,r:.18,yb:.12,fo:.8,ro:-.8,
  top:[[-1.225,.5],[-1.17,.54],[-.6,.54],[.4,.38],[.95,.3],[1.225,.24]],noseY:.2,
  cab:[[-.62,.54],[-.4,.74],[.06,.74],[.42,.4]],cw:.84,rf:.62,fb:.045,
@@ -98,7 +104,7 @@ const SPEC=[
   box(W-.02,.03,.3,0,.9,-L/2+.06,dk(h.col,.8),0);box(W-.3,.2,.02,0,.4,-L/2-.004,BLK,1);[-1,1].forEach(s=>[.05,.16].forEach(x=>cyl(.05,.05,.025,s*x*1.2+s*.12,.4,-L/2-.012,TAIL,2,14,Math.PI/2)));box(W+.012,.06,1.5,0,.17,0,BLK,1);
   for(let i=0;i<7;i++)box(.56,.015,.05,0,.56,-.6-i*.075,BLK,1);
   box(.3,.05,.3,0,.34,.5,BLK,1,-.2);box(W*.5,.03,.08,0,.14,L/2-.02,BLK,1);cyl(.05,.05,.1,0,.2,-L/2-.03,'#8a8f96',0,8,Math.PI/2)}},
-{k:'chi',n:'Bugotti Chirano',p:520000,c:'#1f4a99',mph:155,acc:2.4,hp:1479,
+{k:'chi',n:'Bugotti Chirano',p:4500000,c:'#1f4a99',mph:155,acc:2.4,hp:1479,
  L:2.7,W:1.2,r:.2,yb:.12,fo:.9,ro:-.88,
  top:[[-1.35,.5],[-1.28,.56],[-.9,.56],[.2,.5],[.8,.46],[1.35,.36]],noseY:.3,
  cab:[[-.86,.54],[-.5,.82],[.1,.84],[.56,.48]],cw:.8,rf:.66,fb:.05,
@@ -111,7 +117,7 @@ const SPEC=[
   [-1,1].forEach(s=>{for(let a=-95,n=0;n<14;n++,a+=14){const q=a*Math.PI/180,q2=(a+14)*Math.PI/180,R=.22,zc=-.05,yc=.32,z1=zc+R*Math.cos(q),y1=yc+R*Math.sin(q),z2=zc+R*Math.cos(q2),y2=yc+R*Math.sin(q2);box(.012,.034,Math.hypot(z2-z1,y2-y1)+.01,s*(W/2+.007),(y1+y2)/2,(z1+z2)/2,'#d9dde3',0,-Math.atan2(y2-y1,z2-z1))}box(.04,.16,.5,s*(W/2+.005),.26,-.62,BLK,1)});
   [-.12,.12].forEach(x=>[.22,.3].forEach(y=>box(.1,.05,.04,x,y,-L/2-.015,'#55595f',1)));
   box(W*.9,.025,.14,0,.57,-L/2+.06,BLK,0)}},
-{k:'jes',n:'Kenigzag Jeskoh',p:700000,c:'#eeeeea',mph:160,acc:2.5,hp:1600,
+{k:'jes',n:'Kenigzag Jeskoh',p:6000000,c:'#eeeeea',mph:160,acc:2.5,hp:1600,
  L:2.5,W:1.16,r:.19,yb:.1,fo:.82,ro:-.8,
  top:[[-1.25,.46],[-1.18,.5],[-.7,.5],[.2,.44],[.9,.32],[1.25,.18]],noseY:.14,
  cab:[[-.7,.5],[-.3,.76],[.1,.76],[.5,.4]],cw:.78,rf:.68,fb:.05,
@@ -149,7 +155,7 @@ function gen(s0,col){const s=Object.assign({},s0),sm=s.sm==null?2:s.sm,{L,W,r,yb
      let z=p[0]-dy/l*.014,y=p[1]+dz/l*.014;if(i==0){z-=.02;y=yl+.03}if(i==n-1){z+=.02;y=yl+.03}return[z,Math.min(y,ym-.045)]}),-Wc2/2-.012,Wc2/2+.012,GL);
    const zc=(s.cab[1][0]+s.cab[s.cab.length-2][0])/2;box(Wc2+.03,ym-yl-.1,.05,0,(ym+yl)/2,zc,s.cabCol||col)}
   /* wheels */
-  [fo,ro].forEach(z=>[-1,1].forEach(sd=>{const x=sd*(W/2-.075);wheel(r,.15,x,r,z,RB,1,20);wheel(r*(s.spk?.62:.78),.16,x,r,z,s.rim,0,12);
+  [fo,ro].forEach(z=>[-1,1].forEach(sd=>{const x=sd*(W/2-.075+(s.tr||0));wheel(r,.15,x,r,z,RB,1,20);wheel(r*(s.spk?.62:.78),.16,x,r,z,s.rim,0,12);
    for(let k=0;k<s.spk;k++)box(.17,r*1.1,.025,x,r,z,'#6a6f77',0,k*Math.PI/s.spk);wheel(r*.22,.17,x,r,z,'#55595f',1,6)}));
   /* bumpers, lamps, plates (blank), door seam, mirrors, skirt */
   box(W+.02,.07,.09,0,yb+.07,-L/2+.03,DRK,1);box(W*.9,.07,.09,0,yb+.06,L/2-.03,DRK,1);
@@ -159,7 +165,7 @@ function gen(s0,col){const s=Object.assign({},s0),sm=s.sm==null?2:s.sm,{L,W,r,yb
   const dz=(s.cab[0][0]+s.cab[s.cab.length-1][0])/2,sh=s.cab[0][1]-yb-.12;box(W+.008,sh,.014,0,yb+.05+sh/2,dz,dkc,1);
   {const lp=s.cab[s.cab.length-1];[-1,1].forEach(sd=>box(.09,.06,.07,sd*(Wc2/2+.05),lp[1]+.07,lp[0]-.1,col))}
   box(W+.006,.035,fo-ro-2*ra-.04,0,yb+.03,(fo+ro)/2,dk(col,.45),1);
-  s.x(Object.assign({},h,{L,W,col,ry}))})}
+  s.x(Object.assign({},h,{L,W,col,ry,s}))})}
 
 const CG={};
 const I0=CARS.length,IDX={};
