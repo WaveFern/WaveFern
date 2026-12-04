@@ -169,27 +169,31 @@
   const g=o.g,w=.42+(c.body||0)*.5,d=.3+(c.body||0)*.28,col=pk(COATC),dark=dkk(col,.7),fur=pk(['#f6f6f6','#e8dcc8','#cfcfd6']);
   B(g,w+.12,.66,d+.12,col,0,.8,0);/* chest */
   B(g,w+.16,.36,d+.16,col,0,.34,0);/* skirt of the coat, to the knees */
-  B(g,w+.18,.05,d+.18,dark,0,.16,0);/* hem */
-  B(g,w+.14,.07,d+.14,dark,0,.6,0);/* belt */
-  B(g,.1,.07,.03,'#e6b422',0,.6,d/2+.08);/* buckle */
-  B(g,.04,.66,.02,dark,0,.8,d/2+.07);/* front seam */
-  [.96,.78].forEach(y=>[-.07,.07].forEach(x=>B(g,.05,.05,.03,'#e6b422',x,y,d/2+.075)));/* buttons */
+  /* v56.0.173: small trim never casts a shadow (thousands of extra shadow-pass draws on Best once every person wore a coat) */
+  const Bn=(...a)=>{const m=B(...a);m.userData.nosh=1;return m};
+  Bn(g,w+.18,.05,d+.18,dark,0,.16,0);/* hem */
+  Bn(g,w+.14,.07,d+.14,dark,0,.6,0);/* belt */
+  Bn(g,.1,.07,.03,'#e6b422',0,.6,d/2+.08);/* buckle */
+  Bn(g,.04,.66,.02,dark,0,.8,d/2+.07);/* front seam */
+  [.96,.78].forEach(y=>[-.07,.07].forEach(x=>Bn(g,.05,.05,.03,'#e6b422',x,y,d/2+.075)));/* buttons */
   B(g,w+.2,.16,d+.2,fur,0,1.14,0);/* fur collar */
-  (o.arms||[]).forEach(p=>{B(p,.23,.44,.28,col,0,-.22,0);B(p,.25,.06,.3,fur,0,-.43,0)});/* sleeves and fur cuffs */
+  (o.arms||[]).forEach(p=>{B(p,.23,.44,.28,col,0,-.22,0);Bn(p,.25,.06,.3,fur,0,-.43,0)});/* sleeves and fur cuffs */
  }
  /* a string of Christmas lights worn over the coat: a sash from one shoulder to the opposite hip, a waist loop, a back loop and a neck garland */
  const WBC=[0xff3b30,0xffc233,0x3b8cff,0x38e07a],WBM=WBC.map(c=>new THREE.MeshBasicMaterial({color:c})),WBW=new THREE.MeshBasicMaterial({color:0x10281a});
- const WBG=new THREE.BoxGeometry(.09,.09,.09),WLIGHTS=true;/* worn lights are LOCKED UNTIL 1 DECEMBER on the real site, like every other Christmas light; coats are not */
+ const WBG=new THREE.BoxGeometry(.09,.09,.09),WLIGHTS=true,wireGs={},wireG=len=>{const k=Math.round(len*50);return wireGs[k]||(wireGs[k]=new THREE.BoxGeometry(k/50,.02,.02))};/* worn lights are LOCKED UNTIL 1 DECEMBER on the real site, like every other Christmas light; coats are not */
  function xmasWorn(g,c){
   const w=.42+(c.body||0)*.5,d=.3+(c.body||0)*.28,z=d/2+.1,zb=-d/2-.1,hx=(w+.2)/2,L=new THREE.Group(),dir=Math.random()<.5?1:-1;
-  const mk=(x,y,zz,i)=>{const m=new THREE.Mesh(WBG,WBM[i&3]);m.position.set(x,y,zz);L.add(m)};
-  const wire=(a,b)=>{const len=Math.hypot(b[0]-a[0],b[1]-a[1]),m=new THREE.Mesh(new THREE.BoxGeometry(len,.02,.02),WBW);
-   m.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,a[2]);m.rotation.z=Math.atan2(b[1]-a[1],b[0]-a[0]);L.add(m)};
+  /* v56.0.173: one merged mesh per bulb colour plus one for the wire (was ~40 separate meshes per person, each its own draw and shadow caster) */
+  const parts=[[],[],[],[],[]],tmp=new THREE.Mesh(),mk=(x,y,zz,i)=>{tmp.position.set(x,y,zz);tmp.rotation.set(0,0,0);tmp.updateMatrix();parts[i&3].push([WBG,tmp.matrix.clone()])};
+  const wire=(a,b)=>{const len=Math.hypot(b[0]-a[0],b[1]-a[1]);tmp.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,a[2]);tmp.rotation.set(0,0,Math.atan2(b[1]-a[1],b[0]-a[0]));tmp.updateMatrix();parts[4].push([wireG(len),tmp.matrix.clone()])};
   const n=7;let prev=null;
   for(let i=0;i<=n;i++){const t=i/n,x=-dir*hx*.85+dir*hx*1.7*t,y=1.08-.62*t-Math.sin(t*Math.PI)*.04,pt=[x,y,z];if(prev)wire(prev,pt);mk(x,y-.05,z,i);prev=pt}
   [[-hx*.9,.5,z],[hx*.9,.5,z],[-hx*.9,.5,zb],[hx*.9,.5,zb],[0,.5,zb],[0,.45,z]].forEach((q,i)=>mk(q[0],q[1],q[2],i+2));
   for(let i=0;i<5;i++)mk(-hx*.8+hx*1.6*i/4,1.0-.04*Math.sin(i/4*Math.PI),zb,i);
   [-.22,-.11,0,.11,.22].forEach((x,i)=>mk(x,1.2-Math.abs(x)*.2,z-.02,i+1));
+  parts.forEach((list,k)=>{if(!list.length)return;const pos=[],idx=[];list.forEach(([g0,mx])=>{const g1=g0.clone().applyMatrix4(mx),a=g1.attributes.position.array,o=pos.length/3;for(let q=0;q<a.length;q++)pos.push(a[q]);g1.index.array.forEach(q=>idx.push(q+o));g1.dispose()});
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);const m=new THREE.Mesh(g,k<4?WBM[k]:WBW);m.userData.nosh=1;L.add(m)});
   L.userData.xmw=1;L.visible=lightsOn();wornL.push(L);g.add(L)}
  /* the bulbs chase and twinkle together: four shared materials whose brightness is driven from the weather tick */
  function wornTick(t){WBM.forEach((m,i)=>{const w=.5+.5*Math.sin(t*3.4-i*1.9);m.color.setHex(WBC[i]).multiplyScalar(.45+.55*w*w)})}
