@@ -1,0 +1,170 @@
+/* ===== v56.1.x: eight more cars for the Motors shop (270-more-cars.js, loads right before 269-shop-counters) =====
+   Fiato Cinquo (classic), Land Rova Series Won (classic), Skodo Enyak, BMV 1N Coupe, Lamborgoni Adventador, Ferrario F41 (classic),
+   Bugotti Chirano and Kenigzag Jeskoh. Each is only INSPIRED by a real car: the same idea of a silhouette, a made-up name,
+   no badges, no logos, no lettering (number plates stay blank). All eight use the shared car pieces of 39-car-models.js
+   (carBuild: one merged mesh on the three shared car materials) through ONE generator `gen(spec,colour)` below; a car is a
+   spec row (size, side profile, cabin, lights, wheels) plus an optional `x(h)` for its own parts. The body colour is the car's
+   stock colour `c`, or the paint shop's S.carCust[i].c (geometry cached per colour).
+   Stat fields on every row (read by the stats card): mph = top speed (the in-game drive cap, see 63-car-speed), acc = 0-60 mph
+   seconds, hp = power; `classic:1` marks the old cars (Fiato, Land Rova, Ferrario).
+   Save: the cars are indices in CARS appended after the lodge cars and the Disbimp. Never reorder. They are always pushed (so
+   indices never shift); only their shop cards wait behind HELD (/dev/ only). On release day set HELD=false.
+   Shop: the pages of 14/dev-xmas-items hide every car after the sleigh, so this file adds its own cards back, after the
+   normal ones, in price order (needs to load before 269 so its picture wrapper sees them). HOOK window.FW_MORECARS = {i, geo(k,col), spec}. */
+(function(){
+const HELD=true;
+if(typeof THREE=='undefined'||typeof CARS=='undefined'||typeof carBuild!='function'||typeof carList!='function')return;
+const DEV=!!window.FW_DEV;
+
+const GL='#4b6f86',RB='#1b1b1d',BLK='#17181c',CHR='#c9ced6',DRK='#2b2c30',LAMP='#fff6c8',TAIL='#e02828',AMB='#ffab2e';
+/* spec: L,W length, width; r wheel radius; yb body bottom; fo/ro axles; top = side profile [z,y] from the tail's top edge to the
+   nose's top edge; cab = cabin polygon [z,y] (first and last points sit on the body line); cw = cabin width share;
+   rim/spk = rim colour and spoke count (0 = solid disc); hl/tl = front/rear lamps [x,y,z,w,h,tiltX,colour,round] mirrored left/right */
+const SPEC=[
+{k:'fiato',n:'Fiato Cinquo',p:9000,c:'#d9d0a8',mph:40,acc:22,hp:18,classic:1,
+ L:1.7,W:.82,r:.14,yb:.13,fo:.5,ro:-.5,
+ top:[[-.85,.44],[-.78,.54],[-.5,.57],[.4,.57],[.64,.48],[.8,.42]],noseY:.34,
+ cab:[[-.6,.56],[-.55,.8],[-.4,.92],[.0,.95],[.22,.88],[.42,.58]],cw:.9,
+ rim:'#c9ced6',spk:0,
+ hl:[[.27,.46,.848,.12,.12,0,'#fff6c8',1]],tl:[[.3,.44,-.855,.07,.05,0,TAIL]],
+ x(h){const{box,cyl,L,W}=h;
+  [-1,1].forEach(s=>{box(.05,.05,.07,s*(W/2-.06),.2,L/2+.01,CHR,0);box(.05,.05,.07,s*(W/2-.06),.2,-L/2-.01,CHR,0)});
+  box(W+.04,.045,.06,0,.2,L/2+.02,CHR,0);box(W+.04,.045,.06,0,.2,-L/2-.02,CHR,0);
+  box(W*.5,.025,.02,0,.4,L/2-.002,CHR,0);
+  for(let i=0;i<5;i++)box(W*.5,.015,.012,0,.44-i*.035,-L/2-.004,BLK,1);
+  [-1,1].forEach(s=>{cyl(.065,.065,.04,s*.29,.46,L/2-.01,CHR,0,14,Math.PI/2)})}},
+{k:'rova',n:'Land Rova Series Won',p:22000,c:'#7d9a6b',mph:45,acc:26,hp:52,classic:1,
+ L:2.2,W:.98,r:.21,yb:.27,fo:.64,ro:-.62,
+ top:[[-1.1,.84],[.3,.84],[.3,.76],[1.1,.76]],noseY:.7,
+ cab:[[-.62,.84],[-.62,1.28],[.32,1.28],[.34,.84]],cw:.88,cabCol:'#c9b98a',glass:0,
+ rim:'#8a8f96',spk:0,
+ hl:[],tl:[[.36,.62,-1.108,.07,.05,0,TAIL]],
+ x(h){const{box,cyl,L,W}=h;
+  /* flat windscreen, side cut-outs, round lamps in the wings, grille panel, spare on the bonnet */
+  box(W*.8,.34,.025,0,1.0,.345,GL,0);[-1,1].forEach(s=>box(.014,.3,.7,s*(W*.44+.006),1.0,-.1,GL,0));
+  [-1,1].forEach(s=>{cyl(.08,.08,.05,s*.36,.7,L/2+.008,LAMP,2,14,Math.PI/2);box(.18,.06,.16,s*(W/2-.02),.78,L/2-.14,DRK,1)});
+  box(W*.62,.2,.03,0,.62,L/2+.006,DRK,1);for(let i=0;i<4;i++)box(W*.62,.012,.034,0,.56+i*.045,L/2+.012,CHR,0);
+  cyl(.17,.17,.1,0,.84,.66,RB,1,14);cyl(.1,.1,.11,0,.84,.66,'#8a8f96',0,10);
+  box(W+.03,.05,.1,0,.33,L/2-.02,DRK,1);box(W+.03,.05,.1,0,.33,-L/2+.02,DRK,1);
+  [-1,1].forEach(s=>box(.1,.06,.06,s*(W/2+.05),1.0,.28,DRK,1))}},
+{k:'enyak',n:'Skodo Enyak',p:40000,c:'#2d8aa3',mph:90,acc:6.5,hp:295,
+ L:2.5,W:1.02,r:.21,yb:.2,fo:.8,ro:-.78,
+ top:[[-1.25,.82],[-1.2,.9],[.56,.9],[.84,.82],[1.1,.7],[1.25,.62]],noseY:.54,
+ cab:[[-.98,.9],[-.74,1.14],[.2,1.2],[.6,.9]],cw:.92,
+ rim:'#d9dde3',spk:0,
+ hl:[[.34,.64,1.248,.2,.04,0,'#e8fbff']],tl:[],
+ x(h){const{box,L,W}=h;
+  box(W-.12,.035,.03,0,.64,L/2+.004,'#e8fbff',2);box(W-.1,.04,.03,0,.78,-L/2-.006,TAIL,2);
+  box(W*.5,.14,.02,0,.46,L/2+.004,BLK,1);
+  [-1,1].forEach(s=>{box(.03,.03,.7,s*Wc(h,.92)*.4,1.22,-.34,DRK,1);box(.014,.1,1.45,s*(W/2+.003),.3,-.05,DRK,1);
+   box(.18,.16,.02,s*.28,.28,L/2+.002,BLK,1)});
+  box(W+.012,.04,.12,0,.26,L/2-.06,DRK,1);box(W+.012,.04,.12,0,.26,-L/2+.06,DRK,1)}},
+{k:'bmv',n:'BMV 1N Coupe',p:48000,c:'#e0861a',mph:120,acc:4.9,hp:335,
+ L:2.35,W:1.02,r:.18,yb:.14,fo:.72,ro:-.72,
+ top:[[-1.175,.54],[-1.12,.6],[.5,.6],[.85,.5],[1.175,.46]],noseY:.4,
+ cab:[[-.76,.6],[-.5,.9],[.1,.92],[.48,.6]],cw:.88,
+ rim:'#b9bec6',spk:5,
+ hl:[[.33,.5,1.172,.16,.1,0,'#fff6c8',1]],tl:[[.34,.54,-1.178,.22,.06,0,TAIL]],
+ x(h){const{box,cyl,L,W}=h;
+  [-1,1].forEach(s=>{cyl(.07,.07,.03,s*.33,.5,L/2-.01,'#e8fbff',2,14,Math.PI/2);
+   box(.1,.28,.7,s*(W/2+.005),.34,-.72,dk(h.col,.9),0);box(.1,.28,.5,s*(W/2+.005),.3,.72,dk(h.col,.9),0);
+   box(.07,.06,.12,s*.42,.2,-L/2-.02,'#8a8f96',0)});
+  box(W*.48,.09,.02,0,.38,L/2+.002,BLK,1);box(W*.48,.012,.024,0,.38,L/2+.004,CHR,0);
+  box(W-.2,.025,.14,0,.62,-L/2+.06,dk(h.col,.7),0);box(W*.55,.05,.2,0,.2,L/2-.02,BLK,1)}},
+{k:'adv',n:'Lamborgoni Adventador',p:210000,c:'#e6c010',mph:145,acc:2.9,hp:700,
+ L:2.6,W:1.2,r:.19,yb:.1,fo:.84,ro:-.82,
+ top:[[-1.3,.46],[-1.2,.5],[-.7,.52],[.2,.48],[1.0,.34],[1.3,.2]],noseY:.16,
+ cab:[[-.74,.5],[-.3,.74],[.12,.74],[.6,.4]],cw:.8,
+ rim:'#2b2c30',spk:5,
+ hl:[],tl:[[.36,.44,-1.304,.3,.04,0,TAIL],[.0,.44,-1.304,.06,.04,0,TAIL]],
+ x(h){const{box,cyl,L,W}=h;
+  /* angled Y light bars, sharp nose, big side intakes, ribbed engine cover, hexagonal exhaust */
+  [-1,1].forEach(s=>{box(.3,.02,.04,s*.34,.26,1.0,'#e8fbff',2,-.32,s*.08,0);box(.16,.02,.04,s*.5,.3,.88,'#e8fbff',2,-.1,-s*.5,0);
+   box(.05,.2,.6,s*(W/2+.005),.26,-.58,BLK,1);box(.012,.1,.5,s*(W/2+.008),.2,.3,dk(h.col,.7),1)});
+  box(W*.6,.03,.14,0,.12,L/2-.02,BLK,1,-.3);
+  for(let i=0;i<6;i++)box(W*.46,.02,.05,0,.535-i*.0,-.7-i*.1,BLK,1);
+  box(W*.5,.02,.5,0,.52,-1.05,BLK,1);cyl(.1,.1,.06,0,.34,-L/2-.02,'#55595f',1,6,Math.PI/2);
+  box(W*.92,.03,.1,0,.22,-L/2+.04,BLK,1)}},
+{k:'f41',n:'Ferrario F41',p:260000,c:'#c0192b',mph:135,acc:4.2,hp:471,classic:1,
+ L:2.45,W:1.12,r:.18,yb:.12,fo:.8,ro:-.8,
+ top:[[-1.225,.5],[-1.17,.54],[-.6,.54],[.4,.38],[.95,.3],[1.225,.24]],noseY:.2,
+ cab:[[-.62,.54],[-.4,.74],[.06,.74],[.42,.4]],cw:.86,
+ rim:'#c9ced6',spk:5,
+ hl:[[.34,.34,1.0,.2,.04,.15,'#fff6c8'],[.34,.2,1.224,.12,.06,0,'#ffab2e']],tl:[[.38,.46,-1.228,.2,.07,0,TAIL],[.0,.46,-1.228,.1,.07,0,TAIL]],
+ x(h){const{box,cyl,L,W}=h;
+  /* big rear wing on stilts with end plates, louvres over the engine, scoop on the nose, side vents, centre exhaust */
+  [-1,1].forEach(s=>{box(.03,.2,.3,s*(W/2-.02),.82,-L/2+.06,dk(h.col,.8),0);box(.04,.2,.04,s*.3,.62,-L/2+.1,BLK,1);box(.012,.1,.5,s*(W/2+.006),.28,-.6,BLK,1)});
+  box(W-.02,.03,.3,0,.9,-L/2+.06,dk(h.col,.8),0,.1);
+  for(let i=0;i<7;i++)box(.56,.015,.05,0,.56,-.6-i*.075,BLK,1);
+  box(.3,.05,.3,0,.34,.5,BLK,1,-.2);box(W*.5,.03,.08,0,.14,L/2-.02,BLK,1);cyl(.05,.05,.1,0,.2,-L/2-.03,'#8a8f96',0,8,Math.PI/2)}},
+{k:'chi',n:'Bugotti Chirano',p:520000,c:'#1f4a99',mph:155,acc:2.4,hp:1479,
+ L:2.7,W:1.2,r:.2,yb:.12,fo:.9,ro:-.88,
+ top:[[-1.35,.5],[-1.28,.56],[-.9,.56],[.2,.5],[.8,.46],[1.35,.36]],noseY:.3,
+ cab:[[-.86,.54],[-.5,.82],[.1,.84],[.56,.48]],cw:.82,
+ rim:'#b9bec6',spk:5,
+ hl:[[.38,.42,1.349,.18,.04,0,'#e8fbff']],tl:[[.0,.5,-1.352,.9,.04,0,TAIL]],
+ x(h){const{box,cyl,L,W}=h;
+  /* black spine over roof and deck, wide oval grille, accent line down the flank, quad exhausts, low spoiler */
+  box(.26,.012,1.5,0,.845,-.2,BLK,0);box(.3,.012,.8,0,.575,-.95,BLK,0);
+  box(W*.46,.12,.02,0,.28,L/2+.003,BLK,1);[-1,1].forEach(s=>cyl(.06,.06,.02,s*W*.23,.28,L/2+.004,BLK,1,12,Math.PI/2));
+  [-1,1].forEach(s=>{box(.012,.03,1.1,s*(W/2+.007),.32,-.1,'#d9dde3',0,.04);box(.04,.16,.5,s*(W/2+.005),.26,-.62,BLK,1)});
+  [-.12,.12].forEach(x=>[.22,.3].forEach(y=>box(.1,.05,.04,x,y,-L/2-.015,'#55595f',1)));
+  box(W*.9,.025,.14,0,.57,-L/2+.06,BLK,0)}},
+{k:'jes',n:'Kenigzag Jeskoh',p:700000,c:'#eeeeea',mph:160,acc:2.5,hp:1600,
+ L:2.5,W:1.16,r:.19,yb:.1,fo:.82,ro:-.8,
+ top:[[-1.25,.46],[-1.18,.5],[-.7,.5],[.2,.44],[.9,.32],[1.25,.18]],noseY:.14,
+ cab:[[-.7,.5],[-.3,.76],[.1,.76],[.5,.4]],cw:.8,
+ rim:'#2b2c30',spk:0,
+ hl:[[.4,.28,1.1,.26,.025,0,'#e8fbff']],tl:[[.0,.42,-1.253,.7,.03,0,TAIL]],
+ x(h){const{box,cyl,L,W}=h;
+  /* very tall twin-plane wing on end plates, splitter and canards in orange, dark underbody, one central exhaust */
+  const O='#ff7a00';
+  [-1,1].forEach(s=>{box(.04,.28,.4,s*(W/2+.02),.84,-L/2+.14,O,0);box(.1,.3,.04,s*.34,.66,-L/2+.2,BLK,1);box(.2,.015,.1,s*(W/2+.1),.22,L/2-.2,O,0,0,0,s*.3)});
+  box(W+.04,.03,.34,0,.98,-L/2+.14,BLK,0,.12);box(W+.04,.03,.2,0,.84,-L/2+.2,dk(h.col,.8),0,.12);
+  box(W+.08,.025,.2,0,.1,L/2-.04,O,0,-.08);box(W*.5,.03,.5,0,.46,-.95,BLK,1);
+  cyl(.1,.1,.08,0,.34,-L/2-.03,'#55595f',1,12,Math.PI/2);box(.02,.02,2.3,0,.5,-.1,O,0);
+  [-1,1].forEach(s=>box(.012,.2,.6,s*(W/2+.007),.24,-.5,BLK,1))}}
+];
+const Wc=(h,cw)=>h.W*cw;
+
+function gen(s,col){const{L,W,r,yb,fo,ro}=s,ra=r+.035,dkc=dk(col,.55),cw=s.cw||.9,Wc2=W*cw;
+ const arch=zc=>{const a=[];for(let i=0;i<=8;i++){const t=i/8*Math.PI;a.push([zc+Math.cos(t)*ra,yb+Math.sin(t)*ra])}return a};
+ return carBuild(h=>{const{box,ext,cyl,wheel}=h;
+  /* body: tail up, along the top, down the nose, under the car with wheel arches */
+  ext([[-L/2,yb+.05],...s.top,[L/2,s.noseY],[L/2,yb+.07],[L/2-.06,yb],...arch(fo),...arch(ro),[-L/2+.06,yb]],-W/2,W/2,col);
+  /* cabin, glass a little proud of it, pillars */
+  ext(s.cab,-Wc2/2,Wc2/2,s.cabCol||col);
+  if(s.glass!==0){const ym=Math.max(...s.cab.map(p=>p[1])),yl=s.cab[0][1];
+   ext(s.cab.map((p,i)=>[p[0]+(i==0?-.02:i==s.cab.length-1?.02:0),p[1]>=ym-.04?p[1]-.045:p[1]+.03]),-Wc2/2-.012,Wc2/2+.012,GL);
+   const zc=(s.cab[1][0]+s.cab[s.cab.length-2][0])/2;box(Wc2+.03,ym-yl-.1,.05,0,(ym+yl)/2,zc,s.cabCol||col)}
+  /* wheels */
+  [fo,ro].forEach(z=>[-1,1].forEach(sd=>{const x=sd*(W/2-.075);wheel(r,.15,x,r,z,RB,1,14);wheel(r*(s.spk?.62:.78),.16,x,r,z,s.rim,0,12);
+   for(let k=0;k<s.spk;k++)box(.17,r*1.1,.025,x,r,z,'#6a6f77',0,k*Math.PI/s.spk);wheel(r*.22,.17,x,r,z,'#55595f',1,6)}));
+  /* bumpers, lamps, plates (blank), door seam, mirrors, skirt */
+  box(W+.02,.07,.09,0,yb+.07,-L/2+.03,DRK,1);box(W*.9,.07,.09,0,yb+.06,L/2-.03,DRK,1);
+  s.hl.forEach(l=>[-1,1].forEach(sd=>{if(l[7])cyl(l[3]/2,l[3]/2,.03,sd*l[0],l[1],l[2],l[6],2,14,Math.PI/2);else box(l[3],l[4],.03,sd*l[0],l[1],l[2],l[6],2,l[5])}));
+  s.tl.forEach(l=>{if(l[0]===0)box(l[3],l[4],.03,0,l[1],l[2],l[6],2);else[-1,1].forEach(sd=>box(l[3],l[4],.03,sd*l[0],l[1],l[2],l[6],2))});
+  box(W*.26,.06,.012,0,yb+.1,-L/2-.006,'#f2f2f2',1);box(W*.26,.06,.012,0,yb+.1,L/2+.006,'#f2f2f2',1);
+  const dz=(s.cab[0][0]+s.cab[s.cab.length-1][0])/2,sh=s.cab[0][1]-yb-.12;box(W+.008,sh,.014,0,yb+.05+sh/2,dz,dkc,1);
+  [-1,1].forEach(sd=>{box(.09,.06,.07,sd*(Wc2/2+.06),s.cab[0][1]+.06,s.cab[s.cab.length-1][0]-.06,col)});
+  box(W+.006,.035,fo-ro-2*ra-.04,0,yb+.03,(fo+ro)/2,dk(col,.45),1);
+  s.x(Object.assign({},h,{L,W,col}))})}
+
+const CG={};
+const I0=CARS.length,IDX={};
+SPEC.forEach((s,j)=>{IDX[I0+j]=s;CARS.push(Object.assign({n:s.n,p:s.p,c:s.c,top:Math.round(s.mph/4),mph:s.mph,acc:s.acc,hp:s.hp,classic:s.classic||0,mc:1}, s.classic?{stockColor:s.c}:{}))});
+const geoOf=(i,col)=>{const key=i+col;return CG[key]||(CG[key]=gen(IDX[i],col))};
+const colOf=i=>{let col=CARS[i].c;try{const cu=S.carCust&&S.carCust[i];if(cu&&/^#[0-9a-f]{6}$/i.test(cu.c))col=cu.c}catch(e){}return col};
+{const c0=carList;carList=function(i,cc,fixed){if(!IDX[i]||cc!==undefined)return c0.apply(this,arguments);
+  const s=IDX[i],col=colOf(i),a=[[s.W,.4,s.L,col,0,.3,0]];
+  a.forEach=function(cb){const m=cb([1,1,1,'#fff',0,0,0]);if(m&&m.isMesh){m.geometry=geoOf(i,col);m.material=carMats();m.scale.set(1,1,1)}};return a}}
+
+/* shop cards after the normal ones (the older pages cut every car after the sleigh off the list) */
+if(typeof PA=='object'&&PA&&PA.cars&&typeof cardOf=='function'&&(!HELD||DEV)){const p0=PA.cars;PA.cars=function(){const h=String(p0.apply(this,arguments));
+ try{const mine=SPEC.map((s,j)=>I0+j).filter(i=>!h.includes('data-pv="c:'+i+'"')).map(i=>{const c=CARS[i];
+   return cardOf('c:'+i,c.n,'Top speed '+c.mph+' mph · 0-60 in '+c.acc+' s · '+c.hp+' hp'+(c.classic?' · Classic':''),
+    S.cars.includes(i)?'<small class=m>Owned</small>':`<button class=go ${S.money<c.p?'disabled':''} onclick="book('car',${i})">Book · ${$$(c.p)}</button>`)}).join('');
+  const k=h.lastIndexOf('data-pv="c:');if(k<0||!mine)return h;const e=h.indexOf('</div>',k);return e<0?h:h.slice(0,e+6)+mine+h.slice(e+6)}catch(e){console.warn('more cars shop',e);return h}}}
+
+window.FW_MORECARS={i:I0,geo:geoOf,spec:SPEC,gen};
+})();
