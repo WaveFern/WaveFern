@@ -28,6 +28,6 @@ body.fwk #pc .win{left:3vw!important;top:3vh!important;right:auto!important;widt
  if(PA.cars){const c0=PA.cars;PA.cars=function(){return String(c0.apply(this,arguments)).replace('on the Property website','at the Property office')}}
  const TALK={'Rex (car dealer)':'cars','Poppy (pet keeper)':'pets','Viktor (security chief)':'guard','Mr. Okafor (agent)':'prop','Vera (sales agent)':'prop'};
  function shopInts(){if(typeof INT=='undefined')return;INT.forEach(o=>{if(o._dk||!o.l||o.l.indexOf('Talk to ')!==0)return;const k=TALK[o.l.slice(8)];if(!k||!SITE[k])return;
-  o._dk=1;const nm=(typeof SITES!='undefined'&&SITES[k]&&SITES[k][1])||SITE[k][1];o.l='Shop '+nm;o.a=()=>devShop(k)})}
+  o._dk=1;o._nm=o.l.slice(8);const nm=(typeof SITES!='undefined'&&SITES[k]&&SITES[k][1])||SITE[k][1];o.l='Shop '+nm;o.a=()=>devShop(k)})}
  setInterval(()=>safe(shopInts,'ints'),1000);
 })();
