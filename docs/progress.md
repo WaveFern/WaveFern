@@ -2,7 +2,7 @@
 
 Newest first. One line per shipped change; details live in `version.js` (`VERSION_HISTORY`).
 
-- v56.0.185 (2026-12-04): added `manifest.webmanifest` (install as app, linked from `index.html`) and root `security.txt` (Pages upload skips dot-folders, so not under `.well-known`).
+- v56.0.186 (2026-12-04): added `manifest.webmanifest` (install as app, linked from `index.html`) and root `security.txt` (Pages upload skips dot-folders, so not under `.well-known`).
 - v56.0.68 (2026-11-30): footprints and tyre tracks shader fixed (`dev/dev-christmas-v1.js`: regex main() match, template literal); it never compiled before.
 - v56.0.3 (2026-11-26): Amazoom floors and pixel wallpaper (`263-home-decor.js`), 46 more furniture items and a best-seller home page (`264-amazoom-more-furniture.js`); saved `S.dcO`, `S.rf`, `S.rw`, `S.rt` (old saves load with none).
 - v56.0.0 (2026-11-26, drop): released all held features: `HELD=false` in 257-262, smoother walking and camera (`07-input-loop.js`) and menu Newsletter/Contact (`86-google-signin.js`) no longer FW_DEV only; What's new card id 10.
