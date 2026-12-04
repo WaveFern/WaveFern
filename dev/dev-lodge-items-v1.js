@@ -404,7 +404,7 @@ const list=[
  ...fur(['lx_polarbear'],3,3),
  {t:'c',i:CAR1,k:'c:'+CAR1,n:CARS[CAR1].n,tier:4,w:1},{t:'c',i:CAR2,k:'c:'+CAR2,n:CARS[CAR2].n,tier:4,w:1},{t:'p',i:ELF,k:'p:'+ELF,n:PETS[ELF][0],tier:4,w:3},
  ...Object.keys(P5).map(k=>({t:'p',i:+k,k:'p:'+k,n:P5[k].n,tier:P5[k].tier,w:P5[k].tier==4?3:P5[k].tier==3?4:6})),
- ...fur(['lx_northpole','lx_throne'],4,4),...fur(['lx_xmastree','lx_auroragate','lx_goldsleigh','lx_crystaltree'],4,5)];
+ ...fur(['lx_northpole','lx_throne'],4,4),...fur(['lx_xmastree','lx_auroragate','lx_crystaltree'],4,5)];
 /* the advent calendar's own prize pool (clothes, furniture, car wraps, profile borders) is shared: Ember is Rare, the lower half of Aurora is Exotic, the upper half Epic, Starlight is Legendary.
    Costly pieces are less likely than cheap ones inside their rarity. Built on first use because the borders and the calendar load before this file but the pool is lazy. */
 let EXTRA=null;
