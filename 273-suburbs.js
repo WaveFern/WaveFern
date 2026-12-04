@@ -1,19 +1,12 @@
-/* ===== suburbs v2: real estates on free land (off the festival ground) =====
-   Three districts, each reached from an existing road, laid out like real estates: a curving through road, cul-de-sacs with
-   turning bulbs, lots of varied width, every house facing its street.
-   - Cinder Flats (rough, south-west, off the south road): small tired houses, boarded windows, chain-link, junk, beaters
-   - Maple Heights (middle class, south-east, off the city road at x 508): family houses, porch, garage, one car
-   - Hillcrest Estates (high class, north and east of the festival ground, from Park Avenue's north end): big houses,
-     walls, pillars, iron gates, balconies, pools, two nice cars
-   The festival ground (FEST rect of 70a) is kept clear.
-   Reused: house look of house() in 16 (tiered roofs, sills), car models from carb() (39) baked into the house mesh,
-   tree()/lamp() shapes, HW/HR/TG colours, SBM material for roads/trees, buildChar + the NPC limb swing for walkers,
-   the CT see-through fade (19/38) for every house, col() footprints, POIS, mapPaint wrapper pattern.
-   Draw calls: one mesh per house (it must fade on its own) + one per 48-unit tile of roads/trees. Walkers and moving cars
-   are only shown and updated within 110 units of you.
-   Hook: window.FW_SUBURBS = {stats, roads, houses, peds, cars}. `?nosuburbs` skips it. */
+/* ===== suburbs: estates on free land (off the festival ground) =====
+   Cinder Flats (rough, south of Oak Street), Maple Heights (middle, off 1st Avenue), Hillcrest Estates (high, north and east
+   of the festival ground from Park Avenue). Streets are straight town roads pushed into RH/RVV/ROADS/RNAME, so the map,
+   road names, traffic graph (trafGraph + buildTraffic), pedestrians (morePeople) and drive-map routes are the town's own.
+   Reused: road look of roadH/roadV (31), house() look (16), carList cars baked into each house mesh, tree()/lamp() shapes,
+   HW/HR/TG colours, SBM, CT see-through fade (19/38), CTD.hfp map footprints (38), col(), POIS.
+   New: lot placement and the per-class house builders. Hook FW_SUBURBS; `?nosuburbs` skips it. */
 (()=>{
-if(/[?&]nosuburbs/.test(location.search)||typeof THREE=='undefined'||typeof SBM=='undefined'||typeof ROADS=='undefined'||typeof mapPaint!='function')return;
+if(/[?&]nosuburbs/.test(location.search)||typeof THREE=='undefined'||typeof SBM=='undefined'||typeof ROADS=='undefined')return;
 const SUB=window.FW_SUBURBS={stats:{},roads:[],houses:[],peds:[],cars:[]};
 let seed=20261204;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,rr=(a,b)=>a+(b-a)*rnd(),pk=a=>a[Math.floor(rnd()*a.length)];
 /* ---------- merged rotated boxes + baked car geometry ---------- */
@@ -51,11 +44,10 @@ const clsAt=(x,z)=>z<50?2:x<240?0:1;
 const PV=typeof PAVE=='number'?PAVE:1.2,RW=[1,1,1].map(()=>(typeof ROAD_HALF=='number'?ROAD_HALF:5)*2);
 const RS=[],STREETS=[];
 /* ---------- polyline helpers ---------- */
-function cr(P,seg){const o=[];for(let i=0;i<P.length-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];for(let s=0;s<seg;s++){const t=s/seg,t2=t*t,t3=t2*t;o.push([0,1].map(k=>.5*(2*p1[k]+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3)))}}o.push(P[P.length-1].slice());return o}
 function resamp(pts,step){const o=[pts[0].slice()];let need=step;for(let i=1;i<pts.length;i++){let ax=pts[i-1][0],az=pts[i-1][1];const X=pts[i][0],Z=pts[i][1];let d=Math.hypot(X-ax,Z-az);while(d>=need){const t=need/d;ax+=(X-ax)*t;az+=(Z-az)*t;o.push([ax,az]);d=Math.hypot(X-ax,Z-az);need=step}need-=d}const L=pts[pts.length-1],l=o[o.length-1];if(Math.hypot(L[0]-l[0],L[1]-l[1])>.5)o.push(L.slice());return o}
 const tan=(P,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;return[dx/l,dz/l]};
 const nearRoad=(x,z,skip)=>{let m=1e9;for(const r of RS){if(skip&&skip(r))continue;const d=Math.hypot(r[0]-x,r[1]-z)-r[2];if(d<m)m=d}return m};
-const nearExisting=(x,z,m)=>ROADS.some(r=>x>r[0]-m&&x<r[2]+m&&z>r[1]-m&&z<r[3]+m);
+const ROADS0=ROADS.slice(),nearExisting=(x,z,m)=>ROADS0.some(r=>x>r[0]-m&&x<r[2]+m&&z>r[1]-m&&z<r[3]+m);
 /* ---------- roads ---------- */
 /* same look as the city roads (roadH/roadV in 31-wide-roads): ROAD_HALF, PAVE, asphalt #3a3d44, pavement #b9b5ab, dashes #e8d9a0 2 long every 5 */
 const RH2=typeof ROAD_HALF=='number'?ROAD_HALF:5,PV2=typeof PAVE=='number'?PAVE:1.2,ROAD={a:'#3a3d44',p:'#b9b5ab',d:'#e8d9a0'};
@@ -63,8 +55,9 @@ function drawStreet(st){const P=st.pts,R=ROAD,w=st.w;let run=0;
  for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),yaw=Math.atan2(dx,dz),mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2,nx=dz/L,nz=-dx/L;
   bx(w,.04,L+.9,R.a,mx,-.03,mz,yaw);
   const endCut=st.cul&&i>P.length-4,startCut=i<st.skipPave,endJ=st.p1&&i>P.length-1-Math.ceil((st.p1+PV+2)/3);
-  if(!startCut&&!endCut&&!endJ){const o=w/2+PV/2;[1,-1].forEach(s=>bx(PV,.06,L+.9,R.p,mx+nx*o*s,-.02,mz+nz*o*s,yaw))}
-  if(!startCut&&!endCut){for(let t=Math.ceil(run/5)*5;t<run+L;t+=5){const f=(t-run)/L;bx(.16,.02,2,R.d,a[0]+dx*f,0,a[1]+dz*f,yaw)}}run+=L}
+  const jn=nearRoad(mx,mz,r=>r[3]===st)<PV+1;
+  if(!jn){const o=w/2+PV/2;[1,-1].forEach(s=>bx(PV,.06,L+.9,R.p,mx+nx*o*s,-.02,mz+nz*o*s,yaw))}
+  if(!jn){for(let t=Math.ceil(run/5)*5;t<run+L;t+=5){const f=(t-run)/L;bx(.16,.02,2,R.d,a[0]+dx*f,0,a[1]+dz*f,yaw)}}run+=L}
  const patch=(p,t,L)=>bx(w,.1,L,R.a,p[0],-.03,p[1],Math.atan2(t[0],t[1]));
  if(st.p0)patch(P[0],tan(P,0),st.p0+2*PV+.6);if(st.p1)patch(P[P.length-1],tan(P,P.length-1),st.p1+2*PV+.6);
  if(st.cul){const e=P[P.length-1],Rb=st.bulb;[0,.5236,1.0472].forEach(a=>bx(Rb*1.5+2.6,.06,Rb*1.5+2.6,ROAD.p,e[0],-.02,e[1],a));[0,.5236,1.0472].forEach(a=>bx(Rb*1.5,.04,Rb*1.5,ROAD.a,e[0],-.005,e[1],a));
@@ -74,15 +67,6 @@ function drawStreet(st){const P=st.pts,R=ROAD,w=st.w;let run=0;
 }
 function addStreet(pts,cls,o){const st=Object.assign({pts,cls,w:o.w||RW[cls],skipPave:0},o);STREETS.push(st);SUB.roads.push(st);pts.forEach(p=>RS.push([p[0],p[1],st.w/2,st]));
  if(st.cul){const e=pts[pts.length-1];for(let a=0;a<6.3;a+=.6)RS.push([e[0]+Math.cos(a)*st.bulb*.7,e[1]+Math.sin(a)*st.bulb*.7,st.bulb*.3+.5,st])}return st}
-function spine(ctrl,cls,o){return addStreet(resamp(cr(ctrl,12),3),cls,Object.assign({main:1},o,{w:RW[0]}))}
-function branches(par,gap,opt){const P=par.pts;let i=Math.round(rr(5,8));
- while(i<P.length-7){const side=rnd()<.5?1:-1,t=tan(P,i),n=[-t[1]*side,t[0]*side],x0=P[i][0],z0=P[i][1],B=(hoodAt(x0,z0)||{}).box;if(!B||(opt.only&&!opt.only(x0,z0))){i+=3;continue}
-  const step=3,pts=[[x0,z0]],parentSkip=r=>r[3]===par&&Math.hypot(r[0]-x0,r[1]-z0)<par.w/2+gap*.6,bulbR=opt.bulb;
-  let ang=Math.atan2(n[0],n[1])+rr(-.3,.3),cv=rr(-.06,.06);
-  for(let k=1;k<=Math.round(rr(opt.lmin,opt.lmax)/step);k++){ang+=cv;const p=[pts[k-1][0]+Math.sin(ang)*step,pts[k-1][1]+Math.cos(ang)*step];
-   if(!inBox(B,p[0],p[1],bulbR+2)||blocked(p[0],p[1])||nearExisting(p[0],p[1],bulbR+2)||nearRoad(p[0],p[1],parentSkip)<gap*.55)break;pts.push(p)}
-  if(pts.length>=opt.minpts){addStreet(pts,clsAt(x0,z0),{w:RW[clsAt(x0,z0)],skipPave:Math.ceil((par.w/2+PV+1)/3)+1,parent:par,p0:par.w,cul:1,bulb:bulbR});i+=Math.round(rr(opt.sp0,opt.sp1))}
-  else i+=3}}
 /* ---------- house kit ---------- */
 const HI_WALL=['#efe6d2','#e5dcc8','#d8d2c4','#f1ede4','#cfc5b0','#e8dcc0','#f4efe6'],HI_ROOF=['#4a4f58','#5a4a40','#3a3f48','#6b4a3a','#2f3a46'],
  LOW_WALL=['#b9a98d','#a08f78','#8f9a8c','#b8b2a6','#9c8a7a','#a8a090'],LOW_ROOF=['#4a4a4f','#5a4a44','#6b5a48','#3c3f44'],FLOW=['#ff6ad5','#ffe066','#fff','#ff8a30','#c86bff','#ff4d4d'];
@@ -163,7 +147,8 @@ function house(cx,cz,a,w,d,cls,sb,fw){const ca=Math.cos(a),sa=Math.sin(a),W=(lx,
  {const p=W(cls==0?0:-0,0);colRot(p[0],p[1],a,bw,bd,.9)}
  const mat=new THREE.MeshLambertMaterial({vertexColors:true,transparent:true}),me=new THREE.Mesh(geomOf(TGT),mat);me.name='suburbHouse';me.matrixAutoUpdate=false;scene.add(me);NMESH++;TGT=null;
  {const c=Math.abs(ca),s=Math.abs(sa),hx=(bw*c+bd*s)/2,hz=(bw*s+bd*c)/2;CT.push({mat,x0:cx-hx,x1:cx+hx,z0:cz-hz,z1:cz+hz,h:H,sub:1})}
- SUB.houses.push([cx,cz,cls,a,bw,bd]);nHouse++}
+ SUB.houses.push([cx,cz,cls,a,bw,bd]);nHouse++;
+ try{const c=Math.abs(ca),s=Math.abs(sa),hx=(bw*c+bd*s)/2,hz=(bw*s+bd*c)/2;CTD.hfp.push([cx-hx,cz-hz,cx+hx,cz+hz,cls==0?'#6b5a48':cls==1?'#a0522d':'#4a4f58'])}catch(e){}}
 /* ---------- lots ---------- */
 const SBK=[3,5,7];
 function lotOk(B,ox,oz,a,fw,d,cls,sb,st,ring){const ca=Math.cos(a),sa=Math.sin(a),back=cls==2?7.5:cls==1?3:4,pts=[[-fw/2,d/2],[fw/2,d/2],[-fw/2,-d/2-back],[fw/2,-d/2-back],[0,0],[0,d/2+sb-.5],[-fw/2,0],[fw/2,0]];
@@ -176,63 +161,28 @@ function lotsAlong(st){const P=st.pts;for(const side of[1,-1]){let i=st.parent?M
   while(i<end){const x=P[i][0],z=P[i][1],cls=clsAt(x,z),t=tan(P,i),n=[-t[1]*side,t[0]*side],H=hoodAt(x,z);if(!H){i++;continue}
    let [w,d,gw,ex]=dims(cls);if(cls==2)w=rr(12,15);const sb=SBK[cls]+rr(-.5,1),fw=w+gw+ex,off=st.w/2+PV+sb+d/2,ox=x+n[0]*off,oz=z+n[1]*off,a=Math.atan2(-n[0],-n[1]);
    if(lotOk(H.box,ox,oz,a,fw,d,cls,sb,st)){house(ox,oz,a,w,d,cls,sb,fw);i+=Math.max(2,Math.round((fw+rr(.5,cls==0?1.5:3))/3))}else i++}}}
-function ringLots(st){const e=st.pts[st.pts.length-1],t=tan(st.pts,st.pts.length-1),back=Math.atan2(-t[1],-t[0]),cls=st.cls,H=hoodAt(e[0],e[1]);if(!H)return;
- for(let a=0;a<Math.PI*2;a+=cls==2?.6:cls==1?.68:.78){const da=Math.abs(((a-back+Math.PI*3)%(Math.PI*2))-Math.PI);if(da<.75)continue;
-  let [w,d,gw,ex]=dims(cls);if(cls==2)w=rr(11,12.5);const sb=SBK[cls],fw=w+gw+ex,R0=st.bulb+PV+sb+d/2,ox=e[0]+Math.cos(a)*R0,oz=e[1]+Math.sin(a)*R0,yaw=Math.atan2(-Math.cos(a),-Math.sin(a));
-  if(lotOk(H.box,ox,oz,yaw,fw*.85,d,cls,sb,st,1))house(ox,oz,yaw,w,d,cls,sb,fw)}}
 function furniture(st){const P=st.pts,every=st.cls==2?6:st.cls==1?7:12;for(let i=every;i<P.length-2;i+=every){const t=tan(P,i),side=(i/every)%2?1:-1,o=st.w/2+PV-.3,x=P[i][0]-t[1]*side*o,z=P[i][1]+t[0]*side*o;if(!hoodAt(x,z)||blocked(x,z))continue;lamp(x,z,Math.atan2(t[1]*side,-t[0]*side))}}
-/* ---------- walkers and moving cars ---------- */
-const PEDS=SUB.peds,MOV=SUB.cars;
-function addPed(st){try{const c={skin:Math.floor(rnd()*6),eyes:Math.floor(rnd()*5),mouth:Math.floor(rnd()*4),hair:Math.floor(rnd()*12),hc:Math.floor(rnd()*12),top:Math.floor(rnd()*5),tc:Math.floor(rnd()*10),pc:Math.floor(rnd()*8),body:rnd()},o=buildChar(c);o.g.visible=false;scene.add(o.g);
- PEDS.push({o,st,s:rr(2,st.pts.length-3)*3,dir:rnd()<.5?1:-1,side:rnd()<.5?1:-1,sp:rr(.9,1.5),t:rr(0,6)})}catch(e){}}
-function addMov(st){const ids=CAR_IDS[st.cls].length?CAR_IDS[st.cls]:CAR_IDS[1];try{const m=mkS(carList(pk(ids),pk(CARC[st.cls]),1));m.scale.setScalar(1.5);m.visible=false;scene.add(m);MOV.push({m,st,s:rr(2,st.pts.length-3)*3,dir:rnd()<.5?1:-1,sp:rr(6,9),turn:0})}catch(e){}}
-const posAt=(P,s)=>{const L=(P.length-1)*3,c=Math.max(0,Math.min(L-.001,s)),i=Math.floor(c/3),f=c/3-i,a=P[i],b=P[i+1];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,b[0]-a[0],b[1]-a[1]]};
-function subTick(dt){dt=Math.min(dt||0,.1);const on=(mode=='play'||mode=='drive')&&!IN,px=P.x,pz=P.z;
- /* the see-through fade (fadeT, 19/38) is only called from the loop east of x 440; run it here for the suburbs west of that */
- if(on&&px<=440&&typeof fadeT=='function')try{fadeT(dt)}catch(e){}
- PEDS.forEach(p=>{const P2=p.st.pts,L=(P2.length-1)*3,q=posAt(P2,p.s),near=on&&Math.abs(q[0]-px)<110&&Math.abs(q[1]-pz)<110;if(p.o.g.visible!==near)p.o.g.visible=near;if(!near)return;
-  p.s+=p.dir*p.sp*dt;if(p.s<6||p.s>L-6){p.dir*=-1;p.s=Math.max(6,Math.min(L-6,p.s))}
-  const l=Math.hypot(q[2],q[3])||1,o=p.st.w/2+PV/2,nx=q[3]/l*p.side,nz=-q[2]/l*p.side;p.o.g.position.set(q[0]+nx*o,0,q[1]+nz*o);p.o.g.rotation.y=Math.atan2(q[2]*p.dir,q[3]*p.dir);
-  p.t+=dt*p.sp*6;const s=Math.sin(p.t);if(p.o.legs){p.o.legs[0].rotation.x=s*.6;p.o.legs[1].rotation.x=-s*.6}if(p.o.arms){p.o.arms[0].rotation.x=-s*.5;p.o.arms[1].rotation.x=s*.5}});
- MOV.forEach(c=>{const P2=c.st.pts,L=(P2.length-1)*3,q=posAt(P2,c.s),near=on&&Math.abs(q[0]-px)<120&&Math.abs(q[1]-pz)<120;if(c.m.visible!==near)c.m.visible=near;if(!near)return;
-  const l=Math.hypot(q[2],q[3])||1,lane=c.st.w*.22,nx=q[3]/l*c.dir,nz=-q[2]/l*c.dir,x=q[0]+nx*lane,z=q[1]+nz*lane;
-  const ahead=Math.hypot(x+q[2]/l*c.dir*4-px,z+q[3]/l*c.dir*4-pz)<3.2;if(!ahead)c.s+=c.dir*c.sp*dt;
-  if(c.s<3||c.s>L-3){c.dir*=-1;c.s=Math.max(3,Math.min(L-3,c.s))}
-  c.m.position.set(x,0,z);const ty=Math.atan2(q[2]*c.dir,q[3]*c.dir);let d=ty-c.m.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));c.m.rotation.y+=d*Math.min(1,dt*6)})}
-/* ---------- maps: smooth curved roads with the city's casing ---------- */
-function curve(x,sx,sz,P){x.beginPath();x.moveTo(sx(P[0][0]),sz(P[0][1]));for(let i=1;i<P.length-1;i++){const mx=(P[i][0]+P[i+1][0])/2,mz=(P[i][1]+P[i+1][1])/2;x.quadraticCurveTo(sx(P[i][0]),sz(P[i][1]),sx(mx),sz(mz))}const L=P[P.length-1];x.lineTo(sx(L[0]),sz(L[1]))}
-function paintMap(x,sx,sz,kx,kz,mini){const W=x.canvas.width,H=x.canvas.height,k=(kx+kz)/2;x.save();x.lineCap='round';x.lineJoin='round';
- const vis=st=>{const b=st.bb;return!(sx(b[2])<-20||sx(b[0])>W+20||sz(b[3])<-20||sz(b[1])>H+20)},S=STREETS.filter(vis);
- const pass=(col,wd)=>{x.strokeStyle=col;x.fillStyle=col;S.forEach(st=>{x.lineWidth=Math.max(1,wd(st)*k);curve(x,sx,sz,st.pts);x.stroke();if(st.cul){const e=st.pts[st.pts.length-1],r=(st.bulb+(wd(st)-st.w)/2);x.beginPath();x.ellipse(sx(e[0]),sz(e[1]),Math.max(1,r*kx),Math.max(1,r*kz),0,0,Math.PI*2);x.fill()}})};
- pass('#a8a59c',st=>st.w+2*PV);if(!mini)pass('#16181d',st=>st.w+2.8/k);pass(mini?'#3a3d44':'#555963',st=>st.w);
- if(!mini&&k>=1.6){x.strokeStyle='#e8d9a0';x.lineWidth=Math.max(1,.18*k);x.setLineDash([Math.max(2,2.4*k),Math.max(2,2.6*k)]);S.forEach(st=>{curve(x,sx,sz,st.pts);x.stroke()});x.setLineDash([])}
- const C=['#9c8f7c','#d9c08a','#f0e6d0'];SUB.houses.forEach(h=>{const X=sx(h[0]),Z=sz(h[1]);if(X<-10||X>W+10||Z<-10||Z>H+10)return;x.save();x.translate(X,Z);x.rotate(-h[3]);x.fillStyle=C[h[2]];x.fillRect(-h[4]*kx/2,-h[5]*kz/2,h[4]*kx,h[5]*kz);if(!mini&&k>1.2){x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=1;x.strokeRect(-h[4]*kx/2,-h[5]*kz/2,h[4]*kx,h[5]*kz)}x.restore()});
- x.restore()}
-{const m0=mapPaint;mapPaint=function(x,sx,sz,kx,kz,mini){m0(x,sx,sz,kx,kz,mini);try{paintMap(x,sx,sz,kx,kz,mini)}catch(e){}}}
 /* ---------- build ---------- */
-function build(){const t0=performance.now();
- /* rough: a through road leaving the south road twice */
- const sR=spine([[-118,98],[-117,113],[-100,125],[-70,130],[-40,124],[-8,131],[26,126],[60,132],[94,127],[126,133],[146,121],[148,98]],0,{p0:10,p1:10});
- /* middle: from the city road at x 508, west to a turning circle */
- const sM=spine([[508.5,118],[486,124],[458,119],[430,126],[400,121],[372,127],[350,123]],1,{p0:10,cul:1,bulb:9});
- /* high: from Park Avenue's north end, round the north and east of the festival ground */
- const sH=spine([[203.7,-66],[205,-90],[206,-110],[214,-128],[234,-139],[270,-142],[310,-139],[350,-143],[390,-140],[426,-139],[444,-128],[448,-106],[446,-78],[449,-50],[447,-26]],2,{p0:10,cul:1,bulb:10});
- const loop=(ctrl,cls,par)=>addStreet(resamp(cr(ctrl,12),3),cls,{w:RW[cls],main:1,parent:par,p0:par.w,p1:par.w,skipPave:Math.ceil((par.w/2+PV+1)/3)+1});
- loop([[-100,125.5],[-104,150],[-90,172],[-55,181],[-15,175],[25,183],[65,177],[100,182],[128,168],[141,146],[146.5,124]],0,sR);
- loop([[372,127],[361,150],[374,176],[410,185],[450,179],[480,160],[486,124]],1,sM);
- branches(sR,24,{lmin:34,lmax:60,minpts:6,sp0:9,sp1:14,bulb:8});
- branches(sM,30,{lmin:30,lmax:60,minpts:7,sp0:10,sp1:15,bulb:9});
- branches(sH,36,{only:x=>x>436,lmin:14,lmax:24,minpts:5,sp0:8,sp1:12,bulb:9.5});
- STREETS.forEach(st=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;st.pts.forEach(p=>{a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1])});const m=(st.bulb||0)+st.w;st.bb=[a-m,b-m,c+m,d+m]});
- STREETS.forEach(drawStreet);
- STREETS.forEach(st=>{lotsAlong(st);if(st.cul)ringLots(st)});
- STREETS.forEach(furniture);
+/* straight roads in the town's own lists (RH/RVV/ROADS): the map, traffic graph, drive-map route and NPC lanes all come from
+   the existing code. Layout is irregular (T-junctions, dead ends, uneven blocks), not a grid. Final world coords. */
+const RD={h:[/* [z,x0,x1,name] */[140,-95,120,'Cinder Row'],[184,-95,60,'Ash Close'],[120,345,508.5,'Maple Drive'],[165,380,450,'Birch Way'],[188,345,380,'Elm Close'],[-150,203.7,446,'Hillcrest Drive'],[-82,446,474,'Oak Close'],[-40,446,474,'Cedar Close']],
+ v:[/* [x,z0,z1,name] */[-95,97.9,184,'Cinder Lane'],[10,97.9,172,'Flint Street'],[120,97.9,190,'Slag Lane'],[380,120,188,'Willow Road'],[450,120,176,'Larch Road'],[203.7,-150,-67.4,'Park Avenue'],[446,-150,-22,'Summit Road'],[300,-182,-150,'Ridge Close'],[384,-178,-150,'Crest Close']]};
+const inv=(f,c)=>{let a=-3000,b=3000;for(let i=0;i<60;i++){const m=(a+b)/2;if(f(m)<c)a=m;else b=m}return(a+b)/2};
+function build(){const t0=performance.now(),RHW=RW[0]/2;
+ RD.h.forEach(([z,x0,x1,n])=>{if(!RH.some(h=>Math.abs(h[0]-z)<.5&&h[1]<=x0+.5&&h[2]>=x1-.5)){RH.push([z,x0,x1]);ROADS.push([x0,z-RHW,x1,z+RHW]);try{RNAME.h.push([inv(WZ,z),n])}catch(e){}}addStreet([[x0,z],[x1,z]].map(p=>p),clsAt((x0+x1)/2,z),{main:1})});
+ RD.v.forEach(([x,z0,z1,n])=>{if(!RVV.some(v=>Math.abs(v[0]-x)<.5&&v[1]<=z0+.5&&v[2]>=z1-.5)){RVV.push([x,z0,z1]);ROADS.push([x-RHW,z0,x+RHW,z1]);try{RNAME.v.push([inv(WX,x),n])}catch(e){}}addStreet([[x,z0],[x,z1]],clsAt(x,(z0+z1)/2),{main:1})});
+ STREETS.forEach(st=>{st.pts=resamp(st.pts,3);RS.length=0});STREETS.forEach(st=>st.pts.forEach(p=>RS.push([p[0],p[1],st.w/2,st])));
+ STREETS.forEach(st=>{if(!st.skip)drawStreet(st)});
+ STREETS.forEach(lotsAlong);STREETS.forEach(furniture);
  for(let i=0;i<120;i++){const h=pk(HOODS),x=rr(h.box[0]+4,h.box[2]-4),z=rr(h.box[1]+4,h.box[3]-4);if(blocked(x,z)||nearRoad(x,z)<PV+2.5||nearExisting(x,z,3)||HC.some(c=>Math.hypot(c[0]-x,c[1]-z)<c[2]+1)||hit(x,z,.5))continue;if(h.cls==0&&rnd()<.5)continue;tree(x,z,rr(.9,1.6))}
  flushTiles();
- /* people and traffic: a few per street, more on the through roads */
- STREETS.forEach(st=>{const n=st.main?3:(rnd()<.5?1:0);for(let i=0;i<n;i++)addPed(st);if(st.main){for(let i=0;i<3;i++)addMov(st)}else if(rnd()<.35)addMov(st)});
- SUB.stats={houses:nHouse,parked:nCar,streets:STREETS.length,boxes:NBOX,meshes:NMESH,peds:PEDS.length,moving:MOV.length,ms:Math.round(performance.now()-t0)};
+ /* traffic and pedestrians: the town's own builders, run again over the longer road lists */
+ try{trafGraph();const old=TRAF.splice(0),mp=morePeople;morePeople=()=>{};try{buildTraffic()}finally{morePeople=mp}
+  const mine=TRAF.filter(c=>c.a&&hoodAt(c.a.x,c.a.z)&&hoodAt(c.e.to.x,c.e.to.z));TRAF.forEach(c=>{if(!mine.includes(c))scene.remove(c.m)});TRAF.splice(0,TRAF.length,...old,...mine);SUB.stats.newCars=mine.length}catch(e){console.warn('suburb traffic',e)}
+ try{const h0=RH.splice(0),v0=RVV.splice(0);RD.h.forEach(r=>RH.push(r.slice(0,3)));RD.v.filter(v=>v[3]!='Park Avenue').forEach(r=>RVV.push(r.slice(0,3)));try{morePeople()}finally{RH.splice(0,RH.length,...h0);RVV.splice(0,RVV.length,...v0)}}catch(e){console.warn('suburb people',e)}
+ SUB.stats={houses:nHouse,parked:nCar,streets:STREETS.length,boxes:NBOX,meshes:NMESH,traffic:TRAF.length,newCars:SUB.stats.newCars,ms:Math.round(performance.now()-t0)};
  HOODS.forEach(h=>{const hs=SUB.houses.filter(q=>hoodAt(q[0],q[1])===h);if(!hs.length)return;POIS.push([hs.reduce((s,q)=>s+q[0],0)/hs.length,hs.reduce((s,q)=>s+q[1],0)/hs.length,h.n,h.c])})}
 try{build()}catch(e){console.error('suburbs',e)}
-if(typeof trafTick=='function'){const t0=trafTick;trafTick=function(dt){const r=t0.apply(this,arguments);try{subTick(dt)}catch(e){}return r}}
+/* the see-through fade (fadeT, 19/38) is only called from the loop east of x 440; call it for the suburbs west of that */
+if(typeof trafTick=='function'){const t0=trafTick;trafTick=function(dt){const r=t0.apply(this,arguments);try{if((mode=='play'||mode=='drive')&&!IN&&P.x<=440)fadeT(Math.min(dt||0,.1))}catch(e){}return r}}
 })();
