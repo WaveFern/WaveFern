@@ -10,6 +10,9 @@
  if(!window.FW_FEAT)return;
  if(/[?&]noawards/.test(location.search))return;
  const X=window.AWX;if(!X||typeof AWC==='undefined')return;
+ /* /dev/ only: the gala pack (dev-awards-gala-v1.js) adds the first-person red carpet, faces, formal wear, trophies per award and more hall */
+ const GA=window.FW_DEV&&X.gala;
+ const BC=(cf,o)=>GA?GA.build(cf,o):buildChar(cf),FM=(cf,n,kind)=>GA?GA.formal(cf,awRng([...String(n)].reduce((h,c)=>h*31+c.charCodeAt(0)|0,7)),kind):cf;
 
  const C={gold:'#b8923a',gold2:'#d6b25a',cream:'#e6d3ae',plum:'#3b2236',plum2:'#2a1727',wine:'#6a1c2c',wine2:'#4e1220',dark:'#150c1a',wood:'#3a2218',amb:'#e08a3c'};
  const PZ=110; /* the red carpet plaza sits this far along z from the hall, in the same group */
@@ -61,7 +64,7 @@
   const go=show(n);O.go=go;go(0)};
 
  function show(N){
-  const O=AWC,g=new THREE.Group();g.position.set(O.ox,0,O.oz);scene.add(g);O.g=g;
+  const O=AWC,g=new THREE.Group();g.position.set(O.ox,0,O.oz);scene.add(g);O.g=g;if(GA)GA.reset();
   const b=(w,h,d,c,x,y,z,p)=>B(p||g,w,h,d,c,x,y,z),{sb,flush}=mkBatch(g),rng=awRng(N.no*131+5),pk=a=>a[Math.floor(rng()*a.length)];
   const aspect=()=>innerWidth/innerHeight;O.cam=new THREE.PerspectiveCamera(46,aspect(),.1,420);
   const YOU_NAME=S.artist;
@@ -178,26 +181,26 @@
   /* press and fans */
   const flashes=[];
   const FTOP=[0,2,2,3,5,6,7,9],FBT=[0,0,0,3,2];
-  const mkAudCfg=()=>{const cf={skin:Math.floor(rng()*SKIN.length),eyes:Math.floor(rng()*5),mouth:Math.floor(rng()*4),hair:Math.floor(rng()*12),hc:Math.floor(rng()*HAIRC.length),top:pk(FTOP),tc:Math.floor(rng()*TOPC.length),pc:Math.floor(rng()*PANTC.length),bt:pk(FBT),body:rng(),ac:-1};
-   if(rng()<.4){cf.jk=Math.floor(rng()*JKC.length);if(rng()<.3)cf.jks=1+Math.floor(rng()*3)}if(rng()<.8&&typeof SHC!='undefined')cf.sh=Math.floor(rng()*SHC.length);return cf};
+  const mkAudCfg=(cas)=>{const cf={skin:Math.floor(rng()*SKIN.length),eyes:Math.floor(rng()*5),mouth:Math.floor(rng()*4),hair:Math.floor(rng()*12),hc:Math.floor(rng()*HAIRC.length),top:pk(FTOP),tc:Math.floor(rng()*TOPC.length),pc:Math.floor(rng()*PANTC.length),bt:pk(FBT),body:rng(),ac:-1};
+   if(rng()<.4){cf.jk=Math.floor(rng()*JKC.length);if(rng()<.3)cf.jks=1+Math.floor(rng()*3)}if(rng()<.8&&typeof SHC!='undefined')cf.sh=Math.floor(rng()*SHC.length);return GA&&!cas?GA.formal(cf,rng):cf};
   const crowdP=[];
-  for(let k=0;k<12;k++){const row=k%3,z=6+Math.floor(k/3)*3.2,x=5.8+row*1.6,y=row*.5+.5,c=buildChar(mkAudCfg());c.g.position.set(x,y,z+rng()*.6);c.g.rotation.y=-Math.PI/2+(rng()-.5)*.3;pz.add(c.g);c.arms[1].rotation.x=-2.5;c.ph=rng()*6;const cam=new THREE.Group();cam.position.set(0,0,0);B(c.arms[1],.14,.2,.1,'#111',0,-.55,.12);const fq=new THREE.Mesh(new THREE.PlaneGeometry(.5,.5),new THREE.MeshBasicMaterial({color:0xfff6e0,transparent:true,opacity:.9,depthWrite:false}));fq.position.set(x-.6,y+1.8,z);fq.rotation.y=-Math.PI/2;fq.visible=false;pz.add(fq);flashes.push(fq);crowdP.push(c)}
-  for(let k=0;k<20;k++){const s=k%2?1:-1,z=18+Math.floor(k/2)*1.3,c=buildChar(mkAudCfg());c.g.position.set(s*(3.4+rng()*1.6),0,z);c.g.rotation.y=s>0?-Math.PI/2:Math.PI/2;pz.add(c.g);c.ph=rng()*6;c.arms[0].rotation.x=-2.7;crowdP.push(c)}
+  for(let k=0;k<12;k++){const row=k%3,z=6+Math.floor(k/3)*3.2,x=5.8+row*1.6,y=row*.5+.5,c=BC(mkAudCfg(1));c.g.position.set(x,y,z+rng()*.6);c.g.rotation.y=-Math.PI/2+(rng()-.5)*.3;pz.add(c.g);c.arms[1].rotation.x=-2.5;c.ph=rng()*6;const cam=new THREE.Group();cam.position.set(0,0,0);B(c.arms[1],.14,.2,.1,'#111',0,-.55,.12);const fq=new THREE.Mesh(new THREE.PlaneGeometry(.5,.5),new THREE.MeshBasicMaterial({color:0xfff6e0,transparent:true,opacity:.9,depthWrite:false}));fq.position.set(x-.6,y+1.8,z);fq.rotation.y=-Math.PI/2;fq.visible=false;pz.add(fq);flashes.push(fq);crowdP.push(c)}
+  for(let k=0;k<20;k++){const s=k%2?1:-1,z=18+Math.floor(k/2)*1.3,c=BC(mkAudCfg(1));c.g.position.set(s*(3.4+rng()*1.6),0,z);c.g.rotation.y=s>0?-Math.PI/2:Math.PI/2;pz.add(c.g);c.ph=rng()*6;c.arms[0].rotation.x=-2.7;crowdP.push(c)}
   /* ===== named people ===== */
-  const mkP=(cfg,x,y,z,ry)=>{const c=buildChar(cfg);c.cfg=cfg;c.g.position.set(x,y,z);c.g.rotation.y=ry||0;g.add(c.g);return c};
+  const mkP=(cfg,x,y,z,ry)=>{const c=BC(cfg,{face:1,emo:'happy'});c.cfg=cfg;c.g.position.set(x,y,z);c.g.rotation.y=ry||0;g.add(c.g);return c};
   const setSeat=(c,on)=>{if(!c.sl){const cf=c.cfg||{},w=.42+(cf.body||0)*.5,pc=cf.pc_custom||PANTC[cf.pc]||'#2c3e50',sc2=cf.sh>=0&&typeof SHC!='undefined'&&SHC[cf.sh]?SHC[cf.sh][0]:'#1d1d22',sg=new THREE.Group();c.g.add(sg);c.sl=sg;
     [-1,1].forEach(s=>{const x=s*w*.26;B(sg,w*.44,.22,.72,pc,x,.51,.26);B(sg,w*.4,.5,.2,cf.bt==1||cf.bt==2?SKIN[cf.skin]||'#d99a6c':pc,x,.15,.52);B(sg,w*.44,.12,.34,sc2,x,-.04,.6)})}
-   c.sl.visible=!!on;c.legs.forEach(l=>l.visible=!on);c.sat=on?1:0;c.g.position.y=on?.1:0;if(c.seat)c.g.position.z=c.seat[1]+(on?.15:0)},
+   c.sl.visible=!!on;if(c.skirt)c.skirt.visible=!on;c.legs.forEach(l=>l.visible=!on);c.sat=on?1:0;c.g.position.y=on?.1:0;if(c.seat)c.g.position.z=c.seat[1]+(on?.15:0)},
    sit=c=>setSeat(c,1),stand=c=>setSeat(c,0);
-  const mkAud=(x,z)=>{const cf=mkAudCfg(),c=buildChar(cf);c.g.position.set(x,0,z);c.g.rotation.y=Math.PI;g.add(c.g);c.cfg=cf;c.ph=rng()*6;c.so=rng();c.seat=[x,z];c.up=0;aud.push(c);setSeat(c,1)};
+  const mkAud=(x,z)=>{const cf=mkAudCfg(),c=BC(cf,{face:z<=5.6,emo:'happy'});if(GA)c.ct=[0,2,5,7,1,3][Math.floor(rng()*6)];c.g.position.set(x,0,z);c.g.rotation.y=Math.PI;g.add(c.g);c.cfg=cf;c.ph=rng()*6;c.so=rng();c.seat=[x,z];c.up=0;aud.push(c);setSeat(c,1)};
   seatsAt.forEach(q=>{if(!taken.has(sk0(q))&&rng()<.92)mkAud(q[0],q[1])});
   /* balcony guests: head and shoulders over the rail */
-  [-1,1].forEach(s=>{for(let k=0;k<7;k++){const z=1+k*4.7+rng();const c=buildChar(mkAudCfg());c.g.position.set(s*30.6,6.5,z);c.g.rotation.y=Math.atan2(-s*30,-9-z);g.add(c.g);c.ph=rng()*6;c.so=rng();c.seat=[s*30.6,z];c.up=1;c.bal=1;aud.push(c)}});
-  const you=mkP(ch,NS.you[0],0,NS.you[1],Math.PI);you.seat=NS.you;sit(you);you.name=YOU_NAME;
-  const hc=AWHOST.map(cf=>buildChar(cf));const host=hc[0];let presA=hc[1],presB=hc[2];
+  [-1,1].forEach(s=>{for(let k=0;k<7;k++){const z=1+k*4.7+rng();const c=BC(mkAudCfg());if(GA)c.ct=[0,2,5,7][k%4];c.g.position.set(s*30.6,6.5,z);c.g.rotation.y=Math.atan2(-s*30,-9-z);g.add(c.g);c.ph=rng()*6;c.so=rng();c.seat=[s*30.6,z];c.up=1;c.bal=1;aud.push(c)}});
+  const you=mkP(GA?GA.formal(ch,null,'suit'):ch,NS.you[0],0,NS.you[1],Math.PI);you.seat=NS.you;sit(you);you.name=YOU_NAME;
+  const hc=AWHOST.map(cf=>BC(FM(cf,'host','suit'),{face:1,emo:'happy',look:'cam'}));const host=hc[0];let presA=hc[1],presB=hc[2];
   [[host,0,-8.9],[presA,-2.2,-8.6],[presB,2.2,-8.6]].forEach(q=>{q[0].g.position.set(q[1],.8,q[2]);g.add(q[0].g)});presA.g.visible=presB.g.visible=false;
   const reporter=buildChar({hair:5,hc:3,top:4,tc_custom:'#8a1f3d',pc_custom:'#1c1a22',skin:3,body:.3,hgt:.5,ac:-1,eyes:1,mouth:0});reporter.g.position.set(-3.2,0,10.2);reporter.g.rotation.y=Math.PI/2;pz.add(reporter.g);B(reporter.arms[1],.06,.2,.06,'#222',0,-.55,.2);B(reporter.arms[1],.1,.1,.1,'#cfd3d8',0,-.68,.2);reporter.arms[1].rotation.x=-1.2;
-  const youP=buildChar(ch);youP.g.position.set(-3.2,0,11.6);youP.g.rotation.y=Math.PI/2;pz.add(youP.g);youP.arms[0].rotation.z=.1;
+  const youP=BC(GA?GA.formal(ch,null,'suit'):ch);youP.g.position.set(-3.2,0,11.6);youP.g.rotation.y=Math.PI/2;pz.add(youP.g);youP.arms[0].rotation.z=.1;
   /* performance rigs: one performer, band, dancers, drum kit and keyboard */
   const rig=new THREE.Group();g.add(rig);rig.visible=false;
   const kit=new THREE.Group();kit.position.set(-8.5,.8,-12.3);rig.add(kit);
@@ -215,8 +218,8 @@
    B(band.perf.g,.04,1.7,.04,'#9a9aa0',.55,.85,.4);B(band.perf.g,.14,.14,.14,'#222',.55,1.75,.4);};
   const BANDCF=[{hair:3,hc:1,top:2,tc:6,pc:4,skin:2,body:.4,hgt:.5,ac:-1,eyes:0,mouth:0},{hair:5,hc:0,top:4,tc:3,pc:4,skin:4,body:.3,hgt:.5,ac:-1,eyes:1,mouth:0},{hair:2,hc:2,top:2,tc:9,pc:5,skin:1,body:.5,hgt:.55,ac:-1,eyes:0,mouth:3},{hair:11,hc:3,top:4,tc:5,pc:4,skin:3,body:.35,hgt:.5,ac:-1,eyes:1,mouth:0},{hair:1,hc:10,top:2,tc:6,pc:4,skin:0,body:.45,hgt:.55,ac:-1,eyes:2,mouth:1}];
   /* shared trophy and the 'other category' winner */
-  const wt=gramo(1.5),ocs=N.others.map(o=>{const c=buildChar(awCfg(o.n));c.g.visible=false;g.add(c.g);const ar=c.arms[1],tr=gramo(1.5);tr.position.set(ar.position.x,ar.position.y+.45,.05);c.g.add(tr);ar.rotation.x=-3.1;return c});let oc=ocs[0];
-  const ptr=gramo(1.5);ptr.visible=false;
+  const wt0=gramo(1.5),ocs=N.others.map(o=>{const c=BC(FM(awCfg(o.n),o.n),{face:1,emo:'excited',look:'cam'});c.g.visible=false;g.add(c.g);const ar=c.arms[1],tr=GA?GA.trophy(o.name,1.5):gramo(1.5);tr.position.set(ar.position.x,ar.position.y+.45,.05);c.g.add(tr);ar.rotation.x=-3.1;return c});let oc=ocs[0];
+  const ptr=GA?new THREE.Group():gramo(1.5);if(GA){ptr.scale.setScalar(1.5);ptr.add(gramo(1))}ptr.visible=false;
   /* confetti: flat paper in the dusk palette, falling */
   const NC=420,cp=new Float32Array(NC*3),cc=new Float32Array(NC*3),cv=new Float32Array(NC*3),cg=new THREE.BufferGeometry();let cn=0;
   cg.setAttribute('position',new THREE.BufferAttribute(cp,3));cg.setAttribute('color',new THREE.BufferAttribute(cc,3));const pts=new THREE.Points(cg,new THREE.PointsMaterial({size:.3,vertexColors:true,depthWrite:false}));pts.frustumCulled=false;g.add(pts);for(let i=0;i<NC;i++)cp[i*3+1]=-50;
@@ -260,17 +263,21 @@
    plazaP:u=>({p:[-3.6,1.7,PZ+19],l:[6.6,1.7+u*.15,PZ+10]})};
   const fadeCut=()=>{const f=$c('awfade');f.style.transition='none';f.style.opacity=1;requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transition='opacity .8s';f.style.opacity=0}))};
 
+  /* ===== what the gala pack needs from this show (dev only) ===== */
+  const CTX=GA?{g,pz,PZ,A,N,YOU:YOU_NAME,phase,lower,fadeCut,screen,you,youP,crowdP,reporter,wrap,$c,NS,setSeat,casual:()=>mkAudCfg(1),get S_(){return S_},GH:null}:null;
+  if(GA)CTX.GH=safe(()=>GA.hall({g,b,gramo,mkBatch,BC,rng,setSeat,casual:()=>mkAudCfg(1)}),'gala hall');
   /* ===== the script ===== */
   const S_=[],ST=s=>(S_.push(s),s),hn=()=>[host,presA,presB];
-  const setPres=(n1,n2)=>{[presA,presB].forEach(p=>{if(p.cust)g.remove(p.g)});presA=buildChar(awCfg(n1));presB=buildChar(awCfg(n2));presA.cust=presB.cust=1;presA.g.position.set(-2.2,.8,-8.6);presB.g.position.set(2.2,.8,-8.6);g.add(presA.g);g.add(presB.g);host.g.visible=false;
+  const setPres=(n1,n2)=>{[presA,presB].forEach(p=>{if(p.cust)g.remove(p.g)});presA=BC(FM(awCfg(n1),n1,'suit'),{face:1,emo:'happy',look:'cam'});presB=BC(FM(awCfg(n2),n2,'suit'),{face:1,emo:'happy',look:'cam'});presA.nm=n1;presB.nm=n2;presA.cust=presB.cust=1;presA.g.position.set(-2.2,.8,-8.6);presB.g.position.set(2.2,.8,-8.6);g.add(presA.g);g.add(presB.g);host.g.visible=false;
    const ar=presB.arms[1];ptr.position.set(ar.position.x,ar.position.y+.45,.05);ptr.visible=false;presB.g.add(ptr)};
   const resetPres=()=>{presA.g.position.set(-2.2,.8,-8.6);presB.g.position.set(2.2,.8,-8.6);presB.g.rotation.y=0;ptr.visible=false;presB.arms[1].rotation.x=0};
   let nomChars=[];
-  ST({min:16,lines:[['NINA OKAFOR · RED CARPET','We are live outside the Golden Hall on the biggest night in music, and the sun is setting on the red carpet.'],['NINA OKAFOR · RED CARPET','And look who is arriving: '+YOU_NAME+'! You are nominated in '+N.list.length+' categor'+(N.list.length==1?'y':'ies')+' tonight.'],[YOU_NAME,pk(['Honestly, I am just happy to be in the building.','I have been practising my smile in the mirror for a week.','Whatever happens, tonight I get to say I was here.'])],['NINA OKAFOR · RED CARPET','Best of luck. Go and find your seat!']],
+  if(GA)GA.arrival(CTX).forEach(st=>ST(st));else ST({min:16,lines:[['NINA OKAFOR · RED CARPET','We are live outside the Golden Hall on the biggest night in music, and the sun is setting on the red carpet.'],['NINA OKAFOR · RED CARPET','And look who is arriving: '+YOU_NAME+'! You are nominated in '+N.list.length+' categor'+(N.list.length==1?'y':'ies')+' tonight.'],[YOU_NAME,pk(['Honestly, I am just happy to be in the building.','I have been practising my smile in the mirror for a week.','Whatever happens, tonight I get to say I was here.'])],['NINA OKAFOR · RED CARPET','Best of luck. Go and find your seat!']],
    on:()=>{phase('plaza');screen([['',1,'#fff','',0]]);lower('Red carpet',X.ord(N.no)+' Gramophone Awards');you.g.visible=false;A.flash=1},
    line:i=>{},cam:u=>A.li>=2?sh.plazaY(u):A.li>=1?sh.plazaP(u):sh.plazaW(u),off:()=>{A.flash=0;lower(null);fadeCut()}});
+  if(GA)ST(GA.hallWalk(CTX));
   ST({min:6,lines:[[N.hosts[0]+' (host)','Good evening, and welcome to the '+X.ord(N.no)+' Gramophone Awards!']],on:()=>{phase('hall');you.g.visible=true;A.clap=1;confetti(140);screen([['THE '+N.no+'TH ANNUAL',60,C.gold2,'bold ',110],['GRAMOPHONE',112,'#f4ead8','bold ',230],['AWARDS',86,C.gold2,'bold ',328],['Live from the Golden Hall',28,'#cbb99a','',386]]);snd('chime');lower(null)},cam:u=>sh.crane(u)});
-  ST({min:6,lines:[[N.hosts[0]+' (host)','Tonight, a song becomes a legend. Five nominees in every category and one trophy each. No pressure.'],[N.hosts[0]+' (host)','Please welcome tonight\'s opening performance: '+N.perf[0].n+'!']],on:()=>{A.clap=0;host.g.visible=true;screen([['TONIGHT\'S HOST',44,C.gold2,'bold ',140],[N.hosts[0].toUpperCase(),80,'#f4ead8','bold ',250]])},cam:u=>sh.podium(u)});
+  ST({min:6,lines:[[N.hosts[0]+' (host)','Tonight, a song becomes a legend. Five nominees in every category and one trophy each. No pressure.'],[N.hosts[0]+' (host)',GA?'Let\'s not keep anybody waiting. Here is our first award of the night.':'Please welcome tonight\'s opening performance: '+N.perf[0].n+'!']],on:()=>{A.clap=0;host.g.visible=true;screen([['TONIGHT\'S HOST',44,C.gold2,'bold ',140],[N.hosts[0].toUpperCase(),80,'#f4ead8','bold ',250]])},cam:u=>sh.podium(u)});
 
   const perfStep=(pi,dur)=>({min:dur,lines:[],
    on:()=>{const pr=N.perf[pi];A.perf=pr;pod.visible=false;A.clap=.15;host.g.visible=false;presA.g.visible=presB.g.visible=false;rig.visible=true;bandSet({p:awCfg(pr.n)});A.bt=0;A.beat=0;confetti(0)},
@@ -290,7 +297,7 @@
     spT.position.set(Math.sin(A.t*.9)*5,1,-9+Math.cos(A.t*.6)*1.5)},
    off:()=>{rig.visible=false;pod.visible=true;A.perf=0;A.clap=1;confetti(120);L.key.color.setHex(0xffc890);host.g.visible=false;snd('chime')},
    cam:u=>[sh.perf,sh.perfLow,sh.balc,sh.perf][Math.floor(A.t/(dur/3.2))%4](u*3.2%1)});
-  ST(perfStep(0,26));
+  if(!GA)ST(perfStep(0,26));
 
   /* an award for someone else: presenters, envelope, winner walks up with the trophy, a short speech */
   const other=(o)=>{const k=N.others.indexOf(o);
@@ -302,8 +309,8 @@
   /* a category you are nominated in */
   const catList=[];
   const cat=(c,last)=>{
-   const win=c.win,youWin=!!win.you,k0=catList.length;catList.push(c);let cs=[],wc=null;const pa=N.pres[(k0*2+2)%N.pres.length],pb=N.pres[(k0*2+3)%N.pres.length]===pa?N.pres[(k0*2+4)%N.pres.length]:N.pres[(k0*2+3)%N.pres.length];
-   const place=()=>{cs.forEach(q=>g.remove(q.g));cs=[];let ri=0;c.field.forEach(x=>{if(x.you){x.c=you;you.g.visible=true}else{const q=NS.rv[ri++];const ch2=buildChar(awCfg(x.n));ch2.cfg=awCfg(x.n);ch2.g.position.set(q[0],0,q[1]);ch2.g.rotation.y=Math.PI;ch2.seat=q;g.add(ch2.g);sit(ch2);ch2.ph=ri;x.c=ch2;cs.push(ch2)}});nomChars=[you].concat(cs)};
+   const wt=GA?GA.trophy(c.name,1.5):wt0;const win=c.win,youWin=!!win.you,k0=catList.length;catList.push(c);let cs=[],wc=null;const pa=N.pres[(k0*2+2)%N.pres.length],pb=N.pres[(k0*2+3)%N.pres.length]===pa?N.pres[(k0*2+4)%N.pres.length]:N.pres[(k0*2+3)%N.pres.length];
+   const place=()=>{cs.forEach(q=>g.remove(q.g));cs=[];let ri=0;c.field.forEach(x=>{if(x.you){x.c=you;you.g.visible=true}else{const q=NS.rv[ri++];const ch2=BC(FM(awCfg(x.n),x.n),{face:1,emo:'happy'});ch2.cfg=ch2.cfg||awCfg(x.n);ch2.g.position.set(q[0],0,q[1]);ch2.g.rotation.y=Math.PI;ch2.seat=q;g.add(ch2.g);sit(ch2);ch2.ph=ri;x.c=ch2;cs.push(ch2)}});nomChars=[you].concat(cs)};
    const order=c.field.filter(x=>!x.you).concat(c.field.filter(x=>x.you));
    ST({min:4,lines:[[pa+' & '+pb,c.name+'. '+(last?'The one everybody argues about.':'Here are the nominees.')],...order.map(x=>['',(x.you?'Nominated: you, '+x.n+', for "'+x.t+'".':'Nominated: '+x.n+', "'+x.t+'".')])],
     on:()=>{A.clap=0;you.g.visible=true;host.g.visible=false;setPres(pa,pb);presA.g.visible=presB.g.visible=true;oc.g.visible=false;place();screen([[c.name.toUpperCase(),c.name.length>16?52:64,C.gold2,'bold ',150],['THE NOMINEES',44,'#f4ead8','bold ',240]]);lower(c.name,'Presented by '+pa+' and '+pb)},
@@ -317,7 +324,7 @@
    const collect=()=>{A.free=null;mk.visible=false;hint.style.display='none';ptr.visible=false;presB.arms[1].rotation.x=0;presB.g.position.set(2.2,.8,-8.6);presB.g.rotation.y=0;wc.g.position.set(CS[0],.8,CS[1]);wc.g.rotation.y=0;grab();A.cheer=3.5;A.look=null;confetti(200);snd('chime');next()};
    const grab=()=>{const ar=wc.arms[1];wt.position.set(ar.position.x,ar.position.y+.45,.05);wc.g.add(wt);wt.visible=true;ar.rotation.x=-3.1;wc.arms[0].rotation.x=0;wc.legs.forEach(l=>l.rotation.x=0)};
    ST({min:7.5,lines:youWin?[]:[['',win.n+' makes the long walk up to the stage.']],
-    on:()=>{A.clap=1;A.stand=1;stand(wc);wc.g.rotation.y=Math.PI;A.cheer=2;const q=wc.seat;presA.g.visible=presB.g.visible=true;
+    on:()=>{A.clap=1;A.stand=1;stand(wc);wc.g.rotation.y=Math.PI;A.cheer=2;const q=wc.seat;presA.g.visible=presB.g.visible=true;if(GA)GA.swap(ptr,c.name);
      if(youWin){A.free={x:q[0],z:q[1],ek:1};wc.g.position.set(q[0],0,q[1]);presA.g.position.set(-1.4,.8,-8.6);presB.g.position.set(3.4,.8,-6.2);presB.g.rotation.y=-Math.PI/2;presB.arms[1].rotation.x=-3.1;ptr.visible=true;mk.position.set(CS[0],.8,CS[1]);mk.visible=true;hint.style.display='block'}
      else{A.walk={P:[[q[0],1.3],[0,1.3],[0,-3.0],[0,-4.9],[1.8,-6.2]],k:0,d:0,pos:[q[0],q[1]]}}},
     tick:dt=>{mk.children[1].position.y=2.8+Math.sin(A.t*4)*.25;mk.children[1].rotation.y+=dt*2;mk.children[0].scale.setScalar(1+Math.sin(A.t*5)*.06);
@@ -345,7 +352,7 @@
   other(N.others[1]);
   if(roty)cat(roty,0);
   other(N.others[2]);
-  ST(perfStep(1,24));
+  if(!GA)ST(perfStep(1,24));
   ST({min:5,lines:[[N.hosts[0]+' (host)','And now, the moment the whole night has been building to.'],[N.hosts[0]+' (host)','Song of the Year.']],on:()=>{A.clap=.6;host.g.visible=true;presA.g.visible=presB.g.visible=false;oc.g.visible=false;screen([['SONG OF THE YEAR',72,C.gold2,'bold ',180]],'rgba(30,6,14,.7)');lower(null)},cam:u=>sh.podium(u)});
   cat(soty,1);
   ST({min:3.4,lines:[['',(soty.win.you?'You slip out through the side door, trophies in hand...':'You slip out through the side door...')]],on:()=>{A.clap=.5;A.out=1},cam:u=>sh.wide(1-u)});
@@ -369,27 +376,29 @@
   O.S_=S_;O.kd=e=>{if(A.end)return;if(A.free)return;if([' ','Enter','ArrowRight'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();adv()}else if(e.key=='Escape'){e.preventDefault();e.stopImmediatePropagation();finish()}};
   addEventListener('keydown',O.kd,true);$c('awcap').onclick=adv;$c('awskip').onclick=()=>finish();
   /* clapping */
+  let DT=.016;
   const clapArms=(p,k,cheer)=>{const ph=A.t*17+(p.ph||0)*3,m=(Math.sin(ph)+1)/2;
+   if(GA){if(cheer){GA.arms(p,p.ct||0,A.t,DT);return}const pit=-.35+(-1.05)*Math.min(1,k*1.6),zz=.12+m*.62*Math.min(1,k*1.6);GA.SA(p,0,pit-m*.12*k,zz,DT,20);GA.SA(p,1,pit-m*.12*k,-zz,DT,20);return}
    if(cheer){const w=Math.sin(A.t*8+p.ph)*.25;p.arms[0].rotation.x=p.arms[1].rotation.x=-2.75+w;p.arms[0].rotation.z=.25+w*.5;p.arms[1].rotation.z=-.25-w*.5;return}
    const pit=-.35+(-1.05)*Math.min(1,k*1.6),zz=.12+m*.62*Math.min(1,k*1.6);p.arms[0].rotation.x=p.arms[1].rotation.x=pit-m*.12*k;p.arms[0].rotation.z=zz;p.arms[1].rotation.z=-zz};
-  O.tick=dt=>{A.t+=dt;A.lt+=dt;const s=S_[A.si];if(!s)return;
+  O.tick=dt=>{DT=dt;A.t+=dt;A.lt+=dt;const s=S_[A.si];if(!s)return;
    const l=s.lines[A.li];if(l&&!A.end){if(A.typed<l[1].length){A.typed=Math.min(l[1].length,A.typed+dt*46);$c('awtxt').textContent=l[1].slice(0,Math.floor(A.typed))}else{$c('awtxt').textContent=l[1];if(A.hold<0)A.hold=.9+l[1].length*.03;A.hold-=dt;if(A.hold<=0){if(A.li<s.lines.length-1){A.li++;if(s.line)s.line(A.li);awLine()}else A.hold=0}}}
    if(!A.end&&(s.lines.length?(A.li>=s.lines.length-1&&l&&A.typed>=l[1].length&&A.hold<=0):true)&&A.t>=s.min&&!(s.done&&!s.done()))next();
    if(s.tick)s.tick(dt);
-   const u=Math.min(1,A.t/(s.min||5)),shot=s.cam(u,s);const C2=O.cam;C2.aspect=aspect();C2.updateProjectionMatrix();C2.position.set(O.ox+shot.p[0],shot.p[1],O.oz+shot.p[2]);C2.lookAt(O.ox+shot.l[0],shot.l[1],O.oz+shot.l[2]);
+   const u=Math.min(1,A.t/(s.min||5)),shot=s.cam(u,s);const C2=O.cam;C2.aspect=aspect();C2.updateProjectionMatrix();C2.position.set(O.ox+shot.p[0],shot.p[1],O.oz+shot.p[2]);C2.lookAt(O.ox+shot.l[0],shot.l[1],O.oz+shot.l[2]);if(GA)safe(()=>GA.post(CTX,C2,A,dt),'gala post');
    /* crowd */
    const tc=A.clap,ts=A.stand;A.cl+=(tc-A.cl)*Math.min(1,dt*4);A.st+=(ts-A.st)*Math.min(1,dt*3);
    aud.forEach(p=>{const cl=A.cl;if(p.bal){clapArms(p,cl,A.cheer>0||(A.perf&&cl>.3));return}
     const up=A.st>.25+p.so*.6;if(up!=!!p.up){p.up=up?1:0;setSeat(p,!up)}
     const cheer=A.cheer>0?1:0,hop=up?Math.abs(Math.sin(A.t*(cheer?9:5)+p.ph))*(cheer?.16:.05)*Math.max(.3,cl):0;p.g.position.y=(up?0:.1)+hop;
-    clapArms(p,cl,cheer);
+    clapArms(p,cl,cheer);if(p.fk){const e=cheer?'excited':cl>.3?'grin':'happy';if(p.fk.emo!=e)GA.emo(p,e)}
     if(A.look){const dx=A.look[0]-p.seat[0],dz=A.look[1]-p.seat[1],ty=Math.atan2(dx,dz),d=ty-p.g.rotation.y;p.g.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*Math.min(1,dt*3)*(up?1:.5)}else{const d=Math.PI-p.g.rotation.y;p.g.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*Math.min(1,dt*3)}});
    A.cheer=Math.max(0,(A.cheer||0)-dt);
    nomChars.forEach(c=>{if(c.sat)clapArms(c,A.cl,A.cheer>0)});
-   hn().forEach(h=>{if(h.g.visible&&!(h===presB&&ptr.visible)&&!rig.visible){const k=A.cl;if(k>.4)clapArms(h,k,0);else{h.arms[0].rotation.x=h.arms[1].rotation.x=0;h.arms[0].rotation.z=h.arms[1].rotation.z=0}}});
+   const who=GA?$c('awwho').textContent:'';hn().forEach(h=>{if(h.g.visible&&!(h===presB&&ptr.visible)&&!rig.visible){const k=A.cl;if(k>.4)clapArms(h,k,0);else if(GA)GA.talk(h,A.t,!!who&&((h.nm&&who.indexOf(h.nm)>=0)||(h===host&&who.indexOf(N.hosts[0])>=0)),dt);else{h.arms[0].rotation.x=h.arms[1].rotation.x=0;h.arms[0].rotation.z=h.arms[1].rotation.z=0}}});
    /* plaza: reporter, you, photographers */
    if(A.plaza){crowdP.forEach(c=>{c.arms[0].rotation.z=.15+Math.sin(A.t*3+c.ph)*.08;if(c.arms[0].rotation.x<-2)c.arms[0].rotation.x=-2.7+Math.sin(A.t*4+c.ph)*.25;c.g.position.y+=0});
-    flashes.forEach((f,i)=>{f.visible=A.flash&&((Math.sin(A.t*13+i*7.3)>.985)||(Math.random()<.004))});reporter.arms[1].rotation.x=-1.25+Math.sin(A.t*2)*.05;youP.arms[1].rotation.x=Math.sin(A.t*1.4)*.06}
+    flashes.forEach((f,i)=>{f.visible=A.flash&&((Math.sin(A.t*13+i*7.3)>.985)||(Math.random()<.004))});reporter.arms[1].rotation.x=-1.25+Math.sin(A.t*2)*.05;if(!GA)youP.arms[1].rotation.x=Math.sin(A.t*1.4)*.06}
    tally.forEach((t,i)=>{t.visible=((A.t*1.2+i*.3)%1)<.8});
    /* lights */
    if(!A.perf){L.key.intensity=A.plaza?0:.55+Math.sin(A.t*2)*.05;spT.position.x+=((A.free?A.free.x:A.walk&&!A.walk.done?A.walk.pos[0]:0)-spT.position.x)*Math.min(1,dt*4);spT.position.z+=((A.free?A.free.z:A.walk&&!A.walk.done?A.walk.pos[1]:-8.5)-spT.position.z)*Math.min(1,dt*4)}

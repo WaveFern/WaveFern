@@ -71,7 +71,7 @@ if(typeof titleUI=='function'){const t1=titleUI;titleUI=function(){const r=t1.ap
 setTimeout(advent,0);
 /* ---------- NPCs: gift bags and Merry Christmas lines ---------- */
 if(typeof buildChar=='function'){const b0=buildChar;buildChar=function(c){const o=b0.apply(this,arguments);
- try{if(c&&!(typeof ch!='undefined'&&c===ch)&&o&&o.arms&&o.arms.length&&!o.g.userData.xbag&&Math.random()<.3){o.g.userData.xbag=1;
+ try{if(c&&!c.noXmas&&!(typeof ch!='undefined'&&c===ch)&&o&&o.arms&&o.arms.length&&!o.g.userData.xbag&&Math.random()<.3){o.g.userData.xbag=1;
   const p=o.arms[Math.random()<.5?0:1]||o.arms[0],q=new THREE.Group(),col=pk(['#b3263a','#2f6b46','#efe2c0','#c9a227']);q.visible=on();
   B(q,.2,.24,.12,col,0,-.6,.05);B(q,.21,.05,.13,'#f6f2ea',0,-.46,.05);B(q,.05,.1,.03,CREAM,-.05,-.43,.05);B(q,.05,.1,.03,CREAM,.05,-.43,.05);B(q,.1,.05,.06,pk(['#2f6b46','#b3263a']),.02,-.5,.08);p.add(q);bags.push(q)}}catch(e){}
  return o}}

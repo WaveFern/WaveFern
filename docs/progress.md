@@ -2,6 +2,7 @@
 
 Newest first. One line per shipped change; details live in `version.js` (`VERSION_HISTORY`).
 
+- v56.0.202 (2026-12-04, held dark, FW_DEV): Gramophone Awards gala `dev/dev-awards-gala-v1.js` (first-person red carpet, autographs on cloth shirts with S.sig, photo wall poses posted to Instagrime + Fern Times story in `257`, blinking/emoting faces, suits and gowns with `noXmas`, trophy per category, hall extras, presenter talk, performances skipped). Live show untouched. Release day: drop the `window.FW_DEV` check.
 - v56.0.186 (2026-12-04): added `manifest.webmanifest` (install as app, linked from `index.html`) and root `security.txt` (Pages upload skips dot-folders, so not under `.well-known`).
 - v56.0.68 (2026-11-30): footprints and tyre tracks shader fixed (`dev/dev-christmas-v1.js`: regex main() match, template literal); it never compiled before.
 - v56.0.3 (2026-11-26): Amazoom floors and pixel wallpaper (`263-home-decor.js`), 46 more furniture items and a best-seller home page (`264-amazoom-more-furniture.js`); saved `S.dcO`, `S.rf`, `S.rw`, `S.rt` (old saves load with none).
