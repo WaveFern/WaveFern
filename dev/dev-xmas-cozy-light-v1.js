@@ -87,7 +87,7 @@
   if(!on&&!lastOn)return;
   if(!inited){if(!on||mode=='load'||scene.children.length<40)return;inited=true;try{scan()}catch(e){console.warn('cozy scan',e)}}
   lastOn=on;
-  const live=on&&mode=='play'&&!indoors(),f=night();
+  const live=on&&(mode=='play'||mode=='drive'||mode=='phone')&&!indoors(),f=night();
   const sn=window.FW_SNOWU?FW_SNOWU.value:0;
   tuneSnow(on);
   /* windows light up from dusk, off again by day or when the switch is off */
@@ -101,7 +101,7 @@
    sun.color.lerp(GOLD,.55*w+.07*sn*(1-f));amb.color.lerp(GOLDA,.24*w+.04*sn*(1-f));scene.background.lerp(GSKY,.3*w);if(sn>0)scene.background.lerp(SNOWW,.05*sn*(1-f))}
   /* breath puffs: every ~3 s, only in the cold outdoors */
   if(breath){const d=breath.userData,S3=d.s;let any=false;
-   if(live&&P.mesh){d.c-=dt;if(d.c<=0){d.c=2.4+Math.random()*1.4;const q=S3.find(s=>s.l<=0);if(q){q.l=1;const ry=P.rot||0;q.x=P.x+Math.sin(ry)*.28;q.z=P.z+Math.cos(ry)*.28;q.y=P.mesh.position.y+1.55;q.vx=Math.sin(ry)*.25+.12;q.vz=Math.cos(ry)*.25}}}
+   if(live&&mode!='drive'&&P.mesh){d.c-=dt;if(d.c<=0){d.c=2.4+Math.random()*1.4;const q=S3.find(s=>s.l<=0);if(q){q.l=1;const ry=P.rot||0;q.x=P.x+Math.sin(ry)*.28;q.z=P.z+Math.cos(ry)*.28;q.y=P.mesh.position.y+1.55;q.vx=Math.sin(ry)*.25+.12;q.vz=Math.cos(ry)*.25}}}
    const p=breath.geometry.attributes.position.array,a=breath.geometry.attributes.a.array;
    S3.forEach((s,i)=>{if(s.l>0){s.l-=dt*.9;s.x+=s.vx*dt;s.z+=s.vz*dt;s.y+=dt*.22;any=true}else s.l=0;p[i*3]=s.x;p[i*3+1]=s.y;p[i*3+2]=s.z;a[i]=Math.max(0,s.l)});
    breath.geometry.attributes.position.needsUpdate=true;breath.geometry.attributes.a.needsUpdate=true;breath.visible=any&&live}
