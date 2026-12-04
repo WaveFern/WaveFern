@@ -199,7 +199,7 @@
  function wornTick(t){WBM.forEach((m,i)=>{const w=.5+.5*Math.sin(t*3.4-i*1.9);m.color.setHex(WBC[i]).multiplyScalar(.45+.55*w*w)})}
  /* ---------- NPCs in winter clothes (the player's own look, ch, is never touched) ---------- */
  if(typeof buildChar=='function'){const b0=buildChar;buildChar=function(c){
-  if(!c||(typeof ch!='undefined'&&c===ch))return b0.apply(this,arguments);
+  if(!c||(typeof ch!='undefined'&&c===ch)||c.noXmas)return b0.apply(this,arguments);/* noXmas: awards gala people keep their own outfit */
   const cc=(c.jk>=0)?c:Object.assign({},c,{jk:RI(0,7),jks:RI(0,3)}),o=b0.call(this,cc);
   try{const g=o.g,hd=g.children.find(q=>q.isGroup&&Math.abs(q.position.y-1.4)<.02);
    if(hd&&!c.xmx){const r=Math.random(),red=pk(['#c0392b','#2f6fb5','#3f8f5a','#e6b422','#8e44ad','#e8e8ec']);
