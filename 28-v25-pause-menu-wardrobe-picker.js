@@ -4,7 +4,7 @@ function pauseOverlay(on){let o=document.getElementById('pzo');if(on&&!o){o=docu
 /* v26.97: Settings can turn off the main menu music and the pause menu music on their own */
 const menuOK=()=>typeof TT!='undefined'&&TT.on?!!OPT.menuMus:!!OPT.pauseMus;
 function menuSync(){if(!PAUSED&&!(typeof TT!='undefined'&&TT.on))return;if(!menuOK()){if(MENUA)MENUA.pause()}else if(!MENUA||MENUA.paused)menuMusic(1)}
-function menuMusic(on){if(on&&!menuOK()){if(MENUA)MENUA.pause();return}if(on){if(!MENUA){MENUA=new Audio('menu.mp3');MENUA.loop=true;MENUA.preload='auto';MENUA.onended=()=>{if(PAUSED){MENUA.currentTime=0;MENUA.play().catch(()=>{})}}}MFA=null;MF=document.hidden||(window.HF&&HF.away())?0:1;MENUA.volume=Math.max(0,Math.min(1,VOL*MF));MENUA.currentTime=0;MENUA.play().catch(()=>{})}else if(MENUA)MENUA.pause()}
+function menuMusic(on){if(on&&!menuOK()){if(MENUA)MENUA.pause();return}if(on){if(!MENUA){MENUA=new Audio('audio/menu-pause.mp3');MENUA.loop=true;MENUA.preload='auto';MENUA.onended=()=>{if(PAUSED){MENUA.currentTime=0;MENUA.play().catch(()=>{})}}}MFA=null;MF=document.hidden||(window.HF&&HF.away())?0:1;MENUA.volume=Math.max(0,Math.min(1,VOL*MF));MENUA.currentTime=0;MENUA.play().catch(()=>{})}else if(MENUA)MENUA.pause()}
 function mFade(to,ms){MFA={f:MF,t:to,t0:performance.now(),d:ms}}
 function mFadeStep(){if(!MFA)return;const k=Math.min(1,(performance.now()-MFA.t0)/MFA.d);MF=MFA.f+(MFA.t-MFA.f)*k;if(k>=1){const z=MFA.t==0;MFA=null;if(z&&MENUA&&document.hidden)MENUA.pause()}}
 setInterval(()=>{mFadeStep();if(MENUA&&!MENUA.paused&&!menuOK())MENUA.pause();if(MENUA&&!MENUA.paused)MENUA.volume=Math.max(0,Math.min(1,VOL*MF))},100);
