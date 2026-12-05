@@ -8,11 +8,14 @@
 (function(){
  if(typeof devShop!='function'||typeof siteWrap=='undefined'&&typeof SITES=='undefined')return;
  const safe=(f,t)=>{try{return f()}catch(e){if(!safe[t]){safe[t]=1;console.warn('shop counters '+t,e)}}};
+ const MONO="ui-monospace,Menlo,Consolas,monospace",PIX="Silkscreen,ui-monospace,monospace";
+ /* collar tag: the Pawspot name plate, shared with the owner talk box (272-owner-talk.js) */
+ window.FW_PET_TAG="background:#e6d3a3;color:#3d4a2a;border:3px solid #3d4a2a;border-radius:18px 18px 18px 3px;padding:3px 14px 3px 12px";
  const SANS="'Helvetica Neue',Helvetica,Arial,system-ui,sans-serif",SERIF="Georgia,'Times New Roman',serif";
  /* brand, tagline, button verb, then colours: bg ground, ink text, mute, ac accent, ai text on accent, card, line, hb header ground, hi header text, r radius */
  const TH={
   cars:{n:'MOTORLINE',t:'Performance automobiles',v:'Buy',f:SANS,h:SANS,tr:'.34em',bg:'#0e0f11',ink:'#ebe8e1',mute:'#8d8a82',ac:'#c4a76b',ai:'#14110a',card:'#16171a',line:'#2b2c30',hb:'#0e0f11',hi:'#ebe8e1',r:'0px',pv:'radial-gradient(ellipse at 50% 85%,#2c2d32,#121315 70%)'},
-  pets:{n:'Pawspot',t:'Adoption centre',v:'Adopt',f:SANS,h:SERIF,tr:'.01em',bg:'#f3eee3',ink:'#2a2923',mute:'#6f6a5c',ac:'#3d5a43',ai:'#f6f2e8',card:'#fbf8f1',line:'#d8d0bd',hb:'#fbf8f1',hi:'#2a2923',r:'3px',pv:'linear-gradient(#e9e2d1,#ddd4bf)'},
+  pets:{n:'Pawspot',t:'Adoption centre',v:'Adopt',f:MONO,h:PIX,tr:'0',bg:'#3d4a2a',ink:'#1d2415',mute:'#d9cfae',ac:'#f08a24',ai:'#1a1206',card:'#efe3c0',line:'#000',hb:'#2a331c',hi:'#efe3c0',r:'0px',pv:'#f7efd6'},
   guard:{n:'SHIELD',t:'Close protection services',v:'Hire',f:SANS,h:SANS,tr:'.3em',bg:'#0b1017',ink:'#dfe4ec',mute:'#818b9b',ac:'#b79b62',ai:'#12100a',card:'#121a25',line:'#25303f',hb:'#0b1017',hi:'#dfe4ec',r:'0px',pv:'#0b1017'},
   prop:{n:'Homefield',t:'Estate agents',v:'Book',f:SANS,h:SERIF,tr:'.01em',bg:'#f1eee7',ink:'#1f2a2e',mute:'#5d6a6e',ac:'#0f3d46',ai:'#f4f1ea',card:'#fffdf8',line:'#d6d0c2',hb:'#0f3d46',hi:'#f4f1ea',r:'2px',pv:'linear-gradient(#e7e3d8,#d9d4c4)'},
   clothes:{n:'THREADZ',t:'Streetwear · Footwear · Hats',v:'Buy',f:SANS,h:SANS,tr:'.28em',bg:'#f6f4f0',ink:'#0d0d0d',mute:'#666',ac:'#0d0d0d',ai:'#f6f4f0',card:'#fff',line:'#cfcbc2',hb:'#fff',hi:'#0d0d0d',r:'0px',pv:'linear-gradient(#efece6,#e2ded5)'},
@@ -70,13 +73,23 @@ body.fwk[data-shop=cars] .site .cards{grid-auto-rows:1fr}
 body.fwk[data-shop=cars] .site .card>p{flex:1}
 body.fwk[data-shop=cars] .site .card>small{order:1;margin-top:0}
 body.fwk[data-shop=cars] .site .card>button{order:2;margin-top:auto}
-body.fwk[data-shop=pets] .site .pt2-shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
-body.fwk[data-shop=pets] .site .pt2-card{padding:18px;text-align:left;gap:8px}
-body.fwk[data-shop=pets] .site .pt2-card canvas.pv{width:100%!important;height:170px!important;object-fit:contain}
+body.fwk[data-shop=pets] .site .sh>b:first-child{font:700 17px/1.2 var(--fx-h);letter-spacing:2px;${FW_PET_TAG}}
+body.fwk[data-shop=pets] .site .sh .fx-t{font:13px var(--fx-f);letter-spacing:0;text-transform:none}
+body.fwk[data-shop=pets] .site .sh{border-bottom:3px solid #000!important}
+body.fwk[data-shop=pets] .site .sh .fx-bal b{font:700 14px var(--fx-f)}
+@media(max-width:700px){body.fwk[data-shop=pets] .site .sh{gap:8px}body.fwk[data-shop=pets] .site .sh>b:first-child{font-size:14px;letter-spacing:1px;padding:3px 10px}body.fwk[data-shop=pets] .site .sh .fx-bal{margin-left:auto}body.fwk[data-shop=pets] .site .sh .fx-x{padding:6px 10px}}
+body.fwk[data-shop=pets] .site .sh .fx-x,body.fwk[data-shop=pets] .site button{font:700 13px var(--fx-f);letter-spacing:0;border:3px solid #000;border-radius:0;box-shadow:inset 0 -4px 0 #0004;background:#efe3c0;color:#1d2415;padding:8px 14px}
+body.fwk[data-shop=pets] .site button.go{background:var(--fx-ac);color:var(--fx-ai)}
+body.fwk[data-shop=pets] .site button:hover:not(:disabled){border-color:#000;transform:translateY(-2px);filter:brightness(1.06)}
+body.fwk[data-shop=pets] .site .sb2>p{font-size:14px}
+body.fwk[data-shop=pets] .site .pt2-shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:24px}
+body.fwk[data-shop=pets] .site .pt2-card{padding:14px;text-align:left;gap:10px;border:3px solid #000!important;box-shadow:6px 6px 0 #000a!important;color:#1d2415!important}
+body.fwk[data-shop=pets] .site .pt2-card canvas.pv{width:100%!important;height:170px!important;object-fit:contain;margin:0}
 body.fwk[data-shop=pets] .site .pt2-card>button{margin-top:auto}
-body.fwk[data-shop=pets] .site .pt2-n,body.fwk[data-shop=pets] .site .pt2-n b{font:600 19px var(--fx-h)!important;text-align:left}
-body.fwk[data-shop=pets] .site .pt2-perk{display:block;background:none!important;border:0!important;border-left:2px solid var(--fx-ac)!important;padding:0 0 0 10px!important;color:var(--fx-mute)!important;font-size:13px;line-height:1.45;text-align:left}
-body.fwk[data-shop=pets] .site .pt2-perk b{display:block;font:600 11px var(--fx-f)!important;letter-spacing:.14em;text-transform:uppercase;color:var(--fx-ac)!important}
+body.fwk[data-shop=pets] .site .pt2-n,body.fwk[data-shop=pets] .site .pt2-n b{font:700 16px var(--fx-h)!important;text-align:left;color:#1d2415!important;letter-spacing:1px}
+body.fwk[data-shop=pets] .site .pt2-n{justify-content:space-between}
+body.fwk[data-shop=pets] .site .pt2-perk{display:block;background:none!important;border:0!important;padding:0!important;color:#4a4a36!important;font-size:13px;line-height:1.45;text-align:left}
+body.fwk[data-shop=pets] .site .pt2-perk b{display:block;font:700 14px var(--fx-f)!important;letter-spacing:0;text-transform:none;color:#1d2415!important}
 body.fwk[data-shop=guard] .site .card{padding:22px}
 body.fwk[data-shop=guard] .site .sb2>button.go{padding:14px 28px}
 body.fwk[data-shop=prop] .site .prl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
