@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.208';
+const GAME_VERSION='v56.0.209';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.209',n:'Gramophone Awards gala (dev): one presenter at the lectern with a visible talking face, pixel-style envelope that opens and reveals the winner, heads turn first and bodies follow'},
  {v:'v56.0.208',n:'Pawspot counter: unslop, collar-tag name, kennel-card pets in the game\'s pixel voice'},
  {v:'v56.0.207',n:'Rudolf Christmas track removed'},
  {v:'v56.0.206',n:'Cars shop: View and buy buttons line up at the bottom of every card'},
