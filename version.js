@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.213';
+const GAME_VERSION='v56.0.214';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.214',n:'Bigger artists now snub unknown players who message them'},
  {v:'v56.0.213',n:'Joined the last dead-end roads: West Road, East Road, 4th Avenue, Elm Lane, Oak Close, Ridge Close, Market Street, Harbour Road and Summit Road now link up'},
  {v:'v56.0.212',n:'Linked the remaining road gaps: Flint Street, Ash Close, Maple Lane, Oak Street, Mill Road and Cedar Close now meet their neighbours'},
  {v:'v56.0.211',n:'Airport road and Golf Drive now join the road network (drive map, maps, NPC lanes)'},
