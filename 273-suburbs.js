@@ -163,8 +163,8 @@ function furniture(st){const P=st.pts,every=st.cls==2?6:st.cls==1?7:12;for(let i
 /* ---------- build ---------- */
 /* straight roads in the town's own lists (RH/RVV/ROADS): the map, traffic graph, drive-map route and NPC lanes all come from
    the existing code. Layout is irregular (T-junctions, dead ends, uneven blocks), not a grid. Final world coords. */
-const RD={h:[/* [z,x0,x1,name] */[140,-95,120,'Cinder Row'],[184,-95,60,'Ash Close'],[120,345,508.5,'Maple Drive'],[165,380,450,'Birch Way'],[188,345,380,'Elm Close'],[-150,203.7,446,'Hillcrest Drive'],[-82,446,474,'Oak Close'],[-40,446,474,'Cedar Close']],
- v:[/* [x,z0,z1,name] */[-95,97.9,184,'Cinder Lane'],[10,97.9,172,'Flint Street'],[120,97.9,190,'Slag Lane'],[380,120,188,'Willow Road'],[450,120,176,'Larch Road'],[203.7,-150,-67.4,'Park Avenue'],[446,-150,-22,'Summit Road'],[300,-182,-150,'Ridge Close'],[384,-178,-150,'Crest Close']]};
+const RD={h:[/* [z,x0,x1,name] */[140,-95,120,'Cinder Row'],[184,-95,120,'Ash Close'],[45.6,337.4,411.1,'Maple Lane'],[97.9,307.4,411.1,'Oak Street'],[120,345,508.5,'Maple Drive'],[165,380,450,'Birch Way'],[188,345,380,'Elm Close'],[-150,203.7,446,'Hillcrest Drive'],[-82,446,474,'Oak Close'],[-43.7,446,555.9,'Cedar Close']],
+ v:[/* [x,z0,z1,name] */[-95,97.9,184,'Cinder Lane'],[10,97.9,184,'Flint Street'],[411.1,78.5,120,'Mill Road'],[120,97.9,190,'Slag Lane'],[380,120,188,'Willow Road'],[450,120,176,'Larch Road'],[203.7,-150,-67.4,'Park Avenue'],[446,-150,-22,'Summit Road'],[300,-182,-150,'Ridge Close'],[384,-178,-150,'Crest Close']]};
 const inv=(f,c)=>{let a=-3000,b=3000;for(let i=0;i<60;i++){const m=(a+b)/2;if(f(m)<c)a=m;else b=m}return(a+b)/2};
 const NEWR=[];/* road entries this file added to RH/RVV */
 function build(){const t0=performance.now(),RHW=RW[0]/2;
