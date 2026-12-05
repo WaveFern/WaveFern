@@ -3,10 +3,12 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.205';
+const GAME_VERSION='v56.0.207';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v56.0.205',n:'Gramophone Awards gala (dev): one presenter at the lectern with a visible talking face, pixel-style envelope that opens and reveals the winner, heads turn first and bodies follow'},
+ {v:'v56.0.207',n:'Gramophone Awards gala (dev): one presenter at the lectern with a visible talking face, pixel-style envelope that opens and reveals the winner, heads turn first and bodies follow'},
+ {v:'v56.0.206',n:'Cars shop: View and buy buttons line up at the bottom of every card'},
+ {v:'v56.0.205',n:'Ugly Christmas Sweater and Gingerbread Hoodie: sleeve cuffs no longer float below the hands, so arms stop looking super long.'},
  {v:'v56.0.204',n:'Suburb houses: solid (no see-through fade), no flicker, merged into tiles'},
  {v:'v56.0.203',n:'Suburbs: merged with main'},
  {v:'v56.0.202',n:'Gramophone Awards gala in /dev/: first-person red carpet with autographs on floppy shirts, photo wall poses posted to Instagrime and the Fern Times, faces that blink and emote, suits and gowns, a trophy per award, bigger hall, presenters that talk with their hands, no performances'},
