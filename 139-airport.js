@@ -74,7 +74,7 @@ function buildOut(){if(AP.og)return;const G=xgNew(),og=AP.og=new THREE.Group();s
  let gm=null;scene.traverse(q=>{if(!gm&&q.isMesh&&q.geometry&&q.geometry.type=='PlaneGeometry'&&q.geometry.parameters&&q.geometry.parameters.width>1000)gm=q});
  {const gp=new THREE.Mesh(new THREE.PlaneGeometry(300,340),gm?gm.material:pm('#5a9a52'));gp.rotation.x=-Math.PI/2;gp.position.set(-480,gm?gm.position.y:-.05,5);og.add(gp)}
  /* road: Fern Road carries on west from the West suburb to the forecourt */
- const R0=-300,R1=-137.4,RZ=19.9;bx(R1-R0+.5,.04,10,'#3a3d44',(R0+R1)/2,-.03,RZ);bx(R1-R0+.5,.06,2.4,'#b9b5ab',(R0+R1)/2,-.02,RZ-6.2);bx(R1-R0+.5,.06,2.4,'#b9b5ab',(R0+R1)/2,-.02,RZ+6.2);
+ const R0=-300,R1=-137.4,RZ=19.9;try{RH.push([RZ,R0,R1]);ROADS.push([R0,RZ-5,R1,RZ+5])}catch(e){}bx(R1-R0+.5,.04,10,'#3a3d44',(R0+R1)/2,-.03,RZ);bx(R1-R0+.5,.06,2.4,'#b9b5ab',(R0+R1)/2,-.02,RZ-6.2);bx(R1-R0+.5,.06,2.4,'#b9b5ab',(R0+R1)/2,-.02,RZ+6.2);
  for(let x=R0+4;x<R1;x+=10)bx(4,.02,.32,'#e8d9a0',x,.005,RZ);
  for(let x=R0+20;x<R1-6;x+=24)[RZ-7,RZ+7].forEach(z=>{bx(.18,4.2,.18,'#4a4f57',x,2.1,z);bx(1.2,.16,.24,'#4a4f57',x,4.2,z+(z<RZ?.5:-.5));bx(.5,.12,.3,'*fff5c8',x,4.1,z+(z<RZ?1:-1))});
  /* forecourt, kerb, canopy */

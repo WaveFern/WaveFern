@@ -260,7 +260,7 @@ function buildRoad(){if(roadBuilt)return;roadBuilt=1;const b=Batch(),X=CLUB.x,Z0
  for(let z=Z0+14;z<Z1-10;z+=26)[-5.6,5.6].forEach(a=>{b.box(X+a,2.1,z,.18,4.2,.18,'#4a4f57');b.box(X+a*.8,4.2,z,1.2,.16,.24,'#4a4f57');b.box(X+a*.8,4.1,z,.5,.12,.3,'#fff5c8')});
  root.add(b.mesh());
  label(root,'GOLF CLUB',3.6,.9,X+6.8,2.6,12,'#1d4f2a','#ffffff',-Math.PI/2);b2(root,X+6.9,1.3,12);
- try{ROADS.push([X-4,Z0,X+4,Z1],[X-20,CZ-7.5,X+20,CZ+7.5]);RNAME.v.push([X,'Golf Drive'])}catch(e){console.warn('golf road',e)}}
+ try{RVV.push([X,Z0,Z1]);ROADS.push([X-4,Z0,X+4,Z1],[X-20,CZ-7.5,X+20,CZ+7.5]);RNAME.v.push([X,'Golf Drive'])}catch(e){console.warn('golf road',e)}}
 function b2(g,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(.14,2.6,.14),new THREE.MeshLambertMaterial({color:0x4a4f57}));m.position.set(x,y,z);g.add(m)}
 /* ---------- the pieces that move: ball, aim line, target, beacon, club, cart ---------- */
 const BR=.11;
