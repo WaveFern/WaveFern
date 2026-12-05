@@ -32,7 +32,7 @@ function themeFor(t){for(const[re,k]of THR)if(re.test(t))return k}
    dealer = number plate, pets = collar tag, security = ID badge, property = brass plaque, mechanic = workshop stencil, hotel = engraved desk plate, shop = price tag. */
 const PLATE={
  car:"background:#f2c200;color:#111;border:3px solid #111;border-radius:4px;padding:3px 12px;box-shadow:inset 0 0 0 2px #f2c200,inset 0 0 0 3px #1118",
- pet:"background:#e6d3a3;color:#3d4a2a;border:3px solid #3d4a2a;border-radius:18px 18px 18px 3px;padding:3px 14px 3px 12px",
+ pet:window.FW_PET_TAG,
  guard:"background:#f4f6fa;color:#0e1623;border:3px solid #000;border-left:12px solid #4d79b3;padding:3px 12px",
  prop:"font:600 17px/1.2 Georgia,'Times New Roman',serif!important;letter-spacing:3px!important;color:#2a1f08;background:linear-gradient(#e6cf86,#b8964a);border:2px solid #4a3a14;padding:3px 16px;text-shadow:0 1px 0 #f3e3ae!important",
  mech:"background:repeating-linear-gradient(135deg,#f08a24 0 8px,#d9760f 8px 16px);color:#111;border:3px solid #111;padding:3px 12px;transform:rotate(-1.2deg)",
