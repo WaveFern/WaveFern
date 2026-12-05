@@ -53,9 +53,11 @@
   const fl=new THREE.Group();mg.add(fl);B(fl,.13,.028,.014,mc,0,0,0);
   const ck=[-1,1].map(s=>{const m=B(h,.07,.04,.01,cf.skin<3?'#f0a0a0':cf.skin==3?'#b25e4a':'#83402e',s*.19,-.075,.279);m.visible=false;return m});
   F.mouth={g:mg,sm,op,opIn,oo,fl};F.ck=ck;
+  /* hall lights are low: presenters and nominees get skin that glows a little, so the face and the mouth read in close-ups */
+  if(o.glow){const sc=new THREE.Color(sk),mats={};h.traverse(m=>{if(m.isMesh&&!m.userData.hair&&m.material&&m.material.color&&m.material.color.getHex()==sc.getHex()){const k=sc.getHex();(mats[k]=mats[k]||(()=>{const mm=m.material.clone();mm.emissive=sc.clone().multiplyScalar(.05);return mm})());m.material=mats[k]}})}
   c.fk=F;FACES.push(F);G.emo(c,F.emo);return F};
- const EMO={happy:{lid:.18,low:.25,br:0,bra:0,m:'sm',wide:0,ck:0},excited:{lid:0,low:.15,br:.025,bra:.12,m:'op',wide:.15,ck:1},scream:{lid:0,low:0,br:.04,bra:.28,m:'oo',wide:.25,ck:1},
-  proud:{lid:.22,low:.3,br:.01,bra:-.05,m:'sm',wide:0,ck:0},neutral:{lid:.2,low:.05,br:0,bra:0,m:'fl',wide:0,ck:0},cool:{lid:.38,low:.15,br:-.01,bra:-.12,m:'fl',wide:0,ck:0},
+ const EMO={happy:{lid:.08,low:.14,br:0,bra:0,m:'sm',wide:0,ck:0},excited:{lid:0,low:.15,br:.025,bra:.12,m:'op',wide:.15,ck:1},scream:{lid:0,low:0,br:.04,bra:.28,m:'oo',wide:.25,ck:1},
+  proud:{lid:.14,low:.2,br:.01,bra:-.05,m:'sm',wide:0,ck:0},neutral:{lid:.2,low:.05,br:0,bra:0,m:'fl',wide:0,ck:0},cool:{lid:.38,low:.15,br:-.01,bra:-.12,m:'fl',wide:0,ck:0},
   smirk:{lid:.3,low:.2,br:.0,bra:.08,m:'sm',wide:0,ck:0,tilt:.18},grin:{lid:.1,low:.35,br:.015,bra:.06,m:'op',wide:0,ck:1},focus:{lid:.3,low:.1,br:-.015,bra:-.1,m:'fl',wide:0,ck:0},
   shock:{lid:0,low:0,br:.045,bra:.1,m:'oo',wide:.3,ck:0}};
  G.emo=function(c,e){const F=c&&c.fk;if(!F)return;F.emo=EMO[e]?e:'happy';const E=EMO[F.emo];['sm','op','oo','fl'].forEach(k=>F.mouth[k].visible=E.m==k);F.ck.forEach(m=>m.visible=!!E.ck);F.mouth.g.rotation.z=E.tilt||0};
@@ -234,7 +236,7 @@
 
  /* ================= the arrival (plaza) and the walk to your seat (hall) ================= */
  G.arrival=function(C){const {g,pz,PZ,A,N,YOU}=C,steps=[];const O=AWC,cam=O.cam;
-  const hallVis=on=>g.children.forEach(o=>{if(o!==pz&&!o.isLight&&o!==C.armsHost&&o.type!=='Object3D')o.visible=on});C.hallVis=hallVis;
+  let hidden=[];const hallVis=on=>{if(!on){hidden=g.children.filter(o=>o.visible&&o!==pz&&!o.isLight&&o!==C.armsHost&&o.type!=='Object3D');hidden.forEach(o=>o.visible=false)}else{hidden.forEach(o=>o.visible=true);hidden=[]}};C.hallVis=hallVis;
   /* people: my fans replace the show's twenty plain ones; the twelve photographers on the riser stay */
   C.crowdP.slice(12).forEach(c=>c.g.visible=false);
   C.reporter.g.position.set(1.5,0,16.6);C.reporter.g.rotation.y=-Math.PI/2;G.face(C.reporter,C.reporter.cfg||{eyes:1,skin:3,hair:5,hc:3},{emo:'happy',look:'cam'});
@@ -379,6 +381,60 @@
   flush();
   return{ppl,tick:(t,dt)=>{anim.forEach(f=>f(t,dt));ppl.forEach(c=>{G.arms(c,10,t,dt)})}}};
 
+
+ /* ================= heads lead, bodies follow: a person turns to look at something ================= */
+ G.look=function(p,tx,tz,base,dt){const hd=p.g.userData.head;let want=0;if(tx!=null){want=clamp(angD(base,Math.atan2(tx-p.g.position.x,tz-p.g.position.z)),-2.3,2.3)}
+  p.g.rotation.y+=angD(p.g.rotation.y,base+want*.3)*(1-Math.exp(-dt*2.2));
+  if(hd){const rel=angD(p.g.rotation.y,base+want);hd.rotation.y=damp(hd.rotation.y,clamp(rel,-1.1,1.1),6.5,dt);hd.rotation.z=damp(hd.rotation.z,-clamp(rel,-1,1)*.06,4,dt)}
+  p.g.rotation.z=damp(p.g.rotation.z,-want*.025,3,dt)};
+
+ /* ================= the envelope: game-style pixel card on screen, flap opens, the winner's card slides out ================= */
+ G.envelope=function(wrap){const W=320,H=210,c=cvs(W,H),x=c.getContext('2d');c.style.cssText='position:absolute;left:3%;top:15%;width:min(380px,44vw);image-rendering:pixelated;pointer-events:none;display:none;filter:drop-shadow(0 6px 0 rgba(0,0,0,.45))';wrap.appendChild(c);
+  const E={t:0,ph:'off',pt:0,name:'',sub:'',raf:0,c};
+  const OL='#3a2610',BK='#8a6a24',FR='#d2ac46',FR2='#e6c460',FD='#b08a30',CR='#f4ead8';
+  const px=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(Math.round(a),Math.round(b),Math.round(w),Math.round(h))};
+  const tri=(col,p)=>{x.fillStyle=col;x.beginPath();x.moveTo(Math.round(p[0]),Math.round(p[1]));for(let i=2;i<p.length;i+=2)x.lineTo(Math.round(p[i]),Math.round(p[i+1]));x.closePath();x.fill()};
+  const draw=()=>{const now=performance.now()/1000,dt=Math.min(.05,now-(E.last||now));E.last=now;E.t+=dt;E.pt+=dt;x.clearRect(0,0,W,H);
+   /* entrance and exit */
+   let a=1,yo=0,sc=1;if(E.ph=='in'){const u=clamp(E.pt/.55,0,1),bk=1+2.2*Math.pow(u-1,3)+1.2*Math.pow(u-1,2);yo=(1-bk)*60;a=u}if(E.ph=='out'){const u=clamp(E.pt/.45,0,1);a=1-u;yo=-u*20;sc=1+u*.06}
+   if(E.ph=='out'&&E.pt>.45){E.ph='off';c.style.display='none';return}
+   c.style.opacity=a;yo+=Math.sin(E.t*2.2)*2;
+   const flap=E.ph=='open'||E.ph=='card'?ease(clamp((E.ph=='card'?1:E.pt/.6),0,1)):0,card=E.ph=='card'?ease(clamp(E.pt/.8,0,1)):0;
+   x.save();x.translate(W/2,H/2+yo);x.scale(sc,sc);x.translate(-W/2,-H/2);
+   const L=60,R=260,T=96,Bm=196,CX=160;
+   px('rgba(0,0,0,.25)',L+6,Bm+2,R-L-12,4);
+   /* back of the envelope */
+   px(OL,L-2,T-2,R-L+4,Bm-T+4);px(BK,L,T,R-L,Bm-T);
+   /* flap behind the card once it is past halfway */
+   const fy=T+(1-2*flap)*72;
+   if(flap>.5){tri(OL,[L-2,T,R+2,T,CX,fy-2]);tri(FD,[L+2,T,R-2,T,CX,fy+2])}
+   /* the card */
+   const cy=T+8-card*92;px(OL,L+12,cy-2,R-L-24,96);px(CR,L+14,cy,R-L-28,92);px('#c9a43e',L+18,cy+4,R-L-36,2);px('#c9a43e',L+18,cy+84,R-L-36,2);
+   x.textAlign='center';x.fillStyle='#9a7420';x.font='bold 10px Silkscreen,monospace';x.fillText(E.sub||'THE WINNER IS',CX,cy+20);
+   if(card>.55){const k=clamp((card-.55)/.45,0,1),nm=E.name.slice(0,Math.ceil(E.name.length*k));let fs=20;x.font='bold '+fs+'px Silkscreen,monospace';while(x.measureText(E.name).width>R-L-40&&fs>9){fs--;x.font='bold '+fs+'px Silkscreen,monospace'}x.fillStyle='#2a1420';x.fillText(nm,CX,cy+52);
+    if(k>=1){x.fillStyle='#c9a43e';for(let i=0;i<6;i++){const ang=E.t*1.6+i*1.05,r=78+Math.sin(E.t*3+i)*4;if(Math.sin(E.t*5+i*2)>0)px('#fff2b0',CX+Math.cos(ang)*r,cy+46+Math.sin(ang)*30,3,3)}}}
+   /* front pocket: side folds and bottom fold */
+   tri(OL,[L-2,T+14,CX,T+64,R+2,T+14,R+2,Bm+2,L-2,Bm+2]);tri(FR,[L,T+18,CX,T+66,R,T+18,R,Bm,L,Bm]);
+   tri(FR2,[L,Bm,CX,T+70,R,Bm]);px(OL,L,Bm-2,R-L,2);
+   x.strokeStyle=FD;x.lineWidth=2;x.beginPath();x.moveTo(L,Bm);x.lineTo(CX,T+70);x.lineTo(R,Bm);x.stroke();
+   px('rgba(255,255,255,.25)',L+4,T+22,40,2);
+   /* flap in front while closed, with the wax seal */
+   if(flap<=.5){tri(OL,[L-2,T-2,R+2,T-2,CX,fy+3]);tri(FR2,[L+1,T,R-1,T,CX,fy]);x.strokeStyle=FD;x.beginPath();x.moveTo(L+6,T+2);x.lineTo(CX,fy-4);x.lineTo(R-6,T+2);x.stroke();
+    if(flap<.25){const s=1-flap*4;px(OL,CX-11*s,fy-20*s-1,22*s+2,22*s+2);px('#a01c2e',CX-10*s,fy-20*s,20*s,20*s);px('#d0404e',CX-6*s,fy-16*s,6*s,4*s);px('#c9a43e',CX-3*s,fy-12*s,6*s,6*s)}}
+   x.restore();E.raf=requestAnimationFrame(draw)};
+  E.show=(sub)=>{E.sub=sub||'THE WINNER IS';E.name='';E.ph='in';E.pt=0;E.t=0;E.last=0;c.style.display='block';cancelAnimationFrame(E.raf);E.raf=requestAnimationFrame(draw)};
+  E.open=()=>{if(E.ph=='off')E.show(E.sub);E.ph='open';E.pt=0;try{nz(.25,1800,.06,1,'bandpass',0,600)}catch(e){}};
+  E.reveal=(name)=>{if(E.ph=='off'||E.ph=='in')E.open();E.name=String(name||'');E.ph='card';E.pt=0};
+  E.hide=()=>{if(E.ph=='off')return;E.ph='out';E.pt=0};
+  E.kill=()=>{cancelAnimationFrame(E.raf);c.remove()};
+  return E};
+
+ /* ================= one presenter at the podium: walks smoothly to hand over a trophy and back ================= */
+ G.solo=function(P,hand,dt){if(!P||!P.g.visible)return;P.sp=P.sp||new V3(0,.8,-8.95);const tx=hand?2.9:0,tz=hand?-6.4:-8.95,ry=hand?-Math.PI/2:0;
+  const ox=P.sp.x,oz=P.sp.z;P.sp.x=damp(P.sp.x,tx,2.6,dt);P.sp.z=damp(P.sp.z,tz,2.6,dt);const mv=Math.hypot(P.sp.x-ox,P.sp.z-oz)/Math.max(dt,1e-3);
+  P.g.position.set(P.sp.x,.8,P.sp.z);const face=mv>.25?Math.atan2(P.sp.x-ox,P.sp.z-oz):ry;P.g.rotation.y+=angD(P.g.rotation.y,face)*(1-Math.exp(-dt*6));
+  P.wph=(P.wph||0)+dt*mv*5;const sw=Math.min(1,mv/.8)*Math.sin(P.wph)*.55;P.legs[0].rotation.x=damp(P.legs[0].rotation.x,sw,14,dt);P.legs[1].rotation.x=damp(P.legs[1].rotation.x,-sw,14,dt);
+  if(hand)SA(P,1,-3.0,-.05,dt,6)};
  /* ================= per-frame hook from the show ================= */
  const camW=new V3();
  G.post=function(C,c2,A,dt){c2.getWorldPosition(camW);const s=C.S_[A.si];if(s&&s.post)s.post(c2,dt);G.faceTick(dt,camW);if(C.GH)C.GH.tick(A.t,dt)};
