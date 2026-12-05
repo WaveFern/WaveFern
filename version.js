@@ -3,11 +3,14 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.203';
+const GAME_VERSION='v56.0.205';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v56.0.203',n:'Pawspot counter: unslop, collar-tag name, kennel-card pets in the game\'s pixel voice'},
+ {v:'v56.0.205',n:'Pawspot counter: unslop, collar-tag name, kennel-card pets in the game\'s pixel voice'},
+ {v:'v56.0.204',n:'Suburb houses: solid (no see-through fade), no flicker, merged into tiles'},
+ {v:'v56.0.203',n:'Suburbs: merged with main'},
  {v:'v56.0.202',n:'Gramophone Awards gala in /dev/: first-person red carpet with autographs on floppy shirts, photo wall poses posted to Instagrime and the Fern Times, faces that blink and emote, suits and gowns, a trophy per award, bigger hall, presenters that talk with their hands, no performances'},
+ {v:'v56.0.202',n:'Suburbs: houses no longer on the road (mansions sized to their plot, suburb roads now the real 10-unit town width), cdHouse-style facade details'},
  {v:'v56.0.201',n:'Suburbs use the town\'s own roads, traffic, pedestrians and map (straight RH/RVV streets); custom curves, walkers, car stopping and map drawing removed'},
  {v:'v56.0.200',n:'Suburb roads use the city road look (ROAD_HALF width, PAVE pavements, same colours and dashes)'},
  {v:'v56.0.199',n:'Suburbs v2: moved off the festival ground; real curved streets with kerbs, lines and signs; loops and cul-de-sacs; traffic and walkers; houses fade when you stand behind them; more house detail; parked cars baked in; smooth curved roads on the maps'},
