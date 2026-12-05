@@ -128,6 +128,21 @@ function cdFurniture(RD,OB,LMP){const ok=(x,z,r)=>!OB.some(o=>Math.abs(o[0]-x)<o
      else if(k<.78)put(u,5.9,1,()=>{lb(u,5.9,1,1,0,.03,'#6b5a45');lb(u,5.9,.25,.25,.6,1.2,'#6b4a2e');lb(u,5.9,1.3,1.3,1.75,1.1,pick(GRN));lb(u,5.9,.9,.9,2.5,.8,pick(GRN))});
      else if(k<.85)put(u,7,.8,()=>{lb(u,7,1.2,.6,.25,.5,'#8a8f96');lb(u,7,1.1,.5,.5,.05,'#5a3d22');[-.35,0,.35].forEach(q=>lb(u+q,7,.3,.3,.65,.3,Math.random()<.5?pick(GRN):pick(FLW)))})}}})}))}
 
+/* kerbs, paving lines, edge lines, centre dashes, zebra crossings and stop lines for roads hs/vs (crossings found among all of RH/RVV); put draws a box; also used by 273-suburbs */
+function cdRoads(hs,vs,put,NOGO){NOGO=NOGO||[];
+ const mk=(v,c,a,b,X)=>{const cut=NOGO.filter(n=>v?c+PO>n[0]&&c-PO<n[2]:c+PO>n[1]&&c-PO<n[3]).map(n=>v?[n[1],n[3]]:[n[0],n[2]]);
+  return{v,c,a,b,X,cut,free(e,s){let I=[[a,b]];const sub=(lo,hi)=>{I=I.flatMap(([p,q])=>hi<=p||lo>=q?[[p,q]]:[[p,lo],[hi,q]].filter(([u,w])=>w-u>.3))};
+   X.forEach(x=>{if(!s||(s<0?x.n:x.s))sub(x.p-e,x.p+e)});cut.forEach(([lo,hi])=>sub(lo-1,hi+1));return I}}};
+ const RD=[...hs.map(h=>mk(0,h[0],h[1],h[2],RVV.filter(v=>onX(h,v)).map(v=>({p:v[0],n:v[1]<h[0]-.1,s:v[2]>h[0]+.1})))),...vs.map(v=>mk(1,v[0],v[1],v[2],RH.filter(h=>onX(h,v)).map(h=>({p:h[0],n:h[1]<v[0]-.1,s:h[2]>v[0]+.1}))))];
+ RD.forEach(r=>{const bx=(a0,a1,o,ow,y,hh,c)=>{if(a1-a0<.05)return;const m=(a0+a1)/2,L=a1-a0;r.v?put(ow,hh,L,c,r.c+o,y,m):put(L,hh,ow,c,m,y,r.c+o)};
+  [-1,1].forEach(s=>{
+   r.free(RW2,s).forEach(([p,q])=>bx(p,q,s*(RW2+.11),.22,.03,.14,'#a29e95'));
+   for(let u=r.a+1.5;u<r.b;u+=3)if(!r.cut.some(([p,q])=>u>p&&u<q))bx(u-.04,u+.04,s*(RW2+PAVE_W/2+.1),PAVE_W-.3,.012,.012,'#a7a397');
+   r.free(RW2,0).forEach(([p,q])=>bx(p+.2,q-.2,s*(RW2-.35),.12,-.005,.02,'#ecebe4'))});
+  r.free(JE+4.5,0).forEach(([p,q])=>{if(q-p<3)return;for(let u=p+1;u+2.4<=q-1;u+=5)bx(u,u+2.4,0,.16,-.005,.02,'#e8d9a0')});
+  r.X.forEach(x=>[-1,1].forEach(d=>{if(d<0?r.a>x.p-JE-3:r.b<x.p+JE+3)return;const zc=x.p+d*(JE+1.5),sp=x.p+d*(JE+3.3),side=r.v?-d:d;const lo=Math.min(zc,sp)-1.5,hi=Math.max(zc,sp)+1.5;if(r.cut.some(([p,q])=>hi>p&&lo<q))return;
+   for(let o=-4.2;o<=4.21;o+=1.2)bx(zc-1.2,zc+1.2,o,.6,-.005,.02,'#ecebe4');bx(sp-.2,sp+.2,side*RW2/2,RW2-.4,-.005,.02,'#ecebe4')}))});
+return RD}
 function cityDetail(){if(CTD.done)return;CTD.done=1;
  /* the old centre dashes were stretched by the warp near junctions: drop them, they are redrawn below */
  for(const k in SBC)SBC[k]=SBC[k].filter(e=>!(e[3]=='#e8d9a0'&&e[1]<.05));
@@ -138,18 +153,7 @@ function cityDetail(){if(CTD.done)return;CTD.done=1;
   /* the fountain was stretched by the warp and reached onto the pavement: square it up just west of the road */
   const fz=WZ(33);for(const k in SBC)SBC[k].forEach(e=>{if(Math.abs(e[6]-fz)<.1&&Math.abs(e[4]-WX(565))<6&&['#aaa','#4aa3df','#ccc'].includes(e[3])){e[0]=e[2];e[4]=X-PO-3.2}});CTD.fx=X-PO-3.2}
  const NOGO=[],inNo=(x,z)=>NOGO.some(n=>x>n[0]&&x<n[2]&&z>n[1]&&z<n[3]);
- const mk=(v,c,a,b,X)=>{const cut=NOGO.filter(n=>v?c+PO>n[0]&&c-PO<n[2]:c+PO>n[1]&&c-PO<n[3]).map(n=>v?[n[1],n[3]]:[n[0],n[2]]);
-  return{v,c,a,b,X,cut,free(e,s){let I=[[a,b]];const sub=(lo,hi)=>{I=I.flatMap(([p,q])=>hi<=p||lo>=q?[[p,q]]:[[p,lo],[hi,q]].filter(([u,w])=>w-u>.3))};
-   X.forEach(x=>{if(!s||(s<0?x.n:x.s))sub(x.p-e,x.p+e)});cut.forEach(([lo,hi])=>sub(lo-1,hi+1));return I}}};
- const RD=[...RH.map(h=>mk(0,h[0],h[1],h[2],RVV.filter(v=>onX(h,v)).map(v=>({p:v[0],n:v[1]<h[0]-.1,s:v[2]>h[0]+.1})))),...RVV.map(v=>mk(1,v[0],v[1],v[2],RH.filter(h=>onX(h,v)).map(h=>({p:h[0],n:h[1]<v[0]-.1,s:h[2]>v[0]+.1}))))];
- RD.forEach(r=>{const bx=(a0,a1,o,ow,y,hh,c)=>{if(a1-a0<.05)return;const m=(a0+a1)/2,L=a1-a0;r.v?SB(ow,hh,L,c,r.c+o,y,m):SB(L,hh,ow,c,m,y,r.c+o)};
-  [-1,1].forEach(s=>{
-   r.free(RW2,s).forEach(([p,q])=>bx(p,q,s*(RW2+.11),.22,.03,.14,'#a29e95'));
-   for(let u=r.a+1.5;u<r.b;u+=3)if(!r.cut.some(([p,q])=>u>p&&u<q))bx(u-.04,u+.04,s*(RW2+PAVE_W/2+.1),PAVE_W-.3,.012,.012,'#a7a397');
-   r.free(RW2,0).forEach(([p,q])=>bx(p+.2,q-.2,s*(RW2-.35),.12,-.005,.02,'#ecebe4'))});
-  r.free(JE+4.5,0).forEach(([p,q])=>{if(q-p<3)return;for(let u=p+1;u+2.4<=q-1;u+=5)bx(u,u+2.4,0,.16,-.005,.02,'#e8d9a0')});
-  r.X.forEach(x=>[-1,1].forEach(d=>{if(d<0?r.a>x.p-JE-3:r.b<x.p+JE+3)return;const zc=x.p+d*(JE+1.5),sp=x.p+d*(JE+3.3),side=r.v?-d:d;const lo=Math.min(zc,sp)-1.5,hi=Math.max(zc,sp)+1.5;if(r.cut.some(([p,q])=>hi>p&&lo<q))return;
-   for(let o=-4.2;o<=4.21;o+=1.2)bx(zc-1.2,zc+1.2,o,.6,-.005,.02,'#ecebe4');bx(sp-.2,sp+.2,side*RW2/2,RW2-.4,-.005,.02,'#ecebe4')}))});
+ const RD=cdRoads(RH,RVV,SB,NOGO);
  /* street-name signs at one corner of every junction */
  RH.forEach(h=>RVV.forEach(v=>{if(!onX(h,v))return;const X=v[0],Z=h[0],ex=h[2]>X+.1?1:-1,ez=v[2]>Z+.1?1:-1,x=X+ex*(RW2+.5),z=Z+ez*(RW2+.5),nh=roadName(0,Z),nv=roadName(1,X);if(!nh&&!nv||inNo(x,z))return;
   SB(.09,2.7,.09,'#2f4f3a',x,1.35,z);if(nh){const w=sgnW(nh,.3)+.2;SB(w,.4,.05,'#1f6b3a',x,2.55,z);sgnQuad(nh,'z',x,2.55,z+.03,.3)}if(nv){const w=sgnW(nv,.3)+.2;SB(.05,.4,w,'#1f6b3a',x,2.15,z);sgnQuad(nv,'x',x+.03,2.15,z,.3)}}));
