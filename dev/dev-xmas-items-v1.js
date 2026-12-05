@@ -35,7 +35,7 @@
  gA3('ht',['Holly Crown',0,2014,'#1f7a3a',,'xmas']);
  GAR.slice(G0).forEach(g=>{g.xm=1;GM[g.id]=g});
  Object.assign(XTOPB,{2004:8,2005:8});Object.assign(XJKB,{2006:0,2007:0,2012:0});Object.assign(XBTB,{2008:0});Object.assign(XSHB,{2009:1,2013:1});
- if(typeof XTSL!='undefined'){XTSL[2004]=.8;XTSL[2005]=.8}
+ if(typeof XTSL!='undefined'){XTSL[2004]=.5;XTSL[2005]=.5}
 
  const bell=(g,x,y,z)=>{xs(g,.034,'~#e6b422',x,y,z,8);xb(g,.012,.02,.012,'#7a5a10',x,y-.018,z)};
  /* ---- on a character ---- */
