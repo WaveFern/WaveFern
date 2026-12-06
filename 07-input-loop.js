@@ -18,9 +18,9 @@ function update(dt){tt+=dt;const play=mode=='play'||mode=='rec'||mode=='drive';
     if(spd>.4){const w=Math.atan2(P.vx,P.vz);let d=w-P.rot;d=Math.atan2(Math.sin(d),Math.cos(d));P.rot+=d*(1-Math.exp(-dt*18))}}}
  else{P.vx=P.vz=0}
  if(mode=='rec')recTick(dt);worldTick(dt);
- if(P.mesh){P.t+=dt*(mv?10:2);const s=mv?.76:.05;const sp=typeof sitPose=='function'?sitPose():0;if(sp>0){P.legs[0].rotation.x=-1.5*sp;P.legs[1].rotation.x=-1.5*sp;P.arms[0].rotation.x=-.6*sp;P.arms[1].rotation.x=-.6*sp}else{P.legs[0].rotation.x=Math.sin(P.t)*s;P.legs[1].rotation.x=-Math.sin(P.t)*s;P.arms[0].rotation.x=-Math.sin(P.t)*s;P.arms[1].rotation.x=Math.sin(P.t)*s}
+ if(P.mesh){P.t+=dt*(mv?10:2);const s=mv?.7:.05;const sp=typeof sitPose=='function'?sitPose():0;if(sp>0){P.legs[0].rotation.x=-1.5*sp;P.legs[1].rotation.x=-1.5*sp;P.arms[0].rotation.x=-.6*sp;P.arms[1].rotation.x=-.6*sp}else{P.legs[0].rotation.x=Math.sin(P.t)*s;P.legs[1].rotation.x=-Math.sin(P.t)*s;P.arms[0].rotation.x=-Math.sin(P.t)*s;P.arms[1].rotation.x=Math.sin(P.t)*s}
   if(mode=='rec'||mode=='cut'){P.arms[1].rotation.x=-1+Math.sin(tt*9)*.3;P.arms[0].rotation.x=-.2}
-  P.mesh.position.set(P.x,(mv?Math.abs(Math.sin(P.t))*.08:0)+SY,P.z);P.mesh.rotation.y=cr()?Math.PI/4+Math.sin(tt*.8)*.6:P.rot}
+  P.mesh.position.set(P.x,(mv?Math.abs(Math.sin(P.t))*.06:0)+SY,P.z);P.mesh.rotation.y=cr()?Math.PI/4+Math.sin(tt*.8)*.6:P.rot}
  buildTick();stepTick(dt,mv);near=null;if(mode=='play'){let b=9;INT.concat(dynInt()).forEach(o=>{const d=Math.hypot(o.x-P.x,o.z-P.z);if(d<o.r&&d<b){b=d;near=o}})}
  const f=S.t<240?0:S.t<300?(S.t-240)/60*.5:S.t<330?.5+(S.t-300)/30*.4:.9;amb.intensity=.75-.4*f;amb.color.copy(cD).lerp(cN,f);sun.intensity=.85-.55*f;sun.color.copy(cD).lerp(cN,f);lamps.forEach(l=>l.intensity=.2+.9*f);scene.background.copy(cBD).lerp(cBN,f);
  viewT=(typeof VIEWX=='function'&&VIEWX())||(IN&&IN.i==7&&mode=='play'?12:cr()||mode=='load'?3.6:mode=='build'?(bUp()?18:16+WGX*.7):mode=='rec'?5.5:mode=='cut'?4.5:mode=='drive'?(typeof drvView=='function'?drvView():11):9);viewH+=(viewT-viewH)*Math.min(1,dt*4);const up=mode=='build'&&bUp(),tx=up?900+ANX.W/2:mode=='build'?8:P.x,tz=up?320+ANX.D/2:mode=='build'?6-WGX/2:P.z;const ck=1-Math.exp(-dt*6);camT.x+=(tx-camT.x)*ck;camT.z+=(tz-camT.z)*ck;
