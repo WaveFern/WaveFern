@@ -2,6 +2,7 @@
 
 Newest first. One line per shipped change; details live in `version.js` (`VERSION_HISTORY`).
 
+- (2026-12-06, held dark, FW_DEV): HD pixel pass `dev/dev-hd-v1.js`: still pixels while walking (pixel-grid camera, whole-number canvas scale, snapped movers and shadow map), contact shadows, edge lines, night glow, sun glare, moonlight with moon shadows, sun in four steps a day, 2x smoothing for the Gphone camera and other cameras, pixel grain/grass tufts on world surfaces. Release day: drop the `FW_DEV` check.
 - (2026-12-05, held dark, FW_DEV): awards gala follow-up: one presenter at the lectern (`G.solo`, close shots, face light), on-screen pixel envelope (`G.envelope`) for every category, heads-lead-bodies-follow turning (`G.look`); `hallVis` now restores only what it hid.
 - v56.0.202 (2026-12-04, held dark, FW_DEV): Gramophone Awards gala `dev/dev-awards-gala-v1.js` (first-person red carpet, autographs on cloth shirts with S.sig, photo wall poses posted to Instagrime + Fern Times story in `257`, blinking/emoting faces, suits and gowns with `noXmas`, trophy per category, hall extras, presenter talk, performances skipped). Live show untouched. Release day: drop the `window.FW_DEV` check.
 - v56.0.186 (2026-12-04): added `manifest.webmanifest` (install as app, linked from `index.html`) and root `security.txt` (Pages upload skips dot-folders, so not under `.well-known`).
