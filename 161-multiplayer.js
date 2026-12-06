@@ -418,7 +418,7 @@ const AV={};
 function rmAv(id){const a=AV[id];if(a){scene.remove(a.g);delete AV[id]}}
 function avTick(dt){const myZ=zone();for(const id in AV)if(!MB[id]||id===ME.id)rmAv(id);
  for(const id in MB){if(id===ME.id)continue;const m=MB[id];if(m.x==null)continue;let a=AV[id];const lk=JSON.stringify(m.look||{})+'|'+m.nm;
-  if(!a||a.k!==lk){rmAv(id);let o;try{o=buildChar(Object.assign({skin:2,eyes:0,mouth:0,hair:2,hc:1,top:0,tc:1,pc:0,body:.4,hgt:.5},m.look||{}))}catch(e){continue}
+  if(!a||a.k!==lk){rmAv(id);let o;try{o=buildChar(Object.assign({skin:2,eyes:0,mouth:0,hair:2,hc:1,top:0,tc:1,pc:0,body:.4,hgt:.5},m.look||{},{noXmas:1}))}catch(e){continue}
    const l=lbl(m.nm+' · '+(INS[m.inst]?INS[m.inst].n:''),2.6);l.position.set(0,2.3,0);o.g.add(l);o.g.position.set(m.x,0,m.z);scene.add(o.g);a=AV[id]={g:o.g,legs:o.legs||[],arms:o.arms||[],k:lk,t:0}}
   a.g.visible=m.zone===myZ&&myZ!=='menu';const g=a.g,dx=m.x-g.position.x,dz=m.z-g.position.z,dd=Math.hypot(dx,dz);
   if(dd>6){g.position.set(m.x,0,m.z)}else{const f=Math.min(1,dt*10);g.position.x+=dx*f;g.position.z+=dz*f}
