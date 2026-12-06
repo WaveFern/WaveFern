@@ -153,7 +153,7 @@ body.notags #ntags{display:none}
 #ttl .ttw h2,.pzm h2{font-size:24px;color:var(--g);text-shadow:3px 3px 0 #000}
 #ttl .ttft{position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));text-align:center;color:#8aa094;font-size:11px;pointer-events:none;text-shadow:1px 1px 0 #000}#ttl .ttft a{color:#8aa094;pointer-events:auto}#ttl .ttft a:hover{color:#2fe68a}
 /* menu buttons: chunky, a ▶ marker on hover, and a smooth eased grow */
-#ttl button,#pzm button{position:relative;border:3px solid #000;box-shadow:inset 0 -4px #0007,3px 3px 0 #000a;transition:transform .22s cubic-bezier(.65,0,.35,1),background .22s cubic-bezier(.65,0,.35,1),box-shadow .22s cubic-bezier(.65,0,.35,1)}
+#ttl button,#pzm button{position:relative;border:3px solid #000;box-shadow:inset 0 -4px #0007,3px 3px 0 #000a;transition:transform .22s cubic-bezier(.34,1.3,.64,1),background .22s cubic-bezier(.34,1.3,.64,1),box-shadow .22s cubic-bezier(.34,1.3,.64,1)}
 #ttl .ttbx>button,#ttl .ttw>button,#ttl .ttw .row2 button,#ttl .ttnc button,#pzm button{padding:12px;font-family:'Silkscreen',ui-monospace,monospace;font-size:15px;letter-spacing:1px}
 #ttl button:not(:disabled):hover,#pzm button:not(:disabled):hover{z-index:1;transform:scale(1.07);box-shadow:inset 0 -4px #0007,5px 5px 0 #000a}
 #ttl button.go:not(:disabled):hover,#pzm button.go:not(:disabled):hover{background:#5df2a6}
@@ -176,7 +176,7 @@ body.notags #ntags{display:none}
    black edge, hard shadow, smooth eased grow on hover, press-in on click. Left out: the in-game computer and phone
    screens (#pc, #ph, websites) and rhythm-game pads (anything pressed with onpointerdown). :where keeps it low priority,
    so screens with their own button colours keep them. */
-:where(#ui .box,#ui .modal) button:where(:not(:is(#pc,#ph,.site,.bw,.pads,.kb,.mgpads,.lanes) button):not([onpointerdown])){position:relative;border-color:#000;box-shadow:inset 0 -3px #0007,2px 2px 0 #000a;transition:transform .22s cubic-bezier(.65,0,.35,1),background .22s cubic-bezier(.65,0,.35,1),box-shadow .22s cubic-bezier(.65,0,.35,1)}
+:where(#ui .box,#ui .modal) button:where(:not(:is(#pc,#ph,.site,.bw,.pads,.kb,.mgpads,.lanes) button):not([onpointerdown])){position:relative;border-color:#000;box-shadow:inset 0 -3px #0007,2px 2px 0 #000a;transition:transform .22s cubic-bezier(.34,1.3,.64,1),background .22s cubic-bezier(.34,1.3,.64,1),box-shadow .22s cubic-bezier(.34,1.3,.64,1)}
 :where(#ui .box,#ui .modal) button:where(:not(:is(#pc,#ph,.site,.bw,.pads,.kb,.mgpads,.lanes) button):not([onpointerdown]):not(:disabled):hover){z-index:1;transform:scale(1.05);box-shadow:inset 0 -3px #0007,3px 3px 0 #000a}
 :where(#ui .box,#ui .modal) button:where(:not(:is(#pc,#ph,.site,.bw,.pads,.kb,.mgpads,.lanes) button):not([onpointerdown]):not(:disabled):not(.go):hover){background:#3a4a40}
 :where(#ui .box,#ui .modal) button:where(.go:not(:is(#pc,#ph,.site,.bw,.pads,.kb,.mgpads,.lanes) button):not([onpointerdown]):not(:disabled):hover){background:#5df2a6}
@@ -192,7 +192,7 @@ body.notags #ntags{display:none}
 .recm .recx{margin:0 0 12px;border:3px solid #000;background:#0a0d0b;box-shadow:inset 0 0 0 2px #2a352e}
 .recm .recx summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:10px;padding:10px 12px;font:14px 'Silkscreen',ui-monospace,monospace;letter-spacing:1px;color:var(--t)}
 .recm .recx summary::-webkit-details-marker{display:none}
-.recm .recx summary::before{content:'▶';font-size:10px;color:var(--g);transition:transform .22s cubic-bezier(.65,0,.35,1)}.recm .recx[open] summary::before{transform:rotate(90deg)}
+.recm .recx summary::before{content:'▶';font-size:10px;color:var(--g);transition:transform .22s cubic-bezier(.34,1.3,.64,1)}.recm .recx[open] summary::before{transform:rotate(90deg)}
 .recm .recx summary small{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--m);letter-spacing:0;margin-left:auto;text-align:right}
 .recm .recx summary:hover{background:#1b2520}
 .recm .recxb{padding:2px 12px 10px;border-top:2px solid #2a352e}
@@ -297,7 +297,7 @@ body.gfx-noblur #pzo{backdrop-filter:none!important;background:rgba(0,0,0,.72)}
 #ttl button:not(.go):not(:disabled):hover,#pzm button:not(.go):not(:disabled):hover{background:#262626}
 #ttl .ttw,#ttl .ttsl{box-shadow:none;border-color:#2e2e2e}
 #ttl .ttw h2,.pzm h2{text-shadow:none;font-size:22px}
-.pzm{box-shadow:none;border-width:2px;animation:pzin .18s cubic-bezier(.22,1,.36,1) both}
+.pzm{box-shadow:none;border-width:2px;animation:pzin .18s cubic-bezier(.34,1.35,.64,1) both}
 #ttl .ttft{text-align:left;left:clamp(20px,9vw,140px)}
 @media(max-width:700px){#ttl:has(.ttm){justify-content:center;padding-left:16px}#ttl .ttm{align-items:center;text-align:center}#ttl .ttft{text-align:center;left:0}}
 
