@@ -1,0 +1,333 @@
+/* WaveFern HD pixel pass (v1). Only on /dev/ (FW_DEV). ?nohd skips it. Test hook: window.FW_HD.
+   It loads after every other script and installs once the dev graphics pack (dev-graphics-v12) and the zone cull (251) have wrapped
+   renderer.render, so this is the outermost wrapper. What it does to the main view (the scene drawn with the game camera `cam`):
+   1. Still pixels. The orthographic camera is moved onto the pixel grid before each draw and the canvas is shifted back by the
+      left-over fraction (rounded to whole device pixels), so walking scrolls smoothly while every still thing keeps exactly the
+      same pixels (no crawling guitar strings, fences or roof edges). The canvas is drawn 1 game pixel larger on each side and
+      shown at a whole-number scale, so every game pixel is the same size. People, pets and cars are drawn on the same grid.
+      The sun shadow map is snapped to its own texel grid, so shadow edges stop swimming too.
+   2. Other cameras (Gphone camera, golf, skate ...) are drawn at twice the size and averaged down, so they shimmer far less.
+   3. Shading, drawn in one pass from the colour and depth of the frame: soft contact shadows where things meet (pixel ambient
+      occlusion from the depth), a thin light line on outer edges and a dark line around things in front of others,
+      glow around lamps and windows at night, sun glare from the sun's side of the screen (strongest in the morning and evening),
+      and moonlight at night (a cool moon that casts its own shadows). Gradients are ordered-dithered so they stay pixel art.
+   4. The sun moves through the day in four steps (morning, day, afternoon, evening) instead of every frame, so shadows never creep.
+   Nothing is saved; turn parts off with FW_HD.set({snap,fx,ao,edge,glow,glare,moon,ss}) or in the DEV panel. */
+(function(){
+ if(!window.FW_DEV)return;
+ if(/[?&]nohd\b/.test(location.search))return;
+ const HD=window.FW_HD={ok:false,on:true,snap:true,fx:true,detail:true,ao:true,edge:true,glow:true,glare:true,moon:true,ss:true,frames:0,err:null};
+ try{const s=JSON.parse(localStorage.getItem('fw_hd1')||'null');if(s&&typeof s=='object')for(const k in s)if(typeof HD[k]=='boolean')HD[k]=s[k]}catch(e){}
+ const save=()=>{try{const o={};['on','snap','fx','detail','ao','edge','glow','glare','moon','ss'].forEach(k=>o[k]=HD[k]);localStorage.setItem('fw_hd1',JSON.stringify(o))}catch(e){}};
+
+ function boot(){try{
+  if(typeof renderer=='undefined'||typeof scene=='undefined'||typeof cam=='undefined'||!cam.isOrthographicCamera)return;
+  const cv=renderer.domElement,gl=renderer.getContext();
+  const isGL2=renderer.capabilities.isWebGL2,hasDT=isGL2||!!renderer.extensions.get('WEBGL_depth_texture');
+  const MOB=typeof GFX_MOB!='undefined'&&GFX_MOB;
+
+  /* ---------- render targets ---------- */
+  const mkRT=(w,h,lin)=>{const t=new THREE.WebGLRenderTarget(w,h,{minFilter:lin?THREE.LinearFilter:THREE.NearestFilter,magFilter:lin?THREE.LinearFilter:THREE.NearestFilter,format:THREE.RGBAFormat,depthBuffer:true,stencilBuffer:false});
+   if(hasDT){t.depthTexture=new THREE.DepthTexture(w,h);t.depthTexture.type=THREE.UnsignedIntType;t.depthTexture.minFilter=t.depthTexture.magFilter=THREE.NearestFilter}
+   t.texture.generateMipmaps=false;return t};
+  let rt1=null,rt2=null,W=0,H=0,PXs=3;
+
+  /* ---------- composite pass ---------- */
+  const U={tC:{value:null},tD:{value:null},uR:{value:new THREE.Vector2(1,1)},uT:{value:.03},uZR:{value:110},uFx:{value:0},uSS:{value:0},
+   uAO:{value:1},uEdge:{value:1},uGlow:{value:0},uGlare:{value:0},uGlareC:{value:new THREE.Color(1,.8,.55)},uGlareD:{value:new THREE.Vector2(.7,.7)},
+   uMoon:{value:0},uDbg:{value:0},uLite:{value:MOB?1:0}};
+  const FS=`
+precision highp float;
+uniform sampler2D tC,tD;uniform vec2 uR,uGlareD;uniform float uT,uZR,uFx,uSS,uAO,uEdge,uGlow,uGlare,uMoon,uLite,uDbg;uniform vec3 uGlareC;
+varying vec2 vUv;
+float D(vec2 o){return texture2D(tD,vUv+o/uR).x*uZR;}
+vec3 C(vec2 o){return texture2D(tC,vUv+o/uR).rgb;}
+float b2(float a,float b){return 2.*b*(1.-a)+a*(3.-2.*b);}
+float bayer(vec2 p){p=mod(floor(p),4.);vec2 l=mod(p,2.),h=floor(p/2.);return (4.*b2(l.x,l.y)+b2(h.x,h.y)+.5)/16.;}
+float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
+void main(){
+ vec3 c=texture2D(tC,vUv).rgb;
+ vec2 px=vUv*uR;float bd=bayer(px);
+ if(uFx>.5){
+  float d=D(vec2(0.));
+  if(d<uZR*.99999){
+   float l=D(vec2(-1.,0.)),r=D(vec2(1.,0.)),u=D(vec2(0.,1.)),n=D(vec2(0.,-1.));
+   float ddx=l+r-2.*d,ddy=u+n-2.*d;
+   float pos=max(ddx,0.)+max(ddy,0.),neg=max(-ddx,0.)+max(-ddy,0.);
+   float sil=max(max(l,r),max(u,n))-d;
+   float outl=smoothstep(uT*4.,uT*9.,sil);
+   float hi=smoothstep(uT*.12,uT*.45,pos)*(1.-smoothstep(uT*2.5,uT*4.,pos));
+   float lo=smoothstep(uT*.12,uT*.45,neg)*(1.-smoothstep(uT*2.5,uT*4.,neg));
+   float ao=0.;
+   if(uAO>0.){
+    vec2 g=vec2(abs(r-d)<abs(d-l)?r-d:d-l,abs(u-d)<abs(d-n)?u-d:d-n);
+    float R=uT*9.;
+    #define AOS(o,w) {vec2 q=o;float h=d+dot(g,q)-D(q);ao+=w*smoothstep(uT*.3,R,h)*(1.-smoothstep(R*1.6,R*3.2,h));}
+    AOS(vec2(1.6,0.0),1.0) AOS(vec2(-1.49,1.37),0.97) AOS(vec2(0.21,-2.44),0.93) AOS(vec2(1.75,2.29),0.9) AOS(vec2(-3.26,-0.58),0.87)
+    if(uLite<.5){AOS(vec2(3.15,-2.0),0.83) AOS(vec2(-1.08,4.02),0.8) AOS(vec2(-2.11,-4.07),0.77) AOS(vec2(4.71,1.72),0.73) AOS(vec2(-5.03,2.08),0.7) AOS(vec2(2.49,-5.31),0.67) AOS(vec2(1.88,6.0),0.63) AOS(vec2(-5.81,-3.37),0.6) AOS(vec2(6.98,-1.53),0.57) AOS(vec2(-4.36,6.2),0.53) AOS(vec2(-1.03,-7.93),0.5)}
+    ao/=uLite<.5?12.0:4.67;
+    ao=clamp(ao*1.7,0.,1.);
+    /* pixel art shading steps: quantise with the ordered dither */
+    ao=floor(ao*4.+.35)/4.;
+    c*=1.-uAO*.34*ao;
+   }
+   if(uEdge>0.){
+    c*=1.-uEdge*.34*outl;
+    c*=1.-uEdge*.16*lo*(1.-outl);
+    c=mix(c,c+(vec3(1.)-c)*.5*(.35+.65*vec3(L(c))),uEdge*.40*hi*(1.-outl));
+   }
+   if(uDbg>.5){gl_FragColor=vec4(uDbg<1.5?vec3(1.-ao):vec3(outl,hi,lo),1.);return;}
+  }
+ }
+ /* glow around bright things (lamps, windows, neon) */
+ if(uGlow>0.){vec3 g=vec3(0.);float ws=0.;
+  #define GL(o,w) {vec3 s=C(o);float b=smoothstep(.70,.95,max(s.r,max(s.g,s.b)));g+=s*b*w;ws+=w;}
+  GL(vec2(1.5,.5),1.) GL(vec2(-.5,1.5),1.) GL(vec2(-1.5,-.5),1.) GL(vec2(.5,-1.5),1.)
+  GL(vec2(3.,1.5),.8) GL(vec2(-1.5,3.),.8) GL(vec2(-3.,-1.5),.8) GL(vec2(1.5,-3.),.8)
+  if(uLite<.5){GL(vec2(5.,-1.),.55) GL(vec2(1.,5.),.55) GL(vec2(-5.,1.),.55) GL(vec2(-1.,-5.),.55) GL(vec2(4.,4.),.45) GL(vec2(-4.,4.),.45) GL(vec2(4.,-4.),.45) GL(vec2(-4.,-4.),.45)}
+  g/=ws;g*=g*0.+1.;c+=g*uGlow*1.25*(1.-.35*vec3(L(c)));}
+ /* sun glare / moon wash from the light's side of the screen */
+ if(uGlare>0.){
+  vec2 p=(vUv-.5)*vec2(uR.x/uR.y,1.);
+  float s=dot(p,uGlareD);
+  float gr=smoothstep(-.35,1.05,s*1.25+.1);gr*=gr;
+  vec2 q=vec2(-uGlareD.y,uGlareD.x);float a=dot(p,q)/(1.7-s);
+  float rays=.62+.38*(.5+.5*sin(a*19.+.7))*(.55+.45*sin(a*7.3+2.1));
+  vec3 add=uGlareC*uGlare*gr*mix(1.,rays,1.-uMoon*.6);
+    c=1.-(1.-c)*(1.-clamp(add,0.,1.));
+ }
+ gl_FragColor=vec4(c,1.);
+}`;
+  const VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+  const cmat=new THREE.ShaderMaterial({uniforms:U,vertexShader:VS,fragmentShader:FS,depthTest:false,depthWrite:false});
+  const cq=new THREE.Mesh(new THREE.PlaneGeometry(2,2),cmat);cq.frustumCulled=false;
+  const cs=new THREE.Scene();cs.add(cq);const cc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+
+  /* ---------- canvas size and placement ---------- */
+  const st0=cv.getAttribute('style')||'';
+  let cssKey='';
+  function size(){
+   const px=Math.max(2,Math.min(5,(typeof gfxPX!='undefined'&&gfxPX)||3));PXs=px;
+   const w=Math.ceil(innerWidth/px)+2,h=Math.ceil(innerHeight/px)+2;
+   const s=renderer.getSize(new THREE.Vector2());
+   if(s.x!==w||s.y!==h)renderer.setSize(w,h,false);
+   if(w!==W||h!==H||!rt1){W=w;H=h;
+    if(rt1)rt1.dispose();if(rt2)rt2.dispose();rt1=mkRT(W,H,false);rt2=null}
+   const k=W+'x'+H+'@'+px;if(k!==cssKey){cssKey=k;cv.style.left='0px';cv.style.top='0px';cv.style.right='auto';cv.style.bottom='auto';cv.style.width=(W*px)+'px';cv.style.height=(H*px)+'px';cv.style.transformOrigin='0 0'}
+  }
+  const dpr=()=>window.devicePixelRatio||1;
+  let lastTf='';
+  function place(ox,oy){
+   const px=PXs,x=(innerWidth-W*px)/2+ox,y=(innerHeight-H*px)/2+oy,r=dpr(),tx=Math.round(x*r)/r,ty=Math.round(y*r)/r;
+   const tf='translate('+tx+'px,'+ty+'px)';if(tf!==lastTf){lastTf=tf;cv.style.transform=tf}
+   return [tx-(innerWidth-W*px)/2,ty-(innerHeight-H*px)/2]}
+  function unplace(){cv.setAttribute('style',st0);cssKey='';lastTf='';try{if(typeof gfxSize=='function')gfxSize()}catch(e){}}
+
+  /* ---------- which camera really draws (wrappers swap in their own) ---------- */
+  let realCam=null,mainPass=false;
+  const V=new THREE.Vector3(),RX=new THREE.Vector3(),UY=new THREE.Vector3(),ZZ=new THREE.Vector3(),SV=new THREE.Vector3();
+
+  /* ---------- sun steps and moon ---------- */
+  const sunLen=(function(){try{return Math.max(10,sun.position.clone().sub(sun.target.position).length())}catch(e){return 21}})();
+  const DIRS={morn:new THREE.Vector3(9,7,11).normalize(),day:new THREE.Vector3(6,12,9).normalize(),aft:new THREE.Vector3(2,9,12).normalize(),eve:new THREE.Vector3(-3,6,13).normalize(),moon:new THREE.Vector3(-9,13,5).normalize()};
+  const MOONC=new THREE.Color(0xa9bdff),MOONA=new THREE.Color(0x3d4f8f),WARM=new THREE.Color(0xffc68a),EVE=new THREE.Color(0xff9a5a),COOL=new THREE.Color(0xc4d4ff);
+  const tNow=()=>{try{return +S.t||0}catch(e){return 0}};
+  const nightK=()=>{const t=tNow();return t<240?0:t<300?(t-240)/60*.5:t<330?.5+(t-300)/30*.4:.9};
+  function phase(){const t=tNow(),f=nightK();if(f>=.5&&HD.moon)return'moon';if(t<45)return'morn';if(t<170)return'day';if(t<235)return'aft';return'eve'}
+  /* light colours for this draw: restored straight after */
+  const LS={a:0,s:0,ac:new THREE.Color(),sc:new THREE.Color(),on:false};
+  function lightsIn(){LS.on=false;if(!HD.fx)return;
+   LS.a=amb.intensity;LS.s=sun.intensity;LS.ac.copy(amb.color);LS.sc.copy(sun.color);LS.on=true;
+   const ph=phase(),inside=(typeof IN!='undefined'&&!!IN);
+   if(ph=='moon'){const f=nightK();const k=Math.min(1,(f-.5)/.4);
+    sun.color.lerp(MOONC,.75);sun.intensity=LS.s*(1+.55*k);amb.color.lerp(MOONA,.45*k);amb.intensity=LS.a*(1-.18*k)}
+   else{const t=tNow();
+    /* warm sun, cool shade (gentle), a deeper gold in the morning and late afternoon */
+    const g=t<45?1-t/45:t>200?Math.min(1,(t-200)/60):0;
+    sun.color.lerp(WARM,.10+.30*g);if(t>240)sun.color.lerp(EVE,.25*Math.min(1,(t-240)/50));
+    amb.color.lerp(COOL,.16);amb.intensity=LS.a*.94;sun.intensity=LS.s*(1.04+.06*g)}
+   if(inside){/* indoors keep the room colours closer to the original */}
+  }
+  function lightsOut(){if(!LS.on)return;amb.intensity=LS.a;sun.intensity=LS.s;amb.color.copy(LS.ac);sun.color.copy(LS.sc);LS.on=false}
+
+  const ob0=scene.onBeforeRender;
+  let camOwn=true;const SNP=new THREE.Vector3();
+  scene.onBeforeRender=function(r,s,c){realCam=c;if(mainPass&&c===cam)camOwn=cam.position.distanceToSquared(SNP)<1e-10;
+   if(ob0)try{ob0.apply(this,arguments)}catch(e){}
+   /* after the scene's matrices are updated and before shadows and lights: point the sun for this time of day */
+   if(mainPass&&HD.fx&&c===cam)try{const d=DIRS[phase()];sun.position.copy(sun.target.position).addScaledVector(d,sunLen);sun.updateMatrixWorld();sun.target.updateMatrixWorld()}catch(e){}};
+
+  /* ---------- shadow map on its own texel grid ---------- */
+  try{const sh=sun.shadow,um=sh.updateMatrices;
+   sh.updateMatrices=function(light){
+    if(HD.on&&HD.snap)try{const c=this.camera,tex=(c.right-c.left)/(c.zoom||1)/this.mapSize.x;
+     const lp=SV.setFromMatrixPosition(light.matrixWorld),tp=V.setFromMatrixPosition(light.target.matrixWorld);
+     ZZ.copy(lp).sub(tp).normalize();RX.set(0,1,0).cross(ZZ);if(RX.lengthSq()<1e-6)RX.set(1,0,0);RX.normalize();UY.copy(ZZ).cross(RX);
+     const a=lp.dot(RX),b=lp.dot(UY),da=Math.round(a/tex)*tex-a,db=Math.round(b/tex)*tex-b;
+     const e1=light.matrixWorld.elements,e2=light.target.matrixWorld.elements;
+     e1[12]+=RX.x*da+UY.x*db;e1[13]+=RX.y*da+UY.y*db;e1[14]+=RX.z*da+UY.z*db;
+     e2[12]+=RX.x*da+UY.x*db;e2[13]+=RX.y*da+UY.y*db;e2[14]+=RX.z*da+UY.z*db}catch(e){}
+    return um.call(this,light)}}catch(e){}
+
+  /* ---------- moving things on the pixel grid ---------- */
+  const movers=[];
+  function gatherMovers(){movers.length=0;const add=m=>{if(m&&m.visible&&m.parent===scene)movers.push(m)};
+   try{if(P&&P.mesh)add(P.mesh)}catch(e){}
+   try{if(typeof NPC!='undefined')for(const n of NPC){add(n.m);add(n.pet)}}catch(e){}
+   try{if(typeof VPED!='undefined')for(const n of VPED)add(n.m)}catch(e){}
+   try{if(typeof TRAF!='undefined')for(const t of TRAF)add(t.m)}catch(e){}
+   try{if(typeof PETS!='undefined'&&Array.isArray(PETS))for(const t of PETS)add(t.m||t.mesh)}catch(e){}}
+  const MV=[];
+  function snapMovers(t){MV.length=0;for(const m of movers){const p=m.position,a=p.dot(RX),b=p.dot(UY),da=Math.round(a/t)*t-a,db=Math.round(b/t)*t-b;
+    if(da||db){MV.push(m,p.x,p.y,p.z);p.addScaledVector(RX,da).addScaledVector(UY,db)}}}
+  function unsnapMovers(){for(let i=0;i<MV.length;i+=4)MV[i].position.set(MV[i+1],MV[i+2],MV[i+3]);MV.length=0}
+
+  /* ---------- particles must not punch holes in the depth (snow, rain, sparkles) ---------- */
+  const seenP=new WeakSet();let pScan=0;
+  function fixPoints(){scene.traverse(o=>{if((o.isPoints||o.isLine)&&!seenP.has(o)){seenP.add(o);const m=o.material;(Array.isArray(m)?m:[m]).forEach(q=>{if(q&&q.transparent!==false)q.depthWrite=false})}})}
+
+  /* ---------- glare direction on screen ---------- */
+  function glare(){
+   const ph=phase(),t=tNow();let k=0;
+   if(!HD.glare){U.uGlare.value=0;return}
+   const d=DIRS[ph];const sx=d.dot(RX),sy=d.dot(UY),l=Math.hypot(sx,sy)||1;U.uGlareD.value.set(sx/l,sy/l);
+   if(ph=='moon'){k=.15*Math.min(1,(nightK()-.5)/.4);U.uGlareC.value.setRGB(.62,.72,1);U.uMoon.value=1}
+   else{U.uMoon.value=0;
+    const low=t<60?1-t/60:t>190?Math.min(1,(t-190)/55)*(t>285?Math.max(0,1-(t-285)/25):1):0;
+    k=.07+.33*low;U.uGlareC.value.setRGB(1,.80-.12*low,.52-.18*low)}
+   try{if(typeof WTHR!='undefined'&&WTHR&&WTHR.cur>0)k*=1-.45*WTHR.cur}catch(e){}
+   try{if((typeof IN!='undefined'&&IN)||(typeof HIN!='undefined'&&HIN))k*=.45}catch(e){}
+   U.uGlare.value=k}
+
+
+  /* ---------- pixel detail on flat world surfaces (merged world meshes SBM, big ground planes) ----------
+     A few tones of grain, patches, grass tufts and the odd flower, worked out per screen pixel from the world position, so at the
+     normal zoom one grain is exactly one game pixel and it never slides or shimmers (the camera is on the pixel grid). */
+  const DU={uHdR:{value:new THREE.Vector3(1,0,0)},uHdU:{value:new THREE.Vector3(0,1,0)},uHdC:{value:new THREE.Vector3()},uHdK:{value:new THREE.Vector2()},uHdF:{value:new THREE.Vector2()},uHdS:{value:.03},uHdA:{value:1}};
+  const DV_HEAD='varying vec3 vHdW;varying vec3 vHdN;\n';
+  const DV_BODY='\n{vec4 hq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nhq=instanceMatrix*hq;\n#endif\nvHdW=(modelMatrix*hq).xyz;vHdN=normalize(mat3(modelMatrix)*objectNormal);}\n';
+  const DF_HEAD=`varying vec3 vHdW;varying vec3 vHdN;uniform vec3 uHdR,uHdU,uHdC;uniform vec2 uHdK,uHdF;uniform float uHdS,uHdA;
+float hdH(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+float hdN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hdH(i),hdH(i+vec2(1.,0.)),f.x),mix(hdH(i+vec2(0.,1.)),hdH(i+vec2(1.,1.)),f.x),f.y);}
+`;
+  const DF_BODY=`
+if(uHdA>0.){
+ vec3 dq=vHdW-uHdC;vec2 cell=floor(vec2(dot(dq,uHdR),dot(dq,uHdU))/uHdS+uHdF)+uHdK;
+ vec3 bc=diffuseColor.rgb;float mx=max(bc.r,max(bc.g,bc.b)),mn=min(bc.r,min(bc.g,bc.b)),sat=mx-mn,lum=dot(bc,vec3(.299,.587,.114));
+ float top=step(.6,vHdN.y);
+ float h=hdH(cell),h2=hdH(cell+vec2(71.,19.));
+ float pa=hdN(cell/11.)*.65+hdN(cell/4.)*.35;
+ float m=1.;vec3 add=vec3(0.);
+ if(top>.5&&bc.g>bc.r*1.08&&bc.g>bc.b*1.12){
+  /* grass: three tones in soft patches, 2-pixel tufts, light tips, a rare flower */
+  m*=pa<.36?.93:(pa>.64?1.06:1.);
+  float tu=hdH(vec2(cell.x,floor(cell.y*.5))+vec2(13.,7.));
+  if(tu>.955)m*=.84;else if(tu<.03)m*=1.10;
+  if(h2>.9993){float k=hdH(cell+3.7);add=k<.4?vec3(.95,.95,.88):(k<.75?vec3(.98,.86,.3):vec3(.95,.55,.7));m=0.;}
+ }else if(top>.5&&mx>.82&&sat<.09){
+  /* snow: faint blue-grey drifts and a few sparkles */
+  m*=pa<.38?.95:1.;if(h>.996)m*=1.08;
+ }else if(sat<.09&&lum<.36){
+  /* asphalt: grit and soft stains */
+  m*=pa<.32?.95:(pa>.7?1.03:1.);if(h>.9)m*=1.09;else if(h<.07)m*=.91;
+ }else if(sat<.12){
+  /* concrete, pavement, stone, plaster */
+  m*=pa<.34?.965:(pa>.68?1.025:1.);if(h>.93)m*=1.05;else if(h<.05)m*=.95;
+ }else{
+  m*=pa<.34?.97:(pa>.68?1.02:1.);if(h>.95)m*=1.035;else if(h<.04)m*=.965;
+ }
+ diffuseColor.rgb=diffuseColor.rgb*m+add;
+}
+`;
+  const patched=new WeakSet();
+  function patchDetail(mat){
+   if(!mat||patched.has(mat)||Array.isArray(mat)||!mat.isMeshLambertMaterial)return;patched.add(mat);
+   const ob=mat.onBeforeCompile,ck=mat.customProgramCacheKey;
+   mat.onBeforeCompile=function(sh,r){if(ob)try{ob.call(this,sh,r)}catch(e){}
+    if(sh.vertexShader.indexOf('vHdW')>=0)return;
+    Object.assign(sh.uniforms,DU);
+    sh.vertexShader=DV_HEAD+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>'+DV_BODY);
+    sh.fragmentShader=DF_HEAD+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>'+DF_BODY)};
+   const k0=ck&&ck!==THREE.Material.prototype.customProgramCacheKey?ck:null;
+   mat.customProgramCacheKey=function(){return (k0?k0.call(this):'')+'|hd1'};
+   mat.needsUpdate=true}
+  /* big ground planes painted with the old 16x16 two-colour texture: the stripes are 3 game pixels wide, so they become one even colour
+     (the canvas is repainted in its average colour; the material and anything that tints it are left alone) and get the detail above */
+  const flatSeen=new WeakSet();
+  function flatten(tx){if(!tx||flatSeen.has(tx))return;flatSeen.add(tx);const c=tx.image;if(!c||!c.getContext||c.width>16||c.height>16)return;
+   try{const x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height).data;let r=0,g=0,b=0,n=d.length/4;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}
+    x.fillStyle='rgb('+Math.round(r/n)+','+Math.round(g/n)+','+Math.round(b/n)+')';x.fillRect(0,0,c.width,c.height);tx.needsUpdate=true}catch(e){}}
+  const BB=new THREE.Box3();
+  function scanDetail(){if(!HD.detail)return;
+   try{if(typeof SBM!='undefined')patchDetail(SBM)}catch(e){}
+   scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh)return;const m=o.material;if(!m||Array.isArray(m)||patched.has(m)||!m.isMeshLambertMaterial||m.transparent)return;
+    const mp=m.map;if(!(mp&&mp.image&&mp.image.width<=16&&mp.magFilter===THREE.NearestFilter))return;
+    try{const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();o.updateWorldMatrix(true,false);BB.copy(g.boundingBox).applyMatrix4(o.matrixWorld);
+     const sx=BB.max.x-BB.min.x,sz=BB.max.z-BB.min.z;if(sx>40&&sz>40&&BB.max.y-BB.min.y<2){flatten(mp);patchDetail(m)}}catch(e){}})}
+  function detailUniforms(t){
+   const c0=Math.max(.004,9*PXs/innerHeight);DU.uHdS.value=c0;DU.uHdA.value=HD.detail?1:0;
+   DU.uHdR.value.copy(RX);DU.uHdU.value.copy(UY);DU.uHdC.value.copy(cam.position);
+   const a=cam.position.dot(RX)/c0,b=cam.position.dot(UY)/c0;
+   /* pixel centres sit half a cell in when the canvas has an even number of pixels across */
+   const ox=(W%2)?0:.5,oy=(H%2)?0:.5;
+   DU.uHdK.value.set(Math.floor(a),Math.floor(b));DU.uHdF.value.set(a-Math.floor(a)+ox,b-Math.floor(b)+oy)}
+
+  /* ---------- the wrapper ---------- */
+  const inner=renderer.render.bind(renderer);
+  let lastReal=cam,pScanT=0;
+  renderer.render=function(s,c){
+   if(!HD.on||s!==scene||c!==cam||renderer.getRenderTarget()!==null||(renderer.xr&&renderer.xr.isPresenting))return inner(s,c);
+   try{size()}catch(e){HD.err=String(e);return inner(s,c)}
+   /* the zoom eases forever towards its target; settle it once it is closer than a hair, so the scale stops creeping */
+   try{if(HD.snap&&typeof viewH=='number'&&typeof viewT=='number'&&viewH!==viewT&&Math.abs(viewT-viewH)<.004){viewH=viewT;const a=innerWidth/innerHeight;cam.left=-viewH*a/2;cam.right=viewH*a/2;cam.top=viewH/2;cam.bottom=-viewH/2;cam.updateProjectionMatrix()}}catch(e){}
+   HD.frames++;
+   const ortho=lastReal===cam,useSS=!ortho&&HD.ss;
+   let rt=rt1;if(useSS){if(!rt2)rt2=mkRT(W*2,H*2,true);rt=rt2}
+   /* camera on the pixel grid */
+   const px=cam.position.x,py=cam.position.y,pz=cam.position.z,l0=cam.left,r0=cam.right,t0=cam.top,b0=cam.bottom;
+   const gh=innerHeight/PXs,t=(t0-b0)/(cam.zoom||1)/gh;let da=0,db=0;
+   cam.updateMatrixWorld();const e=cam.matrixWorld.elements;RX.set(e[0],e[1],e[2]).normalize();UY.set(e[4],e[5],e[6]).normalize();
+   if(HD.snap&&t>0){const a=cam.position.dot(RX),b=cam.position.dot(UY);da=Math.round(a/t)*t-a;db=Math.round(b/t)*t-b;cam.position.addScaledVector(RX,da).addScaledVector(UY,db)}
+   const cx=(l0+r0)/2,cy=(t0+b0)/2,hw=W*t*(cam.zoom||1)/2,hh=H*t*(cam.zoom||1)/2;
+   cam.left=cx-hw;cam.right=cx+hw;cam.top=cy+hh;cam.bottom=cy-hh;cam.updateProjectionMatrix();cam.updateMatrixWorld();
+   SNP.copy(cam.position);camOwn=true;
+   if(HD.snap&&t>0){gatherMovers();snapMovers(t)}
+   const n=performance.now();if(n-pScanT>4000){pScanT=n;try{fixPoints()}catch(e){}try{scanDetail()}catch(e){}}
+   try{detailUniforms(t)}catch(e){}
+   lightsIn();
+   const rt0=renderer.getRenderTarget();
+   mainPass=true;realCam=null;
+   let out;
+   try{renderer.setRenderTarget(rt);out=inner(s,c)}
+   catch(err){HD.err=String(err&&err.stack||err)}
+   finally{mainPass=false;renderer.setRenderTarget(rt0);lightsOut();unsnapMovers();
+    cam.position.set(px,py,pz);cam.left=l0;cam.right=r0;cam.top=t0;cam.bottom=b0;cam.updateProjectionMatrix();cam.updateMatrixWorld()}
+   const rc=realCam||cam;lastReal=rc;
+   const isMain=rc===cam;
+   /* composite */
+   U.tC.value=rt.texture;U.tD.value=rt.depthTexture||null;U.uR.value.set(W,H);U.uT.value=t;U.uZR.value=(cam.far-cam.near);
+   const fx=HD.fx&&isMain&&!!rt.depthTexture&&!useSS;
+   U.uFx.value=fx?1:0;U.uAO.value=fx&&HD.ao?1:0;U.uEdge.value=fx&&HD.edge?1:0;
+   const nk=nightK();U.uGlow.value=HD.fx&&HD.glow?Math.max(0,Math.min(1,(nk-.25)/.5))*.9:0;
+   if(HD.fx&&isMain)glare();else U.uGlare.value=0;
+   try{inner(cs,cc)}catch(err){HD.err=String(err)}
+   /* shift the canvas back by the left-over fraction so the view still glides */
+   /* an activity that moves the camera itself inside the draw (skate, fishing ...) gets no shift back */
+   if(isMain&&camOwn&&HD.snap&&t>0)place(-da/t*PXs,db/t*PXs);else place(0,0);
+   /* name tags: place them again on the real camera */
+   try{if(typeof ntTick=='function'&&typeof NTAG!='undefined'){NTAG.cam=cam;ntTick()}}catch(e){}
+   return out};
+  HD.ok=true;
+  HD.set=o=>{if(typeof o=='boolean')o={on:o};for(const k in o)if(typeof HD[k]=='boolean')HD[k]=!!o[k];save();if(!HD.on)unplace();else cssKey='';refreshPanel()};
+  HD.dbg=v=>{U.uDbg.value=v|0};HD.info=()=>({W,H,px:PXs,phase:phase(),night:nightK(),lastReal:lastReal===cam?'cam':(lastReal&&lastReal.type),glare:U.uGlare.value,glow:U.uGlow.value,tf:cv.style.transform,frames:HD.frames,err:HD.err,dt:hasDT});
+
+  /* ---------- DEV panel ---------- */
+  const btns=[];
+  function refreshPanel(){btns.forEach(([k,b,n])=>b.textContent=n+': '+(HD[k]?'on':'off'))}
+  try{const box=document.getElementById('fwdvb');if(box){const h=document.createElement('h5');h.textContent='HD pixels (dev)';box.prepend(h);let last=h;
+   [['on','HD pass'],['snap','Still pixels'],['detail','Surface detail'],['ao','Contact shadows'],['edge','Edge lines'],['glow','Night glow'],['glare','Sun glare'],['moon','Moonlight'],['ss','Smooth other cameras']].forEach(([k,n])=>{const b=document.createElement('button');b.onclick=()=>{HD.set({[k]:!HD[k]})};last.after(b);last=b;btns.push([k,b,n])});refreshPanel()}}catch(e){}
+  if(!HD.on)unplace();
+ }catch(e){HD.err=String(e&&e.stack||e);console.warn('HD pass failed',e)}}
+ /* wait for the loading screen, the dev graphics pack and the zone cull, so this wrapper is the outermost */
+ let tries=0;const iv=setInterval(()=>{tries++;const ready=!document.getElementById('load')&&(window.FW_DGFX||tries>60);if(ready||tries>600){clearInterval(iv);setTimeout(boot,900)}},250);
+})();
