@@ -178,7 +178,11 @@ void main(){
    try{if(typeof TRAF!='undefined')for(const t of TRAF)add(t.m)}catch(e){}
    try{if(typeof PETS!='undefined'&&Array.isArray(PETS))for(const t of PETS)add(t.m||t.mesh)}catch(e){}}
   const MV=[];
-  function snapMovers(t){MV.length=0;for(const m of movers){const p=m.position,a=p.dot(RX),b=p.dot(UY),da=Math.round(a/t)*t-a,db=Math.round(b/t)*t-b;
+  /* the player is followed by the camera, so it is snapped relative to the real (unsnapped) camera: it then keeps a steady place on screen
+     instead of stepping a pixel back and forth against the gliding view; everyone else snaps to the world grid */
+  let CA=0,CB=0;
+  function snapMovers(t){MV.length=0;let pm=null;try{pm=P&&P.mesh}catch(e){}
+   for(const m of movers){const p=m.position,a=p.dot(RX),b=p.dot(UY),own=m===pm,oa=own?CA:0,ob=own?CB:0,da=Math.round((a-oa)/t)*t+oa-a,db=Math.round((b-ob)/t)*t+ob-b;
     if(da||db){MV.push(m,p.x,p.y,p.z);p.addScaledVector(RX,da).addScaledVector(UY,db)}}}
   function unsnapMovers(){for(let i=0;i<MV.length;i+=4)MV[i].position.set(MV[i+1],MV[i+2],MV[i+3]);MV.length=0}
 
@@ -287,7 +291,7 @@ if(uHdA>0.){
    const px=cam.position.x,py=cam.position.y,pz=cam.position.z,l0=cam.left,r0=cam.right,t0=cam.top,b0=cam.bottom;
    const gh=innerHeight/PXs,t=(t0-b0)/(cam.zoom||1)/gh;let da=0,db=0;
    cam.updateMatrixWorld();const e=cam.matrixWorld.elements;RX.set(e[0],e[1],e[2]).normalize();UY.set(e[4],e[5],e[6]).normalize();
-   if(HD.snap&&t>0){const a=cam.position.dot(RX),b=cam.position.dot(UY);da=Math.round(a/t)*t-a;db=Math.round(b/t)*t-b;cam.position.addScaledVector(RX,da).addScaledVector(UY,db)}
+   if(HD.snap&&t>0){const a=cam.position.dot(RX),b=cam.position.dot(UY);CA=a;CB=b;da=Math.round(a/t)*t-a;db=Math.round(b/t)*t-b;cam.position.addScaledVector(RX,da).addScaledVector(UY,db)}
    const cx=(l0+r0)/2,cy=(t0+b0)/2,hw=W*t*(cam.zoom||1)/2,hh=H*t*(cam.zoom||1)/2;
    cam.left=cx-hw;cam.right=cx+hw;cam.top=cy+hh;cam.bottom=cy-hh;cam.updateProjectionMatrix();cam.updateMatrixWorld();
    SNP.copy(cam.position);camOwn=true;
@@ -313,7 +317,7 @@ if(uHdA>0.){
    try{inner(cs,cc)}catch(err){HD.err=String(err)}
    /* shift the canvas back by the left-over fraction so the view still glides */
    /* an activity that moves the camera itself inside the draw (skate, fishing ...) gets no shift back */
-   if(isMain&&camOwn&&HD.snap&&t>0)place(-da/t*PXs,db/t*PXs);else place(0,0);
+   if(isMain&&camOwn&&HD.snap&&t>0)place(da/t*PXs,-db/t*PXs);else place(0,0);
    /* name tags: place them again on the real camera */
    try{if(typeof ntTick=='function'&&typeof NTAG!='undefined'){NTAG.cam=cam;ntTick()}}catch(e){}
    return out};

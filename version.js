@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.220';
+const GAME_VERSION='v56.0.221';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.221',n:'Dev only: fixed the screen shaking while walking with the HD pixel pass'},
  {v:'v56.0.220',n:'Removed the bounce animations again'},
  {v:'v56.0.219',n:'Walking back to its original bob and swing'},
  {v:'v56.0.218',n:'Dev only: HD pixel pass (still pixels while walking, contact shadows, edge lines, night glow, sun glare, moonlight, surface detail)'},
