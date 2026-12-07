@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.235';
+const GAME_VERSION='v56.0.236';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.236',n:'Search listing now mentions record labels and bands'},
  {v:'v56.0.235',n:'Other websites can no longer show WaveFern inside a frame on their page. Saves still load.'},
  {v:'v56.0.234',n:'Wiki: 50 new articles on newer features, including the Leaderboard'},
  {v:'v56.0.233',n:'Collab with a bigger artist gives a moderate stream boost (up to +60%)'},
