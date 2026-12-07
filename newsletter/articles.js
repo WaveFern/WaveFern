@@ -1,5 +1,5 @@
 /* WaveFern newsletter articles, newest first. To add one: put a screenshot in newsletter/img/ (960px wide .webp),
-   add an object at the TOP of this list, and add its URL to sitemap.xml if you like. Fields:
+   add an object at the TOP of this list, then run node tools/newsletter-static.js (writes the static page, feed, sitemap and llms.txt entries). Fields:
    id (url hash), v (game version it shipped in), date (YYYY-MM-DD), tag (short topic), title, img, alt, body (array of paragraphs, plain text), optional cd (ISO time: shows a live countdown block that switches to 'it is here' at that time).
    Admin: signed in as admin on the page itself, the Publish button saves an article to Firestore (collection newsletter), shown merged with this list. Rule: only updates that are actually big get an article. Every Thursday (release day) the weekly roundup goes on top (tag 'Weekly'). */
 const NEWSLETTER=[
