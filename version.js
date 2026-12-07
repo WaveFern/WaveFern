@@ -3,10 +3,11 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.227';
+const GAME_VERSION='v56.0.228';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v56.0.227',n:'Suburb roads use the town junction tiles, kerbs, zebra crossings and stop lines; pavements full length; no trees on roads'},
+ {v:'v56.0.228',n:'Suburb roads use the town junction tiles, kerbs, zebra crossings and stop lines; pavements full length; no trees on roads'},
+ {v:'v56.0.227',n:'Dev only: street shops like the florist, bookshop, record shop and hardware store now sell real things that go to your Storage or wardrobe, and tour shop keepsakes go to Storage too'},
  {v:'v56.0.226',n:'Dev only: every shop inside rebuilt like the real kind of shop (phone store, clothes, cafes, diner, sushi, books, bank, gym and more) and tour hotels styled by country'},
  {v:'v56.0.225',n:'Fix: the 6th beat hit now counts as PERFECT, so a perfect song is possible'},
  {v:'v56.0.224',n:'Fixed not being able to walk back into your house when a tree (or any furniture) sits by the front door'},

@@ -2,6 +2,7 @@
 
 Newest first. One line per shipped change; details live in `version.js` (`VERSION_HISTORY`).
 
+- (2026-12-07, FW_DEV): Shop goods `dev/dev-shop-goods-v1.js`: street shops that only talked now sell things (Storage items with previews, wardrobe clothes, pharmacy energy); tour-city keepsake buys put an item in Storage.
 - (2026-12-07, FW_DEV): Interiors v2: all 37 shop room designs rebuilt (Gphone Store like a flagship phone store, plus fashion, food, dining, shops, offices groups in `dev/dev-int2-*.js`) and tour-city hotels themed by country (`dev/dev-hotels-v2.js`, 14 themes). Tower floors (57a-e) and the tour-city shop rooms are not changed yet.
 - (2026-12-07, FW_DEV): HD buildings `dev/dev-hd-build-v1.js` (before 27-boot): street houses get four roof shapes (hip, side gable, front gable with attic window, flat with parapet), lap/brick/batten walls, plinth, corner boards, curtains, porches, bay windows, solar panels; towers get six 64x64 facade designs with crowns and setbacks. Suburb (273, closure) and country-edge houses are not covered yet.
 - (2026-12-07, FW_DEV): HD pass round 2: softer lines; same lines and contact shadows in the Gphone camera and other perspective cameras (depth linearised, faded with distance), on item previews (`PVR`) and portraits/photos (`IGX.r`, cache cleared once); the round blob shadow under people is hidden (real shadows); snow footprints are shoe soles (`FW_PRINTS.FP` geometry swapped).
