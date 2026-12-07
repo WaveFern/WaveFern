@@ -66,7 +66,14 @@ function mkTurn(e1,e2,B){const L=LANE_OFF,u1x=e1.ux,u1z=e1.uz,u2x=e2.ux,u2z=e2.u
  else return null;
  if(din<.5||dout<.5||din>e1.len*.45||dout>e2.len*.45)return null;
  return{p,din,dout,arc,v,e1,e2,span:din+dout}}
-function nextEdge(c){const b=c.e.to,ops=b.e.filter(e=>e.to!==c.a);c.ne=ops.length?pick(ops):b.e[0];c.cv=mkTurn(c.e,c.ne,b)}
+/* v56.1.x: cars never drive into a dead-end road (they used to U-turn at its end): dead ends are pruned (a node with at most one live neighbour is dead, repeated), and a car only picks a road that leads somewhere. Only a car already stuck on a dead end still turns round. */
+function coreMark(){const seen=new Set(),all=[],add=n=>{if(seen.has(n))return;seen.add(n);all.push(n);n.e.forEach(q=>add(q.to))};(TG2.N||[]).forEach(add);TRAF.forEach(c=>{if(c.a)add(c.a);if(c.e)add(c.e.to)});all.forEach(n=>n.dd=0);
+ for(let ch=1;ch;){ch=0;all.forEach(n=>{if(!n.dd&&n.e.filter(q=>!q.to.dd).length<2){n.dd=1;ch=1}})}TG2.cm=TG2.N;
+ /* a car that starts on a dead end is put back on a road that leads somewhere (in its own graph) */
+ TRAF.forEach(c=>{if(!c.e||!(c.a.dd||c.e.to.dd))return;const sn=new Set([c.a]),q=[c.a],L=[];while(q.length){const n=q.pop();n.e.forEach(e=>{if(!n.dd&&!e.to.dd)L.push([n,e]);if(!sn.has(e.to)){sn.add(e.to);q.push(e.to)}})}
+  if(!L.length)return;const[a,e]=pick(L);c.a=a;c.e=e;c.t=R(0,e.len);c.ne=null;c.cv=null;c.cx=null;c.f=1;c.h=Math.atan2(e.ux,e.uz)})}
+TG2.core=coreMark;
+function nextEdge(c){const b=c.e.to;if(TG2.cm!==TG2.N)coreMark();const ops0=b.e.filter(e=>e.to!==c.a),live=ops0.filter(e=>!e.to.dd),ops=live.length?live:ops0;c.ne=ops.length?pick(ops):b.e[0];c.cv=mkTurn(c.e,c.ne,b)}
 /* where along the curve the car is (0..span), or -1 when it is on a straight bit */
 function curS(c){const x=c.cx,v=c.cv;if(x&&c.e===x.e2&&c.t<x.dout)return[x.din+c.t,x];if(v&&c.e===v.e1&&c.t>v.e1.len-v.din)return[c.t-(v.e1.len-v.din),v];return null}
 /* v56.0.103: cars only look for the car ahead on their own road or the next one, so bucket cars by road once per tick instead of scanning all of TRAF for every car (was O(n^2)) */

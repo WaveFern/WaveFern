@@ -3,10 +3,11 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.238';
+const GAME_VERSION='v56.0.239';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v56.0.238',n:'Wiki: soundtrack list adds Froggy and Gem, and the main menu track length'},
+ {v:'v56.0.239',n:'Wiki: soundtrack list adds Froggy and Gem, and the main menu track length'},
+ {v:'v56.0.238',n:'Suburb junctions, corners and car turning: the suburb roads now use the city\'s junction look (kerbs, zebra crossings, stop lines, plain right-angle corners, no stray pavement bits) and cars never drive into a dead-end road to U-turn'},
  {v:'v56.0.237',n:'Christmas songs are major scale only: no minor, modal or borrowed chords'},
  {v:'v56.0.236',n:'Search listing now mentions record labels and bands'},
  {v:'v56.0.235',n:'Other websites can no longer show WaveFern inside a frame on their page. Saves still load.'},
