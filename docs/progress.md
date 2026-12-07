@@ -2,6 +2,7 @@
 
 Newest first. One line per shipped change; details live in `version.js` (`VERSION_HISTORY`).
 
+- (2026-12-07, FW_DEV): HD buildings `dev/dev-hd-build-v1.js` (before 27-boot): street houses get four roof shapes (hip, side gable, front gable with attic window, flat with parapet), lap/brick/batten walls, plinth, corner boards, curtains, porches, bay windows, solar panels; towers get six 64x64 facade designs with crowns and setbacks. Suburb (273, closure) and country-edge houses are not covered yet.
 - (2026-12-07, FW_DEV): HD pass round 2: softer lines; same lines and contact shadows in the Gphone camera and other perspective cameras (depth linearised, faded with distance), on item previews (`PVR`) and portraits/photos (`IGX.r`, cache cleared once); the round blob shadow under people is hidden (real shadows); snow footprints are shoe soles (`FW_PRINTS.FP` geometry swapped).
 - (2026-12-06, FW_DEV): HD pass shake fix: the canvas shift-back had the wrong sign (the view stepped a pixel back and forth while walking); the player is now snapped relative to the real camera.
 - (2026-12-06, held dark, FW_DEV): HD pixel pass `dev/dev-hd-v1.js`: still pixels while walking (pixel-grid camera, whole-number canvas scale, snapped movers and shadow map), contact shadows, edge lines, night glow, sun glare, moonlight with moon shadows, sun in four steps a day, 2x smoothing for the Gphone camera and other cameras, pixel grain/grass tufts on world surfaces. Release day: drop the `FW_DEV` check.

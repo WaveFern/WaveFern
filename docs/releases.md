@@ -38,6 +38,7 @@ Previously: None. v56.0.0 (2026-11-26) released everything that was held: News a
 | Feature | File | Gate |
 |---|---|---|
 | HD pixel pass (still pixels, shading, glare, moonlight, surface detail) | `dev/dev-hd-v1.js` | `FW_DEV` |
+| HD buildings (house roof shapes and wall finishes, six skyscraper designs) | `dev/dev-hd-build-v1.js` | `FW_DEV` |
 | Santa's Lodge (feed Santa treats, burp present) | `dev/dev-lodge-v1.js` | `FW_LODGE_LIVE()` (`dev/dev-lodge-gate-v1.js`): FW_DEV, or live from 1 Dec 2026 00:00 London |
 | Disbimp car (detailed hypercar, DISBIMP livery, Cars shop) | `dev/dev-disbimp-car-v1.js` | `FW_DEV` |
 | Gramophone Awards gala (first-person red carpet, autographs, photo wall poses, faces, suits, trophy per award, bigger hall, no performances) | `dev/dev-awards-gala-v1.js` (used by `dev/dev-awards-show-v1.js`) | `FW_DEV` |
