@@ -33,24 +33,31 @@
   let rt1=null,rt2=null,W=0,H=0,PXs=3;
 
   /* ---------- composite pass ---------- */
-  const U={tC:{value:null},tD:{value:null},uR:{value:new THREE.Vector2(1,1)},uT:{value:.03},uZR:{value:110},uFx:{value:0},uSS:{value:0},
+  const U={tC:{value:null},tD:{value:null},uR:{value:new THREE.Vector2(1,1)},this_uT:{value:.03},uZR:{value:110},uFx:{value:0},uSS:{value:0},
    uAO:{value:1},uEdge:{value:1},uGlow:{value:0},uGlare:{value:0},uGlareC:{value:new THREE.Color(1,.8,.55)},uGlareD:{value:new THREE.Vector2(.7,.7)},
-   uMoon:{value:0},uDbg:{value:0},uLite:{value:MOB?1:0}};
+   uMoon:{value:0},uDbg:{value:0},uDO:{value:0},uPersp:{value:0},uNear:{value:.1},uFar:{value:100},uK:{value:.002},uKeepA:{value:0},uLite:{value:MOB?1:0}};
   const FS=`
 precision highp float;
-uniform sampler2D tC,tD;uniform vec2 uR,uGlareD;uniform float uT,uZR,uFx,uSS,uAO,uEdge,uGlow,uGlare,uMoon,uLite,uDbg;uniform vec3 uGlareC;
+uniform sampler2D tC,tD;uniform vec2 uR,uGlareD;uniform float uDO,this_uT,uZR,uFx,uSS,uAO,uEdge,uGlow,uGlare,uMoon,uLite,uDbg,uPersp,uNear,uFar,uK,uKeepA;uniform vec3 uGlareC;
 varying vec2 vUv;
-float D(vec2 o){return texture2D(tD,vUv+o/uR).x*uZR;}
+float Z(float d){return uPersp>.5?(uNear*uFar)/(uFar-(uFar-uNear)*d):d*uZR;}
+float zC=1.,qC=1.;
+/* depth in world units; with a perspective camera it is linearised around the centre pixel (planes stay planes) */
+float D(vec2 o){float d=texture2D(tD,vUv+(o+uDO)/uR).x;if(uPersp<.5)return d*uZR;if(d>.99999)return zC+1e4;return zC-(1./Z(d)-qC)*zC*zC;}
 vec3 C(vec2 o){return texture2D(tC,vUv+o/uR).rgb;}
 float b2(float a,float b){return 2.*b*(1.-a)+a*(3.-2.*b);}
 float bayer(vec2 p){p=mod(floor(p),4.);vec2 l=mod(p,2.),h=floor(p/2.);return (4.*b2(l.x,l.y)+b2(h.x,h.y)+.5)/16.;}
 float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
 void main(){
- vec3 c=texture2D(tC,vUv).rgb;
+ vec4 c4=texture2D(tC,vUv);vec3 c=c4.rgb;
  vec2 px=vUv*uR;float bd=bayer(px);
  if(uFx>.5){
-  float d=D(vec2(0.));
-  if(d<uZR*.99999){
+  float dr=texture2D(tD,vUv+uDO/uR).x;
+  if(dr<.99999){
+   zC=Z(dr);qC=1./zC;float uT=uPersp>.5?zC*uK:this_uT;
+   float d=D(vec2(0.));
+   /* far away a perspective depth buffer is too coarse for lines: fade them out */
+   float fade=uPersp>.5?1.-smoothstep(10.,28.,zC):1.;
    float l=D(vec2(-1.,0.)),r=D(vec2(1.,0.)),u=D(vec2(0.,1.)),n=D(vec2(0.,-1.));
    float ddx=l+r-2.*d,ddy=u+n-2.*d;
    float pos=max(ddx,0.)+max(ddy,0.),neg=max(-ddx,0.)+max(-ddy,0.);
@@ -69,12 +76,12 @@ void main(){
     ao=clamp(ao*1.7,0.,1.);
     /* pixel art shading steps: quantise with the ordered dither */
     ao=floor(ao*4.+.35)/4.;
-    c*=1.-uAO*.34*ao;
+    c*=1.-uAO*.32*ao*fade;
    }
    if(uEdge>0.){
-    c*=1.-uEdge*.34*outl;
-    c*=1.-uEdge*.16*lo*(1.-outl);
-    c=mix(c,c+(vec3(1.)-c)*.5*(.35+.65*vec3(L(c))),uEdge*.40*hi*(1.-outl));
+    c*=1.-uEdge*.20*outl*fade;
+    c*=1.-uEdge*.12*lo*(1.-outl)*fade;
+    c=mix(c,c+(vec3(1.)-c)*.5*(.35+.65*vec3(L(c))),uEdge*.28*hi*(1.-outl)*fade);
    }
    if(uDbg>.5){gl_FragColor=vec4(uDbg<1.5?vec3(1.-ao):vec3(outl,hi,lo),1.);return;}
   }
@@ -96,7 +103,7 @@ void main(){
   vec3 add=uGlareC*uGlare*gr*mix(1.,rays,1.-uMoon*.6);
     c=1.-(1.-c)*(1.-clamp(add,0.,1.));
  }
- gl_FragColor=vec4(c,1.);
+ gl_FragColor=vec4(c,uKeepA>.5?c4.a:1.);
 }`;
   const VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
   const cmat=new THREE.ShaderMaterial({uniforms:U,vertexShader:VS,fragmentShader:FS,depthTest:false,depthWrite:false});
@@ -276,9 +283,58 @@ if(uHdA>0.){
    const ox=(W%2)?0:.5,oy=(H%2)?0:.5;
    DU.uHdK.value.set(Math.floor(a),Math.floor(b));DU.uHdF.value.set(a-Math.floor(a)+ox,b-Math.floor(b)+oy)}
 
+
+  /* ---------- the same lines on the small renderers: clothes / item previews (PVR, 11-os-v2) and portraits / photos (IGX.r, 178) ---------- */
+  function wrapExtra(r){
+   if(!r||r.__hd||!r.render)return false;r.__hd=1;
+   const r0=r.render.bind(r),xc=r.capabilities&&r.capabilities.isWebGL2||!!(r.extensions&&r.extensions.get('WEBGL_depth_texture'));if(!xc)return true;
+   const XU=THREE.UniformsUtils.clone(U),xm=new THREE.ShaderMaterial({uniforms:XU,vertexShader:VS,fragmentShader:FS,depthTest:false,depthWrite:false,transparent:false});
+   const xs=new THREE.Scene(),xq=new THREE.Mesh(new THREE.PlaneGeometry(2,2),xm);xq.frustumCulled=false;xs.add(xq);
+   let xrt=null,xw=0,xh=0;const v=new THREE.Vector2();
+   r.render=function(s2,c){
+    if(!HD.on||!HD.fx||!HD.edge||r.getRenderTarget()!==null||!c||!(c.isPerspectiveCamera||c.isOrthographicCamera)||s2===xs)return r0(s2,c);
+    try{r.getDrawingBufferSize(v);const w=v.x|0,h=v.y|0;if(w<8||h<8)return r0(s2,c);
+     if(!xrt||w!==xw||h!==xh){if(xrt)xrt.dispose();xw=w;xh=h;xrt=new THREE.WebGLRenderTarget(w,h,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,format:THREE.RGBAFormat,depthBuffer:true,stencilBuffer:false});
+      xrt.texture.generateMipmaps=false;xrt.depthTexture=new THREE.DepthTexture(w,h);xrt.depthTexture.type=THREE.UnsignedIntType;xrt.depthTexture.minFilter=xrt.depthTexture.magFilter=THREE.NearestFilter}
+     r.setRenderTarget(xrt);r0(s2,c);r.setRenderTarget(null);
+     XU.tC.value=xrt.texture;XU.tD.value=xrt.depthTexture;XU.uR.value.set(w,h);XU.uFx.value=1;XU.uAO.value=HD.ao?1:0;XU.uEdge.value=1;XU.uGlow.value=0;XU.uGlare.value=0;XU.uKeepA.value=1;XU.uLite.value=1;XU.uDbg.value=0;XU.uDO.value=0;
+     if(c.isPerspectiveCamera){XU.uPersp.value=1;XU.uNear.value=c.near;XU.uFar.value=c.far;XU.uK.value=2*Math.tan(c.fov*Math.PI/360)/(c.zoom||1)/h}
+     else{XU.uPersp.value=0;XU.uZR.value=c.far-c.near;XU.this_uT.value=(c.top-c.bottom)/(c.zoom||1)/h}
+     const ac=r.autoClear;r.autoClear=true;const cc0=new THREE.Color();r.getClearColor(cc0);const ca=r.getClearAlpha();
+     r0(xs,cc);r.autoClear=ac;return}
+    catch(e){try{r.setRenderTarget(null)}catch(_){}HD.err='extra: '+e;return r0(s2,c)}};
+   return true}
+  let pfCleared=false;
+  function extras(){
+   try{if(typeof PVR!='undefined'&&PVR)wrapExtra(PVR)}catch(e){}
+   try{if(typeof IGX!='undefined'&&IGX&&IGX.r&&wrapExtra(IGX.r)&&!pfCleared){pfCleared=true;IGX.PF={}}}catch(e){}
+   try{if(typeof IGX!='undefined'&&IGX&&!IGX.r&&!pfCleared&&typeof igxInit=='function'){igxInit();if(IGX.r&&wrapExtra(IGX.r)){pfCleared=true;IGX.PF={}}}}catch(e){}
+  }
+
+  /* ---------- the round blob shadow under every person (03-character) is not needed with real sun shadows: it showed as a dark circle ---------- */
+  const blobs=new Set();
+  const isBlob=o=>o&&o.isMesh&&o.geometry&&o.geometry.type==='CircleGeometry'&&o.geometry.parameters&&Math.abs(o.geometry.parameters.radius-.42)<.001&&o.material&&o.material.transparent&&Math.abs(o.material.opacity-.3)<.01;
+  try{if(typeof buildChar=='function'){const bc0=buildChar;buildChar=function(){const g=bc0.apply(this,arguments);try{if(g&&g.children)g.children.forEach(o=>{if(isBlob(o)){blobs.add(o);o.visible=!(HD.on&&HD.fx)}})}catch(e){}return g}}}catch(e){}
+  function hideBlobs(on,walk){if(walk!==false)scene.traverse(o=>{if(isBlob(o))blobs.add(o)});
+   blobs.forEach(o=>{if(!o.parent){blobs.delete(o);return}const want=!on;if(o.visible!==want)o.visible=want})}
+
+  /* ---------- footprints in the snow (dev-christmas-v1): shoe soles (toe pad and heel) instead of flat blocks ---------- */
+  let shoeDone=false;
+  function shoes(){if(shoeDone)return;let K=null;try{K=window.FW_PRINTS&&FW_PRINTS.FP}catch(e){}if(!K||!K.mesh||!K.fb)return;
+   const sh=new THREE.Shape();
+   /* unit sole, toes towards +y (becomes +z, the walking direction): a rounded front pad and a separate heel */
+   const ell=(cx,cy,rx,ry,n)=>{const pts=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2;pts.push(new THREE.Vector2(cx+Math.cos(a)*rx,cy+Math.sin(a)*ry))}return pts};
+   const front=new THREE.Shape(ell(0,.18,.46,.32,14)),heel=new THREE.Shape(ell(.03,-.33,.34,.17,10));
+   const g=new THREE.ShapeGeometry([front,heel]);g.rotateX(-Math.PI/2);g.scale(1,1,-1);
+   /* ShapeGeometry is flipped by the mirror: fix the winding so the top faces up */
+   const ix=g.index;if(ix){const a=ix.array;for(let i=0;i<a.length;i+=3){const t=a[i];a[i]=a[i+2];a[i+2]=t}ix.needsUpdate=true}
+   g.computeVertexNormals();g.setAttribute('fb',K.fb);
+   const old=K.mesh.geometry;K.mesh.geometry=g;try{old.dispose()}catch(e){}
+   shoeDone=true}
+
   /* ---------- the wrapper ---------- */
   const inner=renderer.render.bind(renderer);
-  let lastReal=cam,pScanT=0;
+  let lastReal=cam,pScanT=0,sweepT=-1e9;
   renderer.render=function(s,c){
    if(!HD.on||s!==scene||c!==cam||renderer.getRenderTarget()!==null||(renderer.xr&&renderer.xr.isPresenting))return inner(s,c);
    try{size()}catch(e){HD.err=String(e);return inner(s,c)}
@@ -296,7 +352,9 @@ if(uHdA>0.){
    cam.left=cx-hw;cam.right=cx+hw;cam.top=cy+hh;cam.bottom=cy-hh;cam.updateProjectionMatrix();cam.updateMatrixWorld();
    SNP.copy(cam.position);camOwn=true;
    if(HD.snap&&t>0){gatherMovers();snapMovers(t)}
-   const n=performance.now();if(n-pScanT>4000){pScanT=n;try{fixPoints()}catch(e){}try{scanDetail()}catch(e){}}
+   const n=performance.now();if(n-pScanT>1500){pScanT=n;try{extras()}catch(e){}try{shoes()}catch(e){}
+    /* whole-scene walks (35k objects) only every 12 s, and when the browser is idle */
+    if(n-sweepT>12000){sweepT=n;const f=()=>{try{fixPoints()}catch(e){}try{scanDetail()}catch(e){}try{hideBlobs(HD.on&&HD.fx)}catch(e){}};if(window.requestIdleCallback)requestIdleCallback(f,{timeout:3000});else setTimeout(f,0)}}
    try{detailUniforms(t)}catch(e){}
    lightsIn();
    const rt0=renderer.getRenderTarget();
@@ -309,8 +367,12 @@ if(uHdA>0.){
    const rc=realCam||cam;lastReal=rc;
    const isMain=rc===cam;
    /* composite */
-   U.tC.value=rt.texture;U.tD.value=rt.depthTexture||null;U.uR.value.set(W,H);U.uT.value=t;U.uZR.value=(cam.far-cam.near);
-   const fx=HD.fx&&isMain&&!!rt.depthTexture&&!useSS;
+   U.tC.value=rt.texture;U.tD.value=rt.depthTexture||null;U.uR.value.set(W,H);U.this_uT.value=t;U.uZR.value=(cam.far-cam.near);
+   /* other cameras (Gphone camera, golf ...) get the same lines and contact shadows; a perspective camera's depth is linearised in the shader */
+   U.uPersp.value=0;U.uDO.value=useSS?.25:0;
+   if(!isMain&&rc){if(rc.isPerspectiveCamera){U.uPersp.value=1;U.uNear.value=rc.near;U.uFar.value=rc.far;U.uK.value=2*Math.tan(rc.fov*Math.PI/360)/(rc.zoom||1)/H}
+    else if(rc.isOrthographicCamera){U.uZR.value=rc.far-rc.near;U.this_uT.value=(rc.top-rc.bottom)/(rc.zoom||1)/H}}
+   const fx=HD.fx&&!!rt.depthTexture&&(isMain||rc.isPerspectiveCamera||rc.isOrthographicCamera);
    U.uFx.value=fx?1:0;U.uAO.value=fx&&HD.ao?1:0;U.uEdge.value=fx&&HD.edge?1:0;
    const nk=nightK();U.uGlow.value=HD.fx&&HD.glow?Math.max(0,Math.min(1,(nk-.25)/.5))*.9:0;
    if(HD.fx&&isMain)glare();else U.uGlare.value=0;
@@ -322,7 +384,7 @@ if(uHdA>0.){
    try{if(typeof ntTick=='function'&&typeof NTAG!='undefined'){NTAG.cam=cam;ntTick()}}catch(e){}
    return out};
   HD.ok=true;
-  HD.set=o=>{if(typeof o=='boolean')o={on:o};for(const k in o)if(typeof HD[k]=='boolean')HD[k]=!!o[k];save();if(!HD.on)unplace();else cssKey='';refreshPanel()};
+  HD.set=o=>{if(typeof o=='boolean')o={on:o};for(const k in o)if(typeof HD[k]=='boolean')HD[k]=!!o[k];save();try{hideBlobs(HD.on&&HD.fx,false)}catch(e){}if(!HD.on)unplace();else cssKey='';refreshPanel()};
   HD.dbg=v=>{U.uDbg.value=v|0};HD.info=()=>({W,H,px:PXs,phase:phase(),night:nightK(),lastReal:lastReal===cam?'cam':(lastReal&&lastReal.type),glare:U.uGlare.value,glow:U.uGlow.value,tf:cv.style.transform,frames:HD.frames,err:HD.err,dt:hasDT});
 
   /* ---------- DEV panel ---------- */

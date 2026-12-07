@@ -2,6 +2,7 @@
 
 Newest first. One line per shipped change; details live in `version.js` (`VERSION_HISTORY`).
 
+- (2026-12-07, FW_DEV): HD pass round 2: softer lines; same lines and contact shadows in the Gphone camera and other perspective cameras (depth linearised, faded with distance), on item previews (`PVR`) and portraits/photos (`IGX.r`, cache cleared once); the round blob shadow under people is hidden (real shadows); snow footprints are shoe soles (`FW_PRINTS.FP` geometry swapped).
 - (2026-12-06, FW_DEV): HD pass shake fix: the canvas shift-back had the wrong sign (the view stepped a pixel back and forth while walking); the player is now snapped relative to the real camera.
 - (2026-12-06, held dark, FW_DEV): HD pixel pass `dev/dev-hd-v1.js`: still pixels while walking (pixel-grid camera, whole-number canvas scale, snapped movers and shadow map), contact shadows, edge lines, night glow, sun glare, moonlight with moon shadows, sun in four steps a day, 2x smoothing for the Gphone camera and other cameras, pixel grain/grass tufts on world surfaces. Release day: drop the `FW_DEV` check.
 - (2026-12-05, held dark, FW_DEV): awards gala follow-up: one presenter at the lectern (`G.solo`, close shots, face light), on-screen pixel envelope (`G.envelope`) for every category, heads-lead-bodies-follow turning (`G.look`); `hallVis` now restores only what it hid.
