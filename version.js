@@ -3,10 +3,11 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.229';
+const GAME_VERSION='v56.0.230';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v56.0.229',n:'Suburb roads use the town junction tiles, kerbs, zebra crossings and stop lines; pavements full length; no trees on roads'},
+ {v:'v56.0.230',n:'Suburb roads use the town junction tiles, kerbs, zebra crossings and stop lines; pavements full length; no trees on roads'},
+ {v:'v56.0.229',n:'Snubbing artists understand what you say, chat a bit, and some give you a chance'},
  {v:'v56.0.228',n:'Humbling artists now reply automatically after you text them; Messages search finds everyone'},
  {v:'v56.0.227',n:'Dev only: street shops like the florist, bookshop, record shop and hardware store now sell real things that go to your Storage or wardrobe, and tour shop keepsakes go to Storage too'},
  {v:'v56.0.226',n:'Dev only: every shop inside rebuilt like the real kind of shop (phone store, clothes, cafes, diner, sushi, books, bank, gym and more) and tour hotels styled by country'},
