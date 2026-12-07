@@ -3522,7 +3522,9 @@ Play the whole soundtrack here. It keeps playing while you read other pages.
 5	Catch	1:23	Play
 6	Rocket	1:39	Play
 7	Refresh	1:24	Play
-8	Main menu	1:00	Play
+8	Froggy	1:47	Play
+9	Gem	1:47	Play
+10	Main menu	3:22	Play
 
 The songs you make in the game are a separate thing: see How WaveFern songs sound.
 
