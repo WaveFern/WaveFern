@@ -17,10 +17,22 @@ const gap=a=>{const L=Math.max(S.listeners||0,1);return(a[2]||1)/L},tier=g=>g>=6
 {const sc=startChat;startChat=function(i){const r=sc.apply(this,arguments);try{const a=ART[i],m=S.msgs[S.msgs.length-1];
  if(m&&m.a===i&&a&&(S.listeners||0)<1e9){const t=tier(gap(a));if(t){m.snub=t;m.sn=0;m.want=0;pcR()}}}catch(e){console.error('snub',e)}return r}}
 /* v56.0.x: they stay quiet until you text them; their put-down is the automatic answer to your first message */
+/* v56.0.x: snubbers understand what you say: each answer fits your message (still a put-down). Some of them (m.ch, rolled at first contact)
+   give you a chance if you stay polite for a message or two and then chat normally. Saved: m.ch. */
+const CTX={greet:['hi. I am busy.','hello. who is this again?'],how:['I was fine until you messaged me.','busy. why do you ask?'],sorry:['save it.','sorry does not get you a feature.'],thanks:['for what? I did nothing.','sure. do not get used to it.'],
+ love:['cute. still no.','nice of you. I get that a lot from people I have never heard of.'],music:['send it to my manager. he will not listen either.','everyone has a track. get some listeners first.'],
+ collab:['a collab? with {lis} listeners? no.','my team does not do collabs with unknowns.'],pay:['you cannot afford me.','money is not the issue. you are.'],yes:['I did not ask you anything.','great. no.'],no:['good. we agree.','fine by me.'],
+ you:['I am who people listen to. you are who?','not here to talk about me.'],bye:['good.','finally.'],laugh:['I was not joking.','not funny.'],rude:['wow. blocked in spirit.','okay. bye.'],q:['why would I answer that?','you ask a lot for a nobody.']},
+ NICE=['sorry','thanks','love','greet','how','music','you','yes','collab','q','later'],
+ CH=['ok fine. you seem alright. I will give you a chance.','hm. you are polite, at least. go on, I am listening.','okay okay. I was harsh. what do you have in mind?'];
+{const sc2=startChat;startChat=function(i){const r=sc2.apply(this,arguments);try{const m=S.msgs[S.msgs.length-1];if(m&&m.a===i&&m.snub&&m.ch===undefined)m.ch=Math.random()<(m.snub==3?.2:.35)?1:0}catch(e){}return r}}
 {const rp=reply;reply=function(m,t){try{if(m&&m.a!==undefined&&!m.blocked&&m.snub&&m.state==0&&Array.isArray(m.log)){
  const g=gap(ART[m.a]),n=m.sn||0;
  if(n==0&&g>=3){m.sn=1;m.want=0;m.stage=0;say1(m,g<10?T1[0]:OP[g>=60?1:0]);return}
  if(g>=10){m.sn=n+1;m.want=0;m.stage=0;
-  if(m.sn<=3){say1(m,m.sn==2?T1[1]:(g>=60?T3:T2))}
+  const nz=NZ(String(t)),tg=IR.filter(r=>r[1].test(nz)).map(r=>r[0]);
+  if(m.ch&&m.sn>=2&&!tg.includes('rude')&&tg.some(k=>NICE.includes(k))){m.snub=0;m.ch=0;say1(m,CH);return}
+  if(m.sn<=6){const k=['rude','bye','sorry','collab','pay','music','love','thanks','how','greet','you','laugh','yes','no','q'].find(x=>tg.includes(x));
+   say1(m,k?CTX[k]:(m.sn==2?T1[1]:(g>=60?T3:T2)))}
   return}}}catch(e){console.error('snub reply',e)}return rp.apply(this,arguments)}}
 })();
