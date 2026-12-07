@@ -9,7 +9,8 @@ UPD.last=0;UPD.fail=0;UPD.rt=0;
 function updCheck(force){if(UPD.busy||location.protocol=='file:'||document.hidden)return;
  const n=Date.now();if(!force&&n-UPD.last<4000)return;UPD.last=n;clearTimeout(UPD.rt);
  fetch('version.js?t='+n,{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{UPD.fail=0;const m=t.match(/GAME_VERSION\s*=\s*'([^']+)'/);
-  if(m&&updNewer(m[1],GAME_VERSION)&&m[1]!=UPD.seen)updShow(m[1],fwShowVer(m[1],[...t.matchAll(/^ \{v:'([^']+)'/gm)].map(x=>x[1])))}).catch(()=>{if(UPD.fail<4)UPD.rt=setTimeout(()=>updCheck(1),5000*Math.pow(2,UPD.fail++))})}
+  const ids=[...t.matchAll(/^ \{v:'([^']+)'/gm)].map(x=>x[1]);/* v56.0.232: also needs the server history to be at least as long as ours, so a build that is ahead of the deployed one (v2.612 running, v2.611 live) never offers a downgrade */
+  if(m&&updNewer(m[1],GAME_VERSION)&&(!ids.length||typeof VERSION_HISTORY=='undefined'||ids.length>=VERSION_HISTORY.length)&&m[1]!=UPD.seen)updShow(m[1],fwShowVer(m[1],ids))}).catch(()=>{if(UPD.fail<4)UPD.rt=setTimeout(()=>updCheck(1),5000*Math.pow(2,UPD.fail++))})}
 /* v56.0.118: any newer build (major, minor or patch) triggers the notice, since players now see every build as its own v2.N number.
    Compares the build ids part by part: 'v56.0.118' > 'v56.0.117'. */
 function updNewer(a,b){const p=v=>String(v).replace(/^v/,'').split('.').map(x=>parseInt(x,10)||0);const x=p(a),y=p(b);
