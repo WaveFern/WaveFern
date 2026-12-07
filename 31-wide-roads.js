@@ -18,8 +18,10 @@ let WARPED=false;
 /* roads/pavements/junctions in layout coordinates (the warp widens them) */
 function roadH(zr,x0,x1){const L=x1-x0,cx=(x0+x1)/2,pz=ROAD_HALF+PAVE/2;SB(L,.04,ROAD_HALF*2,'#3a3d44',cx,-.03,zr);SB(L,.06,PAVE,'#b9b5ab',cx,-.02,zr-pz);SB(L,.06,PAVE,'#b9b5ab',cx,-.02,zr+pz);for(let x=x0;x<x1;x+=5)SB(2,.02,.16,'#e8d9a0',x,0,zr);ROADS.push([x0,zr-ROAD_HALF,x1,zr+ROAD_HALF]);RH.push([zr,x0,x1])}
 function roadV(xr,z0,z1){const L=z1-z0,cz=(z0+z1)/2,px=ROAD_HALF+PAVE/2;SB(ROAD_HALF*2,.04,L,'#3a3d44',xr,-.03,cz);SB(PAVE,.06,L,'#b9b5ab',xr-px,-.02,cz);SB(PAVE,.06,L,'#b9b5ab',xr+px,-.02,cz);for(let z=z0;z<z1;z+=5)SB(.16,.02,2,'#e8d9a0',xr,0,z);ROADS.push([xr-ROAD_HALF,z0,xr+ROAD_HALF,z1]);RVV.push([xr,z0,z1])}
-function finishRoads(){for(let x=-120;x<485;x+=24)if(x<-10||x>70)lamp(x,13.1);const C='#3a3d44',D=ROAD_HALF*2,q=PAVE+.2,o=ROAD_HALF+q/2;
- RH.forEach(h=>RVV.forEach(v=>{if(!onX(h,v))return;const X=v[0],Z=h[0];SB(D,.04,D,C,X,.015,Z);if(v[1]<Z-.1)SB(D,.04,q,C,X,.015,Z-o);if(v[2]>Z+.1)SB(D,.04,q,C,X,.015,Z+o);if(h[1]<X-.1)SB(q,.04,D,C,X-o,.015,Z);if(h[2]>X+.1)SB(q,.04,D,C,X+o,.015,Z)}))}
+/* one junction tile + the mouths that cover the pavement; k scales layout units (1 before the warp; 273-suburbs passes its post-warp factor), put draws a box */
+function roadJunction(h,v,k,put){const C='#3a3d44',D=ROAD_HALF*2*k,q=(PAVE+.2)*k,o=ROAD_HALF*k+q/2,X=v[0],Z=h[0];put(D,.04,D,C,X,.015,Z);if(v[1]<Z-.1)put(D,.04,q,C,X,.015,Z-o);if(v[2]>Z+.1)put(D,.04,q,C,X,.015,Z+o);if(h[1]<X-.1)put(q,.04,D,C,X-o,.015,Z);if(h[2]>X+.1)put(q,.04,D,C,X+o,.015,Z)}
+function finishRoads(){for(let x=-120;x<485;x+=24)if(x<-10||x>70)lamp(x,13.1);
+ RH.forEach(h=>RVV.forEach(v=>{if(onX(h,v))roadJunction(h,v,1,SB)}))}
 /* a streetlight is one rigid object: place it at its warped spot and mark its boxes so the warp pass leaves them alone */
 function lamp(x,z){const X=WARPED?x:WX(x),Z=WARPED?z:WZ(z),P5=[[.45,.3,.45,'#2a2d33',X,.15,Z],[.14,2.8,.14,'#3a3f47',X,1.6,Z],[.9,.12,.12,'#3a3f47',X,3,Z+.4],[.7,.12,.5,'#2a2d33',X,3.1,Z+.7],[.55,.12,.38,'#ffe9a8',X,3,Z+.7]];
  P5.forEach(a=>{SB(...a);const k=(a[4]/120|0)+','+(a[6]/120|0),L=SBC[k];L[L.length-1].nw=1})}
