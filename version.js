@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.229';
+const GAME_VERSION='v56.0.230';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.230',n:'Curved cars get flat low-poly facets to match the game style'},
  {v:'v56.0.229',n:'Fiato, BMV 1N and Ferrario F41 get smooth curved bodies matched to photos'},
  {v:'v56.0.228',n:'Cars: Fiato, BMV 1N and Ferrario F41 re-detailed from photos (modern 500: round lamps in chrome rings, perforated grille, dark glass; 1M: swept headlights, twin kidney grilles, corner and mesh intakes, grey alloys; F40: recessed dark lamps, wide black grille, lower wing, pinstripe)'},
  {v:'v56.0.227',n:'Dev only: street shops like the florist, bookshop, record shop and hardware store now sell real things that go to your Storage or wardrobe, and tour shop keepsakes go to Storage too'},

@@ -202,12 +202,12 @@ function loftS(S0){const S=S0.map(s=>[s[0],s[1],s[2],s[3],s[4],s[5]==null?s[1]-.
   g=(j,k)=>S[Math.max(0,Math.min(n-1,j))][k];
   for(let k=1;k<7;k++){const p0=g(i-1,k),p1=g(i,k),p2=g(i+1,k),p3=g(i+2,k);r.push(.5*(2*p1+(-p0+p2)*u+(2*p0-5*p1+4*p2-p3)*u*u+(-p0+3*p1-3*p2+p3)*u*u*u))}
   return r}}
-function loft(S0,o){o=o||{};const N=o.N||9,ne=o.n||2.6,at=loftS(S0),z0=S0[0][0],z1=S0[S0.length-1][0],ra=o.ra||0,A=o.arch||[];
+function loft(S0,o){o=o||{};const N=o.N||4,ne=o.n||3.4,at=loftS(S0),z0=S0[0][0],z1=S0[S0.length-1][0],ra=o.ra||0,A=o.arch||[];
  const fix=p=>{let[z,hw,yb,yt,ys,hs,dp]=p;A.forEach(zc=>{const d=z-zc;if(Math.abs(d)<ra)yb=Math.max(yb,o.r+Math.sqrt(ra*ra-d*d))});
   yb=Math.min(yb,yt-.05);ys=Math.max(ys,yb+.035);if(ys>yt-.015)ys=yt-.015;return[z,hw,yb,yt,ys,hs,dp]};
- const zs=[];for(let k=0;k<=Math.ceil((z1-z0)/.03);k++)zs.push(Math.min(z1,z0+k*(z1-z0)/Math.ceil((z1-z0)/.03)));
- A.forEach(zc=>{for(let k=0;k<=18;k++)zs.push(zc+Math.cos(k/18*Math.PI)*ra*.999);zs.push(zc-ra-.004,zc+ra+.004)});
- const e=o.e||0;if(e)for(let k=1;k<=6;k++){const d=e*(1-Math.cos(k/6*Math.PI/2));zs.push(z0+d,z1-d)}
+ const zs=[];for(let k=0;k<=Math.ceil((z1-z0)/.07);k++)zs.push(Math.min(z1,z0+k*(z1-z0)/Math.ceil((z1-z0)/.07)));
+ A.forEach(zc=>{for(let k=0;k<=8;k++)zs.push(zc+Math.cos(k/8*Math.PI)*ra*.999);zs.push(zc-ra-.004,zc+ra+.004)});
+ const e=o.e||0;if(e)for(let k=1;k<=2;k++){const d=e*(1-Math.cos(k/2*Math.PI/2));zs.push(z0+d,z1-d)}
  const Z=zs.filter(z=>z>=z0&&z<=z1).sort((a,b)=>a-b).filter((z,i,a)=>i==0||z-a[i-1]>.003);
  const half=p=>{const[,hw,yb,yt,ys,hs,dp]=p,q=[[hw-.035,yb],[hw,yb+Math.min(.05,(ys-yb)*.5)],[hs,ys]];
   for(let k=1;k<N;k++){const t=k/N*Math.PI/2,x=hs*Math.pow(Math.cos(t),2/ne),y=ys+(yt-ys)*Math.pow(Math.sin(t),2/ne);q.push([x,y-dp*Math.max(0,1-Math.pow(x/(hs*.8),2))])}
@@ -224,10 +224,12 @@ function loft(S0,o){o=o||{};const N=o.N||9,ne=o.n||2.6,at=loftS(S0),z0=S0[0][0],
  const nS=I.length;
  /* sides face out; both caps were fanned the same way, so turn the back cap round */
  {const nb=nS-2*M*3;for(let t=nb;t<nb+M*3;t+=3){const x=I[t+1];I[t+1]=I[t+2];I[t+2]=x}}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);
+ /* flat faces: the game's low-poly look (lit per facet, like the other cars) */
+ const gf=g.toNonIndexed();gf.computeVertexNormals();
  const hwAt=(z,y)=>{const[,hw,yb,yt,ys,hs]=fix(at(z));if(y<yb||y>yt)return 0;if(y<ys)return LN(0,hw,hs,(y-yb)/((ys-yb)||1));return hs*Math.pow(Math.max(0,1-Math.pow((y-ys)/(yt-ys),ne)),1/ne)};
  const topAt=(z,x)=>{const[,,,yt,ys,hs,dp]=fix(at(z)),u=Math.min(1,Math.abs(x)/hs);return ys+(yt-ys)*Math.pow(Math.max(0,1-Math.pow(u,ne)),1/ne)-dp*Math.max(0,1-Math.pow(Math.abs(x)/(hs*.8),2))};
- return{geo:g,hwAt,topAt,at,z0,z1}}
+ return{geo:gf,hwAt,topAt,at,z0,z1}}
 /* the nose / tail surface: the furthest z (from the front or back) where the loft still covers point (x,y) */
 const loftEnd=(B,x,y,dir)=>{for(let k=0;k<=200;k++){const z=dir>0?B.z1-k*.005:B.z0+k*.005;if(B.hwAt(z,y)>=Math.abs(x))return z}return 0};
 function gen(s0,col){const s=Object.assign({},s0),sm=s.sm==null?2:s.sm,{L,W,r,yb,fo,ro}=s,ra=r+.035,dkc=dk(col,.55),cw=s.cw||.9,Wc2=W*cw;
@@ -237,9 +239,9 @@ function gen(s0,col){const s=Object.assign({},s0),sm=s.sm==null?2:s.sm,{L,W,r,yb
  const ytop=z=>{const T=s.top;if(z<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++)if(z<=T[i][0]){const a=T[i-1],b=T[i],u=(z-a[0])/((b[0]-a[0])||1);return a[1]+(b[1]-a[1])*u}return s.noseY};
  const arch=zc=>{const a=[];for(let i=0;i<=12;i++){const t=i/12*Math.PI;a.push([zc+Math.cos(t)*ra,yb+Math.sin(t)*ra])}return a};
  /* lofted cars: smooth body B, glasshouse C and a body-colour roof panel over it (s.roof = [z0,z1,inset]) */
- let B=null,C=null,RF=null;if(s.body){B=loft(s.body,{arch:[fo,ro],r,ra:r+.035,n:s.bn||2.6,e:s.be||.07});C=loft(s.gh,{n:s.gn||2.4});
+ let B=null,C=null,RF=null;if(s.body){B=loft(s.body,{arch:[fo,ro],r,ra:r+.035,n:s.bn||2.6,e:s.be||.07});C=loft(s.gh,{n:s.gn||3});
   if(s.roof){const[q0,q1,ins]=s.roof,zz=[q0,...s.gh.map(g=>g[0]).filter(z=>z>q0&&z<q1),q1];
-   RF=loft(zz.map(z=>{const p=C.at(z),y0=p[3]-ins,x=C.hwAt(z,y0)+.008;return[z,x,y0,p[3]+.012,y0+.004,x]}),{n:s.gn||2.4,N:7})}}
+   RF=loft(zz.map(z=>{const p=C.at(z),y0=p[3]-ins,x=C.hwAt(z,y0)+.008;return[z,x,y0,p[3]+.012,y0+.004,x]}),{n:s.gn||3,N:3})}}
  const lofted=carBuild(h=>{const{box,ext,cyl,wheel}=h;
   if(B){[fo,ro].forEach(zc=>{const y1=Math.min(2*r+.04,B.topAt(zc,0)-.07);box(W-.36,y1-r,2*ra,0,(y1+r)/2,zc,'#111214',1)});}
   /* body: tail up, along the top, down the nose, under the car with wheel arches */
