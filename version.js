@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.232';
+const GAME_VERSION='v56.0.233';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v56.0.233',n:'Collab with a bigger artist gives a moderate stream boost (up to +60%)'},
  {v:'v56.0.232',n:'Fixed the update notice offering an older version when your build is ahead of the live one'},
  {v:'v56.0.231',n:'Rap and every genre topped up; collab offers follow the genre you make'},
  {v:'v56.0.230',n:'300 more artists between 5k and 500k listeners to find and text'},
