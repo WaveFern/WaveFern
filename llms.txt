@@ -10,6 +10,7 @@ WaveFern (also written "WaveFern game") is a video game: the free browser music 
 - [About WaveFern](https://wavefern.com/about/): what the game is, its features and common questions, in plain words
 - [Wiki](https://wavefern.com/wiki/): a guide to every game mechanic, with tables from the game's own data
 - [Version history](https://wavefern.com/versions.html): player-facing changelog
+- [Newsletter](https://wavefern.com/newsletter/): short write-ups of each big update, with an RSS feed
 
 <!-- wiki pages: made by tools/wiki-static.js -->
 ## Wiki pages
@@ -120,3 +121,32 @@ WaveFern (also written "WaveFern game") is a video game: the free browser music 
 - [Phones, tablets and controllers](https://wavefern.com/wiki/mobile-controls/): Touch joystick and buttons, the compact phone HUD, and gamepad support.
 - [Performance and graphics modes](https://wavefern.com/wiki/performance-modes/): Graphics presets, Auto, Battery Saver, phone defaults and the energy cost of moving.
 <!-- /wiki pages -->
+
+<!-- newsletter: made by tools/newsletter-static.js -->
+## Newsletter
+
+Plain-words write-ups of each big WaveFern update, newest first. Feed: https://wavefern.com/newsletter/feed.xml
+
+- [Newsletter index](https://wavefern.com/newsletter/)
+- [Snow all day and a Christmas profile frame](https://wavefern.com/newsletter/christmas-snow-and-frames/): 6 December 2026. It snows all day, every day, for the whole event. Footprints and tyre tracks fade out in the snow again.
+- [A new Christmas genre for your songs](https://wavefern.com/newsletter/christmas-genre/): 5 December 2026. Open Make a song until 6 January and you will find a Christmas button under the usual genres. It has twenty styles, from sleigh bells to choir to jazz.
+- [Earn Santa's Sleigh through the Songbook](https://wavefern.com/newsletter/christmas-sleigh/): 4 December 2026. Santa wants a twelve verse Christmas album. Each day he sets one small songwriting order. Finish all twelve and the sleigh is yours.
+- [Feed Santa cookies and get a present](https://wavefern.com/newsletter/christmas-feed-santa/): 3 December 2026. Cookies and candy canes are hidden around the map and show on your minimap. Press E next to Santa to feed him.
+- [How the Advent Calendar works](https://wavefern.com/newsletter/christmas-advent-calendar/): 2 December 2026. A new door opens each day at midnight British time, from 1 to 25 December. It pops open once a day as a login reward.
+- [Santa's Lodge is open: the elves, the advent calendar, a sleigh and a very hungry man](https://wavefern.com/newsletter/christmas-event-2026/): 1 December 2026. Remember the countdown? The tiny tree, the suspiciously quiet island, the "nobody will say who put it there"? Well. Someone put it there. His name is Santa, he is round, he is hungry, and as of...
+- [Something is waking up on the island](https://wavefern.com/newsletter/something-is-coming/): 30 November 2026. We are not supposed to tell you this. So we will not tell you this. We will only say that a few of us have been working late, the kind of late where the lights are off in the office and the only...
+- [Week of 30 Nov: sign up with email, and a lighter phone mode](https://wavefern.com/newsletter/weekly-2026-11-30/): 30 November 2026. You can now create a WaveFern account with an email and a password, not only with Google. Your career saves to the cloud and loads on any device. We send one email to confirm your address, and a...
+- [Update day: the Fern Times, a bigger Instagrime and pets](https://wavefern.com/newsletter/update-day-56/): 26 November 2026. The Fern Times is a news app on your laptop and phone. It writes up what happens in your career and around your rivals, with a new picture for each story.
+- [Cars no longer fling pedestrians down the road](https://wavefern.com/newsletter/car-knockdown/): 24 November 2026. If you drive into someone at speed, they now get knocked down and get up again a moment later. Walkers, fans and people waiting at a stop can all be hit. Each repeat hit on the same person is...
+- [Your money now rolls up like a counter](https://wavefern.com/newsletter/money-roll/): 23 November 2026. Whenever your money goes up, the amount in the top left rolls to the new number like a casino counter, with a gold +amount pop beside it. It works for every source: night pay, tips, autographs,...
+- [Your quieter songs earn a fair share now](https://wavefern.com/newsletter/weak-songs-earn/): 23 November 2026. Each night, 60% of your streams are now shared evenly across all your songs. It used to be 35%. Songs that had hit their stream cap are included too.
+- [22 new wallpapers, and your own picture](https://wavefern.com/newsletter/wallpapers/): 23 November 2026. The desktop has 22 more built-in wallpapers, and the list now scrolls so you can reach all of them.
+- [Week of 23 Nov: the arcade, and an easier first day](https://wavefern.com/newsletter/weekly-2026-11-23/): 23 November 2026. The Retro arcade cabinet and the gaming PC now play real games. The arcade has two: Fern Flap, where you flap through gaps in the stalks, and Fern Quest, a platformer with four worlds, hearts,...
+- [Why we cut a whole game from the arcade](https://wavefern.com/newsletter/why-we-cut-the-runner/): 22 November 2026. The arcade started with three games. Fern Flap and Fern Quest were there, and so was a three-lane runner called Fern Rush, with a chasing guard and a dog. We gave it a proper pass: 3D animated...
+- [Designing the first five minutes](https://wavefern.com/newsletter/first-five-minutes/): 21 November 2026. A music career sim has a lot to tell you: how to walk, how to record, how to release, where the shop is. Tell a new player all of that at once and most of it gets closed and forgotten.
+- [Small things you might not have found](https://wavefern.com/newsletter/small-things/): 20 November 2026. Right-click the empty desktop on your PC and the wallpaper picker opens. You can add your own picture there too, and it is shrunk to a small pixel grid so it sits nicely beside the rest of the game.
+- [Why most updates ship quietly, and one lands on Thursdays](https://wavefern.com/newsletter/one-big-drop/): 19 November 2026. Fixes and small tweaks go live the moment they are done. A bug should not wait for a calendar. They get a tiny version bump and no fanfare, which is why the version number moves so often.
+- [Pause actually pauses now](https://wavefern.com/newsletter/pause-freeze/): 16 November 2026. Until now, pressing Pause stopped you but not the game. Quests, flights, brand deals and the mini-games kept running behind the menu, so you could come back from a snack and find things had moved...
+- [Find the Beach Club on the map](https://wavefern.com/newsletter/map-club-lighthouse/): 16 November 2026. The Beach Club and the Lighthouse now show on the world map and the minimap, drawn the way they look from above: the teak deck, the tiki bar and stage roofs, the fence and gate, umbrellas on the...
+- [There is a golf club now](https://wavefern.com/newsletter/golf/): 15 November 2026. The Golf Club sits west of Central Park with three courses: Meadow Links, Dune Run and Highland Fling. You swing with the mouse. Hold it and pull back, then push forward. How far you pull sets the...
+<!-- /newsletter -->
