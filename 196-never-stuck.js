@@ -18,3 +18,6 @@ try{const D=window.DCITY;if(D&&D.hotelWake&&D.RM){const h0=D.hotelWake;D.hotelWa
   if(out&&hit(P.x,P.z,R))unstick()}catch(e){}return out}}}catch(e){}
 })();
 /* v49.93.15: it returns you to the last clear spot you stood on first (the old nearest-spot search could pick a spot on the far side of a thin wall, so sprinting into a house corner threw you outside) and only treats real overlap, not wall-hugging, as stuck. */
+/* front door rescue: a piece placed on the landing spot (6,10.2) used to make you 'stuck' on entry and throw you back outside. Enter home now lands on the nearest clear spot inside the house; pieces already placed there stay, you just stand beside them. */
+try{const e=INT.find(o=>o.l=='Enter home');if(e){const a0=e.a;e.a=function(){const r=a0.apply(this,arguments);try{if(hit(P.x,P.z,.3)){let b=null,bd=1e9;for(let x=.8;x<=15.2;x+=.4)for(let z=-4.5;z<=11;z+=.4){if(hit(x,z,.35))continue;const d=Math.hypot(x-6,z-10.2);if(d<bd){bd=d;b=[x,z]}}
+ if(b){P.x=b[0];P.z=b[1];try{camT.x=P.x;camT.z=P.z}catch(_){}}}}catch(_){}return r}}}catch(e){}
