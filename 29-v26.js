@@ -17,7 +17,7 @@ const pdot=(src,red)=>`<span class=pfw><img src="${src}"><i class="cdot ${red?'r
 {const sc0=startChat;startChat=function(i){sc0(i);const m=S.msgs[S.msgs.length-1];if(m&&m.a===i&&wantA(i)){m.want=1;pcR()}}}
 /* v55.21.0: suggested people are the 5 artists closest to your monthly listeners. A bit above you costs less than well below, so a few can have more. Admin (listeners lifted in 127-admin-dm.js) still sees everyone. */
 function nlPick(q){const L=S.listeners||0,P=ART.map((a,i)=>[a,i]).filter(([a,i])=>!S.msgs.some(m=>m.a===i)&&(!q||a[0].toLowerCase().includes(q)));
- if(L>1e12)return P;
+ if(L>1e12||q)return P.sort((x,y)=>(x[0][0]>y[0][0])-(x[0][0]<y[0][0]));
  const cost=([a])=>{const d=Math.log((a[2]||1)/Math.max(L,1));return d>0?d*1.5:-d};
  return P.sort((x,y)=>cost(x)-cost(y)).slice(0,5)}
 const NL2=q=>nlPick(q).map(([a,i])=>`<div class="cr sg" onclick="startChat(${i})"><img src="${pf2(a[4])}"><div class=t><b>${esc(a[0])}</b><small>${esc(a[1])} · ${Math.round(a[2]||0).toLocaleString()} listeners · ${wantA(i)?'open to a collab':'say hi'}</small></div><span class=sgb>Chat</span></div>`).join('');
