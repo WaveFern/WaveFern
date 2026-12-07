@@ -5,7 +5,7 @@ Static page: `newsletter/index.html` renders `newsletter/articles.js` (newest fi
 ## Add an article
 1. Take a real screenshot of the feature in the game at the highest graphics preset (set localStorage `fw_gfx` to `{"p":"best","al":"best","dv":2}` before load) (headless Playwright, see `tools/wiki-shots.js` for setup). No real-artist names on screen.
 2. Convert to 960px .webp into `newsletter/img/`.
-3. Add an object at the TOP of `NEWSLETTER` in `articles.js` (id, v, date, tag, title, img, alt, body[]).
+3. Add an object at the TOP of `NEWSLETTER` in `articles.js` (id, v, date, tag, title, img, alt, body[]), then run `node tools/newsletter-static.js` and commit the new `newsletter/<id>/` folder, `feed.xml`, `sitemap.xml`, `llms.txt` and `newsletter/index.html` changes. This is what lets AI tools and search engines read the article. Articles published from the admin page (Firestore) are not covered until they are added to `articles.js`.
 4. Voice: plain, short, 2 to 3 short paragraphs, what it is and why a player cares. No hype words, no exclamation marks. Apply the charles-unslop rules.
 5. Only big updates get an article. Newsletter files are not game files, so no GAME_VERSION bump needed.
 

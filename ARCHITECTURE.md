@@ -158,6 +158,6 @@ The real order is the order of tags in `index.html`, not file numbers. Known non
 - Manual: new career, make and release a song, save, reload and load the save, sign-in and cloud save if touched.
 
 ## Newsletter
-`newsletter/index.html` (served at wavefern.com/newsletter/) renders `newsletter/articles.js`; screenshots in `newsletter/img/`. Seasonal theme lives in `newsletter/christmas.css`; remove its `<link>` in index.html to switch it off. Not part of the game, no version bump. How to add an article and the Thursday roundup: `docs/newsletter.md`.
+`newsletter/index.html` (served at wavefern.com/newsletter/) renders `newsletter/articles.js`; screenshots in `newsletter/img/`. Seasonal theme lives in `newsletter/christmas.css`; remove its `<link>` in index.html to switch it off. Not part of the game, no version bump. `tools/newsletter-static.js` (no deps, run after editing articles.js; the deploy workflow runs it too) writes `newsletter/<id>/index.html` static pages, `newsletter/feed.xml`, the noscript list in the index, and the newsletter entries in `sitemap.xml` and `llms.txt` (admin-published Firestore articles are not covered). How to add an article and the Thursday roundup: `docs/newsletter.md`.
 
 Release tooling (v55.52.1): `tools/bump.js` (version bump, `?v=` tags, `check`, `trial`, `renumber`) and `docs/releases.md` (quiet patches, weekly drop, held features).
