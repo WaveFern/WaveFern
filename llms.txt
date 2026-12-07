@@ -63,10 +63,60 @@ WaveFern (also written "WaveFern game") is a video game: the free browser music 
 - [Messages and Big Vee](https://wavefern.com/wiki/messages/): Messages holds every chat: artists who DM you (see Collabs, fees and haggling), label offers and Big Vee, your manager. Pin chats to keep them on top, clear them, or press New for suggested people.[1]
 - [Band rooms](https://wavefern.com/wiki/band-rooms/): Up to four friends in one band, how songs and sets work together.
 - [Settings and graphics](https://wavefern.com/wiki/settings/): Settings opens from the main menu or the pause menu. Under Graphics pick a preset or your own mix.[1]
-- [Version history](https://wavefern.com/wiki/versions/): The game is on v49.78.0. This list is read live from the game, so it is always current.
+- [Version history](https://wavefern.com/wiki/versions/): The game is on v2.615. This list is read live from the game, so it is always current.
 - [About this wiki](https://wavefern.com/wiki/about-wiki/): This wiki is written from the game's own code. Every table that lists game data (gear, artists, cars, labels, stages, destinations, fame levels and more) is copied out of the running game by tools/wiki-data.js each time the site is published, so it can't fall behind.
 - [Secrets](https://wavefern.com/wiki/secrets/): There is a secret code somewhere in WaveFern. What it is, where it goes and what it does is a mystery.
 - [Credits](https://wavefern.com/wiki/credits/): WaveFern was made by James Hutchinson and Rowan Burton.
 - [Frequently asked questions](https://wavefern.com/wiki/faq/): Short answers to common questions. Each one links to the page with the full details.
 - [How WaveFern songs sound](https://wavefern.com/wiki/song-audio/): How the game makes a playable track for every song you record.
+- [Leaderboard](https://wavefern.com/wiki/leaderboard/): Seven live rankings, a podium for the top 3 and your own Top N%.
+- [Public profile](https://wavefern.com/wiki/public-profile/): Your public profile is the page other players see when they tap your name on the Leaderboard or in Friends. It shows your artist name, @username, bio, fame level, monthly listeners and the day you joined, plus your five most streamed songs and eight achievements.[1]
+- [Profile borders](https://wavefern.com/wiki/profile-borders/): Pixel frames for your profile picture, from Christmas crates.
+- [Friends hub](https://wavefern.com/wiki/friends-hub/): The Friends hub is a panel on the main menu that lists your friends in alphabetical order, split into Online and Offline. Tap a friend to see their profile, nudge them to play or join their band room.[1]
+- [Accounts and sign-in](https://wavefern.com/wiki/accounts/): An account is optional. Without one, your careers stay in this browser. Sign in with Google, or with an email and password, and your career is also saved to the cloud so you can carry on from any device. An account is also needed for the Leaderboard, Friends and your public profile.[1]
+- [Founder](https://wavefern.com/wiki/founder/): Founder is a thank-you for everyone who played before the fresh start. It can never be earned again: it is not sold, nothing hands it out and a career started after the cutover gets none. Everything in it is cosmetic.[1]
+- [Redeem code](https://wavefern.com/wiki/redeem-code/): The Settings box for gift codes that unlock a one-off reward.
+- [Arcade](https://wavefern.com/wiki/arcade/): The arcade is two retro pixel games in one screen: Fern Flap and Fern Quest. Use the arcade cabinet or the gaming PC in your home (see Furniture and storage), or the arcade room in a tour city (see Tour cities).[1]
+- [Song minigames](https://wavefern.com/wiki/minigames/): Recording a song is a short run of minigames. Your score in them adds to the song's quality. Five minigames exist, and your Studio Level decides how many you can meet and how many each song uses. See Recording a song and Song quality.[1]
+- [Signatures and autographs](https://wavefern.com/wiki/signature/): You draw your own signature once, then it is used for every autograph. Fans hand you paper, posters, tickets, caps, albums, shirts, vinyl records and CDs to sign, and the closer your drawing is to your saved signature, the more you earn.[1]
+- [Santa's Lodge](https://wavefern.com/wiki/santas-lodge/): The log cabin where you feed Santa treats and open his presents.
+- [Advent calendar](https://wavefern.com/wiki/advent-calendar/): 24 doors, one new gift a day in December, plus a Christmas Eve present.
+- [Santa's Songbook](https://wavefern.com/wiki/santas-songbook/): 12 daily song missions for Santa. Finish them all and win his sleigh.
+- [Santa's presents](https://wavefern.com/wiki/santas-presents/): The prize pool, rarities and odds of the presents Santa burps up.
+- [Christmas music](https://wavefern.com/wiki/christmas-music/): The Christmas genre: 20 styles with bells, choirs, brass and jazz.
+- [Christmas look](https://wavefern.com/wiki/christmas-look/): Snow, lights, cosy lamps and sounds during the Christmas event.
+- [Christmas covers](https://wavefern.com/wiki/christmas-covers/): A Christmas song that is not on an album gets a Christmas scene as its cover instead of a random picture. The scene is picked from the song's id and title, so a song always keeps its cover. Nothing is saved.[1]
+- [Christmas cars](https://wavefern.com/wiki/xmas-cars/): Sprocket Rocket, Gingerbread Cruiser, Santa's Sleigh and the ELF BOOST.
+- [Santa's pets](https://wavefern.com/wiki/lodge-pets/): Pip the Elf, the penguin, the arctic fox and the other Christmas pets.
+- [Pop-up stalls](https://wavefern.com/wiki/pop-up-stalls/): Daily street events: parties, signings, radio, open mic, food and photos.
+- [The Fern Times (news app)](https://wavefern.com/wiki/fern-times/): The news app: daily stories, and your own once you are famous.
+- [Brand ads on Instagrime](https://wavefern.com/wiki/instagrime-brands/): Official brand accounts, new drops every 10 days and sponsored posts.
+- [Brand deals](https://wavefern.com/wiki/brand-deals/): Sponsorship offers: needs Fame 20 and 80,000 monthly listeners.
+- [Brand HQs](https://wavefern.com/wiki/brand-hq/): Each brand deal sends you to that brand's own headquarters. It is a real building you can walk into, with six rooms, and its own look. Accept a deal first: see Brand deals.[1]
+- [Instagrime feed, comments and buzz](https://wavefern.com/wiki/instagrime-feed/): Endless scrolling, posts about you, influencers and post buzz.
+- [Photoshoots and post studio](https://wavefern.com/wiki/photoshoots/): A brand photoshoot is the job in a brand deal. You stand in a 3D studio as your own character, match the brief and take up to 4 frames. The best frame is posted on Instagrime.[1]
+- [Cover art](https://wavefern.com/wiki/cover-art/): Every song and album has pixel cover art. Songs get a cover automatically. For albums you design it in the album creator.[1]
+- [Morning summary](https://wavefern.com/wiki/daily-summary/): The card you see when a new day starts, and its earnings breakdown.
+- [Calendar app](https://wavefern.com/wiki/calendar/): The Calendar app is already on your laptop and phone. Everything with a date in your career lands on it by itself, and you can add your own events.[1]
+- [Updates, newsletter and install](https://wavefern.com/wiki/update-notices/): The What's new card, the update banner, Newsletter, Contact and installing.
+- [Snubbing](https://wavefern.com/wiki/snubbing/): Bigger artists brush off unknown players. How to win them over.
+- [Collab stream boost](https://wavefern.com/wiki/collab-boost/): Featuring a bigger artist raises that song's daily streams by up to 60%.
+- [Genre-matched collab offers](https://wavefern.com/wiki/genre-collabs/): Once you have a main genre, artists of that genre are 4 times as likely to write to you, and everyone else is 20 times less likely.[1]
+- [Artist roster](https://wavefern.com/wiki/artist-roster/): About 800 artists to chat with and collab, by size and genre.
+- [Festival boost](https://wavefern.com/wiki/festival-boost/): The morning after a festival day, your monthly listeners get an extra 3%. The festival day also counts like a release day, so a quiet festival day does not slump your listeners.[1]
+- [Release pop-ups and map markers](https://wavefern.com/wiki/goals/): Releasing a song gives you a celebration card, and the world map lets you place a marker that a blue guide line leads you to. Longer goals live in Quests.[1]
+- [Career depth: milestones, plaques and friends](https://wavefern.com/wiki/career-depth/): Milestones, plaques, legacy goals, music friends and the new artist buzz.
+- [Gear levels and Studio Level](https://wavefern.com/wiki/gear-tiers/): Five gear levels, six categories and the Studio Level from 1 to 6.
+- [Listener pacing and the economy](https://wavefern.com/wiki/economy-rebalance/): Each night your monthly listeners move along a target path. Money follows your streams, big buys need listeners as well as cash, and later in a career the industry pushes back. A game day is about 5 real minutes.[1]
+- [Rivals, rolling events and world offers](https://wavefern.com/wiki/rival-events/): Seven rivals on a chart, random events, viral posts and worldwide shows.
+- [The suburbs](https://wavefern.com/wiki/suburbs/): Three housing districts east and south of the city, with their own streets.
+- [Motors showroom and new cars](https://wavefern.com/wiki/motors-showroom/): The View and buy showroom, plus eight newer cars from $9,000 to $6M.
+- [Car stats](https://wavefern.com/wiki/car-stats/): Top speed, acceleration and a rating out of 100 for every car.
+- [Driving map and parking](https://wavefern.com/wiki/drive-map/): Press N in the car for a route map, and how parked cars are saved.
+- [Pets: names, slots and home life](https://wavefern.com/wiki/pets-v2/): Own every pet, name them, equip three, and watch them roam at home.
+- [Decorating: floors and wallpaper](https://wavefern.com/wiki/decorating/): Buy floors and wallpaper on Amazoom, then Decorate each room.
+- [Sitting, idles and phone pose](https://wavefern.com/wiki/sitting-idle/): Sit on seats, use home furniture, and what your character does when still.
+- [Shop counters and shopkeepers](https://wavefern.com/wiki/shop-counters/): Each shop has its own counter look, a shopkeeper who waves, and buy verbs.
+- [Phones, tablets and controllers](https://wavefern.com/wiki/mobile-controls/): Touch joystick and buttons, the compact phone HUD, and gamepad support.
+- [Performance and graphics modes](https://wavefern.com/wiki/performance-modes/): Graphics presets, Auto, Battery Saver, phone defaults and the energy cost of moving.
 <!-- /wiki pages -->
