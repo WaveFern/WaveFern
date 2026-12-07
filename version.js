@@ -3,10 +3,11 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.225';
+const GAME_VERSION='v56.0.226';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v56.0.225',n:'Suburb roads use the town junction tiles, kerbs, zebra crossings and stop lines; pavements full length; no trees on roads'},
+ {v:'v56.0.226',n:'Suburb roads use the town junction tiles, kerbs, zebra crossings and stop lines; pavements full length; no trees on roads'},
+ {v:'v56.0.225',n:'Fix: the 6th beat hit now counts as PERFECT, so a perfect song is possible'},
  {v:'v56.0.224',n:'Fixed not being able to walk back into your house when a tree (or any furniture) sits by the front door'},
  {v:'v56.0.223',n:'Dev only: street houses get four roof shapes, brick, siding and board walls, porches, bay windows and solar panels; skyscrapers get six different designs with their own tops'},
  {v:'v56.0.222',n:'Dev only: HD pass round 2 (softer lines, lines in the Gphone camera, previews and portraits, shoe footprints, no blob circle)'},
