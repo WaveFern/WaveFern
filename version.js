@@ -6,7 +6,7 @@
 const GAME_VERSION='v56.0.234';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v56.0.234',n:'Newsletter articles are now plain HTML pages with an RSS feed, so search engines and AI tools can find them'},
+ {v:'v56.0.234',n:'Wiki: 50 new articles on newer features, including the Leaderboard'},
  {v:'v56.0.233',n:'Collab with a bigger artist gives a moderate stream boost (up to +60%)'},
  {v:'v56.0.232',n:'Fixed the update notice offering an older version when your build is ahead of the live one'},
  {v:'v56.0.231',n:'Rap and every genre topped up; collab offers follow the genre you make'},
