@@ -16,7 +16,7 @@ const walls=()=>upst()?cols.concat(ANX.cw||[]):cols;
 function valid(t,x,z,r,skip){const f=F[t],c=fb(t,x,z,r),R=room();let ok=c[0]>=R[0]-1e-6&&c[1]>=R[1]-1e-6&&c[2]<=R[2]+1e-6&&c[3]<=R[3]+1e-6;
  if(ok&&!f.f){const E=.004,o=q=>c[0]<q[2]-E&&c[2]>q[0]+E&&c[1]<q[3]-E&&c[3]>q[1]+E;/* v55.20.1: tolerance, so flush against a wall or another piece is never 'overlapping' by a rounding error */
   /* wall items hang above furniture, so they only bump into walls and other wall items */
-  ok=!(walls().some(o)||!f.wall&&dyn.some(o)||PL.some((q,i)=>i!=skip&&!F[q.t].f&&!F[q.t].wall==!f.wall&&o(fb(q.t,q.x,q.z,q.r)))||!f.wall&&mode!='build'&&o([P.x-.45,P.z-.45,P.x+.45,P.z+.45]))}
+  ok=!(walls().some(o)||(!f.wall&&!upst()&&o([4.7,9.3,7.3,12]))/* keep the front-door landing clear so you can always walk back in */||!f.wall&&dyn.some(o)||PL.some((q,i)=>i!=skip&&!F[q.t].f&&!F[q.t].wall==!f.wall&&o(fb(q.t,q.x,q.z,q.r)))||!f.wall&&mode!='build'&&o([P.x-.45,P.z-.45,P.x+.45,P.z+.45]))}
  if(ok&&f.wall)ok=backOn(t,x,z,r);
  return ok}
 /* v49.42.0: wall items (plaques) only fit with their back flat against a room wall or a low wall */
