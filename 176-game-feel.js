@@ -84,10 +84,11 @@ const isNew=()=>{try{return mgNew()}catch(e){return false}};
 /* ---------- Beat: Perfect / Great / Good, combo ---------- */
 const BJ=[['PERFECT','#ffd27a'],['GREAT','#2fe68a'],['GOOD','#9fd8ff']];
 {const h0=recHit;recHit=function(){const r0=rec;if(!r0||r0.st||r0.cd>0||r0.cdn>0)return h0.apply(this,arguments);const pos=r0.pos,hits=r0.hits,miss=r0.miss;
+ /* the last hit ends the beat step inside h0, so count its PERFECT first or 6/6 can never be reached */const zw0=r0.zw||.08,d0=Math.abs(pos-.5),pre=d0<zw0&&d0<zw0*.35;if(pre)r0.pf=(r0.pf||0)+1;
  const r=h0.apply(this,arguments);try{if(r0.hits>hits)beatHit(r0,Math.abs(pos-.5),pos);else if(r0.miss>miss)beatMiss(r0,pos)}catch(e){}return r}}
 /* above the beat panel, over the marker */
 function barAt(pos){const b=rectOf('#hud .hb.modal .tbar'),h=rectOf('#hud .hb.modal');return b&&h?[b.left+pos*b.width,h.top-2]:[innerWidth/2,innerHeight*.7]}
-function beatHit(r,d,pos){const zw=r.zw||.08,k=d<zw*.35?0:d<zw*.7?1:2;r.cmb=(r.cmb||0)+1;if(!k)r.pf=(r.pf||0)+1;
+function beatHit(r,d,pos){const zw=r.zw||.08,k=d<zw*.35?0:d<zw*.7?1:2;r.cmb=(r.cmb||0)+1;
  const[x,y]=barAt(pos),last=r.hits>=r.goal;pop(BJ[k][0],r.cmb>1?'x'+r.cmb+' combo':'',x,y,BJ[k][1],last?'big':'');
  note(r.cmb-1+(k?0:1));swell(r,k?.15:.25);if(!k)kick(.18);if(last)try{tutBurst(x,y,k?12:20)}catch(e){}}
 function beatMiss(r,pos){r.cmb=0;const[x,y]=barAt(pos);pop('MISS',r.goes>0?r.goes+' go'+(r.goes==1?'':'es')+' left':'',x,y,'#ff8a8a','dim')}
