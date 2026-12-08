@@ -18,7 +18,7 @@ function veeClean(t){let s=' '+String(t).toLowerCase().replace(/['’]/g,'').rep
  return s.trim().split(' ').filter(Boolean).map(w=>{if(w.length<4||/^\d+$/.test(w)||VEE_VOCAB.includes(w))return w;let best=w,bd=9;for(const v of VEE_VOCAB){const d=veeLev(w,v);if(d<bd){bd=d;best=v}}return bd<=(w.length>=7?2:1)?best:w}).join(' ')}
 /* live answers from the current save */
 function veeLive(q){
- if(/\b(money|balance)\b/.test(q)&&/\b(how|much|have|got|my|left|what)\b/.test(q))return 'You have '+$$(S.money)+'. Each stream pays $'+PAY_RATE.toFixed(2)+', paid when you wake up.';
+ if(/\b(money|balance)\b/.test(q)&&/\b(how|much|have|got|my|left|what)\b/.test(q))return 'You have '+$$(S.money)+'. Streams add up fast and pay out when you wake up.';
  if(/\b(listener|fame|level)\b/.test(q)&&/\b(how|my|many|what|level|am|far)\b/.test(q))return 'You have '+S.listeners.toLocaleString()+' monthly listeners and Fame Level '+fameLevel()+'.';
  if(/\b(what day|which day|what time|time is it|the time)\b/.test(q))return 'It is Day '+S.day+', '+clk()+'.';
  if(/\bhow many\b/.test(q)&&/\bsong/.test(q))return 'You have '+S.songs.length+' released song'+(S.songs.length==1?'':'s')+' and '+S.drafts.length+' draft'+(S.drafts.length==1?'':'s')+' waiting to upload.';
