@@ -105,8 +105,8 @@ const expF=()=>PERF.expMin+(1-PERF.expMin)*(1-Math.exp(-expXp()/PERF.expScale));
 const qualF=s=>Math.max(PERF.qMin,Math.min(PERF.qMax,Math.pow(Math.max(1,s.q||1)/PERF.qRef,PERF.qPow)));
 const collabF=s=>s.ft?Math.pow(s.fm||1.4,PERF.collabPow)*(1+PERF.collabQ*Math.min(1.5,(s.q||0)/100)):1;
 const hitChance=q=>PERF.hitP*Math.max(PERF.hitQMin,Math.min(PERF.hitQMax,(q||0)/PERF.hitQRef));
-/* v56: no cap. Cubic up to viralQBest, then keeps rising gently (r^1.5): Q500 is about 0.4%. */
-const viralChance=q=>{const r=Math.max(0,(q||0)/PERF.viralQBest);return PERF.viralP*(r<=1?Math.pow(r,PERF.viralQPow):Math.pow(r,1.5))};
+/* v56: no cap. Cubic up to viralQBest, then keeps rising (r^2): Q500 is about 0.9%. */
+const viralChance=q=>{const r=Math.max(0,(q||0)/PERF.viralQBest);return PERF.viralP*(r<=1?Math.pow(r,PERF.viralQPow):Math.pow(r,2))};
 /* lk: 0 normal, 'h' hit, 'v' viral. Rolled once, on the release day; songs from older saves stay normal. */
 /* v49.64.2: a viral song always pays at least viralMin (5M), and bigger ones get rarer and rarer (Pareto tail, exponent .85): about half are under 11M, 1 in 7 over 50M, 1 in 50 over 500M, about 1 in 90 reach the 1 billion cap. */
 const viralSize=()=>Math.min(1e9,Math.round(PERF.viralMin*Math.pow(1-Math.random(),-1/.85)));
