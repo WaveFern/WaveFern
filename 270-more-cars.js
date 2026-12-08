@@ -188,6 +188,8 @@ SPEC.forEach((s,j)=>{IDX[I0+j]=s;CARS.push(Object.assign({n:s.n,p:s.p,c:s.c,top:
 const geoOf=(i,col)=>{const key=i+col;return CG[key]||(CG[key]=gen(IDX[i],col))};
 const colOf=i=>{let col=CARS[i].c;try{const cu=S.carCust&&S.carCust[i];if(cu&&/^#[0-9a-f]{6}$/i.test(cu.c))col=cu.c}catch(e){}return col};
 {const c0=carList;carList=function(i,cc,fixed){if(!IDX[i]||cc!==undefined)return c0.apply(this,arguments);
+  /* a paint-shop look (pattern or wrap) is drawn by the garage's own carList (dev-garage-v1.js), which knows the shader */
+  try{if(window.FW_GARAGE&&S.carCust&&S.carCust[i]&&S.carCust[i].p>0)return c0.apply(this,arguments)}catch(e){}
   const s=IDX[i],col=colOf(i),a=[[s.W,.4,s.L,col,0,.3,0]];
   a.forEach=function(cb){const m=cb([1,1,1,'#fff',0,0,0]);if(m&&m.isMesh){m.geometry=geoOf(i,col);m.material=carMats();m.scale.set(1,1,1)}};return a}}
 
