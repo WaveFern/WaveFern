@@ -1,4 +1,4 @@
-/* ===== v56.0.x: furniture batching (frame rate in a furnished home) =====
+/* ===== furniture batching (frame rate in a furnished home) =====
    Every placed furniture piece (PL, built by mkF in 10-apps-shop-furniture.js) is a Group of 5 to 40 separate box meshes,
    and each box was one draw call in the main view plus one more in the shadow pass. 80 pieces were about 1,300 boxes, so
    ~2,300 of the ~3,000 draw calls a frame, and every draw call also leaves a little garbage behind (frequent GC hitches).

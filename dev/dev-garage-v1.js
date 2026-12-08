@@ -73,8 +73,13 @@
  ' if(d>0.)return d<e?dk:k;\n'+
  ' return b;}\n';
  const patMats={};
+ /* shader size table of car st: the eight stock cars sit in CSPEC; the cars of 270-more-cars.js carry their own spec, so derive the same fields from it */
+ function specOf(st){if(CSPEC[st])return CSPEC[st];const M=window.FW_MORECARS,s=M&&M.spec&&M.spec[st-M.i];
+  if(!s)return CSPEC[1];const C=s.cab,ym=Math.max.apply(null,C.map(q=>q[1]));
+  return{L:s.L,W:s.W,yb:s.yb,yh:C[0][1],ytr:ym,cab:[C[0][0],0,0,C[C.length-1][0],ym]}}
+ const moreCar=i=>{const M=window.FW_MORECARS;return !!(M&&M.spec&&i>=M.i&&M.spec[i-M.i])};
  function patMat(st,col,pat,c2){const key=st+'|'+col+'|'+pat+'|'+c2;if(patMats[key])return patMats[key];
-  const S0=CSPEC[st],m=carMats()[0].clone(),V=h=>{const c=new THREE.Color(h);return new THREE.Vector3(c.r,c.g,c.b)};
+  const S0=specOf(st),m=carMats()[0].clone(),V=h=>{const c=new THREE.Color(h);return new THREE.Vector3(c.r,c.g,c.b)};
   m.onBeforeCompile=sh=>{
    sh.uniforms.uBody={value:V(col)};sh.uniforms.uC2={value:V(c2)};sh.uniforms.uPat={value:pat};
    sh.uniforms.uD={value:new THREE.Vector4(S0.L,S0.W/2,S0.yb,S0.yh)};sh.uniforms.uE={value:new THREE.Vector4(S0.cab[4],S0.cab[3],S0.cab[0],S0.ytr)};
@@ -85,12 +90,12 @@
  const carList0=carList;
  /* the Phantom GT has gold stripes built into its model: recolour them to the body so a chosen look replaces them */
  const cleanCache={};
- function cleanGeo(st,col){if(st!=4)return carGeo(st,col);const k=st+col;if(cleanCache[k])return cleanCache[k];const g=carGeo(st,col).clone(),c=g.attributes.color,ca=c.array.slice(),b=new THREE.Color(col),gold=new THREE.Color('#e6b422');
+ function cleanGeo(st,col){if(moreCar(st))return window.FW_MORECARS.geo(st,col);if(st!=4)return carGeo(st,col);const k=st+col;if(cleanCache[k])return cleanCache[k];const g=carGeo(st,col).clone(),c=g.attributes.color,ca=c.array.slice(),b=new THREE.Color(col),gold=new THREE.Color('#e6b422');
   for(let q=0;q<ca.length;q+=3)if(Math.abs(ca[q]-gold.r)<.01&&Math.abs(ca[q+1]-gold.g)<.01&&Math.abs(ca[q+2]-gold.b)<.01){ca[q]=b.r;ca[q+1]=b.g;ca[q+2]=b.b}
   g.setAttribute('color',new THREE.BufferAttribute(ca,3));return cleanCache[k]=g}
  /* the Disbimp (dev-disbimp-car-v1.js) has its own model: only its body colour changes, the livery and lettering stay */
  function lookedOwn(i,col){const D=window.FW_DISBIMP,a=[[1,1,1,col,0,0,0]];a.forEach=function(cb){const m=cb([1,1,1,'#fff',0,0,0]);if(m&&m.isMesh){m.geometry=D.geo(col);m.material=carMats();m.scale.set(1,1,1);m.add(D.decals())}};return a}
- function looked(i,cu){if(window.FW_DISBIMP&&i===FW_DISBIMP.i)return lookedOwn(i,cu&&okHex(cu.c)?cu.c:CARS[i].c);const col=cu&&okHex(cu.c)?cu.c:CARS[i].c,a=carList0(i,col,1),pat=cu&&patOk(cu.p)&&cu.p>0?cu.p:0;
+ function looked(i,cu){if(window.FW_DISBIMP&&i===FW_DISBIMP.i)return lookedOwn(i,cu&&okHex(cu.c)?cu.c:CARS[i].c);const col=cu&&okHex(cu.c)?cu.c:CARS[i].c,a=moreCar(i)?[[1,1,1,col,0,0,0]]:carList0(i,col,1),pat=cu&&patOk(cu.p)&&cu.p>0?cu.p:0;
   const c2=okHex(cu&&cu.c2)?cu.c2:'#f2f2f2';
   a.forEach=function(cb){const m=cb([1,1,1,'#fff',0,0,0]);if(m&&m.isMesh){m.geometry=cleanGeo(i,col);const M=carMats();m.material=pat?[patMat(i,col,pat,c2),M[1],M[2]]:M;m.scale.set(1,1,1)}};return a}
  /* your own cars (no traffic colour given) wear their saved look everywhere; traffic and shop cars are untouched */
@@ -201,6 +206,7 @@
    pxSize(tR,240,132);
    const m=mkS(looked(i,Object.assign({},cu,{p:k})));m.scale.setScalar(1.55);m.rotation.y=.78;tS.add(m);tR.render(tS,tC);const u=tR.domElement.toDataURL('image/png');tS.remove(m);return pthumbs[key]=u}catch(e){return''}}
 
+ const thumbImg=(i,cu,k)=>{const u=pthumb(i,cu,k);return u?`<img alt="" src="${u}">`:`<span class=gnoimg style="display:block;height:56px;background:${cu.c};opacity:.85"></span>`};
  /* ---------- screens ---------- */
  const head=`<div class=gs>Tom's Garage<small>Custom paint shop</small></div>`;
  const chip=(c,on,fn,t,pr)=>`<button type=button class="${on?'on':''}" title="${t}${pr?' · '+mny(pr):' · free'}" aria-label="${t}" aria-pressed="${on?'true':'false'}" onclick="${fn}" style="background:${c}"></button>`;
@@ -227,7 +233,7 @@
    <div class=gp><div><div id=gcvs></div><div class=gcar><span>${CARS[i].n}</span><b>Bay ${i+1}</b></div>${window.carStatBars?carStatBars(i):''}<div class=gk style="margin-top:10px;${pn>0?'':'opacity:.5'}"><h4>Pattern colour <span>${pn>0?cn(cu.c2):'pick a pattern first'}</span></h4><div class=gw>${PCOLS.map(x=>chip(x[1],x[1]==cu.c2,`gcSet(${i},'c2','${x[1]}')`,x[0],pcolP(x[1]))).join('')}</div></div></div>
    <div>
     <div class=gk><h4>Paint colour <span>${cn(cu.c)}</span></h4><div class=gw>${COLS.map(x=>chip(x[1],x[1]==cu.c,`gcSet(${i},'c','${x[1]}')`,x[0],x[1].toLowerCase()==CARS[i].c.toLowerCase()?0:colP(x[1]))).join('')}</div></div>
-    <div class=gk><h4>Pattern <span>${PATS[pn]}</span></h4><div class=gt>${SHOW.concat(PATS.map((x,q)=>q).filter(q=>q>=WRAP0&&wrapOwned(q))).map(k=>`<button type=button class="${k==pn?'on':''}" aria-pressed="${k==pn?'true':'false'}" onclick="gcSet(${i},'p',${k})"><img alt="" src="${pthumb(i,cu,k)}">${PATS[k]}<em>${k>=WRAP0?'wrap':k?mny(patP(k)):'free'}</em></button>`).join('')}</div></div>
+    <div class=gk><h4>Pattern <span>${PATS[pn]}</span></h4><div class=gt>${SHOW.concat(PATS.map((x,q)=>q).filter(q=>q>=WRAP0&&wrapOwned(q))).map(k=>`<button type=button class="${k==pn?'on':''}" aria-pressed="${k==pn?'true':'false'}" onclick="gcSet(${i},'p',${k})">${thumbImg(i,cu,k)}${PATS[k]}<em>${k>=WRAP0?'wrap':k?mny(patP(k)):'free'}</em></button>`).join('')}</div></div>
    </div></div>
    <div class=gf><span style="display:flex;gap:8px"><button onclick="gcList()">Back</button><button onclick="gcReset(${i})">Stock paint</button></span>
     <span class="tot ${can?'':'no'}">Total <b>${mny(tot)}</b>${can?'':' · need '+mny(tot-S.money)+' more'}</span>

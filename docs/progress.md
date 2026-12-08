@@ -2,7 +2,8 @@
 
 Newest first. One line per shipped change; details live in `version.js` (`VERSION_HISTORY`).
 
-- v56.0.241 (2026-12-08): furniture batching `278-furniture-batch.js`: each placed piece is merged into 1-3 vertex-coloured meshes (80 pieces: ~2,300 fewer draw calls a frame incl. shadow pass, render CPU time -47% headless, less GC garbage). `?nofbatch` to compare.
+- v56.0.244 (2026-12-08): song streams match monthly listeners (`278-stream-match.js`): top song ~8x monthly listeners, old songs catch up over ~3 weeks; earnings unchanged (natural streams drive money).
+- (2026-12-08): furniture batching `279-furniture-batch.js`: each placed piece is merged into 1-3 vertex-coloured meshes (80 pieces: ~2,300 fewer draw calls a frame incl. shadow pass, render CPU time -47% headless, less GC garbage). `?nofbatch` to compare.
 - (2026-12-07, FW_DEV): Shop goods `dev/dev-shop-goods-v1.js`: street shops that only talked now sell things (Storage items with previews, wardrobe clothes, pharmacy energy); tour-city keepsake buys put an item in Storage.
 - (2026-12-07, FW_DEV): Interiors v2: all 37 shop room designs rebuilt (Gphone Store like a flagship phone store, plus fashion, food, dining, shops, offices groups in `dev/dev-int2-*.js`) and tour-city hotels themed by country (`dev/dev-hotels-v2.js`, 14 themes). Tower floors (57a-e) and the tour-city shop rooms are not changed yet.
 - (2026-12-07, FW_DEV): HD buildings `dev/dev-hd-build-v1.js` (before 27-boot): street houses get four roof shapes (hip, side gable, front gable with attic window, flat with parapet), lap/brick/batten walls, plinth, corner boards, curtains, porches, bay windows, solar panels; towers get six 64x64 facade designs with crowns and setbacks. Suburb (273, closure) and country-edge houses are not covered yet.
