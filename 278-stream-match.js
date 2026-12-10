@@ -8,7 +8,7 @@
    before the real nightly maths runs, then re-added as permanent). Earnings, listeners, h.st, the viral formula and collab boosts all run on natural streams.
    The extra is also added to s.rc so songCap() is unchanged. h.sx is the displayed streams of a night (the summary shows it); h.st stays natural. */
 (function(){
-const SM={K:8,minL:1000,up:1.25,down:.95,max:200};window.FW_SM=SM;
+const SM={BR:10,K:8,minL:1000,up:1.25,down:.95,max:200};window.FW_SM=SM;
 let inWake=false;
 const num=v=>isFinite(v)?+v:0;
 function put(s,ex){if(!(ex>0))return 0;s.streams=num(s.streams)+ex;s.rc=num(s.rc)+ex;s.dx=num(s.dx)+ex;S.streams=num(S.streams)+ex;S.sx=num(S.sx)+ex;return ex}
@@ -19,12 +19,27 @@ function take(s,ex){ex=Math.min(ex,num(s.dx));if(!(ex>0))return;s.streams=Math.m
 if(typeof lbElig=='function'){const o=lbElig;lbElig=function(l){const s0=S.streams;S.streams=Math.max(0,s0-num(S.sx));try{return o.apply(this,arguments)}finally{S.streams=s0}}}
 {const w0=wakeUp;wakeUp=function(){
  let ok=false,hs=null;
+ let L0=0;try{L0=+(S.eco&&S.eco.L!=null?S.eco.L:S.listeners)||0}catch(e){}
  try{(S.songs||[]).forEach(s=>{const x=num(s.dxt);if(x>0){take(s,x);s.today=Math.max(0,num(s.today)-x)}s.dxt=0})}catch(e){}
  inWake=true;let r;try{r=w0.apply(this,arguments)}finally{inWake=false}
  try{if(S.cheat)return r;
   const L=+S.listeners||0,sm0=Math.max(1,+S.sm||1),d=S.day-1;let night=0;
   const songs=S.songs||[];
   songs.forEach(s=>{if(s.pd===d){const ex=put(s,Math.round(num(s.today)*(sm0-1)));if(ex){s.today=num(s.today)+ex;const e=(s.dh||[]).find(x=>x[0]===d);if(e)e[1]=Math.round(s.today)}}});
+  /* v57.0.5: stream surge -> listeners. The pacing in 210 sets listener growth from a fixed path, so ~150k streams a night (300k on a hit) gave only +3k.
+     Now the night's natural streams above the steady level (L x mlDiv / 31) add  excess x S.sm / BR  listeners: BR=10 displayed streams per new monthly
+     listener (the shown streams run S.sm x natural, so growth now follows what the player sees). Capped per night at +30% of L (to 1M), +15% (to 100M),
+     +5% above, so it cannot run away. The matching natural streams (bonus x mlDiv) are added to the night and to S.streams, so the 31 day total stays equal
+     to listeners x mlDiv and tomorrow's pacing does not see a gap (no feedback loop). Money is not paid on them. */
+  try{const hh=(S.hist||[])[S.hist.length-1],md=+S.mlDiv||6;
+   if(hh&&hh.d===d&&!hh.lb&&L0>=1&&S.eco&&S.eco.L!=null){hh.lb=1;const ex=(+hh.st||0)-L0*md/31;
+    if(ex>0){const cp=L0*(L0>1e8?.05:L0>1e6?.15:.3),b=Math.floor(Math.min(cp,ex*sm0/SM.BR));
+     if(b>0){const Ln=(+S.listeners||0)+b,ns=b*md;S.listeners=Ln;S.eco.L=Ln;S.monthStreams=(S.monthStreams||0)+ns;hh.st=(+hh.st||0)+ns;S.streams=num(S.streams)+ns;S.eco.lb=b;
+      if(Array.isArray(S.mlHist)){const m=S.mlHist[S.mlHist.length-1];if(m)m.ml=Ln}
+      const cs0=document.querySelectorAll('#ui .box .cards .card');
+      if(cs0.length>=3&&/Monthly listeners/.test(cs0[2].textContent)){const bb=cs0[2].querySelector('b'),sm=cs0[2].querySelector('small'),mt=bb&&/([\d,]+)\s*→/.exec(bb.textContent);
+       if(mt){const o=+mt[1].replace(/,/g,'');const c=bb.cloneNode(false);bb.replaceWith(c);c.textContent=o.toLocaleString()+' → '+Ln.toLocaleString();if(sm)sm.textContent='+'+(Ln-o).toLocaleString()}}}}}
+  }catch(e){console.error('stream surge',e)}
   let sm1=1;
   if(L>=SM.minL&&songs.length){let nt=1;songs.forEach(s=>{nt=Math.max(nt,num(s.streams)-num(s.dx))});
    const Mt=Math.max(1,Math.min(SM.max,SM.K*L/nt));
