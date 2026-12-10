@@ -1,4 +1,4 @@
-/* ===== v57.0.30: shader prewarm. Three.js compiles a material's shader the first time it is drawn, which froze the game for 50-300 ms
+/* ===== v57.0.31: shader prewarm. Three.js compiles a material's shader the first time it is drawn, which froze the game for 50-300 ms
    whenever a new kind of surface came into view (walking into a new street, opening a door, the first car, sprite or night light).
    Now renderer.compile(scene,cam) runs on the title screen (behind the loading fade) and once more when you first start playing,
    so those programs already exist. renderer.compile walks every mesh, hidden ones too. Nothing visible changes.
@@ -12,7 +12,7 @@ setTimeout(run,4000);
 const iv=setInterval(()=>{try{if(typeof mode!='undefined'&&mode=='play'&&!ranPlay){ranPlay=true;setTimeout(run,1500);clearInterval(iv)}}catch(e){}},1000);
 })();
 
-/* ===== v57.0.30: traffic while you are indoors. Cars are hidden then (trafTick sets them invisible when `IN` or `HIN`), yet all of them were still simulated
+/* ===== v57.0.31: traffic while you are indoors. Cars are hidden then (trafTick sets them invisible when `IN` or `HIN`), yet all of them were still simulated
    every frame, including the car-ahead scans. Now the whole traffic step runs once every 4th frame with 4x the time step while you are inside, which looks the same
    the moment you step out. Test hook: window.FW_TRAFSLOW = {skipped} ===== */
 (function(){'use strict';

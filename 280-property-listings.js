@@ -14,7 +14,7 @@
 .hf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:28px}
 .hf-l{display:flex;flex-direction:column;background:var(--fx-card,#fffdf8);border:1px solid var(--fx-line,#d6d0c2);border-radius:2px;overflow:hidden}
 .hf-ph{position:relative;aspect-ratio:16/10;background:#e3dfd2;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--fx-line,#d6d0c2)}
-.hf-ph canvas,.hf-ph img{height:88%!important;width:auto!important;max-width:100%;object-fit:contain;image-rendering:pixelated;background:none!important;border:0!important}
+.hf-ph img{width:100%;height:100%;object-fit:cover;display:block;image-rendering:pixelated}
 .hf-tag{position:absolute;left:0;top:14px;background:var(--fx-ac,#0f3d46);color:var(--fx-ai,#f4f1ea);font:600 11px var(--fx-f,sans-serif);letter-spacing:.08em;text-transform:uppercase;padding:5px 10px}
 .hf-tag.own{background:#fffdf8;color:var(--fx-ink,#1f2a2e);border:1px solid var(--fx-line,#d6d0c2);border-left:0}
 .hf-b{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1}
@@ -39,6 +39,45 @@
 .hf-g .hf-a{margin:0;width:200px;flex:none}
 @media(max-width:700px){.hf{padding:20px 14px}.hf-top{display:block}.hf-top p{text-align:left;margin-top:6px}.hf-grid{grid-template-columns:1fr}.hf-g{flex-wrap:wrap}.hf-g .hf-a{width:100%}}`;
  document.head.appendChild(css);
+
+ /* listing photos: one small lit 3D render per home (320x200, shown with hard pixels), made once and kept */
+ const PH={};
+ function photo(i){
+  if(PH[i]!==undefined)return PH[i];PH[i]='';
+  let r;try{
+   const W=320,H=200,sc=new THREE.Scene(),T=THREE;
+   r=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});r.setSize(W,H,false);r.shadowMap.enabled=true;r.setClearColor(0xe3dfd2);
+   const M=c=>new T.MeshLambertMaterial({color:c,flatShading:true}),grp=new T.Group();sc.add(grp);
+   const bx=(w,h,d,c,x,y,z,sh=1)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),M(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=!!sh;grp.add(m);return m};
+   const hip=(w,d,h,c,x,y,z)=>{const m=new T.Mesh(new T.ConeGeometry(1,h,4),M(c));m.rotation.y=Math.PI/4;m.scale.set(w/1.414,1,d/1.414);m.position.set(x,y+h/2,z);m.castShadow=true;grp.add(m)};
+   const tree=(x,z,s=1,c=0x4f8a4a)=>{bx(.35*s,1.4*s,.35*s,0x6b4a2f,x,.7*s,z);const m=new T.Mesh(new T.IcosahedronGeometry(1.2*s,0),M(c));m.position.set(x,2.1*s,z);m.castShadow=true;grp.add(m)};
+   const win=(w,h,x,y,z,ax)=>{const g=ax=='x'?[.12,h+.3,w+.3]:[w+.3,h+.3,.12],gl=ax=='x'?[.16,h,w]:[w,h,.16];bx(...g,0xf4f1ea,x,y,z,0);bx(...gl,0x7fa9c2,x+(ax=='x'?.03:0),y,z+(ax=='x'?0:.03),0)};
+   if(i==2){ /* penthouse loft: concrete base, glazed upper floor, roof terrace, city behind */
+    bx(13,.4,10.5,0xb9b5a8,0,-.2,0);
+    bx(9,3.6,6,0xb9b6ac,0,1.8,0);bx(9.4,.35,6.4,0xd9d5cb,0,3.78,0);
+    bx(6.6,2.8,4.6,0x7fa9c2,-.9,5.4,-.2);for(let k=-3;k<=3;k++)bx(.1,2.8,4.7,0x2c3a42,-.9+k*1.1,5.4,-.2,0);
+    bx(7,.3,5,0xd9d5cb,-.9,6.95,-.2);bx(2.2,.1,5.6,0xb89a6a,3.6,3.98,0);
+    win(1.6,1.8,4.55,1.9,1.4,'x');win(1.6,1.8,4.55,1.9,-1.4,'x');win(2,1.8,-2,1.9,3.05,'z');win(2,1.8,1.6,1.9,3.05,'z');bx(1.2,2.2,.15,0x3b3430,-4.2,1.1,3.05,0);
+    bx(1.2,.7,.7,0x4f8a4a,3,4.3,1.8);bx(1.2,.7,.7,0x4f8a4a,4.2,4.3,-1.6);
+    tree(-5,3.6,.6);
+   }else{ /* hillside villa: cream stucco, terracotta hip roof, porch, garden */
+    bx(13,.4,10.5,0x7da465,0,-.2,0);bx(1.8,.05,4,0xd9cfb6,0,.02,4.8,0);
+    bx(8,.5,6.4,0xb7ab94,0,.25,0);bx(7.4,4.6,5.6,0xece0c4,0,2.8,0);bx(7.6,.18,5.8,0xd9c9a4,0,2.9,0,0);
+    hip(8.6,6.8,2.4,0xb5553a,0,5.1,0);bx(.8,2.2,.8,0x9c8a78,2.2,6.2,-.8);
+    win(1.1,1.5,-2.2,1.7,2.82,'z');win(1.1,1.5,2.2,1.7,2.82,'z');win(1.1,1.5,-2.2,4,2.82,'z');win(1.1,1.5,0,4,2.82,'z');win(1.1,1.5,2.2,4,2.82,'z');
+    win(1.2,1.5,3.72,1.7,-1,'x');win(1.2,1.5,3.72,4,-1,'x');win(1.2,1.5,3.72,1.7,1.3,'x');win(1.2,1.5,3.72,4,1.3,'x');
+    bx(1.2,2.1,.15,0x5b3a28,0,1.55,2.85,0);bx(2.4,.18,1.4,0xf4f1ea,0,2.7,3.5);bx(.18,2.2,.18,0xf4f1ea,-1.1,1.6,4.1);bx(.18,2.2,.18,0xf4f1ea,1.1,1.6,4.1);
+    bx(4,.7,.5,0x4f8a4a,-3,.5,4.2);bx(.5,.7,4,0x4f8a4a,5.2,.5,3);
+    tree(-5.2,2.2,.9);tree(5,-3.2,.8,0x5d9a55);
+   }
+   grp.rotation.y=0;
+   sc.add(new T.HemisphereLight(0xffffff,0x9a8f7a,.62));const dl=new T.DirectionalLight(0xfff1d6,.6);dl.position.set(-8,16,12);dl.castShadow=true;dl.shadow.mapSize.set(1024,1024);const c=dl.shadow.camera;c.left=c.bottom=-16;c.right=c.top=16;c.near=1;c.far=50;sc.add(dl);
+   const k=i==2?8.2:8.4,cam=new T.OrthographicCamera(-k*1.6,k*1.6,k,-k,.1,100);cam.position.set(15,14,17);cam.lookAt(0,i==2?2.6:2.4,0);
+   r.render(sc,cam);PH[i]=r.domElement.toDataURL();
+  }catch(e){console.warn('listing photo',e)}
+  try{r&&r.forceContextLoss&&r.forceContextLoss();r&&r.dispose()}catch(e){}
+  return PH[i]};
+ window.FW_LISTPHOTO=photo;
  PA.prop=function(){
   const html=p0.apply(this,arguments);
   try{
@@ -51,7 +90,7 @@
     const isG=r.textContent.indexOf('Garage')>-1&&!r.querySelector('.thp');
     if(isG){
      garage=`<section class=hf-g><h2>Add-on</h2><div class=hf-gi><div class=hf-gn>Garage</div><p>Needed to park and drive your cars. Built on the pad next to your house.</p></div><div><span class=hf-gp>${money(GARAGE_P)}</span></div><div class=hf-a>${S.garage?'<span class=hf-note>Built</span>':btn?btn.outerHTML+gate:''}</div></section>`;return}
-    const i=k+1,c=PROPS[i],own=i<S.home,cur=i==hm,pic=(r.querySelector('.thp')||{}).innerHTML||'';
+    const i=k+1,c=PROPS[i],own=i<S.home,cur=i==hm,pic0=(r.querySelector('.thp')||{}).innerHTML||'',u=photo(i),pic=u?`<img src="${u}" alt="${c[0]}">`:pic0;
     const act=own?'<span class=hf-note>You own this home.</span>':i>hm?`<span class=hf-note>Available after you buy the ${PROPS[i-1][0]}.</span>`:(btn?btn.outerHTML+gate:'');
     list+=`<article class="hf-l ${own?'own':''}"><div class=hf-ph>${pic}${own?'<span class="hf-tag own">Owned</span>':cur?'<span class=hf-tag>Next home</span>':''}</div><div class=hf-b><div class=hf-pr>${money(c[1])}</div><h3 class=hf-n>${c[0]}</h3><dl class=hf-st><div><dd>${PBD[i][0]}</dd><dt>Beds</dt></div><div><dd>${PBD[i][1]}</dd><dt>Baths</dt></div><div><dd>${PBD[i][2]}</dd><dt>m²</dt></div></dl><p class=hf-d>${PRF[i]}.</p><div class=hf-a>${act}</div></div></article>`;
    });
