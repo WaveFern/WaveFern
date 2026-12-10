@@ -3524,7 +3524,8 @@ Play the whole soundtrack here. It keeps playing while you read other pages.
 7	Refresh	1:24	Play
 8	Froggy	1:47	Play
 9	Gem	1:47	Play
-10	Main menu	3:22	Play
+10	Karl	2:35	Play
+11	Main menu	3:22	Play
 
 The songs you make in the game are a separate thing: see How WaveFern songs sound.
 
