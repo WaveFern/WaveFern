@@ -69,7 +69,7 @@ function build(){const c=ac(),mg=c.createGain();mg.gain.value=0;const an=c.creat
   o.connect(am);am.connect(gt);gt.connect(lv);lv.gain.value=0;lv.connect(mg);o.start();lf.start();l2.start();return lv});
  /* three engine voices for the nearest real traffic cars */
  for(let i=0;i<3;i++){const o=c.createOscillator(),o2=c.createOscillator(),lp=c.createBiquadFilter(),g=c.createGain(),n=src(),bp=c.createBiquadFilter(),ng=c.createGain(),pn=c.createStereoPanner(),vg=c.createGain();
-  o.type='sawtooth';o2.type='square';lp.type='lowpass';lp.frequency.value=420;lp.Q.value=1.2;o.frequency.value=o2.frequency.value=60;g.gain.value=.5;
+  o.type='sawtooth';o2.type='triangle';o.detune.value=rnd(-14,14);lp.type='lowpass';lp.frequency.value=420;lp.Q.value=.7;o.frequency.value=o2.frequency.value=60;g.gain.value=.5;
   o.connect(lp);o2.connect(g);g.connect(lp);lp.connect(vg);bp.type='bandpass';bp.frequency.value=900;bp.Q.value=.8;n.connect(bp);bp.connect(ng);ng.gain.value=.5;ng.connect(vg);
   vg.gain.value=0;vg.connect(pn);pn.connect(mg);o.start();o2.start();A.cars.push({o,o2,lp,bp,vg,ng,pn,car:null,f:60})}
  return A}
