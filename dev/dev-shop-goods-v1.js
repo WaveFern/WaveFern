@@ -1,4 +1,4 @@
-/* WaveFern shop goods (v1). Only on /dev/ (FW_DEV). ?nogoods skips it. Test hook: window.FW_GOODS.
+/* WaveFern shop goods (v1). LIVE (gate removed v56.0.0 drop). ?nogoods skips it. Test hook: window.FW_GOODS.
    Shops whose counter only said a line (home-city street shops: florist, books, vinyl, records, guitars, hardware, gallery,
    shoes, boutique, tailor, optician, pharmacy) now open a real shop menu, and the tour-city buys that did nothing (bookshop,
    electronics, beauty, florist roses and plants, the keepsake T-shirt) now put a real item in Storage.
@@ -9,7 +9,7 @@
    - The talk box of 272-owner-talk keeps working: its first button runs the shop action, which is now the menu.
    No new saved fields (S.inv, S.wr, S.wc already exist). */
 (function(){
- if(!window.FW_DEV)return;
+
  if(/[?&]nogoods\b/.test(location.search))return;
  if(typeof F=='undefined'||typeof shopModal!='function')return;
  const G=window.FW_GOODS={items:{},hooked:{},err:null};

@@ -1,4 +1,4 @@
-/* WaveFern interiors v2, shops rooms. Only on /dev/ (FW_DEV); registers into FW_INT2 (dev/dev-interiors-v2.js).
+/* WaveFern interiors v2, shops rooms. Live; registers into FW_INT2 (dev/dev-interiors-v2.js).
    Rooms: Music Store, Books, Vinyl, Records, Guitars, Pharmacy, Hardware, Pet Shop. Room is 10 x 8, back wall z 0, left wall x 0. */
 (function(){const R=window.FW_INT2;if(!R)return;const H=R.h;
  /* ---------- local helpers ---------- */
