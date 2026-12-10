@@ -27,8 +27,8 @@
   const shown=m=>{for(let o=m;o;o=o.parent)if(o.visible===false)return false;return true};
   const roomOf=(px,pz)=>{try{return ROOMS.find(r=>px>=r[1]&&px<=r[3]&&pz>=r[2]&&pz<=r[4])}catch(e){return null}};
   let cur=0,last=performance.now(),acc=0,cand=[];
-  function scan(){cand=[];if(!fancy())return;
-   for(const q of PL){const k=KIND[q.t];if(!k||!q.m||q.off||!q.m.parent||!shown(q.m))continue;const d=Math.hypot(q.m.position.x-P.x,q.m.position.z-P.z);if(d>14)continue;cand.push({q,k,d})}
+  function scan(){const had=new Set(cand.map(c=>c.q));cand=[];if(!fancy())return;/* 2 m of hysteresis: a lamp at the edge, or two at equal distance, no longer pops in and out or swaps light slots every scan */
+   for(const q of PL){const k=KIND[q.t];if(!k||!q.m||q.off||!q.m.parent||!shown(q.m))continue;const d=Math.hypot(q.m.position.x-P.x,q.m.position.z-P.z)-(had.has(q)?2:0);if(d>14)continue;cand.push({q,k,d})}
    cand.sort((a,b)=>a.d-b.d)}
   function frame(){requestAnimationFrame(frame);try{
    const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;acc+=dt;
