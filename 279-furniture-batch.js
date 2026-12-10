@@ -18,7 +18,7 @@ const obr=THREE.Object3D.prototype.onBeforeRender,FS=THREE.FrontSide;
 const V=new THREE.Vector3(),N3=new THREE.Matrix3(),BX=new THREE.Box3();
 function plain(c){
  if(!c.isMesh||c.isInstancedMesh||c.isSkinnedMesh||c.children.length||c.name||c._fbNo||c.visible===false||c.onBeforeRender!==obr)return false;
- if(c.layers.mask!==1&&!c._ghid)return false;/* on another layer for a reason (122-graphics small-prop hiding sets _ghid) */
+ if(c.layers.mask!==1||c._ghid)return false;/* on another layer for a reason (122-graphics small-prop hiding (det) owns those: they stay hidden and separate) */
  const m=c.material,g=c.geometry;
  if(!m||Array.isArray(m)||m.map||m.transparent||m.opacity<1||m.vertexColors||m.alphaTest||m.wireframe||m.side!==FS)return false;
  if(m.isMeshLambertMaterial){if(m.emissiveMap||m.emissive&&(m.emissive.r||m.emissive.g||m.emissive.b)||m.lightMap||m.aoMap)return false}
@@ -51,7 +51,7 @@ function merge(g){
   bg.computeBoundingBox();bg.computeBoundingSphere();
   const mm=new THREE.Mesh(bg,mats(k));mm.name='fbatch';mm.userData.fbatch=k;mm.matrixAutoUpdate=false;/* sits at the group origin */
   meshes.push(mm)}
- kids.forEach(c=>{c._fbL=c._ghid?1:c.layers.mask;c._ghid=0;c._gdyn=1;/* 122-graphics small-prop hiding leaves it alone from now on */c._fbHid=1;c.layers.mask=0});
+ kids.forEach(c=>{c._fbL=c.layers.mask;c._fbHid=1;c.layers.mask=0});/* if 122-graphics later hides a merged box for detail, its layer changes, the piece is rebuilt without it and it stays hidden */
  meshes.forEach(m=>g.add(m));
  g._fb={meshes,kids,sig:kids.map(sig),all:g.children.filter(c=>!c.userData.fbatch),n:g.children.length};DONE.add(g)}
 /* how often each box changed lately: a box that changes 3 times within 10 s is an animated part and stays out of the merge */
