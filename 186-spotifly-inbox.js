@@ -22,15 +22,17 @@ function sweep(quiet){try{if(!Array.isArray(S.msgs))return;if(!Array.isArray(S.s
  if(typeof updateVersion=='function'&&!quiet)try{updateVersion()}catch(e){}}catch(e){console.error('spotifly inbox',e)}}
 window.sfSweep=sweep;
 /* the pop-up card: one format for every app notification (WaveFern, Messages ...), top right, quick.
-   appToast({ico,name,body,color,go,ms}); ico = image src, color = accent stripe, go = click action */
+   appToast({ico,name,body,color,go,ms}); ico = image src, color = accent tint, go = click action */
 let box=null;
 function appToast(o){try{if(!box||!document.body.contains(box)){box=document.createElement('div');box.id='sfincb';document.body.appendChild(box)}
- const d=document.createElement('button');d.className='sfinc';d.type='button';if(o.color)d.style.borderLeftColor=o.color;
+ const d=document.createElement('button');d.className='sfinc';d.type='button';if(o.color)d.style.setProperty('--ac',o.color);
  d.innerHTML=`<img src="${o.ico||IC.fw}" alt=""><span><b${o.color?` style="color:${o.color}"`:''}>${esc(o.name||'WaveFern')}</b><small>now</small><br>${esc(short(o.body))}</span>`;
  const kill=()=>{d.classList.remove('in');setTimeout(()=>d.remove(),300)};
- d.onclick=()=>{d.remove();if(o.go)try{o.go()}catch(e){}};box.appendChild(d);while(box.children.length>3)box.firstChild.remove();
+ let left=o.ms||Math.min(16000,Math.max(8000,4000+String(o.body||'').length*70)),t0=Date.now(),tm=setTimeout(kill,left);
+ d.onmouseenter=()=>{clearTimeout(tm);left-=Date.now()-t0};d.onmouseleave=()=>{t0=Date.now();clearTimeout(tm);tm=setTimeout(kill,Math.max(left,2500))};
+ d.onclick=()=>{d.remove();if(o.go)try{o.go()}catch(e){}};box.appendChild(d);while(box.children.length>6)box.firstChild.remove();
  try{snd('ping')}catch(e){}
- requestAnimationFrame(()=>d.classList.add('in'));setTimeout(kill,o.ms||4500)}catch(e){}}
+ requestAnimationFrame(()=>d.classList.add('in'))}catch(e){}}
 window.appToast=appToast;
 const pop=body=>appToast({name:'WaveFern',body,go:()=>sfOpenN()});
 window.sfOpenN=function(){try{if(mode=='pc'){app=1;smo=0;pg='notif';pcR();return}if(mode=='phone'){PH.app='sf';PH.view=null;PH.sft='nt';phR();return}say('Open WaveFern on your laptop or Gphone to read it.')}catch(e){}};
@@ -74,13 +76,13 @@ setInterval(()=>sweep(),700);
  {const l0=loadCode;loadCode=function(){const r=l0.apply(this,arguments);first=1;seen.clear();return r}}}
 const st=document.createElement('style');st.textContent=`
 #sfincb{position:fixed;top:14px;right:14px;z-index:9000;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
-.sfinc{pointer-events:auto;display:flex;gap:10px;align-items:flex-start;width:300px;max-width:calc(100vw - 28px);box-sizing:border-box;text-align:left;padding:10px 12px;background:#121212;color:#fff;border:2px solid #000;border-left:5px solid #a66bff;border-radius:8px;box-shadow:4px 4px 0 #0008;font-family:inherit;font-size:13px;line-height:1.35;cursor:pointer;transform:translateX(120%);opacity:0;transition:transform .25s,opacity .25s}
+.sfinc{pointer-events:auto;display:flex;gap:10px;align-items:flex-start;width:300px;max-width:calc(100vw - 28px);box-sizing:border-box;text-align:left;padding:10px 12px;background:#121212;color:#fff;border:2px solid var(--ac,#a66bff);border-radius:10px;box-shadow:0 6px 18px #000a;font-family:inherit;font-size:13px;line-height:1.35;cursor:pointer;transform:translateX(120%);opacity:0;transition:transform .25s,opacity .25s}
 .sfinc.in{transform:none;opacity:1}.sfinc:hover{background:#1c1c1c}
-.sfinc>span{flex:1;min-width:0}.sfinc img{width:28px;height:28px;flex:none;image-rendering:pixelated}.sfinc b{color:#a66bff;font-size:14px}.sfinc small{color:#b3b3b3;margin-left:6px}
+.sfinc>span{flex:1;min-width:0}.sfinc img{width:28px;height:28px;flex:none;image-rendering:pixelated;padding:4px;background:#2a2a2a;border-radius:8px}.sfinc b{color:#a66bff;font-size:14px}.sfinc small{color:#b3b3b3;margin-left:6px}
 .sfinp{flex:1;width:100%;align-self:stretch;text-align:left;padding:26px 32px 30px;min-height:100%;box-sizing:border-box;background:linear-gradient(#1a3a28,#121212 220px);color:#fff}
 .sfinp h1{margin:0 0 18px;font-size:30px}
 .sfnr{width:100%;box-sizing:border-box;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;margin-bottom:8px;background:#181818;border:2px solid #000;border-radius:8px}
-.sfnr.nw{background:#1f2b23;border-left:4px solid #a66bff}
+.sfnr.nw{background:#1f2b23;border-color:#a66bff}
 .sfnr img{width:34px;height:34px;flex:none;image-rendering:pixelated}.sfnr>div{flex:1;min-width:0}
 .sfnh{display:flex;justify-content:space-between;gap:8px}.sfnh b{color:#a66bff}.sfnh small{color:#b3b3b3}
 .sfnr p{margin:4px 0 0;color:#e8e8e8;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
