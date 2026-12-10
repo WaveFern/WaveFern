@@ -3,10 +3,11 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v57.0.8';
+const GAME_VERSION='v57.0.9';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v57.0.8',n:'Dev HD pass: colour grade and vignette done in the shader, shadow map sized to the game pixel, one scene walk'},
+ {v:'v57.0.9',n:'Dev HD pass: colour grade and vignette done in the shader, shadow map sized to the game pixel, one scene walk'},
+ {v:'v57.0.8',n:'Dev stadium concert button adds demo songs when you have fewer than 3'},
  {v:'v57.0.7',n:'Dev panel (right DEV button): stadium concert buttons'},
  {v:'v57.0.6',n:'Dev panel: start a stadium concert in one of the 3 biggest stadiums'},
  {v:'v57.0.5',n:'Big stream nights raise monthly listeners much more (1 per 10 shown streams, capped per night)'},
