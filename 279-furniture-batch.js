@@ -30,7 +30,7 @@ function sig(c){const m=c.material,p=c.position,r=c.rotation,s=c.scale;let h=(m&
  if(m&&m.color)h+=m.color.r*11.3+m.color.g*13.7+m.color.b*17.9;
  return h+p.x*1.31+p.y*2.17+p.z*3.11+r.x*5.3+r.y*5.9+r.z*6.7+s.x*7.7+s.y*8.3+s.z*9.1}
 function unmerge(g){const d=g._fb;if(!d)return;d.meshes.forEach(m=>{if(m.parent)m.parent.remove(m);m.geometry.dispose();m.material.dispose()});
- d.kids.forEach(c=>{if(c._fbHid){c.layers.mask=c._fbL;c._fbHid=0}});g._fb=null;DONE.delete(g)}
+ d.kids.forEach(c=>{if(c._fbHid){if(!c._ghid&&c.layers.mask===0)c.layers.mask=c._fbL;/* a box that 122-graphics hid for detail meanwhile (or another layer someone set) keeps that layer */c._fbHid=0}});g._fb=null;DONE.delete(g)}
 function merge(g){
  const kids=g.children.filter(plain);if(kids.length<2)return void(g._fb={meshes:[],kids:[],sig:kids.map(sig),all:g.children.slice(),n:g.children.length});
  g.updateMatrixWorld(true);
