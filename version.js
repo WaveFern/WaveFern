@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v57.0.19';
+const GAME_VERSION='v57.0.20';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v57.0.20',n:'Smoother overworld: huge ground/street meshes are split into tiles so off-screen parts are skipped, pier fish hidden when far'},
  {v:'v57.0.19',n:'Quality governor: lowers lamp lights, shadow rate and HD fx when fps falls under 55, restores when stable'},
  {v:'v57.0.18',n:'Smoother frames at home: furniture drawn as one piece each (fewer draw calls), lighter per-frame work for people and traffic'},
  {v:'v57.0.17',n:'NPC pedestrians merged to ~13 meshes each (was ~55): far fewer draw calls on busy streets, same look'},
