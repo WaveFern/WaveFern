@@ -3,10 +3,11 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v57.0.9';
+const GAME_VERSION='v57.0.10';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v57.0.9',n:'Smooth frames in a furnished home: each furniture piece is drawn in one go instead of box by box (about 2,300 fewer draw calls with 80 pieces)'},
+ {v:'v57.0.10',n:'Smooth frames in a furnished home: each furniture piece is drawn in one go instead of box by box (about 2,300 fewer draw calls with 80 pieces)'},
+ {v:'v57.0.9',n:'U key hides all UI for clean screenshots; press U again to show'},
  {v:'v57.0.8',n:'Dev stadium concert button adds demo songs when you have fewer than 3'},
  {v:'v57.0.7',n:'Dev panel (right DEV button): stadium concert buttons'},
  {v:'v57.0.6',n:'Dev panel: start a stadium concert in one of the 3 biggest stadiums'},
