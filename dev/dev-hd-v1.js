@@ -16,6 +16,7 @@
 (function(){
 
  if(/[?&]nohd\b/.test(location.search))return;
+ try{const q=JSON.parse(localStorage.getItem('fw_opt'));if(q&&q.fancy===0)return}catch(e){} /* Settings > Game > Fancy Graphics off */
  const HD=window.FW_HD={ok:false,on:true,snap:true,fx:true,detail:true,ao:true,edge:true,glow:true,glare:true,moon:true,ss:true,frames:0,err:null};
  try{const s=JSON.parse(localStorage.getItem('fw_hd1')||'null');if(s&&typeof s=='object')for(const k in s)if(typeof HD[k]=='boolean')HD[k]=s[k]}catch(e){}
  const save=()=>{try{const o={};['on','snap','fx','detail','ao','edge','glow','glare','moon','ss'].forEach(k=>o[k]=HD[k]);localStorage.setItem('fw_hd1',JSON.stringify(o))}catch(e){}};
@@ -141,20 +142,25 @@ void main(){
   const tNow=()=>{try{return +S.t||0}catch(e){return 0}};
   const nightK=()=>{const t=tNow();return t<240?0:t<300?(t-240)/60*.5:t<330?.5+(t-300)/30*.4:.9};
   function phase(){const t=tNow(),f=nightK();if(f>=.5&&HD.moon)return'moon';if(t<45)return'morn';if(t<170)return'day';if(t<235)return'aft';return'eve'}
+  /* lighting changes fade: sun direction and the moon blend ease toward their targets (about 2 s), so morning/day/evening/night never pop */
+  const SD=DIRS.day.clone(),TC1=new THREE.Color(),TC2=new THREE.Color();let MB=-1,eT=0;
+  function ease(){const n=performance.now(),tgt=phase()=='moon'?1:0;
+   if(MB<0){MB=tgt;SD.copy(DIRS[phase()]);eT=n;return}
+   const dt=Math.min(.5,Math.max(0,(n-eT)/1000));if(dt<=0)return;eT=n;const k=1-Math.exp(-dt/.6);
+   SD.lerp(DIRS[phase()],k).normalize();MB+=(tgt-MB)*k;if(Math.abs(tgt-MB)<.002)MB=tgt}
+  const mix=(a,b,t)=>a+(b-a)*t;
   /* light colours for this draw: restored straight after */
   const LS={a:0,s:0,ac:new THREE.Color(),sc:new THREE.Color(),on:false};
-  function lightsIn(){LS.on=false;if(!HD.fx)return;
+  function lightsIn(){LS.on=false;if(!HD.fx)return;ease();
    LS.a=amb.intensity;LS.s=sun.intensity;LS.ac.copy(amb.color);LS.sc.copy(sun.color);LS.on=true;
-   const ph=phase(),inside=(typeof IN!='undefined'&&!!IN);
-   if(ph=='moon'){const f=nightK();const k=Math.min(1,(f-.5)/.4);
-    sun.color.lerp(MOONC,.75);sun.intensity=LS.s*(1+.55*k);amb.color.lerp(MOONA,.45*k);amb.intensity=LS.a*(1-.18*k)}
-   else{const t=tNow();
-    /* warm sun, cool shade (gentle), a deeper gold in the morning and late afternoon */
-    const g=t<45?1-t/45:t>200?Math.min(1,(t-200)/60):0;
-    sun.color.lerp(WARM,.10+.30*g);if(t>240)sun.color.lerp(EVE,.25*Math.min(1,(t-240)/50));
-    amb.color.lerp(COOL,.16);amb.intensity=LS.a*.94;sun.intensity=LS.s*(1.04+.06*g)}
-   if(inside){/* indoors keep the room colours closer to the original */}
-  }
+   const t=tNow(),f=nightK(),k=Math.min(1,Math.max(0,(f-.5)/.4)),m=MB;
+   /* day: warm sun, cool shade (gentle), a deeper gold in the morning and late afternoon */
+   const g=t<45?1-t/45:t>200?Math.min(1,(t-200)/60):0;
+   TC1.copy(LS.sc).lerp(WARM,.10+.30*g);if(t>240)TC1.lerp(EVE,.25*Math.min(1,(t-240)/50));
+   TC2.copy(LS.sc).lerp(MOONC,.75);sun.color.copy(TC1).lerp(TC2,m);
+   sun.intensity=LS.s*mix(1.04+.06*g,1+.55*k,m);
+   TC1.copy(LS.ac).lerp(COOL,.16);TC2.copy(LS.ac).lerp(MOONA,.45*k);amb.color.copy(TC1).lerp(TC2,m);
+   amb.intensity=LS.a*mix(.94,1-.18*k,m)}
   function lightsOut(){if(!LS.on)return;amb.intensity=LS.a;sun.intensity=LS.s;amb.color.copy(LS.ac);sun.color.copy(LS.sc);LS.on=false}
 
   const ob0=scene.onBeforeRender;
@@ -162,7 +168,7 @@ void main(){
   scene.onBeforeRender=function(r,s,c){realCam=c;if(mainPass&&c===cam)camOwn=cam.position.distanceToSquared(SNP)<1e-10;
    if(ob0)try{ob0.apply(this,arguments)}catch(e){}
    /* after the scene's matrices are updated and before shadows and lights: point the sun for this time of day */
-   if(mainPass&&HD.fx&&c===cam)try{const d=DIRS[phase()];sun.position.copy(sun.target.position).addScaledVector(d,sunLen);sun.updateMatrixWorld();sun.target.updateMatrixWorld()}catch(e){}};
+   if(mainPass&&HD.fx&&c===cam)try{ease();const d=SD;sun.position.copy(sun.target.position).addScaledVector(d,sunLen);sun.updateMatrixWorld();sun.target.updateMatrixWorld()}catch(e){}};
 
   /* ---------- shadow map on its own texel grid ---------- */
   try{const sh=sun.shadow,um=sh.updateMatrices;
@@ -199,13 +205,12 @@ void main(){
 
   /* ---------- glare direction on screen ---------- */
   function glare(){
-   const ph=phase(),t=tNow();let k=0;
+   ease();const t=tNow(),m=MB;let k=0;
    if(!HD.glare){U.uGlare.value=0;return}
-   const d=DIRS[ph];const sx=d.dot(RX),sy=d.dot(UY),l=Math.hypot(sx,sy)||1;U.uGlareD.value.set(sx/l,sy/l);
-   if(ph=='moon'){k=.15*Math.min(1,(nightK()-.5)/.4);U.uGlareC.value.setRGB(.62,.72,1);U.uMoon.value=1}
-   else{U.uMoon.value=0;
-    const low=t<60?1-t/60:t>190?Math.min(1,(t-190)/55)*(t>285?Math.max(0,1-(t-285)/25):1):0;
-    k=.07+.33*low;U.uGlareC.value.setRGB(1,.80-.12*low,.52-.18*low)}
+   const d=SD;const sx=d.dot(RX),sy=d.dot(UY),l=Math.hypot(sx,sy)||1;U.uGlareD.value.set(sx/l,sy/l);
+   const low=t<60?1-t/60:t>190?Math.min(1,(t-190)/55)*(t>285?Math.max(0,1-(t-285)/25):1):0;
+   const kd=.07+.33*low,km=.15*Math.min(1,Math.max(0,(nightK()-.5)/.4));
+   k=mix(kd,km,m);U.uMoon.value=m;U.uGlareC.value.setRGB(mix(1,.62,m),mix(.80-.12*low,.72,m),mix(.52-.18*low,1,m))
    try{if(typeof WTHR!='undefined'&&WTHR&&WTHR.cur>0)k*=1-.45*WTHR.cur}catch(e){}
    try{if((typeof IN!='undefined'&&IN)||(typeof HIN!='undefined'&&HIN))k*=.45}catch(e){}
    U.uGlare.value=k}
