@@ -17,8 +17,9 @@ addEventListener('keydown',e=>{if(WTR&&e.key=='Escape'){e.preventDefault();e.sto
 #wtr .wtv{position:relative;width:100%;aspect-ratio:16/9;background:#000;border:3px solid #000}#wtr iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #wtr .wtyt{font-family:'Silkscreen',ui-monospace,monospace;color:#06210f;background:#2fe68a;border:3px solid #000;box-shadow:4px 4px 0 #000;padding:10px 14px;text-align:center;text-decoration:none}#wtr .wtv{background:#000 url(https://i.ytimg.com/vi/VylJTzJzko4/maxresdefault.jpg) center/cover}#wtr small{color:#8aa094;text-align:center}
 .wtbtn{font-family:'Silkscreen',ui-monospace,monospace}`;document.head.appendChild(st)}
-/* the title screen and the pause menu get a button after they draw */
+/* the pause menu gets a button after it draws */
 const wtrBtn='<button class=wtbtn onclick="wtrOpen()">Watch trailer</button>';
-{const t0=titleUI;titleUI=function(){const r=t0.apply(this,arguments);try{const b=document.querySelector('#ttl .ttbx'),w=b&&[...b.children].find(x=>/ttWiki/.test(x.getAttribute('onclick')||''));if(w&&!b.querySelector('.wtbtn'))w.insertAdjacentHTML('afterend',wtrBtn)}catch(e){}return r}}
+/* v56.x: main menu has no Watch trailer button. Settings sits just above the bottom; Wiki and Newsletter are one row at the bottom. */
+{const t0=titleUI;titleUI=function(){const r=t0.apply(this,arguments);try{const b=document.querySelector('#ttl .ttbx');if(b&&!b.querySelector('.ttrow')){const g=k=>b.querySelector(':scope>button[onclick="'+k+'"]'),s=g('ttSet()'),w=g('ttWiki()'),n=g("ttLink('newsletter')");if(s&&w&&n){const row=document.createElement('div');row.className='ttrow';row.append(w,n);b.append(s,row)}}}catch(e){}return r}}
 {const p0=pauseUI;pauseUI=function(){const r=p0.apply(this,arguments);try{const m=document.getElementById('pzm');if(m&&!m.querySelector('.wtbtn'))m.insertAdjacentHTML('beforeend',wtrBtn)}catch(e){}return r}}
 {const b0=stBody;stBody=function(){const h=b0.apply(this,arguments);if(STAB!='game')return h;return h+'<div class=so><span>Official trailer<small class=m>Watch it here, then come back</small></span><button class=wtbtn onclick="wtrOpen()">Watch</button></div>'}}

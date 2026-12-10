@@ -3,10 +3,11 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.245';
+const GAME_VERSION='v56.0.246';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v56.0.245',n:'Smooth frames in a furnished home: each furniture piece is drawn in one go instead of box by box (about 2,300 fewer draw calls with 80 pieces)'},
+ {v:'v56.0.246',n:'Smooth frames in a furnished home: each furniture piece is drawn in one go instead of box by box (about 2,300 fewer draw calls with 80 pieces)'},
+ {v:'v56.0.245',n:'Main menu: removed the Watch trailer button, Settings now sits just above the bottom, and Wiki and Newsletter share one row at the bottom.'},
  {v:'v56.0.244',n:'Song streams now match monthly listeners: top song about 8x monthly listeners; old songs catch up over about three weeks'},
  {v:'v56.0.243',n:'Viral song chance at high quality a bit easier (Q500 about 0.9%)'},
  {v:'v56.0.242',n:'Viral song chance no longer caps at Q90; keeps rising slowly with quality'},
