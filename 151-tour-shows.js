@@ -383,7 +383,7 @@ function showEnd(quit){const H=SH;if(!H||H.end)return;if(quit&&H.state=='song'&&
 D.showLeave=()=>{const H=SH;if(!H)return closeUI();SH=null;D.fade(()=>{arenaKill(H.A);D.view=null;document.body.classList.remove('dsshow');scene.fog.color.copy(H.fog.c);scene.fog.near=H.fog.n;scene.fog.far=H.fog.f;CU.uWave.value=0;if(P.mesh)P.mesh.visible=true;const e=$('dsshout');if(e)e.remove();
  closeUI();if(H.k=='venue')D.goOut(H.C.st.x,H.C.st.z+H.C.st.b+4.6,0);else if(H.C.spots.club)D.goOut(H.C.spots.club.x,H.C.spots.club.z+1.4,0)},()=>{},300)};
 D.showOn=()=>!!SH;
-if(window.FW_DEV)D.devShow=id=>{if(SH)return'A show is already running.';if(!S.songs||S.songs.length<3)return'Write at least 3 songs first.';if(!D.arrive(id,{quiet:1}))return'No such city.';S.energy=100;S.t=270;DEVF=1;try{startShow(D.C,'venue')}finally{DEVF=0}return''};D.show=()=>SH;
+if(window.FW_DEV)D.devShow=id=>{if(SH)return'A show is already running.';if(!S.songs)return'Start a career first.';for(let i=0;S.songs.length<3;i++){const t='Dev Song '+(i+1);if(!S.songs.some(x=>x.title==t))S.songs.push({id:9e5+60+i,title:t,g:GEN[i%4],q:70,day:S.day,streams:0,today:0})}if(!D.arrive(id,{quiet:1}))return'No such city.';S.energy=100;S.t=270;DEVF=1;try{startShow(D.C,'venue')}finally{DEVF=0}return''};D.show=()=>SH;
 
 /* ---------- keys, styles, hint, game hooks ---------- */
 addEventListener('keydown',e=>{if(mode!='dshow'||!SH||/INPUT|TEXTAREA/.test(e.target.tagName))return;const k=e.key;e.stopImmediatePropagation();
