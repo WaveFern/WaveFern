@@ -89,11 +89,11 @@ void main(){
  }
  /* glow around bright things (lamps, windows, neon) */
  if(uGlow>0.){vec3 g=vec3(0.);float ws=0.;
-  #define GL(o,w) {vec3 s=C(o);float b=smoothstep(.70,.95,max(s.r,max(s.g,s.b)));g+=s*b*w;ws+=w;}
+  #define GL(o,w) {vec3 s=C(o);float b=smoothstep(.78,1.,max(s.r,max(s.g,s.b)));g+=s*b*w;ws+=w;}
   GL(vec2(1.5,.5),1.) GL(vec2(-.5,1.5),1.) GL(vec2(-1.5,-.5),1.) GL(vec2(.5,-1.5),1.)
   GL(vec2(3.,1.5),.8) GL(vec2(-1.5,3.),.8) GL(vec2(-3.,-1.5),.8) GL(vec2(1.5,-3.),.8)
   if(uLite<.5){GL(vec2(5.,-1.),.55) GL(vec2(1.,5.),.55) GL(vec2(-5.,1.),.55) GL(vec2(-1.,-5.),.55) GL(vec2(4.,4.),.45) GL(vec2(-4.,4.),.45) GL(vec2(4.,-4.),.45) GL(vec2(-4.,-4.),.45)}
-  g/=ws;g*=g*0.+1.;c+=g*uGlow*1.25*(1.-.35*vec3(L(c)));}
+  g/=ws;g*=g*0.+1.;c+=g*uGlow*.8*(1.-.35*vec3(L(c)));}
  /* sun glare / moon wash from the light's side of the screen */
  if(uGlare>0.){
   vec2 p=(vUv-.5)*vec2(uR.x/uR.y,1.);
@@ -138,7 +138,7 @@ void main(){
   /* ---------- sun steps and moon ---------- */
   const sunLen=(function(){try{return Math.max(10,sun.position.clone().sub(sun.target.position).length())}catch(e){return 21}})();
   const DIRS={morn:new THREE.Vector3(9,7,11).normalize(),day:new THREE.Vector3(6,12,9).normalize(),aft:new THREE.Vector3(2,9,12).normalize(),eve:new THREE.Vector3(-3,6,13).normalize(),moon:new THREE.Vector3(-9,13,5).normalize()};
-  const MOONC=new THREE.Color(0xa9bdff),MOONA=new THREE.Color(0x3d4f8f),WARM=new THREE.Color(0xffc68a),EVE=new THREE.Color(0xff9a5a),COOL=new THREE.Color(0xc4d4ff);
+  const MOONC=new THREE.Color(0xc4c6ee),MOONA=new THREE.Color(0x5a5388),WARM=new THREE.Color(0xffc68a),EVE=new THREE.Color(0xff9a5a),COOL=new THREE.Color(0xc4d4ff);
   const tNow=()=>{try{return +S.t||0}catch(e){return 0}};
   const nightK=()=>{const t=tNow();return t<240?0:t<300?(t-240)/60*.5:t<330?.5+(t-300)/30*.4:.9};
   function phase(){const t=tNow(),f=nightK();if(f>=.5&&HD.moon)return'moon';if(t<45)return'morn';if(t<170)return'day';if(t<235)return'aft';return'eve'}
@@ -157,10 +157,10 @@ void main(){
    /* day: warm sun, cool shade (gentle), a deeper gold in the morning and late afternoon */
    const g=t<45?1-t/45:t>200?Math.min(1,(t-200)/60):0;
    TC1.copy(LS.sc).lerp(WARM,.10+.30*g);if(t>240)TC1.lerp(EVE,.25*Math.min(1,(t-240)/50));
-   TC2.copy(LS.sc).lerp(MOONC,.75);sun.color.copy(TC1).lerp(TC2,m);
-   sun.intensity=LS.s*mix(1.04+.06*g,1+.55*k,m);
-   TC1.copy(LS.ac).lerp(COOL,.16);TC2.copy(LS.ac).lerp(MOONA,.45*k);amb.color.copy(TC1).lerp(TC2,m);
-   amb.intensity=LS.a*mix(.94,1-.18*k,m)}
+   TC2.copy(LS.sc).lerp(MOONC,.6);sun.color.copy(TC1).lerp(TC2,m);
+   sun.intensity=LS.s*mix(1.04+.06*g,1+.12*k,m);
+   TC1.copy(LS.ac).lerp(COOL,.16);TC2.copy(LS.ac).lerp(MOONA,.5*k);amb.color.copy(TC1).lerp(TC2,m);
+   amb.intensity=LS.a*mix(.94,1+.14*k,m)}
   function lightsOut(){if(!LS.on)return;amb.intensity=LS.a;sun.intensity=LS.s;amb.color.copy(LS.ac);sun.color.copy(LS.sc);LS.on=false}
 
   /* lights at zero strength still cost every lit pixel a loop pass: switch them off while they are 0 (the owner keeps writing the intensity, so they come back the moment it is above 0) */
@@ -214,7 +214,7 @@ void main(){
    if(!HD.glare){U.uGlare.value=0;return}
    const d=SD;const sx=d.dot(RX),sy=d.dot(UY),l=Math.hypot(sx,sy)||1;U.uGlareD.value.set(sx/l,sy/l);
    const low=t<60?1-t/60:t>190?Math.min(1,(t-190)/55)*(t>285?Math.max(0,1-(t-285)/25):1):0;
-   const kd=.07+.33*low,km=.15*Math.min(1,Math.max(0,(nightK()-.5)/.4));
+   const kd=.07+.33*low,km=.06*Math.min(1,Math.max(0,(nightK()-.5)/.4));
    k=mix(kd,km,m);U.uMoon.value=m;U.uGlareC.value.setRGB(mix(1,.62,m),mix(.80-.12*low,.72,m),mix(.52-.18*low,1,m))
    try{if(typeof WTHR!='undefined'&&WTHR&&WTHR.cur>0)k*=1-.45*WTHR.cur}catch(e){}
    try{if((typeof IN!='undefined'&&IN)||(typeof HIN!='undefined'&&HIN))k*=.45}catch(e){}

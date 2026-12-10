@@ -72,7 +72,7 @@ function wxTick(dt){const live=mode=='play'||mode=='drive'||mode=='rec'||mode=='
  if(WTHR.cur>0){const k=WTHR.cur,L=K.dim?K:WTHR.lk||WTHR.kinds.rain;amb.intensity*=1-(1-L.amb)*k;sun.intensity*=1-(1-L.dim)*k;amb.color.lerp(WTHR_GREY,L.grey*k*.6);sun.color.lerp(WTHR_GREY,L.grey*k);scene.background.lerp(WTHR_BG,L.grey*k)}
  /* lightning in storms, outdoors only */
  if(K===WTHR.kinds.storm&&live&&!PAUSED){WTHR.nextF-=dt;if(WTHR.nextF<=0){WTHR.nextF=7+Math.random()*12;WTHR.flash=1;if(!inner)wxThunder()}}
- if(WTHR.flash>0){WTHR.flash=Math.max(0,WTHR.flash-dt*5);if(out){const f=WTHR.flash*WTHR.flash;amb.intensity+=1.3*f;amb.color.lerp(WTHR_FL,f*.8)}}
+ if(WTHR.flash>0){WTHR.flash=Math.max(0,WTHR.flash-dt*3);if(out){const f=WTHR.flash*WTHR.flash;amb.intensity+=.4*f;amb.color.lerp(WTHR_FL,f*.35)}}
  WTHR.t=(WTHR.t+dt)%5000;const nt=S.t<240?0:S.t<300?(S.t-240)/60*.5:S.t<330?.5+(S.t-300)/30*.4:.9,hr=wxHouse(),show=live&&!inner;
  if(WTHR.mesh){const v=show&&K.rain>0;WTHR.mesh.visible=v;if(v){const u=WTHR.mesh.material.uniforms;u.c.value.set(camT.x,0,camT.z);WTHR.rt=((WTHR.rt||0)+dt*(K===WTHR.kinds.storm?26:20))%WTHR_HT;u.t.value=WTHR.rt;u.hr.value.set(hr[0],hr[1],hr[2],hr[3]);u.hin.value=home?1:0;
   u.op.value=(K===WTHR.kinds.storm?.55:.42)*(1-nt*.35);u.col.value.setRGB(.72-.3*nt,.78-.3*nt,.86-.25*nt);WTHR.mesh.geometry.setDrawRange(0,K.rain*2)}}
