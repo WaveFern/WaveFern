@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v57.0.11';
+const GAME_VERSION='v57.0.12';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v57.0.12',n:'Smoother frames: minimap map layer cached, fewer per-frame allocations and loops (no look change)'},
  {v:'v57.0.11',n:'Concerts run faster, same look: zone culling works with the show camera, crowd people drop faces hidden inside their own bodies (about 16% fewer triangles, pixel-identical), big and side screens redraw half a step apart'},
  {v:'v57.0.10',n:'Dev only: U key hide UI limited to dev mode'},
  {v:'v57.0.9',n:'U key hides all UI for clean screenshots; press U again to show'},
