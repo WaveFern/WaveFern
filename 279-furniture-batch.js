@@ -61,7 +61,7 @@ function check(g){const d=g._fb;
  let bad=false;
  if(g.children.length!==d.n)bad=true;/* something added or removed a child */
  else for(let i=0;i<d.kids.length;i++){const c=d.kids[i];if(c.parent!==g||sig(c)!==d.sig[i]){bump(c);bad=true}}
- if(!bad&&!d.kids.length){/* nothing merged yet: look again if a box became plain (e.g. a light turned back on) */const n=g.children.filter(plain).length;if(n>=2)bad=true}
+ if(!bad){/* a box that became plain since (a light turned back on, detail hiding switched off at a higher graphics preset) joins the merge */let n=0;const ch=g.children;for(let i=0;i<ch.length;i++){const c=ch[i];if(!c._fbHid&&!c.userData.fbatch&&plain(c))n++}if(n&&n+d.kids.length>=2)bad=true}
  if(bad){unmerge(g);merge(g)}}
 let busy=0;
 function tick(){if(busy||!ON||typeof scene=='undefined'||!scene)return;busy=1;

@@ -1,4 +1,4 @@
-/* WaveFern interiors v2, food rooms. Only on /dev/ (FW_DEV); registers into FW_INT2 (dev/dev-interiors-v2.js). */
+/* WaveFern interiors v2, food rooms. Live; registers into FW_INT2 (dev/dev-interiors-v2.js). */
 (function(){const R=window.FW_INT2;if(!R)return;const H=R.h;
  /* ---- local helpers (room coordinates; fronts face +z, left-wall items face +x) ---- */
  const row=(b,x0,y,z,n,dx,w,h,d,cols)=>{for(let k=0;k<n;k++)b(w,h,d,cols[k%cols.length],x0+k*dx,y+h/2,z)};

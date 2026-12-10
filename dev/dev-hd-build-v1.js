@@ -1,4 +1,4 @@
-/* WaveFern HD buildings (v1). Only on /dev/ (FW_DEV). ?nohd skips it, like dev-hd-v1.js. Test hook: window.FW_HDB.
+/* WaveFern HD buildings (v1). LIVE (gate removed v56.0.0 drop). ?nohd skips it, like dev-hd-v1.js. Test hook: window.FW_HDB.
    Loads right before 27-boot.js so its wrappers are in place while the world is built (they only run then).
    - Street houses (house(), live version from 123-property-polish): four roof shapes chosen per house from its position
      (hip as before, side gable, front gable with an attic window, flat modern with a parapet), three wall finishes
@@ -11,7 +11,7 @@
      and tall towers can get a narrower setback on top (its own see-through fade entry in CT).
    Saves are untouched; the layout, collisions and footprints stay exactly the same. */
 (function(){
- if(!window.FW_DEV)return;
+
  if(/[?&]nohd\b/.test(location.search))return;
  const HDB=window.FW_HDB={houses:0,towers:0,styles:{},err:null,at:[]};
  /* stable 0..1 random from a position, so a house keeps its look on every visit */

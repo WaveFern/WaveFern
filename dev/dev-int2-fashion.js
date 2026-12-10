@@ -1,4 +1,4 @@
-/* WaveFern interiors v2, fashion rooms. Only on /dev/ (FW_DEV); registers into FW_INT2 (dev/dev-interiors-v2.js).
+/* WaveFern interiors v2, fashion rooms. Live; registers into FW_INT2 (dev/dev-interiors-v2.js).
    Rooms: Threadz, Boutique, Shoes, Tailor, Jewellery, Optician, Barbershop, Florist, Laundry. */
 (function(){const R=window.FW_INT2;if(!R)return;const H=R.h;const SH=ixShade;
  /* ---- local helpers (room coordinates) ---- */

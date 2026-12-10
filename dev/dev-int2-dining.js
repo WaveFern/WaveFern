@@ -1,4 +1,4 @@
-/* WaveFern interiors v2, dining rooms. Only on /dev/ (FW_DEV); registers into FW_INT2 (dev/dev-interiors-v2.js). */
+/* WaveFern interiors v2, dining rooms. Live; registers into FW_INT2 (dev/dev-interiors-v2.js). */
 (function(){const R=window.FW_INT2;if(!R)return;const H=R.h;
  /* ---- local helpers ---- */
  /* chrome pole stool with a coloured round-ish seat */
