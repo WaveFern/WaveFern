@@ -9,12 +9,22 @@
  if(!window.FW_FEAT)return;
  const X=window.FW_NPCX={ready:false,variants:0,tris:0};
  if(/[?&]noxcrowd/.test(location.search))return;
+ X.hide=!/[?&]nohideface/.test(location.search);X.mg=.006;/* ?nohideface: keep faces hidden inside the body (test switch) */
  const NV=8,cache={full:null,lite:null};
  /* flatten a buildChar() figure into one geometry: position, normal, colour, plus aArm (0 body, 1/2 arms) and aPiv (shoulder) for the shader */
- function flat(c,lite){
-  const o=buildChar(c),g=o.g;g.scale.set(1,1,1);g.updateMatrixWorld(true);
+ function flat(c,lite,pre){
+  const o=pre||buildChar(c),g=o.g;g.scale.set(1,1,1);g.updateMatrixWorld(true);
   const P=[],N=[],C=[],A=[],V=[],bb=new THREE.Box3(),sz=new THREE.Vector3();
   const armOf=m=>{for(let p=m;p&&p!==g;p=p.parent){if(p===o.arms[0])return 1;if(p===o.arms[1])return 2}return 0};
+  /* v57.0.11: faces that lie wholly inside another solid box of the body can never be seen from outside, so they are not kept (same picture, fewer vertices).
+     Only still, opaque boxes hide faces (arms swing, so their faces are neither hidden nor hiding); every test point is nudged out along the face normal and must sit inside the box. */
+  const HB=[];g.traverse(m=>{const gm=m.geometry;if(!m.isMesh||!gm||gm.type!=='BoxGeometry'||!m.material||!m.material.color||m.material.transparent||m.material.side!==THREE.FrontSide||armOf(m))return;
+   gm.computeBoundingBox();HB.push({m,inv:new THREE.Matrix4().copy(m.matrixWorld).invert(),b:gm.boundingBox})});
+  const tp=new THREE.Vector3(),ce=new THREE.Vector3(),tn=new THREE.Vector3(),EPS=.002,MG=X.mg;/* MG: a face must sit at least this far inside the box, so faces that are almost flush with a surface (and may z-fight) stay as they were */
+  const hidden=(m,p,i,n)=>{const T=[];for(let j=0;j<3;j++)T.push(new THREE.Vector3(p[i+j*3],p[i+j*3+1],p[i+j*3+2]));
+   ce.copy(T[0]).add(T[1]).add(T[2]).multiplyScalar(1/3);tn.set(n[i],n[i+1],n[i+2]);
+   const pts=[ce.clone().addScaledVector(tn,EPS)];for(let j=0;j<3;j++)pts.push(T[j].clone().lerp(ce,.04).addScaledVector(tn,EPS));
+   for(const h of HB){if(h.m===m)continue;let all=true;for(const q of pts){tp.copy(q).applyMatrix4(h.inv);const bb=h.b;if(!(tp.x>bb.min.x+MG&&tp.x<bb.max.x-MG&&tp.y>bb.min.y+MG&&tp.y<bb.max.y-MG&&tp.z>bb.min.z+MG&&tp.z<bb.max.z-MG)){all=false;break}}if(all)return true}return false};
   g.traverse(m=>{
    if(!m.isMesh||!m.geometry||m.geometry.type==='CircleGeometry'||!m.material||!m.material.color)return;
    if(lite){m.geometry.computeBoundingBox();bb.copy(m.geometry.boundingBox);bb.getSize(sz);if(sz.x*sz.y*sz.z*m.scale.x*m.scale.y*m.scale.z<.004)return}
@@ -23,6 +33,7 @@
    for(let i=0;i<p.length;i+=9){
     /* faces that point straight down are never seen */
     if(n[i+1]<-.99&&n[i+4]<-.99&&n[i+7]<-.99)continue;
+    if(X.hide&&!arm&&m.material.side===THREE.FrontSide&&!m.material.transparent&&hidden(m,p,i,n))continue;
     for(let j=0;j<9;j+=3){P.push(p[i+j],p[i+j+1],p[i+j+2]);N.push(n[i+j],n[i+j+1],n[i+j+2]);C.push(k.r,k.g,k.b);A.push(arm);V.push(pv?pv.x:0,pv?pv.y:0,pv?pv.z:0)}}
    gg.dispose()});
   /* v53.4.1: index the figure. Corners that share the same position, normal, colour and arm data are stored once (a box went from 36 corners to 24),
@@ -45,7 +56,7 @@
    try{L.push(flat(c,lite))}catch(e){console.warn('npc crowd variant',e)}}
   cache[k]=L;if(!lite){X.variants=L.length;X.tris=L.length?Math.round(L.reduce((a,g)=>a+(g.index?g.index.count:g.attributes.position.count)/3,0)/L.length):0}
   return L}
- X.variantGeos=variants;
+ X.variantGeos=variants;X.flat=flat;
 
  /* material: vertex colours + instancing, arms wave and bodies jump. u = {uT,uAmp,uRate,uHype,uWave} (each {value}) */
  X.uniforms=()=>({uT:{value:0},uAmp:{value:.28},uRate:{value:6.6},uHype:{value:.8},uWave:{value:0}});
