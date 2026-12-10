@@ -25,11 +25,12 @@ function plain(c){
  else if(!m.isMeshBasicMaterial)return false;
  if(!g||!g.isBufferGeometry||!g.attributes.position||!g.attributes.normal||g.morphAttributes&&g.morphAttributes.position)return false;
  return true}
-/* what shows of a box, as 17 numbers compared one by one (a weighted sum could cancel out) */
-const K=17;
+/* what shows of a box, as 23 numbers compared one by one (a weighted sum could cancel out) */
+const K=23;
 function sigW(c,a,o){const m=c.material,p=c.position,r=c.rotation,q=c.scale,cl=m&&m.color;
  a[o]=m&&m.id||0;a[o+1]=c.geometry&&c.geometry.id||0;a[o+2]=c.visible?1:0;a[o+3]=c.layers.mask;a[o+4]=cl?cl.r:-1;a[o+5]=cl?cl.g:-1;a[o+6]=cl?cl.b:-1;
- a[o+7]=p.x;a[o+8]=p.y;a[o+9]=p.z;a[o+10]=r.x;a[o+11]=r.y;a[o+12]=r.z;a[o+13]=q.x;a[o+14]=q.y;a[o+15]=q.z;a[o+16]=c.parent?c.parent.id:-1}
+ a[o+7]=p.x;a[o+8]=p.y;a[o+9]=p.z;a[o+10]=r.x;a[o+11]=r.y;a[o+12]=r.z;a[o+13]=q.x;a[o+14]=q.y;a[o+15]=q.z;a[o+16]=c.parent?c.parent.id:-1;
+ const e=m&&m.emissive;a[o+17]=m?m.opacity:1;a[o+18]=m&&m.transparent?1:0;a[o+19]=m&&m.map?m.map.id:0;a[o+20]=m?m.side:0;a[o+21]=e?e.r+e.g*2+e.b*4:0;a[o+22]=m&&m.alphaTest||0}/* any change here makes the box not plain, so the rebuild leaves it separate */
 const SC=new Float64Array(K);
 function same(c,a,o){sigW(c,SC,0);for(let i=0;i<K;i++)if(SC[i]!==a[o+i])return false;return true}
 function sigs(kids){const a=new Float64Array(kids.length*K);kids.forEach((c,i)=>sigW(c,a,i*K));return a}
