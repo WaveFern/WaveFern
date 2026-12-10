@@ -2,6 +2,7 @@
 
 Newest first. One line per shipped change; details live in `version.js` (`VERSION_HISTORY`).
 
+- v57.0.11 (2026-12-10): concert fps, same look: `251-zone-cull` now culls against the show camera (`DCITY.view.cam`; zones near the arena kept, zones found once per show), `dev/dev-npccrowd-v1` drops body faces hidden inside other still boxes (`X.hide`/`X.mg`, `?nohideface` to test; ~16% fewer crowd triangles, 0 pixel diff in an A/B render), big and side screens redraw half a step apart. Known: `flat()` throws for many random figures (no normals), so the crowd often has fewer variants than 8; left as is.
 - v57.0.1 (2026-12-10): Settings > Game > Fancy Graphics toggle (`OPT.fancy`, default on, stored in fw_opt; off skips `dev-hd-v1` and `dev-hd-build-v1` at load, HD pass switches live, buildings need a reload); Disbimp Cars shop card live for everyone (free car stays FW_DEV).
 - v57.0.0 (2026-12-10, drop): released HD pixel pass, HD buildings, Interiors v2 + themed hotels, Shop goods, Awards gala by removing their `FW_DEV` gate (`dev-hd-v1`, `dev-hd-build-v1`, `dev-interiors-v2`, `dev-int2-*`, `dev-hotels-v2`, `dev-shop-goods-v1`, `dev-awards-gala-v1`, `dev-awards-show-v1`). Free camera, far zoom-out, unlimited taxis, Disbimp shop card/free car stay dev-only.
 - v57.0.5 (2026-12-10): big stream nights raise monthly listeners more: `278-stream-match.js` adds night excess streams x S.sm / 10 listeners (cap +30% / +15% / +5% a night), matching natural streams added so no feedback.
