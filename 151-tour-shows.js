@@ -125,7 +125,8 @@ D.prepProd=(id,on)=>{const u=PU();if(!u)return;u.p.prod[id]=on?1:0};
 function rehearse(C,k){const p=prepOf(C,k);if(p.rd!==S.day){p.rd=S.day;p.reh=0}if(p.reh>=2){snd('err');return say('You already rehearsed twice today. Save your voice!')}if(S.energy<20){snd('err');return say('Too tired to rehearse (20 energy needed).')}
  closeUI();D.fade(()=>{p.reh++;S.energy-=8;S.t=Math.min(599,S.t+(S.t<300?21:30))},()=>{snd('cash');say('Rehearsal done ('+p.reh+'/2 today). The band is tight. · '+clk())})}
 D.rehearse=k=>{const C=D.C;if(C)rehearse(C,k)};
-function canStart(C,k){const v=vOf(C.d,k);if(!v)return'No show here.';const c=typeof wtCanPlay=='function'?wtCanPlay(C.id,k):{ok:flv()>=v.fame,why:v.n+' needs Fame Level '+v.fame+'.'};if(!c.ok&&!S.cheat)return c.why;
+let DEVF=0;/* /dev only: D.devShow skips the fame, tour and time checks */
+function canStart(C,k){const v=vOf(C.d,k);if(!v)return'No show here.';if(DEVF)return'';const c=typeof wtCanPlay=='function'?wtCanPlay(C.id,k):{ok:flv()>=v.fame,why:v.n+' needs Fame Level '+v.fame+'.'};if(!c.ok&&!S.cheat)return c.why;
  const m=mins();if(m<720||m>1560)return'Shows start between 12:00 and 02:00. It is '+clk()+'.';if(S.energy<25)return'Too tired to perform (25 energy needed). Eat something first.';return''}
 function enterConcourse(C){snd('pop');D.goRoom('conc',1104,10.5,Math.PI);say((C.d.venue||{n:'The stadium'}).n+': the Backstage door is at the far end.')}
 function backstage(C,k){const why=canStart(C,k);if(why&&!/^Shows start|^Too tired/.test(why)){snd('err');return say('Security: "'+why+'"')}D.goRoom('dress',1178,8.6,Math.PI);say(why?why:'Your dressing room. Plan the show at the setlist board, then walk out on stage.')}
@@ -381,7 +382,8 @@ function showEnd(quit){const H=SH;if(!H||H.end)return;if(quit&&H.state=='song'&&
  <p class=m>${H.k=='venue'?'This stadium can book you again in a couple of weeks.':'This club can book you again in a couple of weeks.'} One show a day.</p><div class=row2><button class=go onclick="DCITY.showLeave()">${H.k=='venue'?'Leave the stadium':'Leave the club'}</button></div></div>`}
 D.showLeave=()=>{const H=SH;if(!H)return closeUI();SH=null;D.fade(()=>{arenaKill(H.A);D.view=null;document.body.classList.remove('dsshow');scene.fog.color.copy(H.fog.c);scene.fog.near=H.fog.n;scene.fog.far=H.fog.f;CU.uWave.value=0;if(P.mesh)P.mesh.visible=true;const e=$('dsshout');if(e)e.remove();
  closeUI();if(H.k=='venue')D.goOut(H.C.st.x,H.C.st.z+H.C.st.b+4.6,0);else if(H.C.spots.club)D.goOut(H.C.spots.club.x,H.C.spots.club.z+1.4,0)},()=>{},300)};
-D.showOn=()=>!!SH;D.show=()=>SH;
+D.showOn=()=>!!SH;
+if(window.FW_DEV)D.devShow=id=>{if(SH)return'A show is already running.';if(!S.songs||S.songs.length<3)return'Write at least 3 songs first.';if(!D.arrive(id,{quiet:1}))return'No such city.';S.energy=100;S.t=270;DEVF=1;try{startShow(D.C,'venue')}finally{DEVF=0}return''};D.show=()=>SH;
 
 /* ---------- keys, styles, hint, game hooks ---------- */
 addEventListener('keydown',e=>{if(mode!='dshow'||!SH||/INPUT|TEXTAREA/.test(e.target.tagName))return;const k=e.key;e.stopImmediatePropagation();
