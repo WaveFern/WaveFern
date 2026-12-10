@@ -756,6 +756,7 @@ function filmRender(sc){if(!LBLS){LBLS=[];safe(()=>sc.traverse(o=>{if(o.isSprite
  const w0=[roofG.visible,roofG.position.y,roofMat.opacity,cutG.scale.y,BULBM.map(b=>b.opacity)];
  roofG.visible=true;roofG.position.y=0;roofMat.opacity=1;cutG.scale.y=1;BULBM.forEach(b=>b.opacity=1);
  const L0=[amb.intensity,sun.intensity,FIRE.intensity],dm=CUT.dim||0;amb.intensity*=1-.6*dm;sun.intensity*=1-.8*dm;FIRE.intensity=Math.max(FIRE.intensity,.6)*(1+dm*.4);KEY.intensity=.3+dm*2.1;RIM.intensity=(CUT.red||0)*1.8;faceHeat(CUT.heat||0);
+ FIRE.visible=KEY.visible=RIM.visible=true; /* the HD pass switches zero-strength lights off */
  try{return r0(sc,PCAM)}finally{amb.intensity=L0[0];sun.intensity=L0[1];FIRE.intensity=L0[2];KEY.intensity=RIM.intensity=0;faceHeat(0);LBLS.forEach((o,i)=>o.visible=LBLV[i]);roofG.visible=w0[0];roofG.position.y=w0[1];roofMat.opacity=w0[2];cutG.scale.y=w0[3];BULBM.forEach((b,i)=>b.opacity=w0[4][i])}}
 /* ---------- Santa's live face in the talk box: his real model, filmed close up by its own small renderer on the portrait's own
    canvas (the game draws at a low resolution, so the face gets its own), so the portrait talks, blinks and looks just like him.
