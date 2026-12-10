@@ -21,13 +21,18 @@ function sweep(quiet){try{if(!Array.isArray(S.msgs))return;if(!Array.isArray(S.s
  if(!quiet)got.slice(-3).forEach(m=>pop(m.body));
  if(typeof updateVersion=='function'&&!quiet)try{updateVersion()}catch(e){}}catch(e){console.error('spotifly inbox',e)}}
 window.sfSweep=sweep;
-/* the pop-up card */
+/* the pop-up card: one format for every app notification (WaveFern, Messages ...), top right, quick.
+   appToast({ico,name,body,color,go,ms}); ico = image src, color = accent stripe, go = click action */
 let box=null;
-function pop(body){try{if(!box||!document.body.contains(box)){box=document.createElement('div');box.id='sfincb';document.body.appendChild(box)}
- const d=document.createElement('button');d.className='sfinc';d.type='button';
- d.innerHTML=`<img src="${IC.fw}" alt=""><span><b>WaveFern</b><small>now</small><br>${esc(short(body))}</span>`;
- d.onclick=()=>{d.remove();sfOpenN()};box.appendChild(d);while(box.children.length>3)box.firstChild.remove();
- requestAnimationFrame(()=>d.classList.add('in'));setTimeout(()=>{d.classList.remove('in');setTimeout(()=>d.remove(),300)},7000)}catch(e){}}
+function appToast(o){try{if(!box||!document.body.contains(box)){box=document.createElement('div');box.id='sfincb';document.body.appendChild(box)}
+ const d=document.createElement('button');d.className='sfinc';d.type='button';if(o.color)d.style.borderLeftColor=o.color;
+ d.innerHTML=`<img src="${o.ico||IC.fw}" alt=""><span><b${o.color?` style="color:${o.color}"`:''}>${esc(o.name||'WaveFern')}</b><small>now</small><br>${esc(short(o.body))}</span>`;
+ const kill=()=>{d.classList.remove('in');setTimeout(()=>d.remove(),300)};
+ d.onclick=()=>{d.remove();if(o.go)try{o.go()}catch(e){}};box.appendChild(d);while(box.children.length>3)box.firstChild.remove();
+ try{snd('ping')}catch(e){}
+ requestAnimationFrame(()=>d.classList.add('in'));setTimeout(kill,o.ms||4500)}catch(e){}}
+window.appToast=appToast;
+const pop=body=>appToast({name:'WaveFern',body,go:()=>sfOpenN()});
 window.sfOpenN=function(){try{if(mode=='pc'){app=1;smo=0;pg='notif';pcR();return}if(mode=='phone'){PH.app='sf';PH.view=null;PH.sft='nt';phR();return}say('Open WaveFern on your laptop or Gphone to read it.')}catch(e){}};
 /* the list, used by both the computer page and the phone tab */
 function list(ph){const L=(S.sfN||[]).slice().reverse();
@@ -53,6 +58,20 @@ PG.notif=()=>list(0);
 {const r0=resetState;resetState=function(){const r=r0.apply(this,arguments);if(!Array.isArray(S.sfN))S.sfN=[];sweep(1);return r}}
 sweep(1);
 setInterval(()=>sweep(),700);
+/* Messages: every new chat or new line from someone else pops the same card (the old "Check Messages" text toasts are dropped) */
+{const seen=new Map;let first=1;
+ const say0=say;say=function(t){if(typeof t=='string'&&/Check Messages|messaged you|sent you a message|^New message from/.test(t))return;return say0.apply(this,arguments)};
+ const opened=m=>{try{return S.chat==m.id&&((mode=='pc'&&app=='msg')||(mode=='phone'&&PH.app=='msg'))}catch(e){return false}};
+ const openMsg=m=>{try{S.chat=m.id;if(mode=='pc'){app='msg';smo=0;pcR();return}if(mode=='phone'){phApp('msg');return}say('Open Messages on your computer or Gphone.')}catch(e){}};
+ const who=m=>m.a!==undefined&&typeof ART!='undefined'&&ART[m.a]?ART[m.a][0]:(m.from||'Messages');
+ const txt=m=>{const l=Array.isArray(m.log)&&m.log.length?m.log[m.log.length-1]:null;return l&&l.f!='me'&&l.t?l.t:(m.body||'')};
+ setInterval(()=>{try{if(!Array.isArray(S.msgs))return;const fresh=[];
+  S.msgs.forEach(m=>{if(!m||m.hid)return;const n=Array.isArray(m.log)?m.log.length:0,k=n+'|'+(m.body||'').length,o=seen.get(m.id);seen.set(m.id,k);
+   if(first||o===k)return;if(m.unread&&!m.ghost&&!opened(m)&&txt(m))fresh.push(m)});
+  if(first){first=0;return}
+  if(fresh.length>1)appToast({ico:IC.msg,name:'Messages',color:'#7a3df0',body:fresh.length+' new messages',go:()=>openMsg(fresh[fresh.length-1])});
+  else if(fresh.length)appToast({ico:IC.msg,name:who(fresh[0]),color:'#7a3df0',body:txt(fresh[0]),go:()=>openMsg(fresh[0])})}catch(e){}},700);
+ {const l0=loadCode;loadCode=function(){const r=l0.apply(this,arguments);first=1;seen.clear();return r}}}
 const st=document.createElement('style');st.textContent=`
 #sfincb{position:fixed;top:14px;right:14px;z-index:9000;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
 .sfinc{pointer-events:auto;display:flex;gap:10px;align-items:flex-start;width:300px;max-width:calc(100vw - 28px);box-sizing:border-box;text-align:left;padding:10px 12px;background:#121212;color:#fff;border:2px solid #000;border-left:5px solid #a66bff;border-radius:8px;box-shadow:4px 4px 0 #0008;font-family:inherit;font-size:13px;line-height:1.35;cursor:pointer;transform:translateX(120%);opacity:0;transition:transform .25s,opacity .25s}
