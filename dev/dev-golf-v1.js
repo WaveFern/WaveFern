@@ -129,12 +129,17 @@ const wnd=(w)=>[w.s*Math.sin(w.a),w.s*Math.cos(w.a)];
 const FACE=[[[1,0,0],[[1,-1,1],[1,-1,-1],[1,1,-1],[1,1,1]]],[[-1,0,0],[[-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,1,-1]]],[[0,1,0],[[-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1]]],[[0,-1,0],[[-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1]]],[[0,0,1],[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]]],[[0,0,-1],[[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1]]]];
 const TRI=[0,1,2,0,2,3],CC={};
 const colr=h=>CC[h]||(CC[h]=new THREE.Color(h));
-function Batch(){const P=[],N=[],Cl=[];
- return{box(x,y,z,w,h,d,c,ry){const co=colr(c),cs=Math.cos(ry||0),sn2=Math.sin(ry||0);
+function Batch(){const P=[],N=[],Cl=[],BK=[];
+ return{box(x,y,z,w,h,d,c,ry){const co=colr(c),cs=Math.cos(ry||0),sn2=Math.sin(ry||0);BK.push(Math.floor(x/32)+','+Math.floor(z/32));
    for(const[n,q]of FACE){for(const k of TRI){const v=q[k];const lx=v[0]*w/2,lz=v[2]*d/2;P.push(x+lx*cs+lz*sn2,y+v[1]*h/2,z-lx*sn2+lz*cs);
      N.push(n[0]*cs+n[2]*sn2,n[1],-n[0]*sn2+n[2]*cs);Cl.push(co.r,co.g,co.b)}}},
   mesh(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(Cl,3));
-   const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true}));m.frustumCulled=false;return m}}}
+   const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true}));m.frustumCulled=false;return m},
+  /* v57.0.12: the same boxes as 32 m tiles with their own bounds (frustum culled), for the big course batches */
+  tiles(){const R=new Map();BK.forEach((k,i)=>{let l=R.get(k);if(!l)R.set(k,l=[]);l.push(i)});const mat=new THREE.MeshLambertMaterial({vertexColors:true}),grp=new THREE.Group(),V=36;
+   R.forEach(l=>{const p=new Float32Array(l.length*V*3),n=new Float32Array(l.length*V*3),c=new Float32Array(l.length*V*3);
+    l.forEach((b,i)=>{for(let j=0;j<V*3;j++){p[i*V*3+j]=P[b*V*3+j];n[i*V*3+j]=N[b*V*3+j];c[i*V*3+j]=Cl[b*V*3+j]}});
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(n,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));g.computeBoundingSphere();grp.add(new THREE.Mesh(g,mat))});return grp}}}
 function label(g,text,w,h,x,y,z,bg,fg,ry){const cv=document.createElement('canvas');cv.width=w*96;cv.height=h*96;const c=cv.getContext('2d');c.fillStyle=bg;c.fillRect(0,0,cv.width,cv.height);
  c.strokeStyle=fg;c.lineWidth=5;c.strokeRect(5,5,cv.width-10,cv.height-10);c.fillStyle=fg;c.font='bold '+Math.round(cv.height*.42)+'px monospace';c.textAlign='center';c.textBaseline='middle';c.fillText(text,cv.width/2,cv.height/2+2);
  const t=new THREE.CanvasTexture(cv);t.magFilter=THREE.NearestFilter;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}));m.position.set(x,y,z);m.rotation.y=ry||0;g.add(m);return m}
@@ -168,6 +173,13 @@ function quadMesh(nx,nz,vx,vz,vy,vn,cellCol,mat){const pos=[],nor=[],col=[],uv=[
   idx.push(v,v+1,v+2,v+2,v+1,v+3);v+=4}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
  g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeBoundingSphere();return new THREE.Mesh(g,mat)}
+/* v57.0.12: split a quadMesh into 32 m tiles with their own bounds, so three.js can skip the tiles you cannot see (a whole course was one 59k-triangle mesh with frustumCulled=false, drawn in full in the main and the shadow pass whenever you were within view range of it) */
+function chunkQuads(m,T){const g=m.geometry,P=g.attributes.position.array,N=g.attributes.normal.array,C=g.attributes.color.array,U=g.attributes.uv.array,nq=g.index.count/6,R=new Map();
+ for(let q=0;q<nq;q++){const k=Math.floor(P[q*12]/T)+','+Math.floor(P[q*12+2]/T);let l=R.get(k);if(!l)R.set(k,l=[]);l.push(q)}
+ const grp=new THREE.Group();R.forEach(l=>{const n=l.length*4,p=new Float32Array(n*3),nr=new Float32Array(n*3),c=new Float32Array(n*3),u=new Float32Array(n*2),ix=new Uint32Array(l.length*6);
+  l.forEach((q,i)=>{p.set(P.subarray(q*12,q*12+12),i*12);nr.set(N.subarray(q*12,q*12+12),i*12);c.set(C.subarray(q*12,q*12+12),i*12);u.set(U.subarray(q*8,q*8+8),i*8);const v=i*4;ix.set([v,v+1,v+2,v+2,v+1,v+3],i*6)});
+  const h=new THREE.BufferGeometry();h.setAttribute('position',new THREE.BufferAttribute(p,3));h.setAttribute('normal',new THREE.BufferAttribute(nr,3));h.setAttribute('color',new THREE.BufferAttribute(c,3));h.setAttribute('uv',new THREE.BufferAttribute(u,2));h.setIndex(new THREE.BufferAttribute(ix,1));h.computeBoundingSphere();
+  grp.add(new THREE.Mesh(h,m.material))});g.dispose();return grp}
 /* v55.23.0: the club grounds. The three courses and the clubhouse sit on one shared lawn (the strips between the courses and a band
    round them) that fades into the island grass over its last 8 m, so the club no longer looks like three squares dropped on the field.
    It lies at y -0.04: above the island and airfield grass, under the roads (cells on a road are left out) and the course ground. */
@@ -210,7 +222,7 @@ function buildCourse(ci){if(built[ci])return;built[ci]=1;const C=CRS[ci],g=new T
   const fc=near.some(o=>pdist(o,x,z)<o.hw+2.5),e=Math.min(x-(C.x0-4),C.x1+4-x,z-C.bz0,C.bz1-z),t=e<10?1-e/10:0;
   const r0=fc?mix(cl[0],cl[1],.42,1).slice():[cl[0].r,cl[0].g,cl[0].b];
   return[lerp(r0[0],est.r,t)*wash*spk,lerp(r0[1],est.g,t)*wash*spk,lerp(r0[2],est.b,t)*wash*spk]};
- const terr=quadMesh(nx,nz,i=>x0+i*cs,j=>z0+j*cs,hv,nm,(i,j)=>{const c=cell(i,j);return c&&[c[0],c[1],c[2],c[3]]},gmat());terr.frustumCulled=false;g.add(terr);
+ const terr=quadMesh(nx,nz,i=>x0+i*cs,j=>z0+j*cs,hv,nm,(i,j)=>{const c=cell(i,j);return c&&[c[0],c[1],c[2],c[3]]},gmat());g.add(chunkQuads(terr,32));
 /* a trimmed hedge all round the course (was a beige panel fence), stepping with the ground; each 2.4 m block a slightly different green and height */
  {const fb=Batch(),PW=2.4,fx0=C.x0-3.4,fx1=C.x1+3.4,fz0=C.bz0+.7,fz1=C.bz1-.7,HG=['#2f6b34','#346f37','#2b6431','#38753a'];
   const shd=(h,k)=>'#'+colr(h).clone().multiplyScalar(k).getHexString();
@@ -222,7 +234,7 @@ function buildCourse(ci){if(built[ci])return;built[ci]=1;const C=CRS[ci],g=new T
   for(let j=0;j<nz2;j++){const z=fz0+sz2*(j+.5);seg(fx0,z,0,sz2);seg(fx1,z,0,sz2)}
   /* hitbox: the hedge is solid so nobody can walk into it or out of the course (cols = shared world colliders); C.hr is the walkable inside for the golfer on foot */
   C.hr=[fx0+.7,fz0+.7,fx1-.7,fz1-.7];if(typeof cols!='undefined'){const t=.6;[[fx0-t,fz0-t,fx1+t,fz0+t],[fx0-t,fz1-t,fx1+t,fz1+t],[fx0-t,fz0-t,fx0+t,fz1+t],[fx1-t,fz0-t,fx1+t,fz1+t]].forEach(q=>cols.push(q))}
-  g.add(fb.mesh())}
+  g.add(fb.tiles())}
  const b=Batch();
  const sh=(h,k)=>'#'+colr(h).clone().multiplyScalar(k).getHexString();
  C.trees.forEach(t=>{const gy=t[2],s=1+t[3]*.55,lf=cc.leaf[Math.floor(t[3]*9)%3],ry=t[3]*6,pine=ci==2&&t[3]>.3,tr=sh('#6b4a2b',.8+t[3]*.4);
@@ -236,7 +248,7 @@ function buildCourse(ci){if(built[ci])return;built[ci]=1;const C=CRS[ci],g=new T
   const tx=o.tee[0],tz=o.tee[1],ty=H(ci,tx,tz);b.box(tx+o.d*1.2,ty+.1,tz-2.3,.18,.18,.18,'#f2f2f2');b.box(tx+o.d*1.2,ty+.1,tz+2.3,.18,.18,.18,'#f2f2f2');
   label(g,(j+1)+' · PAR '+o.par+' · '+o.len+' m',3.2,.8,tx-o.d*3.5,ty+1.7,tz+3.2,'#1d4f2a','#ffffff',0);
   b.box(tx-o.d*3.5,ty+.85,tz+3.2,.12,1.7,.12,'#5a3a22')});
- g.add(b.mesh())}
+ g.add(b.tiles())}
 let clubBuilt=0;
 function buildClubhouse(){if(clubBuilt)return;clubBuilt=1;const b=Batch(),X=CLUB.x,Z=CLUB.z;
  b.box(X,.1,Z,24,.2,15,'#d8d2c0');b.box(X,2.2,Z-1,20,4.2,10,'#f3efe3');b.box(X,4.5,Z-1,21.6,.5,11.6,'#2f6a3a');b.box(X,5.1,Z-1,16,.7,8,'#2f6a3a');b.box(X,5.7,Z-1,10,.7,5,'#3a7d46');
