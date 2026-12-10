@@ -2,6 +2,7 @@
 
 Newest first. One line per shipped change; details live in `version.js` (`VERSION_HISTORY`).
 
+- v57.0.0 (2026-12-10, drop): released HD pixel pass, HD buildings, Interiors v2 + themed hotels, Shop goods, Awards gala by removing their `FW_DEV` gate (`dev-hd-v1`, `dev-hd-build-v1`, `dev-interiors-v2`, `dev-int2-*`, `dev-hotels-v2`, `dev-shop-goods-v1`, `dev-awards-gala-v1`, `dev-awards-show-v1`). Free camera, far zoom-out, unlimited taxis, Disbimp shop card/free car stay dev-only.
 - v56.0.244 (2026-12-08): song streams match monthly listeners (`278-stream-match.js`): top song ~8x monthly listeners, old songs catch up over ~3 weeks; earnings unchanged (natural streams drive money).
 - (2026-12-07, FW_DEV): Shop goods `dev/dev-shop-goods-v1.js`: street shops that only talked now sell things (Storage items with previews, wardrobe clothes, pharmacy energy); tour-city keepsake buys put an item in Storage.
 - (2026-12-07, FW_DEV): Interiors v2: all 37 shop room designs rebuilt (Gphone Store like a flagship phone store, plus fashion, food, dining, shops, offices groups in `dev/dev-int2-*.js`) and tour-city hotels themed by country (`dev/dev-hotels-v2.js`, 14 themes). Tower floors (57a-e) and the tour-city shop rooms are not changed yet.

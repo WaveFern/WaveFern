@@ -16,7 +16,7 @@
    - presenters talk with their hands, nod and shift their weight, G.talk
    Test hook: window.FW_GALA (start(), state()). ?nogala skips it. */
 (function(){
- if(!window.FW_FEAT||!window.FW_DEV)return;
+ if(!window.FW_FEAT)return;
  if(/[?&](noawards|nogala)/.test(location.search))return;
  const X=window.AWX;if(!X)return;
  const G=X.gala={};

@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v56.0.247';
+const GAME_VERSION='v57.0.0';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v57.0.0',n:'Release day: HD pixel pass, HD buildings, new shop interiors, themed hotels, shop goods, Gramophone Awards gala go live'},
  {v:'v56.0.247',n:'Dev only: zoom far out with the wheel (culling keeps the normal view so you can watch it work), free camera (backslash), unlimited taxis'},
  {v:'v56.0.246',n:'Main menu: Sign out now sits at the very bottom, below Wiki and Newsletter.'},
  {v:'v56.0.245',n:'Main menu: removed the Watch trailer button, Settings now sits just above the bottom, and Wiki and Newsletter share one row at the bottom.'},
