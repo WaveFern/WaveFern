@@ -1,4 +1,4 @@
-/* WaveFern interiors v2, offices rooms. Only on /dev/ (FW_DEV); registers into FW_INT2 (dev/dev-interiors-v2.js). */
+/* WaveFern interiors v2, offices rooms. Live; registers into FW_INT2 (dev/dev-interiors-v2.js). */
 (function(){const R=window.FW_INT2;if(!R)return;const H=R.h;
  const rnd=s=>()=>(s=(s*1664525+1013904223)>>>0)/4294967296;
  const bars=(g,x,y,w,n,c,gap)=>{g.fillStyle=c;for(let k=0;k<n;k++)g.fillRect(x,y+k*(gap||3),w-(k%3)*Math.floor(w/5),1)};

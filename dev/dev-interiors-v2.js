@@ -1,11 +1,11 @@
-/* WaveFern interiors v2. Only on /dev/ (FW_DEV). ?noint2 skips it. Test hook: window.FW_INT2.
+/* WaveFern interiors v2. LIVE (gate removed v56.0.0 drop). ?noint2 skips it. Test hook: window.FW_INT2.
    Loads right before 27-boot.js, so its ixRoom wrapper is in place when the shop rooms are built (buildVenues at boot).
    Every shop room is still made by ixRoom (55-interiors.js): 10 x 8 at (ox, 320), back wall at z 0, left wall at x 0,
    door in the front middle, keeper standing at (5, 1.8) behind the counter at (5, 3.2). A room listed in FW_INT2.rooms
    (by SHOPS name) gets its options replaced by the new design; the keeper, the Talk/Leave spots and the door stay where
    they were, so nothing about how the shop works changes. Rooms are modelled on the real kind of shop they stand for. */
 (function(){
- if(!window.FW_DEV)return;
+
  if(/[?&]noint2\b/.test(location.search))return;
  if(typeof ixRoom!='function')return;
  const R=window.FW_INT2={rooms:{},built:{},err:{},tex:{}};

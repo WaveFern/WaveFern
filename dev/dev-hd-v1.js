@@ -1,4 +1,4 @@
-/* WaveFern HD pixel pass (v1). Only on /dev/ (FW_DEV). ?nohd skips it. Test hook: window.FW_HD.
+/* WaveFern HD pixel pass (v1). LIVE (gate removed v56.0.0 drop). ?nohd skips it. Test hook: window.FW_HD.
    It loads after every other script and installs once the dev graphics pack (dev-graphics-v12) and the zone cull (251) have wrapped
    renderer.render, so this is the outermost wrapper. What it does to the main view (the scene drawn with the game camera `cam`):
    1. Still pixels. The orthographic camera is moved onto the pixel grid before each draw and the canvas is shifted back by the
@@ -14,7 +14,7 @@
    4. The sun moves through the day in four steps (morning, day, afternoon, evening) instead of every frame, so shadows never creep.
    Nothing is saved; turn parts off with FW_HD.set({snap,fx,ao,edge,glow,glare,moon,ss}) or in the DEV panel. */
 (function(){
- if(!window.FW_DEV)return;
+
  if(/[?&]nohd\b/.test(location.search))return;
  const HD=window.FW_HD={ok:false,on:true,snap:true,fx:true,detail:true,ao:true,edge:true,glow:true,glare:true,moon:true,ss:true,frames:0,err:null};
  try{const s=JSON.parse(localStorage.getItem('fw_hd1')||'null');if(s&&typeof s=='object')for(const k in s)if(typeof HD[k]=='boolean')HD[k]=s[k]}catch(e){}

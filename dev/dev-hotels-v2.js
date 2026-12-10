@@ -1,4 +1,4 @@
-/* WaveFern hotels v2. Only on /dev/ (FW_DEV). ?noint2 skips it. Test hook: window.FW_HOTEL2. Loads right after dev-world-v1.js so its DCITY.mkRoom wrapper is the outermost (dev-abroad-v1 and dev-world-v1 recolour the hotel too).
+/* WaveFern hotels v2. LIVE (gate removed v56.0.0 drop). ?noint2 skips it. Test hook: window.FW_HOTEL2. Loads right after dev-world-v1.js so its DCITY.mkRoom wrapper is the outermost (dev-abroad-v1 and dev-world-v1 recolour the hotel too).
    The tour-city hotel (lobby + your room, hotelRooms() in 152-tour-city-life.js) looked the same in every country.
    This wraps DCITY.mkRoom for the 'lobby' and 'room' keys only: the floor and wall colours come from the country's
    theme, every box the original builder adds is recoloured through the theme's palette, and before the room is
@@ -21,7 +21,7 @@
    tropical (Thailand, Indonesia): teak, rattan, carved panels, orchids, water bowl
    lodge (Nigeria, South Africa, Kenya): warm wood, woven baskets, earthy textiles, carved art */
 (function(){
- if(!window.FW_DEV)return;
+
  if(/[?&]noint2\b/.test(location.search))return;
  const D=window.DCITY;if(!D||typeof D.mkRoom!='function')return;
  const HT=window.FW_HOTEL2={built:{},err:null,theme:null};
