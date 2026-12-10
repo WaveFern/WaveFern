@@ -25,14 +25,18 @@ function plain(c){
  else if(!m.isMeshBasicMaterial)return false;
  if(!g||!g.isBufferGeometry||!g.attributes.position||!g.attributes.normal||g.morphAttributes&&g.morphAttributes.position)return false;
  return true}
-/* one number per box that changes when anything that shows changes */
-function sig(c){const m=c.material,p=c.position,r=c.rotation,s=c.scale;let h=(m&&m.id||0)*7.13+(c.geometry&&c.geometry.id||0)*3.7+(c.visible?1:0)*.37+c.layers.mask*1.9;
- if(m&&m.color)h+=m.color.r*11.3+m.color.g*13.7+m.color.b*17.9;
- return h+p.x*1.31+p.y*2.17+p.z*3.11+r.x*5.3+r.y*5.9+r.z*6.7+s.x*7.7+s.y*8.3+s.z*9.1}
+/* what shows of a box, as 17 numbers compared one by one (a weighted sum could cancel out) */
+const K=17;
+function sigW(c,a,o){const m=c.material,p=c.position,r=c.rotation,q=c.scale,cl=m&&m.color;
+ a[o]=m&&m.id||0;a[o+1]=c.geometry&&c.geometry.id||0;a[o+2]=c.visible?1:0;a[o+3]=c.layers.mask;a[o+4]=cl?cl.r:-1;a[o+5]=cl?cl.g:-1;a[o+6]=cl?cl.b:-1;
+ a[o+7]=p.x;a[o+8]=p.y;a[o+9]=p.z;a[o+10]=r.x;a[o+11]=r.y;a[o+12]=r.z;a[o+13]=q.x;a[o+14]=q.y;a[o+15]=q.z;a[o+16]=c.parent?c.parent.id:-1}
+const SC=new Float64Array(K);
+function same(c,a,o){sigW(c,SC,0);for(let i=0;i<K;i++)if(SC[i]!==a[o+i])return false;return true}
+function sigs(kids){const a=new Float64Array(kids.length*K);kids.forEach((c,i)=>sigW(c,a,i*K));return a}
 function unmerge(g){const d=g._fb;if(!d)return;d.meshes.forEach(m=>{if(m.parent)m.parent.remove(m);m.geometry.dispose();m.material.dispose()});
  d.kids.forEach(c=>{if(c._fbHid){if(!c._ghid&&c.layers.mask===0)c.layers.mask=c._fbL;/* a box that 122-graphics hid for detail meanwhile (or another layer someone set) keeps that layer */c._fbHid=0}});g._fb=null;DONE.delete(g)}
 function merge(g){
- const kids=g.children.filter(plain);if(kids.length<2)return void(g._fb={meshes:[],kids:[],sig:kids.map(sig),all:g.children.slice(),n:g.children.length});
+ const kids=g.children.filter(plain);if(kids.length<2)return void(g._fb={meshes:[],kids:[],sig:sigs(kids),all:g.children.slice(),n:g.children.length});
  g.updateMatrixWorld(true);
  const B={l:[],f:[],b:[]};
  kids.forEach(c=>{if(c.matrixAutoUpdate)c.updateMatrix();let k='b';
@@ -51,21 +55,23 @@ function merge(g){
   bg.computeBoundingBox();bg.computeBoundingSphere();
   const mm=new THREE.Mesh(bg,mats(k));mm.name='fbatch';mm.userData.fbatch=k;mm.matrixAutoUpdate=false;/* sits at the group origin */
   meshes.push(mm)}
+ g._fb={meshes,kids,sig:null,all:g.children.filter(c=>!c.userData.fbatch),n:g.children.length+meshes.length};DONE.add(g);/* recorded first, so unmerge can always put the boxes back */
  kids.forEach(c=>{c._fbL=c.layers.mask;c._fbHid=1;c.layers.mask=0});/* if 122-graphics later hides a merged box for detail, its layer changes, the piece is rebuilt without it and it stays hidden */
  meshes.forEach(m=>g.add(m));
- g._fb={meshes,kids,sig:kids.map(sig),all:g.children.filter(c=>!c.userData.fbatch),n:g.children.length};DONE.add(g)}
+ g._fb.sig=sigs(kids)}
 /* how often each box changed lately: a box that changes 3 times within 10 s is an animated part and stays out of the merge */
 function bump(c){const t=performance.now();c._fbT=(c._fbT||[]).filter(x=>t-x<10000);c._fbT.push(t);if(c._fbT.length>=3)c._fbNo=1}
 function check(g){const d=g._fb;
  if(!d){merge(g);return}
+ if(d.fail)return;/* a piece whose merge threw stays as it was (separate boxes), no retry */
  let bad=false;
  if(g.children.length!==d.n)bad=true;/* something added or removed a child */
- else for(let i=0;i<d.kids.length;i++){const c=d.kids[i];if(c.parent!==g||sig(c)!==d.sig[i]){bump(c);bad=true}}
+ else for(let i=0;i<d.kids.length;i++){const c=d.kids[i];if(c.parent!==g||!same(c,d.sig,i*K)){bump(c);bad=true}}
  if(!bad){/* a box that became plain since (a light turned back on, detail hiding switched off at a higher graphics preset) joins the merge */let n=0;const ch=g.children;for(let i=0;i<ch.length;i++){const c=ch[i];if(!c._fbHid&&!c.userData.fbatch&&plain(c))n++}if(n&&n+d.kids.length>=2)bad=true}
  if(bad){unmerge(g);merge(g)}}
 let busy=0;
 function tick(){if(busy||!ON||typeof scene=='undefined'||!scene)return;busy=1;
- try{const live=new Set();for(let i=0;i<PL.length;i++){const q=PL[i];if(!q||!q.m||!q.m.isObject3D||!q.m.parent)continue;live.add(q.m);try{check(q.m)}catch(e){try{unmerge(q.m)}catch(_){}q.m._fb={meshes:[],kids:[],sig:[],all:[],n:-1};console.warn('furniture batch',q.t,e)}}
+ try{const live=new Set();for(let i=0;i<PL.length;i++){const q=PL[i];if(!q||!q.m||!q.m.isObject3D||!q.m.parent)continue;live.add(q.m);try{check(q.m)}catch(e){try{unmerge(q.m)}catch(_){}q.m._fb={meshes:[],kids:[],sig:null,all:[],n:-1,fail:1};console.warn('furniture batch',q.t,e)}}
   DONE.forEach(g=>{if(!live.has(g))unmerge(g)})}finally{busy=0}}
 setInterval(tick,300);
 window.FW_FBATCH={tick,
