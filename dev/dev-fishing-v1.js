@@ -715,7 +715,7 @@ function geoOf(id){if(GEO[id])return GEO[id];const o=FM[id]||FM.weed;let b=MB();
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(b.n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(b.c,3));
  g.setAttribute('aSw',new THREE.Float32BufferAttribute(b.w,1));g.setAttribute('aGl',new THREE.Float32BufferAttribute(b.g,1));g.setAttribute('aCt',new THREE.Float32BufferAttribute(b.ct,3));
  g.computeBoundingBox();const bb=g.boundingBox,cx=(bb.min.x+bb.max.x)/2,cy=(bb.min.y+bb.max.y)/2,cz=(bb.min.z+bb.max.z)/2,L=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z,bb.max.y-bb.min.y)||1;
- g.translate(-cx,-cy,-cz);g.scale(1/L,1/L,1/L);{const A=g.attributes.aCt.array;for(let i=0;i<A.length;i+=3){A[i]=(A[i]-cx)/L;A[i+1]=(A[i+1]-cy)/L;A[i+2]=(A[i+2]-cz)/L}}g.computeBoundingBox();g.computeBoundingSphere();g.userData.fish=1;return GEO[id]=g}
+ g.translate(-cx,-cy,-cz);g.scale(1/L,1/L,1/L);{const A=g.attributes.aCt.array;for(let i=0;i<A.length;i+=3){A[i]=(A[i]-cx)/L;A[i+1]=(A[i+1]-cy)/L;A[i+2]=(A[i+2]-cz)/L}}g.computeBoundingBox();g.computeBoundingSphere();/* the swim wobble is done in the vertex shader, so pad the bounds (model is 1 long; wobble up to .22 x tail weight 1.5 = .33) and let fish3 meshes be frustum culled */g.boundingBox.expandByScalar(.5);g.boundingSphere.radius=g.boundingSphere.radius+.5;g.userData.fish=1;return GEO[id]=g}
 const FVS='attribute float aSw;attribute float aGl;attribute vec3 aCt;uniform float uT;uniform float uA;uniform float uK;uniform float uM;varying float vGl;\n';
 function fishMat(id){const o=FM[id]||{},m=new THREE.MeshLambertMaterial({vertexColors:true});
  m.userData.U={uT:{value:0},uA:{value:.06},uK:{value:o.k||5},uM:{value:o.m!=null?o.m:o.kind=='crab'?2:0}};m.userData.xms=1;
@@ -724,7 +724,7 @@ function fishMat(id){const o=FM[id]||{},m=new THREE.MeshLambertMaterial({vertexC
   sh.fragmentShader='varying float vGl;\n'+sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.rgb=mix(gl_FragColor.rgb,vColor*1.3+.2,vGl);')};
  return m}
 /* a 3D catch: one mesh, its own material (the swim uniforms), the shared geometry; len = metres along its longest side */
-function fish3(id,len){const m=new THREE.Mesh(geoOf(id),fishMat(id));m.scale.setScalar(len||1);m.userData.fid=id;m.userData.ph=Math.random()*9;m.frustumCulled=false;return m}
+function fish3(id,len){const m=new THREE.Mesh(geoOf(id),fishMat(id));m.scale.setScalar(len||1);m.userData.fid=id;m.userData.ph=Math.random()*9;return m}
 /* t = seconds, amp = how hard it swims (0 still, .06 calm, .14 fighting, .22 flopping) */
 function swim(m,t,amp,fr){if(!m||!m.material||!m.material.userData.U)return;const U=m.material.userData.U,o=FM[m.userData.fid]||{};U.uT.value=(t+m.userData.ph)*(fr||o.fl||6.5);U.uA.value=amp==null?.06:amp}
 function disposeM(m){if(!m)return;try{if(m.parent)m.parent.remove(m);m.material.dispose()}catch(e){}}

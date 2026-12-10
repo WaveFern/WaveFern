@@ -3,10 +3,11 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v57.0.26';
+const GAME_VERSION='v57.0.27';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v57.0.26',n:'Search: trailer page added to the sitemap with a canonical link'},
+ {v:'v57.0.27',n:'Search: trailer page added to the sitemap with a canonical link'},
+ {v:'v57.0.26',n:'Fishing pier fish models are now frustum culled (about 20k triangles and 12 draw calls no longer drawn when off screen)'},
  {v:'v57.0.25',n:'New soundtrack track: Karl (Settings > Music, wiki Credits player)'},
  {v:'v57.0.24',n:'Cozier night: softer moonlight, gentler glow and lightning flashes'},
  {v:'v57.0.23',n:'Car engine sound: continuous multi-layer engine for your car (gears, idle lope, intake, road); softer traffic engines'},
