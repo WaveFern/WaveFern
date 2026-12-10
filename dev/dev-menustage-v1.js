@@ -18,7 +18,7 @@
  const DENS=lowEnd?.55:1;
 
  const st=document.createElement('style');
- st.textContent='body.fwmenubg.fwmenustage canvas#c{visibility:visible;animation:fwmsin 1.4s ease-out}@keyframes fwmsin{from{opacity:0}to{opacity:1}}#fwmfade{position:fixed;inset:0;z-index:0;background:#000;opacity:0;pointer-events:none;transition:opacity .55s ease}body.fwmenustage #fwmfade{display:block}body:not(.fwmenustage) #fwmfade{display:none}';
+ st.textContent='body.fwmenubg.fwmenustage canvas#c{visibility:visible;animation:fwmsin 1.4s ease-out}@keyframes fwmsin{from{opacity:0}to{opacity:1}}#fwmfade{position:fixed;inset:0;z-index:0;background:#000;opacity:0;pointer-events:none;transition:opacity .55s ease}body.fwmenustage #fwmfade{display:block}body:not(.fwmenustage) #fwmfade{display:none}body.fwmenustage #pzo{background:radial-gradient(ellipse at 62% 55%,rgba(2,3,10,.12),rgba(2,3,10,.6) 85%),linear-gradient(90deg,rgba(2,3,10,.45),rgba(2,3,10,0) 50%)!important}';
  document.head.appendChild(st);
  const fade=document.createElement('div');fade.id='fwmfade';
 
@@ -106,9 +106,9 @@
 
  /* ---- step 2: lights, sky, beams, lasers, pyro, confetti, fireworks ---- */
  function buildFx(){
-  SC.background=new THREE.Color(0x070a1c);SC.fog=new THREE.FogExp2(0x0d0b26,.0055);
-  SC.add(new THREE.AmbientLight(0x6a78b4,1.25));SC.add(new THREE.HemisphereLight(0xa8bcff,0x2c2044,.75));
-  const dl=new THREE.DirectionalLight(0xd0dcff,.8);dl.position.set(-30,60,50);SC.add(dl);
+  SC.background=new THREE.Color(0x070a1c);SC.fog=new THREE.FogExp2(0x0a0820,.0085);
+  SC.add(new THREE.AmbientLight(0x5664a4,.95));SC.add(new THREE.HemisphereLight(0x8094e0,0x1c1432,.55));
+  const dl=new THREE.DirectionalLight(0xc0ccff,.65);dl.position.set(-30,60,50);SC.add(dl);
   lights.p1=new THREE.PointLight(0xff3d9a,1.5,110);lights.p1.position.set(-20,18,-18);SC.add(lights.p1);
   lights.p2=new THREE.PointLight(0x35c8ff,1.5,110);lights.p2.position.set(20,18,-18);SC.add(lights.p2);
   lights.p3=new THREE.PointLight(0xffe2a0,.9,90);lights.p3.position.set(0,14,-8);SC.add(lights.p3);
