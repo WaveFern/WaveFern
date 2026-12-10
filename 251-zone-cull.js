@@ -24,17 +24,17 @@
 if(typeof THREE=='undefined'||typeof scene=='undefined'||typeof renderer=='undefined'||typeof cam=='undefined')return;
 const NOCULL=/[?&]nocull/.test(location.search);
 const ZMAX=90,REBUILD=2500,MIN_OBJ=2;
-const Z=window.FW_ZONE={off:NOCULL,zones:[],hidden:0,tested:0,built:0,buildMs:0,frame:0,realCam:null,
+const Z=window.FW_ZONE={off:NOCULL,viewK:1,/* dev zoom-out: cull as if the view were this many times smaller (1 = normal) */zones:[],hidden:0,tested:0,built:0,buildMs:0,frame:0,realCam:null,
  /* is this object (its world box, worked out once and refreshed with the zones) within margin of the main camera's view? */
  seen(o,m){if(Z.off||!o)return true;let b=BX.get(o);if(!b||Z.frame-b.f>150){b=boxOf(o);BX.set(o,b)}return b.e?Z.seenBox(b.b,m):true},
  seenBox(b,m){if(Z.off||!b||!viewOk())return true;fr();m=m==null?8:m;TB.min.set(b.min.x-m,b.min.y-m,b.min.z-m);TB.max.set(b.max.x+m,b.max.y+m,b.max.z+m);return FR.intersectsBox(TB)},
  stats(){return{on:!Z.off,zones:Z.zones.length,hidden:Z.hidden,built:Z.built,buildMs:+Z.buildMs.toFixed(1),realCamIsMain:Z.realCam===cam}},
  rebuild(){dirty=1;lastBuild=0}};
-const FR=new THREE.Frustum(),PM=new THREE.Matrix4(),TB=new THREE.Box3(),BX=new WeakMap();
+const KM=new THREE.Matrix4(),FR=new THREE.Frustum(),PM=new THREE.Matrix4(),TB=new THREE.Box3(),BX=new WeakMap();
 let frF=-1;
 /* the culling view is the main camera, only while it is the camera actually drawing the world */
 const viewOk=()=>Z.realCam===cam;
-function fr(){const f=renderer.info.render.frame;if(f===frF)return;frF=f;cam.updateMatrixWorld();PM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);FR.setFromProjectionMatrix(PM)}
+function fr(){const f=renderer.info.render.frame;if(f===frF)return;frF=f;cam.updateMatrixWorld();PM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);if(Z.viewK>1.001){PM.premultiply(KM.makeScale(Z.viewK,Z.viewK,1))}FR.setFromProjectionMatrix(PM)}
 /* world box of a subtree from each mesh's geometry box (cheap: no vertex walk). e=0 when nothing in it could be bounded */
 const _b=new THREE.Box3();
 function boxOf(o){const b=new THREE.Box3();let e=0;o.traverse(x=>{if(x.visible===false)return;const g=x.geometry;if(!g||!(x.isMesh||x.isPoints||x.isLine||x.isSprite))return;
