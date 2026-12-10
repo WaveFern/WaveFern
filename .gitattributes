@@ -26,3 +26,4 @@ audio/refresh.mp3 -filter -diff -merge binary
 audio/sfx/*.mp3 -filter -diff -merge binary
 audio/froggy.mp3 -filter -diff -merge binary
 audio/gem.mp3 -filter -diff -merge binary
+audio/karl.mp3 -filter -diff -merge binary
