@@ -84,9 +84,18 @@ D.style=dsStyle;
 
 /* ---------- geometry helpers (all in the city's local frame) ---------- */
 const own=m=>{m.userData.dsOwn=1;if(m.geometry)m.geometry.userData.dsOwn=1;return m};
-const mkG=()=>{const G=xgNew();G.all=1;return G};
+const mkG=()=>{const G=xgNew();G.all=1;G.cs=24;return G};
+/* v57.0.12: tour-city meshes keep back faces only for the show/flyover cameras (they look from the other side). Triangles are sorted front-first and
+   drawn front-only (the same faces the home city keeps, so the normal view is pixel-identical); D.view being set draws everything. Cells are 24 wide (was 60) so culling drops more. */
+xgCell=(f=>function(G,x,z){if(!G.cs)return f(G,x,z);const k=Math.floor(x/G.cs)+','+Math.floor(z/G.cs);return G.c[k]||(G.c[k]={P:[],N:[],C:[],I:[],all:1})})(xgCell);
+const FACES=new Set(),XV3=[.62,.47,.62];let faceAll=false;
+function frontFirst(g){if(!g.index||!g.attributes.normal||g.userData.fc!=null)return;const ix=g.index.array,nm=g.attributes.normal.array,F=[],Bk=[];
+ for(let i=0;i<ix.length;i+=3){const v=ix[i]*3;(nm[v]*XV3[0]+nm[v+1]*XV3[1]+nm[v+2]*XV3[2]>-.02?F:Bk).push(ix[i],ix[i+1],ix[i+2])}
+ if(!Bk.length)return;ix.set(F.concat(Bk));g.userData.fc=F.length;g.setDrawRange(0,faceAll?Infinity:F.length);FACES.add(g)}
+D.faces=on=>{faceAll=!!on;FACES.forEach(g=>g.setDrawRange(0,on?Infinity:g.userData.fc))};
+{let vw=null;Object.defineProperty(D,'view',{get:()=>vw,set:v=>{vw=v;D.faces(!!v)},configurable:true,enumerable:true})}
 const bx=(G,w,h,d,c,x,y,z,ry,tc)=>xgBox(G,w,h,d,c,x,y,z,ry,tc);
-function flushTo(G,par,mat){return xgFlush(G,mat).forEach(m=>{scene.remove(m);own(m);par.add(m)})}
+function flushTo(G,par,mat){return xgFlush(G,mat).forEach(m=>{frontFirst(m.geometry);scene.remove(m);own(m);par.add(m)})}
 function quadY(G,x0,z0,x1,z1,y,c){xgQuad(xgCell(G,(x0+x1)/2,(z0+z1)/2),[[x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0]],c)}
 /* faces seen by the camera: +z (south) and +x (east) */
 function quadZ(G,x0,x1,y0,y1,z,c){xgQuad(xgCell(G,(x0+x1)/2,z),[[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]],c)}
@@ -615,7 +624,7 @@ D.arrive=function(id,o){o=o||{};dsCutCSS();if(!wtDest(id))return false;if(D.on&&
  if(o.at=='hotel'&&D.C.spots.hotel)dsPlace(D.C.spots.hotel.x,D.C.spots.hotel.z+1,0);else dsPlace(D.C.air.x1+10,D.C.mid+1.5,Math.PI/2);
  if(!o.quiet){dsCutscene(()=>{say((first?dw(D.C.s.lang).wel+' ':'Back in ')+wtPlace(D.C.d)+'! Press N for the city map.')})}
  return true};
-function dsTear(){const C=D.C;(C.peds||[]).forEach(n=>{for(const L of[NPC,VPED]){const i=L.indexOf(n);if(i>=0)L.splice(i,1)}});D.hooks.forEach(f=>{try{f('leave',C)}catch(e){}});dsDispose(C);D.C=null;D.on=0;D.id=null;D.room=null;D.view=null;const h=$('dshud');if(h)h.remove()}
+function dsTear(){const C=D.C;(C.peds||[]).forEach(n=>{for(const L of[NPC,VPED]){const i=L.indexOf(n);if(i>=0)L.splice(i,1)}});D.hooks.forEach(f=>{try{f('leave',C)}catch(e){}});dsDispose(C);FACES.forEach(g=>{if(g.userData.dsOwn)FACES.delete(g)});D.C=null;D.on=0;D.id=null;D.room=null;D.view=null;const h=$('dshud');if(h)h.remove()}
 D.leave=function(home){if(D.on)dsTear();if(S.dcity)S.dcity.loc=null;if(home){P.x=8;P.z=14;P.rot=0;camT.x=P.x;camT.z=P.z}return true};
 
 /* ---------- hooks into the game ---------- */
