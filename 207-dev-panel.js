@@ -26,10 +26,11 @@ const act={
  ann:()=>{localStorage.removeItem('fw_ann_seen');location.reload()},
  grant:()=>{if(!S.rv){S.rv=RS.V}S.fdr=S.fdr||{v:1,a:'Test Artist',d:41,g:{}};founderSync();say('Founder granted to this career');draw()},
  strip:()=>{delete S.fdr;founderSync();say('Founder removed from this career');draw()},
+ stad:i=>{const d=typeof WT_DEST!='undefined'?WT_DEST.filter(d=>d.venue).sort((a,b)=>b.venue.cap-a.venue.cap)[i]:null;if(!d||!window.DCITY||!DCITY.devShow)return;const r=DCITY.devShow(d.id);say(r||'Show starting at '+d.venue.n+'. Fly home after.')},
  save:()=>{autoSave();say('Saved to the sandbox');draw()},
  wipe:()=>{localStorage.clear();FW_CLOCK.set(null);location.reload()}
 };
-window.devAct=k=>act[k]();
+window.devAct=(k,a)=>act[k](a);
 function draw(){const open=el.classList.contains('o');
  const now=FW_CLOCK.now(),post=now>=CUT,lg=rsGet().e;
  let st=''+(typeof S=='object'&&S?'career: '+(S.artist||'(none)')+' · day '+S.day+' · rv '+(S.rv||0)+' · founder '+(S.fdr?'yes':'no'):'no career');
@@ -41,6 +42,7 @@ function draw(){const open=el.classList.contains('o');
 <h4>Make a test career</h4><button class=a onclick="devAct('old41')">Old career: Day 41, $48,250</button><button class=a onclick="devAct('two')">Two old careers</button><button class=a onclick="devAct('old1')">Old career: Day 1 (no Founder)</button><button class=a onclick="devAct('bad')">Corrupted save</button><button class=a onclick="devAct('junk')">Junk in the slot</button>
 <h4>Fresh start</h4><button class=a onclick="devAct('live')">Run the reset pass now</button><button class=a onclick="devAct('ann')">Show the notice again</button>
 <h4>Founder</h4><button class=a onclick="devAct('grant')">Make this career a Founder</button><button class=a onclick="devAct('strip')">Remove Founder from this career</button><button class=a onclick="devAct('save')">Save now</button>
+<h4>Stadium concert (needs 3+ songs)</h4>${(typeof WT_DEST!='undefined'?WT_DEST.filter(d=>d.venue).sort((a,b)=>b.venue.cap-a.venue.cap).slice(0,3):[]).map((d,i)=>`<button class=a onclick="devAct('stad',${i})">${d.venue.n} (${Math.round(d.venue.cap/1000)}k, ${d.city||d.country})</button>`).join('')}
 <h4>State</h4><pre>${st}\nLegacy careers: ${lg.length}${lg.map(e=>'\n- '+(e.artist||'unreadable')+' day '+e.day+(e.fd?' founder':'')+(e.used?' (adopted)':'')).join('')}</pre>
 <h4>Sandbox</h4><button class=a onclick="if(confirm('Delete everything in the dev sandbox?'))devAct('wipe')">Wipe the sandbox</button></div><button class=t onclick="this.parentNode.classList.toggle('o');devAct2()">DEV</button>`;
  if(open)el.classList.add('o')}
