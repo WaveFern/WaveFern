@@ -8,9 +8,11 @@
 (function(){
 /* ---------- 1. pedestrians step around you ---------- */
 const SIDE=1.0;/* how far either side of their line people may step (pavement is about 2.4 wide) */
-function avoidPrep(L,vert){L.forEach(n=>{if(n._ao){if(vert)n.x-=n._ao;else n.z-=n._ao}if(n._sp0!==undefined)n.sp=n._sp0})}
+function avoidPrep(L,vert){L.forEach(n=>{if(!n._ao&&!n.m.visible)return;/* hidden, not sidestepping: avoidApply keeps their speed at the base value */if(n._ao){if(vert)n.x-=n._ao;else n.z-=n._ao}if(n._sp0!==undefined)n.sp=n._sp0})}
 function avoidApply(L,vert,dt){const out0=HIN||IN,r=mode=='drive'?1.9:1.05;L.forEach(n=>{const out=!n.ext&&out0;/* n.ext: people placed in the airport or a city abroad stay active indoors */
+  if(!n._ao&&!n.m.visible){if(n._sp0===undefined)n._sp0=n.sp;n.sp=n._sp0;return}/* hidden and not sidestepping: nothing below would change */
   if(n._sp0===undefined)n._sp0=n.sp;
+  if(!n.m.visible&&!n._ao){n.sp=n._sp0;return}/* v57.0.12 perf: hidden and not sidestepping, nothing else below changes anything */
   let tgt=0,slow=1;const o=n._ao||0;
   if(!out&&n.m.visible&&n.st!=1){
    const lane=vert?n.x0:n.z0,al=(vert?P.z-n.z:P.x-n.x)*n.dir,pl=(vert?P.x:P.z)-lane;
@@ -33,7 +35,7 @@ const LANE=.42;
 function snapLane(n,vert){if(n.ext||n.f||typeof PAVE_MID=='undefined')return;const lat=vert?n.x0:n.z0,al=vert?n.z:n.x;let b=null,bd=1e9;
   (vert?RVV:RH).forEach(r=>{const d=Math.abs(lat-r[0]);if(d<bd&&al>r[1]-6&&al<r[2]+6){bd=d;b=r}});
   if(!b||bd>=ROAD_HALF*ROAD_K+.3)return;const v=b[0]+(lat>=b[0]?1:-1)*PAVE_MID;if(vert)n.x0=v;else n.z0=v}
-function lanes(L,vert){L.forEach(n=>{if(n._lb===undefined){try{snapLane(n,vert)}catch(e){}n._lb=vert?n.x0:n.z0;if(vert)n.x=n.x0;else n.z=n.z0}const o=(vert?-1:1)*n.dir*LANE;if(vert)n.x0=n._lb+o;else n.z0=n._lb+o})}
+function lanes(L,vert){L.forEach(n=>{if(n._lb!==undefined&&!n.m.visible)return;/* hidden people neither walk nor turn, so their lane cannot change */if(n._lb===undefined){try{snapLane(n,vert)}catch(e){}n._lb=vert?n.x0:n.z0;if(vert)n.x=n.x0;else n.z=n.z0}const o=(vert?-1:1)*n.dir*LANE;if(vert)n.x0=n._lb+o;else n.z0=n._lb+o})}
 /* pedestrians never stand on the asphalt: the sidestep (+/-1.0) plus the lane (+/-.42) can reach past the 1.2 half-width of the pavement,
    the old shove can push people off it, and the random spawn can drop one inside a crossing road. Uses the same npcOnRoad test as the
    walk code. Sideways: pulled back toward the lane. Along the walk: one standing on asphalt walks out the nearest way (and faces it). */
@@ -77,12 +79,13 @@ function nextEdge(c){const b=c.e.to;if(TG2.cm!==TG2.N)coreMark();const ops0=b.e.
 /* where along the curve the car is (0..span), or -1 when it is on a straight bit */
 function curS(c){const x=c.cx,v=c.cv;if(x&&c.e===x.e2&&c.t<x.dout)return[x.din+c.t,x];if(v&&c.e===v.e1&&c.t>v.e1.len-v.din)return[c.t-(v.e1.len-v.din),v];return null}
 /* v56.0.103: cars only look for the car ahead on their own road or the next one, so bucket cars by road once per tick instead of scanning all of TRAF for every car (was O(n^2)) */
-const BYE=new Map();
+const BYE=new Map();/* v57.0.12 perf: hoisted from a per-car-per-frame closure */
+function scanTg(c,o,toEnd,tg){if(o===c||!o.e)return tg;let g=-1;if(o.a===c.a&&o.e===c.e)g=o.t-c.t;else if(o.e===c.ne&&o.a===c.e.to)g=toEnd+o.t;if(g>0&&g<9)tg=Math.min(tg,g<4.8?0:o.s);return tg}
 trafTick=function(dt){const pl=mode=='play'||mode=='drive';BYE.forEach(l=>l.length=0);TRAF.forEach(o=>{if(!o.e)return;let l=BYE.get(o.e);if(!l)BYE.set(o.e,l=[]);l.push(o)});TRAF.forEach(c=>{if(!c.e)return;let tg=c.cr;
   if(!c.ne)nextEdge(c);
   const hx=Math.sin(c.h),hz=Math.cos(c.h),toEnd=c.e.len-c.t,q0=curS(c);
   /* the car ahead: same road, or just round the corner on the road we are turning into */
-  if(c.fr>0)c.fr-=dt;if(!(c.fr>0)){const scan=o=>{if(o===c||!o.e)return;let g=-1;if(o.a===c.a&&o.e===c.e)g=o.t-c.t;else if(o.e===c.ne&&o.a===c.e.to)g=toEnd+o.t;if(g>0&&g<9)tg=Math.min(tg,g<4.8?0:o.s)};const l1=BYE.get(c.e);if(l1)l1.forEach(scan);if(c.ne&&c.ne!==c.e){const l2=BYE.get(c.ne);if(l2)l2.forEach(scan)}}
+  if(c.fr>0)c.fr-=dt;if(!(c.fr>0)){const l1=BYE.get(c.e);if(l1)for(let i=0;i<l1.length;i++)tg=scanTg(c,l1[i],toEnd,tg);if(c.ne&&c.ne!==c.e){const l2=BYE.get(c.ne);if(l2)for(let i=0;i<l2.length;i++)tg=scanTg(c,l2[i],toEnd,tg)}}
   if(pl&&!IN){const dx=P.x-c.x,dz=P.z-c.z,al=dx*hx+dz*hz,pp=dx*hz-dz*hx;if(al>0&&al<9&&Math.abs(pp)<1.6)tg=al<5?0:Math.min(tg,2.5)}
   /* brake into a turn, hold the turn speed through it */
   if(q0)tg=Math.min(tg,q0[1].v);else if(c.cv){const v=c.cv;if(c.e===v.e1){const d=toEnd-v.din;tg=Math.min(tg,v.v+Math.max(0,d)*.55)}}

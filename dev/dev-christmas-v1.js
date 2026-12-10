@@ -36,7 +36,9 @@
  /* Snow, ice, wreaths, winter clothes and the plaza tree are on now. Only the Christmas LIGHTS are LOCKED UNTIL 1 DECEMBER on the real site (always on in /dev/). */
  window.FW_XMAS=1;
  /* v56.0.71: the Christmas lights (and the advent calendar) open at midnight British time (Europe/London, GMT in December) for every player at the same moment, not at each player's own midnight. Lights are always built but hidden until then, and a tab left open across midnight switches them on (or back off on 1 January) by itself. */
- const LON=(()=>{try{const f=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'numeric',day:'numeric'});return t=>{const o={};f.formatToParts(new Date(t)).forEach(x=>{o[x.type]=+x.value});return o}}catch(e){return t=>{const d=new Date(t);return{year:d.getUTCFullYear(),month:d.getUTCMonth()+1,day:d.getUTCDate()}}}})();
+ const LON0=(()=>{try{const f=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'numeric',day:'numeric'});return t=>{const o={};f.formatToParts(new Date(t)).forEach(x=>{o[x.type]=+x.value});return o}}catch(e){return t=>{const d=new Date(t);return{year:d.getUTCFullYear(),month:d.getUTCMonth()+1,day:d.getUTCDate()}}}})();
+ /* perf: asked every frame by xmasEvent(); one answer per second is exact enough (the date only changes at midnight) */
+ const LON=(()=>{let k=-1,v;return t=>{const q=Math.floor(t/1000);if(q!==k){k=q;v=LON0(t)}return v}})();
  window.FW_LONDON=LON;
  /* v56.0.82: it snows all day, every day, for the whole event (1 Dec to 1 Jan, London time; always in /dev/), whatever the weather roll says */
  const xmasEvent=()=>{if(window.FW_DEV)return true;const l=LON(Date.now());return l.month===12||(l.month===1&&l.day===1)};
@@ -244,7 +246,7 @@
     shared clock FPU.t, so the print dissolves into whatever ground is under it (no colour guess, no 10 Hz stepping) and nothing is rewritten per frame. */
  const FADE=5,FPD=new THREE.Object3D(),FPU={t:{value:0}},OLD=-1e4;
  function mkPrints(N,w,l,dark,peak){return{N,w,l,dark,peak,mesh:null,i:0,fb:null}}
- const FP=mkPrints(700,.13,.26,'#7f8da0',.7),TR=mkPrints(1400,1,1,'#6a7789',.6);
+ const FP=mkPrints(700,.13,.26,'#7f8da0',.7),TR=mkPrints(4000,1,1,'#6a7789',.6);
  let fpMesh=null;/* kept for the visibility switch below */
  function prInit(K){
   const g=new THREE.BoxGeometry(1,.01,1),fb=new THREE.InstancedBufferAttribute(new Float32Array(K.N).fill(OLD),1);g.setAttribute('fb',fb);K.fb=fb;
@@ -268,15 +270,16 @@
   const l=o._xp;if(!l){o._xp=[x,z,1];return}
   const dx=x-l[0],dz=z-l[1],d=Math.hypot(dx,dz);if(d>3){o._xp=[x,z,l[2]];return}
   if(d>.55){l[2]=-l[2];stamp(x,z,Math.atan2(dx,dz),l[2]);l[0]=x;l[1]=z}}
- function roller(o,x,z,h){/* a car: each wheel lays one continuous strip along the path that wheel really took (left and right wheel .62 m off the car's centre line, across its own heading) */
-  const sh=Math.sin(h),ch=Math.cos(h),wx=ch*.62,wz=-sh*.62,l=o._xt;
-  if(!l){o._xt=[x-wx,z-wz,x+wx,z+wz,x,z];return}
-  if(Math.hypot(x-l[4],z-l[5])>6){o._xt=[x-wx,z-wz,x+wx,z+wz,x,z];return}/* teleport or respawn: start over, no streak across the map */
-  if(Math.hypot(x-l[4],z-l[5])<.45)return;
-  const nx=[x-wx,z-wz,x+wx,z+wz];
-  for(let k=0;k<4;k+=2){const dx=nx[k]-l[k],dz=nx[k+1]-l[k+1],d=Math.hypot(dx,dz);if(d<.05)continue;
-   prStamp(TR,(nx[k]+l[k])/2,(nx[k+1]+l[k+1])/2,Math.atan2(dx,dz),.045,.2,d)}
-  o._xt=[nx[0],nx[1],nx[2],nx[3],x,z]}
+ function roller(o,x,z,h){/* a car: all four tyres each lay one continuous strip from where that tyre last touched down to where it is now (real wheel spots from CSPEC: track width, wheelbase, car scale 1.5), so tracks come out of the tyres with no gap or pop-in */
+  const sp=(typeof CSPEC!='undefined'&&(CSPEC[o.i!=null?o.i:o.st]||CSPEC[1]))||{W:.95,fo:.72,ro:-.72},k=(o.m&&o.m.scale&&o.m.scale.x)||1.5,sh=Math.sin(h),ch=Math.cos(h),hw=(sp.W/2-.075)*k,
+   ax=[sp.fo*k,sp.ro*k],np=[];
+  ax.forEach(a=>[-1,1].forEach(s=>np.push(x+sh*a+ch*hw*s,z+ch*a-sh*hw*s)));
+  const l=o._xt;
+  if(!l||Math.hypot(x-l[8],z-l[9])>6){o._xt=np.concat([x,z]);return}/* first sight, teleport or respawn: start over, no streak across the map */
+  if(Math.hypot(x-l[8],z-l[9])<.3)return;
+  for(let j=0;j<8;j+=2){const dx=np[j]-l[j],dz=np[j+1]-l[j+1],d=Math.hypot(dx,dz);if(d<.05)continue;
+   prStamp(TR,(np[j]+l[j])/2,(np[j+1]+l[j+1])/2,Math.atan2(dx,dz),.045,.16,d+.04)}
+  o._xt=np.concat([x,z])}
  let fpT=0;
  function fpTick(dt,live,inner){
   const indoors=!!(inner||IN||(typeof HIN!='undefined'&&HIN)||inHome(P.x,P.z)),vis=SNOWU.value>.4&&!indoors;/* no prints shown while you are inside a building */

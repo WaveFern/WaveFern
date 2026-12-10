@@ -92,7 +92,7 @@ function mk(bid){const s=st(),b=bid?BRD.by(bid):pickBrand();if(!b)return;const d
  t+='Our brief: a '+o.brief.mood.toLowerCase()+' mood with '+o.brief.light.toLowerCase()+' lighting. This offer stands for '+EXPIRE+' days.';
  brandPush({id:S.nid++,from:BRD.agent(o).from,state:9,unread:1,day:S.day,bd:o.id,body:t});
  S.hqLink=1;
- try{snd('ping');say(b.n+' wants to sponsor you. Check Messages.')}catch(e){}try{updateVersion()}catch(e){}return o}
+ try{updateVersion()}catch(e){}return o}
 BRD.mk=mk;
 
 /* ---------- flights: a free, checked-in ticket on the company ---------- */

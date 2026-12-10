@@ -5,7 +5,7 @@
 (()=>{
 const GAP=8;let K='',Q='',F=0;
 /* v49.1.0: the layout is only measured when the HUD, minimap, band panel or window size changed, not every frame */
-function place(){const tl=document.querySelector('#hud .hb.tl'),mp=document.getElementById('mpb');
+let G=0;function place(){if(Q&&(++G&3))return;/* v57.0.12 perf: layout re-measured every 4th frame */const tl=document.querySelector('#hud .hb.tl'),mp=document.getElementById('mpb');
  const q=(typeof hc=='string'?hc.length+hc.slice(0,60):'')+'|'+mm.style.display+'|'+ml.textContent+'|'+(mp?mp.style.display+mp.childElementCount:'')+'|'+innerWidth+'x'+innerHeight;if(q===Q&&++F%30)return;Q=q;
  const top=Math.round((tl&&tl.offsetParent?tl.getBoundingClientRect().bottom:110)+GAP),map=mm.style.display!='none';
  let below=top;if(map){const lh=ml.textContent?ml.offsetHeight||14:0;below=top+mm.offsetHeight+4+lh+GAP}

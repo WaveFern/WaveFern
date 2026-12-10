@@ -71,6 +71,8 @@
     if(BRD.active())return say('You already have a brand shoot to finish.');
     const o=BRD.mk(b.id);if(!o)return say('Could not create the offer.');
     bdAccept(o.id);sv(o.st==1?b.n+' sponsors you: flight booked, see Messages.':b.n+' offer sent, but it could not be accepted yet (fly home first?). See Messages.')})])]],
+  ['Stadium concert',[
+   ...(typeof WT_DEST!='undefined'?WT_DEST.filter(d=>d.venue).sort((a,b)=>b.venue.cap-a.venue.cap).slice(0,3).map(d=>[d.venue.n+' ('+Math.round(d.venue.cap/1000)+'k, '+(d.city||d.country)+')',need(()=>{const r=DCITY.devShow(d.id);say(r||'Show starting at '+d.venue.n+'. Fly home after.')})]):[])]],
   ['Time',[
    ['Skip 1 day',jump(1)],['Skip 7 days',jump(7)],['Skip 30 days',jump(30)],['Skip 100 days',jump(100)]]],
   ['Money roll preview (no real money)',[

@@ -125,7 +125,8 @@ D.prepProd=(id,on)=>{const u=PU();if(!u)return;u.p.prod[id]=on?1:0};
 function rehearse(C,k){const p=prepOf(C,k);if(p.rd!==S.day){p.rd=S.day;p.reh=0}if(p.reh>=2){snd('err');return say('You already rehearsed twice today. Save your voice!')}if(S.energy<20){snd('err');return say('Too tired to rehearse (20 energy needed).')}
  closeUI();D.fade(()=>{p.reh++;S.energy-=8;S.t=Math.min(599,S.t+(S.t<300?21:30))},()=>{snd('cash');say('Rehearsal done ('+p.reh+'/2 today). The band is tight. · '+clk())})}
 D.rehearse=k=>{const C=D.C;if(C)rehearse(C,k)};
-function canStart(C,k){const v=vOf(C.d,k);if(!v)return'No show here.';const c=typeof wtCanPlay=='function'?wtCanPlay(C.id,k):{ok:flv()>=v.fame,why:v.n+' needs Fame Level '+v.fame+'.'};if(!c.ok&&!S.cheat)return c.why;
+let DEVF=0;/* /dev only: D.devShow skips the fame, tour and time checks */
+function canStart(C,k){const v=vOf(C.d,k);if(!v)return'No show here.';if(DEVF)return'';const c=typeof wtCanPlay=='function'?wtCanPlay(C.id,k):{ok:flv()>=v.fame,why:v.n+' needs Fame Level '+v.fame+'.'};if(!c.ok&&!S.cheat)return c.why;
  const m=mins();if(m<720||m>1560)return'Shows start between 12:00 and 02:00. It is '+clk()+'.';if(S.energy<25)return'Too tired to perform (25 energy needed). Eat something first.';return''}
 function enterConcourse(C){snd('pop');D.goRoom('conc',1104,10.5,Math.PI);say((C.d.venue||{n:'The stadium'}).n+': the Backstage door is at the far end.')}
 function backstage(C,k){const why=canStart(C,k);if(why&&!/^Shows start|^Too tired/.test(why)){snd('err');return say('Security: "'+why+'"')}D.goRoom('dress',1178,8.6,Math.PI);say(why?why:'Your dressing room. Plan the show at the setlist board, then walk out on stage.')}
@@ -308,16 +309,19 @@ function showFx(dt){const H=SH,A=H.A,t=H.t,T=A.stage,k=H.k,hy=H.hype;
  if(window.STW&&H.state!='inter'){const w=STW.show(H,dt,px,pz);if(w){px=w.x;pz=w.z}}
  if(A.spot){const dx=px-A.spot.position.x,dy=(T.h+1)-A.spot.position.y,dz=pz-A.spot.position.z;A.spot.rotation.set(0,0,0);A.spot.lookAt(A.g.position.x+px,T.h+1,A.g.position.z+pz);A.spot.material.opacity=hide?0:.07+.05*hy}
  if(FOL&&typeof FOL!='undefined')try{FOL.forEach(f=>{if(f.m)f.m.visible=false})}catch(e){}
- if((A.scT=(A.scT||0)+dt)>.12){A.scT=0;screenDraw()}}
+ /* v57.0.11: the big screen and the side screen still redraw 8 times a second, but half a step apart, so a frame never pays for both canvas uploads together */
+ if((A.scT=(A.scT||0)+dt)>.12){A.scT=0;screenDraw(0,1)}
+ if((A.scT2=(A.scT2==null?-.06:A.scT2)+dt)>.12){A.scT2=0;screenDraw(0,2)}}
 /* the big screen and the side screens */
-function screenDraw(force){const H=SH,A=H.A,x=A.scrTex.userData.x,W=1024,Hh=384,t=H.t,s=H.C.s,nm=(S.artist||'YOU').toUpperCase();
- const g=x.createLinearGradient(0,0,W,Hh);const hue=(t*30)%360;g.addColorStop(0,'hsl('+hue+',80%,'+(18+H.hype*20)+'%)');g.addColorStop(1,'hsl('+((hue+80)%360)+',80%,12%)');x.fillStyle=g;x.fillRect(0,0,W,Hh);
+function screenDraw(force,part){const H=SH,A=H.A,x=A.scrTex.userData.x,W=1024,Hh=384,t=H.t,s=H.C.s,nm=(S.artist||'YOU').toUpperCase();
+ if(part!=2){const g=x.createLinearGradient(0,0,W,Hh);const hue=(t*30)%360;g.addColorStop(0,'hsl('+hue+',80%,'+(18+H.hype*20)+'%)');g.addColorStop(1,'hsl('+((hue+80)%360)+',80%,12%)');x.fillStyle=g;x.fillRect(0,0,W,Hh);
  x.globalAlpha=.25;for(let i=0;i<12;i++){x.fillStyle=i%2?s.neon:'#ffffff';const r=(t*60+i*80)%600;x.beginPath();x.arc(W/2,Hh/2,r,0,7);x.lineWidth=6;x.strokeStyle=x.fillStyle;x.stroke()}x.globalAlpha=1;
  x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.shadowColor=s.neon;x.shadowBlur=24;let big=nm,sub='';
  if(H.state=='intro'){const c=Math.max(1,Math.ceil(STATES.intro-H.stT));big=String(c);sub=nm+' · LIVE IN '+(H.C.d.city||H.C.d.country).toUpperCase()}
  else if(H.state=='song'&&H.song){big=H.song.title.toUpperCase();sub=nm+(H.song.ft?' FEAT. '+H.song.ft.toUpperCase():'')}else if(H.state=='inter'){big='INTERMISSION';sub='BACK IN '+Math.max(1,Math.ceil(25-(H.sm||0)))+' MIN'}
  else if(H.state=='encq'){big='ONE MORE SONG!';sub=nm}else if(H.state=='finale'){big=D.words(s.lang).ty.toUpperCase()+'!';sub=(H.C.d.city||H.C.d.country).toUpperCase()}else{big=nm;sub=(vOf(H.C.d,H.k)||{n:''}).n.toUpperCase()}
- D.fitF(x,big,150,W-80);x.fillText(big,W/2,Hh*.44);x.shadowBlur=0;D.fitF(x,sub,44,W-80,false);x.fillStyle='#ffffffdd';x.fillText(sub,W/2,Hh*.8);A.scrTex.needsUpdate=true;
+ D.fitF(x,big,150,W-80);x.fillText(big,W/2,Hh*.44);x.shadowBlur=0;D.fitF(x,sub,44,W-80,false);x.fillStyle='#ffffffdd';x.fillText(sub,W/2,Hh*.8);A.scrTex.needsUpdate=true}
+ if(part==1)return;
  const y=A.sideTex.userData.x,w2=512,h2=288;y.fillStyle='#08080c';y.fillRect(0,0,w2,h2);y.fillStyle=s.acc;for(let i=0;i<24;i++){const hh=(.2+.8*Math.abs(Math.sin(t*3+i*.7)))*h2*.5*H.hype;y.fillRect(10+i*20.5,h2-20-hh,14,hh)}
  y.fillStyle='#fff';y.textAlign='center';D.fitF(y,nm,54,w2-30);y.fillText(nm,w2/2,70);D.fitF(y,(H.C.d.city||H.C.d.country).toUpperCase()+' · '+clk(),24,w2-30,false);y.fillText((H.C.d.city||H.C.d.country).toUpperCase()+' · '+clk(),w2/2,116);A.sideTex.needsUpdate=true}
 /* camera: concert-film cuts between shots */
@@ -381,7 +385,8 @@ function showEnd(quit){const H=SH;if(!H||H.end)return;if(quit&&H.state=='song'&&
  <p class=m>${H.k=='venue'?'This stadium can book you again in a couple of weeks.':'This club can book you again in a couple of weeks.'} One show a day.</p><div class=row2><button class=go onclick="DCITY.showLeave()">${H.k=='venue'?'Leave the stadium':'Leave the club'}</button></div></div>`}
 D.showLeave=()=>{const H=SH;if(!H)return closeUI();SH=null;D.fade(()=>{arenaKill(H.A);D.view=null;document.body.classList.remove('dsshow');scene.fog.color.copy(H.fog.c);scene.fog.near=H.fog.n;scene.fog.far=H.fog.f;CU.uWave.value=0;if(P.mesh)P.mesh.visible=true;const e=$('dsshout');if(e)e.remove();
  closeUI();if(H.k=='venue')D.goOut(H.C.st.x,H.C.st.z+H.C.st.b+4.6,0);else if(H.C.spots.club)D.goOut(H.C.spots.club.x,H.C.spots.club.z+1.4,0)},()=>{},300)};
-D.showOn=()=>!!SH;D.show=()=>SH;
+D.showOn=()=>!!SH;
+if(window.FW_DEV)D.devShow=id=>{if(SH)return'A show is already running.';if(!S.songs)return'Start a career first.';for(let i=0;S.songs.length<3;i++){const t='Dev Song '+(i+1);if(!S.songs.some(x=>x.title==t))S.songs.push({id:9e5+60+i,title:t,g:GEN[i%4],q:70,day:S.day,streams:0,today:0})}if(!D.arrive(id,{quiet:1}))return'No such city.';S.energy=100;S.t=270;DEVF=1;try{startShow(D.C,'venue')}finally{DEVF=0}return''};D.show=()=>SH;
 
 /* ---------- keys, styles, hint, game hooks ---------- */
 addEventListener('keydown',e=>{if(mode!='dshow'||!SH||/INPUT|TEXTAREA/.test(e.target.tagName))return;const k=e.key;e.stopImmediatePropagation();

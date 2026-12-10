@@ -3,10 +3,33 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v57.0.3';
+const GAME_VERSION='v57.0.26';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v57.0.3',n:'Search: trailer page added to the sitemap with a canonical link'},
+ {v:'v57.0.26',n:'Search: trailer page added to the sitemap with a canonical link'},
+ {v:'v57.0.25',n:'New soundtrack track: Karl (Settings > Music, wiki Credits player)'},
+ {v:'v57.0.24',n:'Cozier night: softer moonlight, gentler glow and lightning flashes'},
+ {v:'v57.0.23',n:'Car engine sound: continuous multi-layer engine for your car (gears, idle lope, intake, road); softer traffic engines'},
+ {v:'v57.0.22',n:'Notification cards last ~8s (longer for long text), pause on hover, stack up to 6, no side stripe'},
+ {v:'v57.0.21',n:'Main menu stadium scene darker and moodier: lower ambient, vignette overlay'},
+ {v:'v57.0.20',n:'Smoother overworld: huge ground/street meshes are split into tiles so off-screen parts are skipped, pier fish hidden when far'},
+ {v:'v57.0.19',n:'Quality governor: lowers lamp lights, shadow rate and HD fx when fps falls under 55, restores when stable'},
+ {v:'v57.0.18',n:'Smoother frames at home: furniture drawn as one piece each (fewer draw calls), lighter per-frame work for people and traffic'},
+ {v:'v57.0.17',n:'NPC pedestrians merged to ~13 meshes each (was ~55): far fewer draw calls on busy streets, same look'},
+ {v:'v57.0.16',n:'Overworld perf: golf course ground and hedge/tree batches are culled 32 m tiles (near golf about half the triangles), flat road boxes skip the shadow pass'},
+ {v:'v57.0.15',n:'tour cities: city meshes sorted front-face-first and drawn front-only except show/flyover cameras, 24-unit cells (street frustum 57k to 43k tris, same look)'},
+ {v:'v57.0.14',n:'App notifications share one top-right toast. New messages, brand offers and WaveFern Team news all pop the same quick card in the top right (replaces the old text toasts), and the always-on \'A brand wants to hire you\' objective is gone.'},
+ {v:'v57.0.13',n:'Perf: HD pass switches off zero-strength point/spot lights (idle lamp and lodge lights no longer cost every lit pixel)'},
+ {v:'v57.0.12',n:'Smoother frames: minimap map layer cached, fewer per-frame allocations and loops (no look change)'},
+ {v:'v57.0.11',n:'Concerts run faster, same look: zone culling works with the show camera, crowd people drop faces hidden inside their own bodies (about 16% fewer triangles, pixel-identical), big and side screens redraw half a step apart'},
+ {v:'v57.0.10',n:'Dev only: U key hide UI limited to dev mode'},
+ {v:'v57.0.9',n:'U key hides all UI for clean screenshots; press U again to show'},
+ {v:'v57.0.8',n:'Dev stadium concert button adds demo songs when you have fewer than 3'},
+ {v:'v57.0.7',n:'Dev panel (right DEV button): stadium concert buttons'},
+ {v:'v57.0.6',n:'Dev panel: start a stadium concert in one of the 3 biggest stadiums'},
+ {v:'v57.0.5',n:'Big stream nights raise monthly listeners much more (1 per 10 shown streams, capped per night)'},
+ {v:'v57.0.4',n:'Lamps you buy now light the room with Fancy Graphics: warm floor pool, nearby light, brighter at night, off with the lamp switch'},
+ {v:'v57.0.3',n:'Ice and snow car tracks now come out of all four tyres: each wheel lays a continuous strip from its real contact spot, no gaps or pop-in'},
  {v:'v57.0.2',n:'HD lighting now fades gradually (sun direction, moonlight, glare ease over ~2 s)'},
  {v:'v57.0.1',n:'Fancy Graphics toggle in Settings > Game (HD pass and buildings, default on); Disbimp shop card live'},
  {v:'v57.0.0',n:'Release day: HD pixel pass, HD buildings, new shop interiors, themed hotels, shop goods, Gramophone Awards gala go live'},
