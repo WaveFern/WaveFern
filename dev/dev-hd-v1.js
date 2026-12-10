@@ -16,6 +16,7 @@
 (function(){
 
  if(/[?&]nohd\b/.test(location.search))return;
+ try{const q=JSON.parse(localStorage.getItem('fw_opt'));if(q&&q.fancy===0)return}catch(e){} /* Settings > Game > Fancy Graphics off */
  const HD=window.FW_HD={ok:false,on:true,snap:true,fx:true,detail:true,ao:true,edge:true,glow:true,glare:true,moon:true,ss:true,frames:0,err:null};
  try{const s=JSON.parse(localStorage.getItem('fw_hd1')||'null');if(s&&typeof s=='object')for(const k in s)if(typeof HD[k]=='boolean')HD[k]=s[k]}catch(e){}
  const save=()=>{try{const o={};['on','snap','fx','detail','ao','edge','glow','glare','moon','ss'].forEach(k=>o[k]=HD[k]);localStorage.setItem('fw_hd1',JSON.stringify(o))}catch(e){}};

@@ -119,9 +119,8 @@ const geoOf=col=>CG[col]||(CG[col]=disGeo(col));
   const a=[[SP.W,SP.yh-SP.yb,SP.L,col,0,(SP.yh+SP.yb)/2,0]];
   a.forEach=function(cb){const m=cb([1,1,1,'#fff',0,0,0]);if(m&&m.isMesh){m.geometry=geoOf(col);m.material=carMats();m.scale.set(1,1,1);m.add(decals())}};return a}}
 
-/* the Cars shop: dev-xmas-items hides every car after the sleigh, so add this one's card back in */
-if(!DEV&&typeof PA=='object'&&PA&&PA.cars){const p0=PA.cars;PA.cars=function(){if(CARS[CARS.length-1]!==CARS[I]||CARS.length-1!==I)return p0.apply(this,arguments);const c=CARS.pop();try{return p0.apply(this,arguments)}finally{CARS.push(c)}}}
-if(DEV&&typeof PA=='object'&&PA&&PA.cars&&typeof cardOf=='function'){const p0=PA.cars;PA.cars=function(){const h=String(p0.apply(this,arguments));
+/* the Cars shop card is live for everyone (v57.0.1); the free car in the garage stays dev-only */
+if(typeof PA=='object'&&PA&&PA.cars&&typeof cardOf=='function'){const p0=PA.cars;PA.cars=function(){const h=String(p0.apply(this,arguments));
  try{if(h.includes("book('car',"+I+")")||h.includes('data-pv="c:'+I+'"'))return h;const c=CARS[I],own=(S.cars||[]).includes(I);
   const card=cardOf('c:'+I,c.n,'Top speed '+c.mph+' mph · DISBIMP livery',own?'<small class=m>Owned</small>':`<button class=go ${S.money<c.p?'disabled':''} onclick="book('car',${I})">Book · ${$$(c.p)}</button>`);
   const k=h.indexOf('<div class=cards>');return k<0?h+card:h.slice(0,k+17)+card+h.slice(k+17)}catch(e){console.warn('disbimp shop',e);return h}}}

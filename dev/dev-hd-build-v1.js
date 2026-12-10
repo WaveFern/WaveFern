@@ -13,6 +13,7 @@
 (function(){
 
  if(/[?&]nohd\b/.test(location.search))return;
+ try{const q=JSON.parse(localStorage.getItem('fw_opt'));if(q&&q.fancy===0)return}catch(e){} /* Settings > Game > Fancy Graphics off */
  const HDB=window.FW_HDB={houses:0,towers:0,styles:{},err:null,at:[]};
  /* stable 0..1 random from a position, so a house keeps its look on every visit */
  const hr=(x,z,k)=>{const s=Math.sin(x*12.9898+z*78.233+k*37.719)*43758.5453;return s-Math.floor(s)};
