@@ -49,7 +49,7 @@
    for(let i=np;i<pool.length;i++)pool[i].visible=false;
    for(const c in mats)mats[c].opacity=.5*cur;
    L.pools=np;
-   if(lights){let n=0;for(let i=0;i<MAXL;i++){const l=lights[i],e=list[i];
+   if(lights){let n=0;const ml=window.FW_GOV?FW_GOV.lights:MAXL;for(let i=0;i<MAXL;i++){const l=lights[i],e=i<ml?list[i]:null;
      if(e&&e.q.m&&!e.q.off&&on){l.position.set(e.q.m.position.x,e.k.y,e.q.m.position.z);l.color.setHex(e.k.c);l.intensity=cur*.9*e.k.k;n++}else l.intensity=0}
     L.lights=n}
   }catch(e){L.err=String(e)}}
