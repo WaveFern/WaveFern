@@ -36,7 +36,6 @@ BRD.obj=function(){
   const o=act();
   if(!o){
    const h=homeTk();if(h)return{t:'Shoot done. Fly home: board '+h.fl+' (boards '+T().hm(h.dep-120)+', gate closes '+T().hm(h.dep-10)+'). The company car in the HQ lobby takes you to the airport.'};
-   const f=BRD.open();if(f.length)return{t:'A brand wants to hire you. Open Messages on your phone, read the offer and tap Accept (or use Label HQ > Brand Deals).'};
    return null}
   const b=BRD.by(o.b),tk=bookedTk(o),ap=typeof window.apWhere=='function'?window.apWhere():'';
   if(here(o)){
