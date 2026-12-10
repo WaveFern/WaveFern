@@ -22,7 +22,7 @@
   const pool=[];let lights=null;
   const mkPool=()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(12),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(8),2));g.setIndex([0,1,2,0,2,3]);
    const m=new THREE.Mesh(g,mat(0xffd9a0));m.renderOrder=51;m.frustumCulled=false;m.castShadow=m.receiveShadow=false;m.visible=false;m.userData.nolamp=1;scene.add(m);return m};
-  const mkLights=()=>{lights=[];for(let i=0;i<MAXL;i++){const l=new THREE.PointLight(0xffd9a0,0,7,1.6);scene.add(l);lights.push(l)}};
+  const mkLights=()=>{lights=[];for(let i=0;i<MAXL;i++){const l=new THREE.PointLight(0xffd9a0,0,7,1.6);l.userData.idleHide=1;l.visible=false;scene.add(l);lights.push(l)}};
   const nightK=()=>{const t=+S.t||0;return t<240?0:t<300?(t-240)/60*.5:t<330?.5+(t-300)/30*.4:.9};
   const shown=m=>{for(let o=m;o;o=o.parent)if(o.visible===false)return false;return true};
   const roomOf=(px,pz)=>{try{return ROOMS.find(r=>px>=r[1]&&px<=r[3]&&pz>=r[2]&&pz<=r[4])}catch(e){return null}};
