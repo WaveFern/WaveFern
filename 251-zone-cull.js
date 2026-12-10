@@ -33,8 +33,11 @@ const Z=window.FW_ZONE={off:NOCULL,viewK:1,/* dev zoom-out: cull as if the view 
 const KM=new THREE.Matrix4(),FR=new THREE.Frustum(),PM=new THREE.Matrix4(),TB=new THREE.Box3(),BX=new WeakMap();
 let frF=-1;
 /* the culling view is the main camera, only while it is the camera actually drawing the world */
-const viewOk=()=>Z.realCam===cam;
-function fr(){const f=renderer.info.render.frame;if(f===frF)return;frF=f;cam.updateMatrixWorld();PM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);if(Z.viewK>1.001){PM.premultiply(KM.makeScale(Z.viewK,Z.viewK,1))}FR.setFromProjectionMatrix(PM)}
+/* v57.0.11: a stadium/club show draws through its own camera (DCITY.view.cam, swapped in by 150-tour-cities), so zones are culled against that one while a show runs;
+   zones near the arena are never hidden (stage lights, beams and fans move inside their boxes) and nothing else changes, three culled them anyway */
+const vcam=()=>{const D=window.DCITY,v=D&&D.view;return v&&v.show&&v.cam?v.cam:cam};
+const viewOk=()=>Z.realCam===vcam();
+function fr(){const f=renderer.info.render.frame;if(f===frF)return;frF=f;const c=vcam();c.updateMatrixWorld();PM.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);if(Z.viewK>1.001){PM.premultiply(KM.makeScale(Z.viewK,Z.viewK,1))}FR.setFromProjectionMatrix(PM)}
 /* world box of a subtree from each mesh's geometry box (cheap: no vertex walk). e=0 when nothing in it could be bounded */
 const _b=new THREE.Box3();
 function boxOf(o){const b=new THREE.Box3();let e=0;o.traverse(x=>{if(x.visible===false)return;const g=x.geometry;if(!g||!(x.isMesh||x.isPoints||x.isLine||x.isSprite))return;
@@ -87,11 +90,16 @@ function shadowBoxes(){let k='0';const on=renderer.shadowMap.enabled&&typeof sun
 /* ---------- each frame: hide zones outside the view for the main camera's draw ---------- */
 const HID=[];
 function margin(){try{return gfxCur().far?10:3}catch(e){return 10}}
+const SHP=new THREE.Vector3();
 function cullNow(){
- const now=performance.now();if((dirty&&now-lastBuild>700)||now-lastBuild>REBUILD)build();
+ const now=performance.now(),sh=vcam()!==cam;
+ /* in a show the world outside the arena is still, so the zones are found once and kept (a rebuild walks the whole scene, ~10 ms) */
+ if(sh?(!Z.zones.length||now-lastBuild>60000):((dirty&&now-lastBuild>700)||now-lastBuild>REBUILD))build();
  shadowBoxes();fr();const m=margin(),zs=Z.zones;let moved=0;
+ let ar=null;if(sh){try{const A=DCITY.show().A.g;ar=SHP.copy(A.position)}catch(e){}if(!ar)return}
  for(let i=0;i<zs.length;i++){const z=zs[i],o=z.o;
   if(o.visible!==true)continue;
+  if(ar&&Math.abs((z.b.min.x+z.b.max.x)/2-ar.x)<700&&Math.abs((z.b.min.z+z.b.max.z)/2-ar.z)<700)continue;
   const p=o.position;if(p.x!==z.x||p.y!==z.y||p.z!==z.z){DYN.add(o);moved=1;continue}/* it moves: drop it for good */
   const b=z.sb;TB.min.set(b.min.x-m,b.min.y-m,b.min.z-m);TB.max.set(b.max.x+m,b.max.y+m,b.max.z+m);
   if(!FR.intersectsBox(TB)){o.visible=false;HID.push(o)}}
@@ -101,12 +109,12 @@ function restore(){for(let i=0;i<HID.length;i++)if(HID[i].visible===false)HID[i]
 
 /* the scene tells us which camera is really drawing (wrappers in golf, surf, skate, fishing and the island swap in their own) */
 const ob0=scene.onBeforeRender;
-scene.onBeforeRender=function(r,s,c){Z.realCam=c;if(HID.length&&c!==cam)restore();/* a different camera this frame: put everything back before it draws */
+scene.onBeforeRender=function(r,s,c){Z.realCam=c;if(HID.length&&c!==vcam())restore();/* a different camera this frame: put everything back before it draws */
  if(ob0)try{ob0.apply(this,arguments)}catch(e){}};
 
 function install(){const r0=renderer.render;
  renderer.render=function(s,c){Z.frame++;
-  let did=0;if(!Z.off&&s===scene&&c===cam&&Z.realCam===cam){try{cullNow();did=1}catch(e){restore();try{fwSoftErr(e,'zone cull')}catch(_){}}}
+  let did=0;if(!Z.off&&s===scene&&c===cam&&Z.realCam===vcam()){try{cullNow();did=1}catch(e){restore();try{fwSoftErr(e,'zone cull')}catch(_){}}}
   try{return r0.apply(this,arguments)}finally{if(did||HID.length)restore()}}}
 /* install after the dev graphics pack has wrapped renderer.render (it waits for the loading screen), so this wrapper is the outermost one
    and hides zones before the scene's matrices are updated; the first frames run without culling until the main camera is confirmed */

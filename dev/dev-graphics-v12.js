@@ -103,7 +103,7 @@ let markDirty=1;const markNew=[];{const add0=THREE.Object3D.prototype.add;THREE.
   /* the shadow map is redrawn at most about 60 times a second (fast screens do not need more) and not at all while the game is paused */
   /* v55.19.0 battery: the shadow pass costs more draw calls than the frame itself, so it is redrawn only when the shadow box moved,
      or something that moves (you, people, cars) moved inside it; anything else still refreshes 5 times a second */
-  if(dp&&shOn){const n=performance.now(),gap=n-lastSh;if(shForce||(!(typeof PAUSED!='undefined'&&PAUSED)&&gap>=gcfg().shi*.72&&(gap>=200||shMoved()))){renderer.shadowMap.needsUpdate=true;lastSh=n;shForce=false}}
+  if(dp&&shOn){const n=performance.now(),gap=n-lastSh;if(shForce||(!(typeof PAUSED!='undefined'&&PAUSED)&&gap>=gcfg().shi*.72*(window.FW_GOV?FW_GOV.shiMul:1)&&(gap>=200||shMoved()))){renderer.shadowMap.needsUpdate=true;lastSh=n;shForce=false}}
   let o;try{o=r0(s,c)}finally{if(dp){amb.intensity=a0;sun.intensity=s0;amb.color.copy(ac0);sun.color.copy(sc0)}}
   /* glow: copy a tiny version of the frame right after drawing (the canvas is cleared later) */
   if(GLOW&&lv=='max'&&c===cam&&!(frame&1))try{bx.drawImage(cv,0,0,bc.width,bc.height)}catch(e){}

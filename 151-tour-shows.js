@@ -309,16 +309,19 @@ function showFx(dt){const H=SH,A=H.A,t=H.t,T=A.stage,k=H.k,hy=H.hype;
  if(window.STW&&H.state!='inter'){const w=STW.show(H,dt,px,pz);if(w){px=w.x;pz=w.z}}
  if(A.spot){const dx=px-A.spot.position.x,dy=(T.h+1)-A.spot.position.y,dz=pz-A.spot.position.z;A.spot.rotation.set(0,0,0);A.spot.lookAt(A.g.position.x+px,T.h+1,A.g.position.z+pz);A.spot.material.opacity=hide?0:.07+.05*hy}
  if(FOL&&typeof FOL!='undefined')try{FOL.forEach(f=>{if(f.m)f.m.visible=false})}catch(e){}
- if((A.scT=(A.scT||0)+dt)>.12){A.scT=0;screenDraw()}}
+ /* v57.0.11: the big screen and the side screen still redraw 8 times a second, but half a step apart, so a frame never pays for both canvas uploads together */
+ if((A.scT=(A.scT||0)+dt)>.12){A.scT=0;screenDraw(0,1)}
+ if((A.scT2=(A.scT2==null?-.06:A.scT2)+dt)>.12){A.scT2=0;screenDraw(0,2)}}
 /* the big screen and the side screens */
-function screenDraw(force){const H=SH,A=H.A,x=A.scrTex.userData.x,W=1024,Hh=384,t=H.t,s=H.C.s,nm=(S.artist||'YOU').toUpperCase();
- const g=x.createLinearGradient(0,0,W,Hh);const hue=(t*30)%360;g.addColorStop(0,'hsl('+hue+',80%,'+(18+H.hype*20)+'%)');g.addColorStop(1,'hsl('+((hue+80)%360)+',80%,12%)');x.fillStyle=g;x.fillRect(0,0,W,Hh);
+function screenDraw(force,part){const H=SH,A=H.A,x=A.scrTex.userData.x,W=1024,Hh=384,t=H.t,s=H.C.s,nm=(S.artist||'YOU').toUpperCase();
+ if(part!=2){const g=x.createLinearGradient(0,0,W,Hh);const hue=(t*30)%360;g.addColorStop(0,'hsl('+hue+',80%,'+(18+H.hype*20)+'%)');g.addColorStop(1,'hsl('+((hue+80)%360)+',80%,12%)');x.fillStyle=g;x.fillRect(0,0,W,Hh);
  x.globalAlpha=.25;for(let i=0;i<12;i++){x.fillStyle=i%2?s.neon:'#ffffff';const r=(t*60+i*80)%600;x.beginPath();x.arc(W/2,Hh/2,r,0,7);x.lineWidth=6;x.strokeStyle=x.fillStyle;x.stroke()}x.globalAlpha=1;
  x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.shadowColor=s.neon;x.shadowBlur=24;let big=nm,sub='';
  if(H.state=='intro'){const c=Math.max(1,Math.ceil(STATES.intro-H.stT));big=String(c);sub=nm+' · LIVE IN '+(H.C.d.city||H.C.d.country).toUpperCase()}
  else if(H.state=='song'&&H.song){big=H.song.title.toUpperCase();sub=nm+(H.song.ft?' FEAT. '+H.song.ft.toUpperCase():'')}else if(H.state=='inter'){big='INTERMISSION';sub='BACK IN '+Math.max(1,Math.ceil(25-(H.sm||0)))+' MIN'}
  else if(H.state=='encq'){big='ONE MORE SONG!';sub=nm}else if(H.state=='finale'){big=D.words(s.lang).ty.toUpperCase()+'!';sub=(H.C.d.city||H.C.d.country).toUpperCase()}else{big=nm;sub=(vOf(H.C.d,H.k)||{n:''}).n.toUpperCase()}
- D.fitF(x,big,150,W-80);x.fillText(big,W/2,Hh*.44);x.shadowBlur=0;D.fitF(x,sub,44,W-80,false);x.fillStyle='#ffffffdd';x.fillText(sub,W/2,Hh*.8);A.scrTex.needsUpdate=true;
+ D.fitF(x,big,150,W-80);x.fillText(big,W/2,Hh*.44);x.shadowBlur=0;D.fitF(x,sub,44,W-80,false);x.fillStyle='#ffffffdd';x.fillText(sub,W/2,Hh*.8);A.scrTex.needsUpdate=true}
+ if(part==1)return;
  const y=A.sideTex.userData.x,w2=512,h2=288;y.fillStyle='#08080c';y.fillRect(0,0,w2,h2);y.fillStyle=s.acc;for(let i=0;i<24;i++){const hh=(.2+.8*Math.abs(Math.sin(t*3+i*.7)))*h2*.5*H.hype;y.fillRect(10+i*20.5,h2-20-hh,14,hh)}
  y.fillStyle='#fff';y.textAlign='center';D.fitF(y,nm,54,w2-30);y.fillText(nm,w2/2,70);D.fitF(y,(H.C.d.city||H.C.d.country).toUpperCase()+' · '+clk(),24,w2-30,false);y.fillText((H.C.d.city||H.C.d.country).toUpperCase()+' · '+clk(),w2/2,116);A.sideTex.needsUpdate=true}
 /* camera: concert-film cuts between shots */

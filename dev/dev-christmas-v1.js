@@ -36,7 +36,9 @@
  /* Snow, ice, wreaths, winter clothes and the plaza tree are on now. Only the Christmas LIGHTS are LOCKED UNTIL 1 DECEMBER on the real site (always on in /dev/). */
  window.FW_XMAS=1;
  /* v56.0.71: the Christmas lights (and the advent calendar) open at midnight British time (Europe/London, GMT in December) for every player at the same moment, not at each player's own midnight. Lights are always built but hidden until then, and a tab left open across midnight switches them on (or back off on 1 January) by itself. */
- const LON=(()=>{try{const f=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'numeric',day:'numeric'});return t=>{const o={};f.formatToParts(new Date(t)).forEach(x=>{o[x.type]=+x.value});return o}}catch(e){return t=>{const d=new Date(t);return{year:d.getUTCFullYear(),month:d.getUTCMonth()+1,day:d.getUTCDate()}}}})();
+ const LON0=(()=>{try{const f=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'numeric',day:'numeric'});return t=>{const o={};f.formatToParts(new Date(t)).forEach(x=>{o[x.type]=+x.value});return o}}catch(e){return t=>{const d=new Date(t);return{year:d.getUTCFullYear(),month:d.getUTCMonth()+1,day:d.getUTCDate()}}}})();
+ /* perf: asked every frame by xmasEvent(); one answer per second is exact enough (the date only changes at midnight) */
+ const LON=(()=>{let k=-1,v;return t=>{const q=Math.floor(t/1000);if(q!==k){k=q;v=LON0(t)}return v}})();
  window.FW_LONDON=LON;
  /* v56.0.82: it snows all day, every day, for the whole event (1 Dec to 1 Jan, London time; always in /dev/), whatever the weather roll says */
  const xmasEvent=()=>{if(window.FW_DEV)return true;const l=LON(Date.now());return l.month===12||(l.month===1&&l.day===1)};

@@ -180,6 +180,11 @@ void main(){
    amb.intensity=LS.a*mix(.94,1-.18*k,m)}
   function lightsOut(){if(!LS.on)return;amb.intensity=LS.a;sun.intensity=LS.s;amb.color.copy(LS.ac);sun.color.copy(LS.sc);LS.on=false}
 
+  /* lights at zero strength still cost every lit pixel a loop pass: switch them off while they are 0 (the owner keeps writing the intensity, so they come back the moment it is above 0) */
+  const cullL=[];let cullT=-1e9;
+  function cullLights(){const n=performance.now();if(n-cullT>500){cullT=n;cullL.length=0;for(const o of scene.children)if(o.isPointLight||o.isSpotLight)cullL.push(o)}
+   for(const l of cullL){const want=l.intensity>.001||l.userData.fwKeep;if(l.visible!==want)l.visible=want}}
+
   const ob0=scene.onBeforeRender;
   let camOwn=true;const SNP=new THREE.Vector3();
   scene.onBeforeRender=function(r,s,c){realCam=c;if(mainPass&&c===cam)camOwn=cam.position.distanceToSquared(SNP)<1e-10;
@@ -399,6 +404,7 @@ if(uHdA>0.){
     if(n-sweepT>12000){sweepT=n;const f=()=>{try{sweep()}catch(e){}};if(window.requestIdleCallback)requestIdleCallback(f,{timeout:3000});else setTimeout(f,0)}}
    try{detailUniforms(t)}catch(e){}
    shadowFit(t);
+   try{cullLights()}catch(e){}
    lightsIn();
    const rt0=renderer.getRenderTarget();
    mainPass=true;realCam=null;
