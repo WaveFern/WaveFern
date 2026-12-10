@@ -166,7 +166,7 @@ void main(){
   /* lights at zero strength still cost every lit pixel a loop pass: switch them off while they are 0 (the owner keeps writing the intensity, so they come back the moment it is above 0) */
   const cullL=[];let cullT=-1e9;
   function cullLights(){const n=performance.now();if(n-cullT>500){cullT=n;cullL.length=0;for(const o of scene.children)if(o.isPointLight||o.isSpotLight)cullL.push(o)}
-   for(const l of cullL){const want=l.intensity>.001||l.userData.fwKeep;if(l.visible!==want)l.visible=want}}
+   for(const l of cullL){const u=l.userData;if(l.intensity>.001||u.fwKeep){u.fwZ=n;if(!l.visible)l.visible=true}else if(l.visible&&n-(u.fwZ||0)>400)l.visible=false}}/* off only after 0.4 s at zero: a light that dips to 0 for a frame no longer changes the light count (that recompiles shaders and flashes) */
 
   const ob0=scene.onBeforeRender;
   let camOwn=true;const SNP=new THREE.Vector3();
