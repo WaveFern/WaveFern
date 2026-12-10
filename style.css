@@ -348,3 +348,5 @@ body.tch #ui>.box.modal .cards~button.go{position:sticky;bottom:0;z-index:2;widt
  body.tch #pzm button.go{grid-column:1/-1}
  body.tch.fwpz .fpsc{display:none!important}
 }
+#ttl .ttrow{display:flex;gap:8px}
+#ttl .ttrow>button{flex:1;min-width:0;font-family:Silkscreen,ui-monospace,monospace;font-weight:400;font-size:16px;letter-spacing:1.5px;text-transform:uppercase;padding:13px 10px;text-align:center}
