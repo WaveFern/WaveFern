@@ -17,9 +17,9 @@
 
  if(/[?&]nohd\b/.test(location.search))return;
  try{const q=JSON.parse(localStorage.getItem('fw_opt'));if(q&&q.fancy===0)return}catch(e){} /* Settings > Game > Fancy Graphics off */
- const HD=window.FW_HD={ok:false,on:true,snap:true,fx:true,detail:true,ao:true,edge:true,glow:true,glare:true,moon:true,ss:true,frames:0,err:null};
+ const HD=window.FW_HD={ok:false,on:true,snap:true,fx:true,detail:true,ao:true,edge:true,glow:true,glare:true,moon:true,ss:true,shfit:true,grade:true,shk:1,frames:0,err:null};
  try{const s=JSON.parse(localStorage.getItem('fw_hd1')||'null');if(s&&typeof s=='object')for(const k in s)if(typeof HD[k]=='boolean')HD[k]=s[k]}catch(e){}
- const save=()=>{try{const o={};['on','snap','fx','detail','ao','edge','glow','glare','moon','ss'].forEach(k=>o[k]=HD[k]);localStorage.setItem('fw_hd1',JSON.stringify(o))}catch(e){}};
+ const save=()=>{try{const o={};['on','snap','fx','detail','ao','edge','glow','glare','moon','ss','shfit','grade'].forEach(k=>o[k]=HD[k]);localStorage.setItem('fw_hd1',JSON.stringify(o))}catch(e){}};
 
  function boot(){try{
   if(typeof renderer=='undefined'||typeof scene=='undefined'||typeof cam=='undefined'||!cam.isOrthographicCamera)return;
@@ -36,10 +36,10 @@
   /* ---------- composite pass ---------- */
   const U={tC:{value:null},tD:{value:null},uR:{value:new THREE.Vector2(1,1)},this_uT:{value:.03},uZR:{value:110},uFx:{value:0},uSS:{value:0},
    uAO:{value:1},uEdge:{value:1},uGlow:{value:0},uGlare:{value:0},uGlareC:{value:new THREE.Color(1,.8,.55)},uGlareD:{value:new THREE.Vector2(.7,.7)},
-   uMoon:{value:0},uDbg:{value:0},uDO:{value:0},uPersp:{value:0},uNear:{value:.1},uFar:{value:100},uK:{value:.002},uKeepA:{value:0},uLite:{value:MOB?1:0}};
+   uMoon:{value:0},uDbg:{value:0},uDO:{value:0},uPersp:{value:0},uNear:{value:.1},uFar:{value:100},uK:{value:.002},uKeepA:{value:0},uLite:{value:MOB?1:0},uGr:{value:new THREE.Vector4(1,1,1,0)},uVg:{value:0}};
   const FS=`
 precision highp float;
-uniform sampler2D tC,tD;uniform vec2 uR,uGlareD;uniform float uDO,this_uT,uZR,uFx,uSS,uAO,uEdge,uGlow,uGlare,uMoon,uLite,uDbg,uPersp,uNear,uFar,uK,uKeepA;uniform vec3 uGlareC;
+uniform sampler2D tC,tD;uniform vec2 uR,uGlareD;uniform float uDO,this_uT,uZR,uFx,uSS,uAO,uEdge,uGlow,uGlare,uMoon,uLite,uDbg,uPersp,uNear,uFar,uK,uKeepA;uniform vec3 uGlareC;uniform vec4 uGr;uniform float uVg;
 varying vec2 vUv;
 float Z(float d){return uPersp>.5?(uNear*uFar)/(uFar-(uFar-uNear)*d):d*uZR;}
 float zC=1.,qC=1.;
@@ -104,12 +104,29 @@ void main(){
   vec3 add=uGlareC*uGlare*gr*mix(1.,rays,1.-uMoon*.6);
     c=1.-(1.-c)*(1.-clamp(add,0.,1.));
  }
+ /* colour grade and vignette of the dev graphics pack, done here instead of as a CSS filter on the canvas and a full-screen overlay
+    (two extra full-resolution compositor passes every frame): same maths as contrast() saturate() brightness() and the radial gradient */
+ if(uGr.w>.5){c=(c-.5)*uGr.x+.5;c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,uGr.y)*uGr.z;c=clamp(c,0.,1.);}
+ if(uVg>.5){vec2 q=(vUv-vec2(.5,.54));q.y=-q.y;q=q/vec2(.5,.54)/1.41421;float va=.26*clamp((length(q)-.58)/.42,0.,1.);c=mix(c,vec3(.0706,.0392,.0941),va);}
  gl_FragColor=vec4(c,uKeepA>.5?c4.a:1.);
 }`;
   const VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
   const cmat=new THREE.ShaderMaterial({uniforms:U,vertexShader:VS,fragmentShader:FS,depthTest:false,depthWrite:false});
   const cq=new THREE.Mesh(new THREE.PlaneGeometry(2,2),cmat);cq.frustumCulled=false;
   const cs=new THREE.Scene();cs.add(cq);const cc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+
+  /* ---------- colour grade and vignette (dev-graphics-v12) done in the composite ----------
+     dev-graphics-v12 sets a CSS filter on the canvas and shows a full-screen gradient div. The browser pays for both at full screen
+     resolution every frame. While this pass draws the main view, both are switched off and the same maths runs in the composite shader (HD.grade). */
+  const vgEl=document.getElementById('fwdg-v');let gOwn=false;
+  const hook=(el,prop,fn)=>{try{const st=el.style,h={cur:st.getPropertyValue(prop),apply(){st.setProperty(prop,fn(h.cur))}};
+   Object.defineProperty(st,prop,{configurable:true,get(){return h.cur},set(v){h.cur=String(v);h.apply()}});return h}catch(e){return null}};
+  const gH=hook(cv,'filter',v=>gOwn?'':v),vH=vgEl?hook(vgEl,'display',v=>gOwn?'none':v):null;
+  const own=v=>{if(!gH||v===gOwn)return;gOwn=v;gH.apply();if(vH)vH.apply()};
+  const GRX=/contrast\(([\d.]+)\)\s*saturate\(([\d.]+)\)\s*brightness\(([\d.]+)\)/;
+  function gradeUniforms(){const m=gH&&gOwn&&GRX.exec(gH.cur||'');
+   if(m)U.uGr.value.set(+m[1],+m[2],+m[3],1);else U.uGr.value.w=0;
+   U.uVg.value=vH&&gOwn&&vH.cur==='block'?1:0}
 
   /* ---------- canvas size and placement ---------- */
   const st0=cv.getAttribute('style')||'';
@@ -187,6 +204,21 @@ void main(){
      e2[12]+=RX.x*da+UY.x*db;e2[13]+=RX.y*da+UY.y*db;e2[14]+=RX.z*da+UY.z*db}catch(e){}
     return um.call(this,light)}}catch(e){}
 
+  /* ---------- shadow map sized to the game pixel ----------
+     Best used a 4096 map for a shadow box about 32 units wide while one game pixel is 0.025 units: 3 shadow texels per game pixel, 16 million
+     texels cleared and drawn into on every shadow redraw. A shadow texel smaller than a game pixel cannot be seen, so the map is the smallest power
+     of two that gives HD.shk (1) texel per game pixel, never above what the graphics level asks for. Grows at once, shrinks after 40 steady frames. */
+  const SHN=[0,512,1024,2048,4096];let shLow=0;
+  function shadowFit(gp){
+   if(!(gp>0))return;
+   try{if(!renderer.shadowMap.enabled||!sun.castShadow)return;
+    const sh=sun.shadow,c=sh.camera,mx=Math.min(renderer.capabilities.maxTextureSize||2048,window.FW_DGFX&&FW_DGFX.get()=='max'?(SHN[Math.max(0,Math.min(4,+gfxCur().sh||0))]||2048):1024);
+    const need=HD.shfit?(c.right-c.left)/(c.zoom||1)/gp*(HD.shk||1):mx;let w=512;while(w<need&&w<mx)w*=2;
+    const cur=sh.mapSize.x;
+    if(w===cur){shLow=0;return}
+    if(w<cur&&++shLow<=40)return;
+    sh.mapSize.set(w,w);if(sh.map){sh.map.dispose();sh.map=null}renderer.shadowMap.needsUpdate=true;shLow=0}catch(e){}}
+
   /* ---------- moving things on the pixel grid ---------- */
   const movers=[];
   function gatherMovers(){movers.length=0;const add=m=>{if(m&&m.visible&&m.parent===scene)movers.push(m)};
@@ -206,7 +238,7 @@ void main(){
 
   /* ---------- particles must not punch holes in the depth (snow, rain, sparkles) ---------- */
   const seenP=new WeakSet();let pScan=0;
-  function fixPoints(){scene.traverse(o=>{if((o.isPoints||o.isLine)&&!seenP.has(o)){seenP.add(o);const m=o.material;(Array.isArray(m)?m:[m]).forEach(q=>{if(q&&q.transparent!==false)q.depthWrite=false})}})}
+  function fixPoint(o){if((o.isPoints||o.isLine)&&!seenP.has(o)){seenP.add(o);const m=o.material;(Array.isArray(m)?m:[m]).forEach(q=>{if(q&&q.transparent!==false)q.depthWrite=false})}}
 
   /* ---------- glare direction on screen ---------- */
   function glare(){
@@ -279,12 +311,11 @@ if(uHdA>0.){
    try{const x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height).data;let r=0,g=0,b=0,n=d.length/4;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}
     x.fillStyle='rgb('+Math.round(r/n)+','+Math.round(g/n)+','+Math.round(b/n)+')';x.fillRect(0,0,c.width,c.height);tx.needsUpdate=true}catch(e){}}
   const BB=new THREE.Box3();
-  function scanDetail(){if(!HD.detail)return;
-   try{if(typeof SBM!='undefined')patchDetail(SBM)}catch(e){}
-   scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh)return;const m=o.material;if(!m||Array.isArray(m)||patched.has(m)||!m.isMeshLambertMaterial||m.transparent)return;
+  function scanDetailObj(o){if(!HD.detail)return;
+   {if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh)return;const m=o.material;if(!m||Array.isArray(m)||patched.has(m)||!m.isMeshLambertMaterial||m.transparent)return;
     const mp=m.map;if(!(mp&&mp.image&&mp.image.width<=16&&mp.magFilter===THREE.NearestFilter))return;
     try{const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();o.updateWorldMatrix(true,false);BB.copy(g.boundingBox).applyMatrix4(o.matrixWorld);
-     const sx=BB.max.x-BB.min.x,sz=BB.max.z-BB.min.z;if(sx>40&&sz>40&&BB.max.y-BB.min.y<2){flatten(mp);patchDetail(m)}}catch(e){}})}
+     const sx=BB.max.x-BB.min.x,sz=BB.max.z-BB.min.z;if(sx>40&&sz>40&&BB.max.y-BB.min.y<2){flatten(mp);patchDetail(m)}}catch(e){}}}
   function detailUniforms(t){
    const c0=Math.max(.004,9*PXs/innerHeight);DU.uHdS.value=c0;DU.uHdA.value=HD.detail?1:0;
    DU.uHdR.value.copy(RX);DU.uHdU.value.copy(UY);DU.uHdC.value.copy(cam.position);
@@ -298,7 +329,7 @@ if(uHdA>0.){
   function wrapExtra(r){
    if(!r||r.__hd||!r.render)return false;r.__hd=1;
    const r0=r.render.bind(r),xc=r.capabilities&&r.capabilities.isWebGL2||!!(r.extensions&&r.extensions.get('WEBGL_depth_texture'));if(!xc)return true;
-   const XU=THREE.UniformsUtils.clone(U),xm=new THREE.ShaderMaterial({uniforms:XU,vertexShader:VS,fragmentShader:FS,depthTest:false,depthWrite:false,transparent:false});
+   const XU=THREE.UniformsUtils.clone(U);XU.uGr.value=new THREE.Vector4(1,1,1,0);XU.uVg.value=0;const xm=new THREE.ShaderMaterial({uniforms:XU,vertexShader:VS,fragmentShader:FS,depthTest:false,depthWrite:false,transparent:false});
    const xs=new THREE.Scene(),xq=new THREE.Mesh(new THREE.PlaneGeometry(2,2),xm);xq.frustumCulled=false;xs.add(xq);
    let xrt=null,xw=0,xh=0;const v=new THREE.Vector2();
    r.render=function(s2,c){
@@ -325,7 +356,7 @@ if(uHdA>0.){
   const blobs=new Set();
   const isBlob=o=>o&&o.isMesh&&o.geometry&&o.geometry.type==='CircleGeometry'&&o.geometry.parameters&&Math.abs(o.geometry.parameters.radius-.42)<.001&&o.material&&o.material.transparent&&Math.abs(o.material.opacity-.3)<.01;
   try{if(typeof buildChar=='function'){const bc0=buildChar;buildChar=function(){const g=bc0.apply(this,arguments);try{if(g&&g.children)g.children.forEach(o=>{if(isBlob(o)){blobs.add(o);o.visible=!(HD.on&&HD.fx)}})}catch(e){}return g}}}catch(e){}
-  function hideBlobs(on,walk){if(walk!==false)scene.traverse(o=>{if(isBlob(o))blobs.add(o)});
+  function hideBlobs(on){
    blobs.forEach(o=>{if(!o.parent){blobs.delete(o);return}const want=!on;if(o.visible!==want)o.visible=want})}
 
   /* ---------- footprints in the snow (dev-christmas-v1): shoe soles (toe pad and heel) instead of flat blocks ---------- */
@@ -342,12 +373,18 @@ if(uHdA>0.){
    const old=K.mesh.geometry;K.mesh.geometry=g;try{old.dispose()}catch(e){}
    shoeDone=true}
 
+  /* one walk of the whole scene (about 53,000 objects, 6 ms) for all three jobs instead of three walks */
+  function sweep(){try{if(HD.detail&&typeof SBM!='undefined')patchDetail(SBM)}catch(e){}
+   scene.traverse(o=>{try{fixPoint(o);scanDetailObj(o);if(isBlob(o))blobs.add(o)}catch(e){}});
+   hideBlobs(HD.on&&HD.fx)}
+
   /* ---------- the wrapper ---------- */
   const inner=renderer.render.bind(renderer);
   let lastReal=cam,pScanT=0,sweepT=-1e9;
   renderer.render=function(s,c){
-   if(!HD.on||s!==scene||c!==cam||renderer.getRenderTarget()!==null||(renderer.xr&&renderer.xr.isPresenting))return inner(s,c);
-   try{size()}catch(e){HD.err=String(e);return inner(s,c)}
+   if(!HD.on||s!==scene||c!==cam||renderer.getRenderTarget()!==null||(renderer.xr&&renderer.xr.isPresenting)){own(false);return inner(s,c)}
+   try{size()}catch(e){HD.err=String(e);own(false);return inner(s,c)}
+   own(HD.grade);
    /* the zoom eases forever towards its target; settle it once it is closer than a hair, so the scale stops creeping */
    try{if(HD.snap&&typeof viewH=='number'&&typeof viewT=='number'&&viewH!==viewT&&Math.abs(viewT-viewH)<.004){viewH=viewT;const a=innerWidth/innerHeight;cam.left=-viewH*a/2;cam.right=viewH*a/2;cam.top=viewH/2;cam.bottom=-viewH/2;cam.updateProjectionMatrix()}}catch(e){}
    HD.frames++;
@@ -364,8 +401,9 @@ if(uHdA>0.){
    if(HD.snap&&t>0){gatherMovers();snapMovers(t)}
    const n=performance.now();if(n-pScanT>1500){pScanT=n;try{extras()}catch(e){}try{shoes()}catch(e){}
     /* whole-scene walks (35k objects) only every 12 s, and when the browser is idle */
-    if(n-sweepT>12000){sweepT=n;const f=()=>{try{fixPoints()}catch(e){}try{scanDetail()}catch(e){}try{hideBlobs(HD.on&&HD.fx)}catch(e){}};if(window.requestIdleCallback)requestIdleCallback(f,{timeout:3000});else setTimeout(f,0)}}
+    if(n-sweepT>12000){sweepT=n;const f=()=>{try{sweep()}catch(e){}};if(window.requestIdleCallback)requestIdleCallback(f,{timeout:3000});else setTimeout(f,0)}}
    try{detailUniforms(t)}catch(e){}
+   shadowFit(t);
    try{cullLights()}catch(e){}
    lightsIn();
    const rt0=renderer.getRenderTarget();
@@ -387,6 +425,7 @@ if(uHdA>0.){
    U.uFx.value=fx?1:0;U.uAO.value=fx&&HD.ao?1:0;U.uEdge.value=fx&&HD.edge?1:0;
    const nk=nightK();U.uGlow.value=HD.fx&&HD.glow?Math.max(0,Math.min(1,(nk-.25)/.5))*.9:0;
    if(HD.fx&&isMain)glare();else U.uGlare.value=0;
+   gradeUniforms();
    try{inner(cs,cc)}catch(err){HD.err=String(err)}
    /* shift the canvas back by the left-over fraction so the view still glides */
    /* an activity that moves the camera itself inside the draw (skate, fishing ...) gets no shift back */
@@ -395,14 +434,14 @@ if(uHdA>0.){
    try{if(typeof ntTick=='function'&&typeof NTAG!='undefined'){NTAG.cam=cam;ntTick()}}catch(e){}
    return out};
   HD.ok=true;
-  HD.set=o=>{if(typeof o=='boolean')o={on:o};for(const k in o)if(typeof HD[k]=='boolean')HD[k]=!!o[k];save();try{hideBlobs(HD.on&&HD.fx,false)}catch(e){}if(!HD.on)unplace();else cssKey='';refreshPanel()};
+  HD.set=o=>{if(typeof o=='boolean')o={on:o};for(const k in o)if(typeof HD[k]=='boolean')HD[k]=!!o[k];save();try{hideBlobs(HD.on&&HD.fx)}catch(e){}if(!HD.on){unplace();own(false)}else cssKey='';refreshPanel()};
   HD.dbg=v=>{U.uDbg.value=v|0};HD.info=()=>({W,H,px:PXs,phase:phase(),night:nightK(),lastReal:lastReal===cam?'cam':(lastReal&&lastReal.type),glare:U.uGlare.value,glow:U.uGlow.value,tf:cv.style.transform,frames:HD.frames,err:HD.err,dt:hasDT});
 
   /* ---------- DEV panel ---------- */
   const btns=[];
   function refreshPanel(){btns.forEach(([k,b,n])=>b.textContent=n+': '+(HD[k]?'on':'off'))}
   try{const box=document.getElementById('fwdvb');if(box){const h=document.createElement('h5');h.textContent='HD pixels (dev)';box.prepend(h);let last=h;
-   [['on','HD pass'],['snap','Still pixels'],['detail','Surface detail'],['ao','Contact shadows'],['edge','Edge lines'],['glow','Night glow'],['glare','Sun glare'],['moon','Moonlight'],['ss','Smooth other cameras']].forEach(([k,n])=>{const b=document.createElement('button');b.onclick=()=>{HD.set({[k]:!HD[k]})};last.after(b);last=b;btns.push([k,b,n])});refreshPanel()}}catch(e){}
+   [['on','HD pass'],['snap','Still pixels'],['detail','Surface detail'],['ao','Contact shadows'],['edge','Edge lines'],['glow','Night glow'],['glare','Sun glare'],['moon','Moonlight'],['ss','Smooth other cameras'],['shfit','Shadow map fits pixels'],['grade','Colour grade in shader']].forEach(([k,n])=>{const b=document.createElement('button');b.onclick=()=>{HD.set({[k]:!HD[k]})};last.after(b);last=b;btns.push([k,b,n])});refreshPanel()}}catch(e){}
   if(!HD.on)unplace();
  }catch(e){HD.err=String(e&&e.stack||e);console.warn('HD pass failed',e)}}
  /* wait for the loading screen, the dev graphics pack and the zone cull, so this wrapper is the outermost */

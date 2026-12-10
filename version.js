@@ -3,10 +3,11 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v57.0.27';
+const GAME_VERSION='v57.0.28';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v57.0.27',n:'Fewer light flickers: lamp lights keep their slot and edge lamps no longer pop in and out while you walk, and lights that dip to zero stay on for 0.4 s so the shader no longer recompiles'},
+ {v:'v57.0.28',n:'Fewer light flickers: lamp lights keep their slot and edge lamps no longer pop in and out while you walk, and lights that dip to zero stay on for 0.4 s so the shader no longer recompiles'},
+ {v:'v57.0.27',n:'Dev HD pass: colour grade and vignette done in the shader, shadow map sized to the game pixel, one scene walk'},
  {v:'v57.0.26',n:'Fishing pier fish models are now frustum culled (about 20k triangles and 12 draw calls no longer drawn when off screen)'},
  {v:'v57.0.25',n:'New soundtrack track: Karl (Settings > Music, wiki Credits player)'},
  {v:'v57.0.24',n:'Cozier night: softer moonlight, gentler glow and lightning flashes'},
