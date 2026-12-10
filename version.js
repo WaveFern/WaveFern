@@ -3,10 +3,11 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v57.0.5';
+const GAME_VERSION='v57.0.6';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v57.0.5',n:'Dev HD pass: colour grade and vignette done in the shader, shadow map sized to the game pixel, one scene walk'},
+ {v:'v57.0.6',n:'Dev HD pass: colour grade and vignette done in the shader, shadow map sized to the game pixel, one scene walk'},
+ {v:'v57.0.5',n:'Big stream nights raise monthly listeners much more (1 per 10 shown streams, capped per night)'},
  {v:'v57.0.4',n:'Lamps you buy now light the room with Fancy Graphics: warm floor pool, nearby light, brighter at night, off with the lamp switch'},
  {v:'v57.0.3',n:'Ice and snow car tracks now come out of all four tyres: each wheel lays a continuous strip from its real contact spot, no gaps or pop-in'},
  {v:'v57.0.2',n:'HD lighting now fades gradually (sun direction, moonlight, glare ease over ~2 s)'},
