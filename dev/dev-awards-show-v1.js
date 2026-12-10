@@ -11,7 +11,7 @@
  if(/[?&]noawards/.test(location.search))return;
  const X=window.AWX;if(!X||typeof AWC==='undefined')return;
  /* /dev/ only: the gala pack (dev-awards-gala-v1.js) adds the first-person red carpet, faces, formal wear, trophies per award and more hall */
- const GA=window.FW_DEV&&X.gala;
+ const GA=X.gala;
  const BC=(cf,o)=>GA?GA.build(cf,o):buildChar(cf),FM=(cf,n,kind)=>GA?GA.formal(cf,awRng([...String(n)].reduce((h,c)=>h*31+c.charCodeAt(0)|0,7)),kind):cf;
 
  const C={gold:'#b8923a',gold2:'#d6b25a',cream:'#e6d3ae',plum:'#3b2236',plum2:'#2a1727',wine:'#6a1c2c',wine2:'#4e1220',dark:'#150c1a',wood:'#3a2218',amb:'#e08a3c'};

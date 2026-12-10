@@ -31,19 +31,16 @@ Add one line per held feature to the table below (name, file, gate).
 A change that is not ready simply keeps its gate for next week.
 
 ## Held features
-None. Email sign-in went live on 2026-11-28 (v56.0.45) at James's request, ahead of release day because of the Instagram promotion.
+v57.0.0 (2026-12-10) released HD pixel pass, HD buildings, Interiors v2 + themed hotels, Shop goods and the Awards gala (FW_DEV checks removed). Dev tools (free camera, far zoom-out, unlimited taxis in `dev-zoom-taxi-v1.js`, test code, brand test) stay FW_DEV only.
+
+Before that: None. Email sign-in went live on 2026-11-28 (v56.0.45) at James's request, ahead of release day because of the Instagram promotion.
 
 Previously: None. v56.0.0 (2026-11-26) released everything that was held: News app, post and News scenes, Pets overhaul, Instagrime feed upgrade and brand posts (`HELD=false`), smoother walking, and menu Newsletter/Contact (FW_DEV checks removed). The `HELD` flags stay in those files for the next hold.
 
 | Feature | File | Gate |
 |---|---|---|
-| HD pixel pass (still pixels, shading, glare, moonlight, surface detail) | `dev/dev-hd-v1.js` | `FW_DEV` |
-| HD buildings (house roof shapes and wall finishes, six skyscraper designs) | `dev/dev-hd-build-v1.js` | `FW_DEV` |
-| Interiors v2 (every shop room rebuilt like its real kind of shop, hotels themed by country) | `dev/dev-interiors-v2.js`, `dev/dev-int2-*.js`, `dev/dev-hotels-v2.js` | `FW_DEV` |
-| Shop goods (street shops sell real things for Storage/wardrobe; tour keepsakes go to Storage) | `dev/dev-shop-goods-v1.js` | `FW_DEV` |
 | Santa's Lodge (feed Santa treats, burp present) | `dev/dev-lodge-v1.js` | `FW_LODGE_LIVE()` (`dev/dev-lodge-gate-v1.js`): FW_DEV, or live from 1 Dec 2026 00:00 London |
 | Disbimp car (detailed hypercar, DISBIMP livery, Cars shop) | `dev/dev-disbimp-car-v1.js` | `FW_DEV` |
-| Gramophone Awards gala (first-person red carpet, autographs, photo wall poses, faces, suits, trophy per award, bigger hall, no performances) | `dev/dev-awards-gala-v1.js` (used by `dev/dev-awards-show-v1.js`) | `FW_DEV` |
 
 ## Avoiding merge pain
 The old pain was never the numbers: every PR edited the same few lines (`GAME_VERSION`, the top history entry, the `?v=` tags), so any two open PRs conflicted and each was renumbered by hand (55 of the last 300 commits are "Merge main; renumber").
