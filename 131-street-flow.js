@@ -8,8 +8,9 @@
 (function(){
 /* ---------- 1. pedestrians step around you ---------- */
 const SIDE=1.0;/* how far either side of their line people may step (pavement is about 2.4 wide) */
-function avoidPrep(L,vert){L.forEach(n=>{if(n._ao){if(vert)n.x-=n._ao;else n.z-=n._ao}if(n._sp0!==undefined)n.sp=n._sp0})}
+function avoidPrep(L,vert){L.forEach(n=>{if(!n._ao&&!n.m.visible)return;/* hidden, not sidestepping: avoidApply keeps their speed at the base value */if(n._ao){if(vert)n.x-=n._ao;else n.z-=n._ao}if(n._sp0!==undefined)n.sp=n._sp0})}
 function avoidApply(L,vert,dt){const out0=HIN||IN,r=mode=='drive'?1.9:1.05;L.forEach(n=>{const out=!n.ext&&out0;/* n.ext: people placed in the airport or a city abroad stay active indoors */
+  if(!n._ao&&!n.m.visible){if(n._sp0===undefined)n._sp0=n.sp;n.sp=n._sp0;return}/* hidden and not sidestepping: nothing below would change */
   if(n._sp0===undefined)n._sp0=n.sp;
   if(!n.m.visible&&!n._ao){n.sp=n._sp0;return}/* v57.0.12 perf: hidden and not sidestepping, nothing else below changes anything */
   let tgt=0,slow=1;const o=n._ao||0;
@@ -34,7 +35,7 @@ const LANE=.42;
 function snapLane(n,vert){if(n.ext||n.f||typeof PAVE_MID=='undefined')return;const lat=vert?n.x0:n.z0,al=vert?n.z:n.x;let b=null,bd=1e9;
   (vert?RVV:RH).forEach(r=>{const d=Math.abs(lat-r[0]);if(d<bd&&al>r[1]-6&&al<r[2]+6){bd=d;b=r}});
   if(!b||bd>=ROAD_HALF*ROAD_K+.3)return;const v=b[0]+(lat>=b[0]?1:-1)*PAVE_MID;if(vert)n.x0=v;else n.z0=v}
-function lanes(L,vert){L.forEach(n=>{if(n._lb===undefined){try{snapLane(n,vert)}catch(e){}n._lb=vert?n.x0:n.z0;if(vert)n.x=n.x0;else n.z=n.z0}const o=(vert?-1:1)*n.dir*LANE;if(vert)n.x0=n._lb+o;else n.z0=n._lb+o})}
+function lanes(L,vert){L.forEach(n=>{if(n._lb!==undefined&&!n.m.visible)return;/* hidden people neither walk nor turn, so their lane cannot change */if(n._lb===undefined){try{snapLane(n,vert)}catch(e){}n._lb=vert?n.x0:n.z0;if(vert)n.x=n.x0;else n.z=n.z0}const o=(vert?-1:1)*n.dir*LANE;if(vert)n.x0=n._lb+o;else n.z0=n._lb+o})}
 /* pedestrians never stand on the asphalt: the sidestep (+/-1.0) plus the lane (+/-.42) can reach past the 1.2 half-width of the pavement,
    the old shove can push people off it, and the random spawn can drop one inside a crossing road. Uses the same npcOnRoad test as the
    walk code. Sideways: pulled back toward the lane. Along the walk: one standing on asphalt walks out the nearest way (and faces it). */

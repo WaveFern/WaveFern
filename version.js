@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v57.0.17';
+const GAME_VERSION='v57.0.18';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v57.0.18',n:'Smoother frames at home: furniture drawn as one piece each (fewer draw calls), lighter per-frame work for people and traffic'},
  {v:'v57.0.17',n:'NPC pedestrians merged to ~13 meshes each (was ~55): far fewer draw calls on busy streets, same look'},
  {v:'v57.0.16',n:'Overworld perf: golf course ground and hedge/tree batches are culled 32 m tiles (near golf about half the triangles), flat road boxes skip the shadow pass'},
  {v:'v57.0.15',n:'tour cities: city meshes sorted front-face-first and drawn front-only except show/flyover cameras, 24-unit cells (street frustum 57k to 43k tris, same look)'},
