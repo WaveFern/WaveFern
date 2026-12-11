@@ -31,7 +31,7 @@
  scene.add(sun.target);
  const sunOff=sun.position.clone();
  sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;
- let applied='',frame=0,shRange=0,shOn=false,cgOn=true,shK='',shForce=true,lastSh=0,maxTex=2048;try{maxTex=renderer.capabilities.maxTextureSize||2048}catch(e){}
+ let applied='',frame=0,shRange=0,shOn=false,cgOn=true,shK='',shForce=true,lastSh=0,lastFn=0,shEma=0,shCnt=0,maxTex=2048;try{maxTex=renderer.capabilities.maxTextureSize||2048}catch(e){}
  /* Settings > Graphics (122-graphics.js) sets shadow quality, distance and the colour grade: sh 0 off, 1-4 = 512/1024/2048/4096; shd 0/1/2 = near/normal/far; cg 1/0 */
  const gcfg=()=>{try{const c=gfxCur();return{sh:c.sh==null?3:+c.sh,shd:c.shd==null?1:+c.shd,shi:c.shi==null?14:+c.shi,cg:c.cg==null?1:+c.cg}}catch(e){return{sh:3,shd:1,cg:1}}};
  function apply(){
@@ -83,7 +83,7 @@ let markDirty=1;const markNew=[];{const add0=THREE.Object3D.prototype.add;THREE.
   if(!(frame%20)&&markDirty){markDirty=0;mark(false)}
  }
  let shSig=NaN;
- function shMoved(){let h=sun.position.x*7.1+sun.position.z*3.3+shRange;const R=shRange+3,cx=sun.target.position.x,cz=sun.target.position.z;
+ function shMoved(){let h=sun.position.x*7.1+sun.position.z*3.3+shRange+((window.FW_HD&&FW_HD.sdk)||0);/* sun easing between morning/day/evening/night moves the shadows: redraw while it does */const R=shRange+3,cx=sun.target.position.x,cz=sun.target.position.z;
   const add=(m,x,z)=>{if(!m||!m.visible||Math.abs(x-cx)>R||Math.abs(z-cz)>R)return;h+=x*1.37+z*2.11+m.rotation.y*.71+(m.position.y||0)*.53};
   try{if(P&&P.mesh){add(P.mesh,P.mesh.position.x,P.mesh.position.z);if(P.legs)h+=P.legs[0].rotation.x*.3+P.arms[0].rotation.x*.2}}catch(e){}
   try{NPC.forEach(n=>{add(n.m,n.m.position.x,n.m.position.z);if(n.pet)add(n.pet,n.pet.position.x,n.pet.position.z)})}catch(e){}
@@ -103,7 +103,10 @@ let markDirty=1;const markNew=[];{const add0=THREE.Object3D.prototype.add;THREE.
   /* the shadow map is redrawn at most about 60 times a second (fast screens do not need more) and not at all while the game is paused */
   /* v55.19.0 battery: the shadow pass costs more draw calls than the frame itself, so it is redrawn only when the shadow box moved,
      or something that moves (you, people, cars) moved inside it; anything else still refreshes 5 times a second */
-  if(dp&&shOn){const n=performance.now(),gap=n-lastSh;if(shForce||(!(typeof PAUSED!='undefined'&&PAUSED)&&gap>=gcfg().shi*.72*(window.FW_GOV?FW_GOV.shiMul:1)&&(gap>=200||shMoved()))){renderer.shadowMap.needsUpdate=true;lastSh=n;shForce=false}}
+  if(dp&&shOn){const n=performance.now(),gap=n-lastSh,fd=Math.min(100,n-lastFn);lastFn=n;shEma=shEma?shEma+(fd-shEma)*.05:fd;shCnt++;
+   /* v57.0.x: redraw every k-th FRAME (k from the smoothed frame time) instead of after a time gap: with a 90 fps cap on a 144 Hz screen frames come 7/14 ms, a time gap redrew after 2 or 3 frames at random and the shadows (long in the morning, evening and at night) lagged 0 or 1 frame in turn and flickered */
+   const k=Math.max(1,Math.round(gcfg().shi*(window.FW_GOV?FW_GOV.shiMul:1)/Math.max(4,shEma)));
+   if(shForce||(!(typeof PAUSED!='undefined'&&PAUSED)&&shCnt>=k&&(gap>=200||shMoved()))){renderer.shadowMap.needsUpdate=true;lastSh=n;shForce=false;shCnt=0}}
   let o;try{o=r0(s,c)}finally{if(dp){amb.intensity=a0;sun.intensity=s0;amb.color.copy(ac0);sun.color.copy(sc0)}}
   /* glow: copy a tiny version of the frame right after drawing (the canvas is cleared later) */
   if(GLOW&&lv=='max'&&c===cam&&!(frame&1))try{bx.drawImage(cv,0,0,bc.width,bc.height)}catch(e){}

@@ -7,7 +7,7 @@
    Does nothing while paused, in menus, hidden or unfocused, or with Fancy Graphics off (that path is already light). Nothing is saved. */
 (function(){
  if(/[?&]nogov\b/.test(location.search))return;
- const G=window.FW_GOV={on:true,tier:0,fps:0,lights:3,shiMul:1,wait:8,ups:0,downs:0};
+ const G=window.FW_GOV={on:true,tier:0,fps:0,lights:3,shiMul:1,wait:15,ups:0,downs:0};
  const LT=[3,1,1,0],SH=[1,2,3,4];
  let base=null,t0=0,n=0,sum=0,last=0,low=0,good=0,cool=0,lastUp=0;
  const hd=()=>window.FW_HD,fancy=()=>{try{return OPT.fancy!==0&&hd()&&hd().on!==false}catch(e){return false}};
@@ -31,9 +31,9 @@
   const fps=n*1000/sum;n=0;sum=0;t0=0;G.fps=Math.round(fps);
   let cap=0;try{cap=+gfxCur().fps||0}catch(e){}
   const tgt=cap>0&&cap<60?cap*.92:55;
-  if(fps<tgt){good=0;if(++low>=2&&G.tier<3){low=0;
+  if(fps<tgt){good=0;if(++low>=3&&G.tier<3){low=0;
     /* a restore that fell straight back down: wait longer next time */
-    if(lastUp&&x-lastUp<20000)G.wait=Math.min(120,G.wait*2);
+    if(lastUp&&x-lastUp<20000)G.wait=Math.min(120,G.wait*2);/* slower to drop (3 s under target) and slower to restore: tiers no longer flip back and forth on a GPU running close to its limit */
     G.tier++;G.downs++;cool=x+3000;apply()}}
   else{low=0;if(G.tier>0&&fps>=tgt+3){if(++good>=G.wait){good=0;G.tier--;G.ups++;lastUp=x;cool=x+3000;apply()}}else good=0}
  }

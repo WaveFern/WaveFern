@@ -26,7 +26,7 @@
   const nightK=()=>{const t=+S.t||0;return t<240?0:t<300?(t-240)/60*.5:t<330?.5+(t-300)/30*.4:.9};
   const shown=m=>{for(let o=m;o;o=o.parent)if(o.visible===false)return false;return true};
   const roomOf=(px,pz)=>{try{return ROOMS.find(r=>px>=r[1]&&px<=r[3]&&pz>=r[2]&&pz<=r[4])}catch(e){return null}};
-  let cur=0,last=performance.now(),acc=0,cand=[];
+  let cur=0,last=performance.now(),acc=0,cand=[];const slots=[];
   function scan(){const had=new Set(cand.map(c=>c.q));cand=[];if(!fancy())return;/* 2 m of hysteresis: a lamp at the edge, or two at equal distance, no longer pops in and out or swaps light slots every scan */
    for(const q of PL){const k=KIND[q.t];if(!k||!q.m||q.off||!q.m.parent||!shown(q.m))continue;const d=Math.hypot(q.m.position.x-P.x,q.m.position.z-P.z)-(had.has(q)?2:0);if(d>14)continue;cand.push({q,k,d})}
    cand.sort((a,b)=>a.d-b.d)}
@@ -49,8 +49,13 @@
    for(let i=np;i<pool.length;i++)pool[i].visible=false;
    for(const c in mats)mats[c].opacity=.5*cur;
    L.pools=np;
-   if(lights){let n=0;const ml=window.FW_GOV?FW_GOV.lights:MAXL;for(let i=0;i<MAXL;i++){const l=lights[i],e=i<ml?list[i]:null;
-     if(e&&e.q.m&&!e.q.off&&on){l.position.set(e.q.m.position.x,e.k.y,e.q.m.position.z);l.color.setHex(e.k.c);l.intensity=cur*.9*e.k.k;n++}else l.intensity=0}
+   if(lights){let n=0;const ml=window.FW_GOV?FW_GOV.lights:MAXL;
+    /* each light slot fades (about 0.15 s) when its lamp changes or the quality governor lowers the light count: no pop, whatever the frame rate */
+    for(let i=0;i<MAXL;i++){const l=lights[i],sl=slots[i]||(slots[i]={q:null,e:null,v:0}),w=i<ml&&on?list[i]:null,ok=w&&w.q.m&&!w.q.off;let tg=0;
+     if(ok){if(sl.q===w.q||sl.v<.02){sl.q=w.q;sl.e=w;tg=1}}
+     sl.v+=(tg-sl.v)*Math.min(1,dt*10);if(Math.abs(tg-sl.v)<.01)sl.v=tg;
+     const e=sl.e;
+     if(e&&e.q.m&&sl.v>0){l.position.set(e.q.m.position.x,e.k.y,e.q.m.position.z);l.color.setHex(e.k.c);l.intensity=cur*.9*e.k.k*sl.v;n++}else l.intensity=0}
     L.lights=n}
   }catch(e){L.err=String(e)}}
   L.ok=true;requestAnimationFrame(frame);

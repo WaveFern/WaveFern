@@ -164,7 +164,7 @@ void main(){
   function ease(){const n=performance.now(),tgt=phase()=='moon'?1:0;
    if(MB<0){MB=tgt;SD.copy(DIRS[phase()]);eT=n;return}
    const dt=Math.min(.5,Math.max(0,(n-eT)/1000));if(dt<=0)return;eT=n;const k=1-Math.exp(-dt/.6);
-   SD.lerp(DIRS[phase()],k).normalize();MB+=(tgt-MB)*k;if(Math.abs(tgt-MB)<.002)MB=tgt}
+   SD.lerp(DIRS[phase()],k).normalize();MB+=(tgt-MB)*k;if(Math.abs(tgt-MB)<.002)MB=tgt;HD.sdk=Math.round((SD.x*9.1+SD.y*5.3+SD.z*3.7+MB)*1000)}
   const mix=(a,b,t)=>a+(b-a)*t;
   /* light colours for this draw: restored straight after */
   const LS={a:0,s:0,ac:new THREE.Color(),sc:new THREE.Color(),on:false};
