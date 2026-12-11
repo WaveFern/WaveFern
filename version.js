@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v57.0.33';
+const GAME_VERSION='v57.0.34';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v57.0.34',n:'Removed the fresh start notice, the countdown box and the WaveFern-moved-domain card'},
  {v:'v57.0.33',n:'Search: trailer page added to the sitemap with a canonical link'},
  {v:'v57.0.32',n:'Fewer lag spikes: light count stays steady (no shader recompiles walking past lamps), shaders prewarmed, skate-park scan only near the park, traffic steps slower indoors'},
  {v:'v57.0.31',n:'Property listing photos use the real in-game house models'},

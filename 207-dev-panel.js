@@ -23,7 +23,6 @@ const act={
  bad:()=>{put('fw_save_1','FW3-'+'x'.repeat(1500));put('fw_slot','1');location.reload()},
  junk:()=>{put('fw_save_1','not a save');put('fw_slot','1');location.reload()},
  two:()=>{put('fw_save_1',old(41,'Test Artist',48250));put('fw_save_2',old(12,'Second Artist',3100));put('fw_slot','1');location.reload()},
- ann:()=>{localStorage.removeItem('fw_ann_seen');location.reload()},
  grant:()=>{if(!S.rv){S.rv=RS.V}S.fdr=S.fdr||{v:1,a:'Test Artist',d:41,g:{}};founderSync();say('Founder granted to this career');draw()},
  strip:()=>{delete S.fdr;founderSync();say('Founder removed from this career');draw()},
  stad:i=>{const d=typeof WT_DEST!='undefined'?WT_DEST.filter(d=>d.venue).sort((a,b)=>b.venue.cap-a.venue.cap)[i]:null;if(!d||!window.DCITY||!DCITY.devShow)return say('Stadium show is not loaded.');let r;try{r=DCITY.devShow(d.id)}catch(e){r='Failed: '+e.message}if(r)return say(r);say('Show starting at '+d.venue.n+'. Fly home after.')},
@@ -40,7 +39,7 @@ function draw(){const open=el.classList.contains('o');
 <button class=a onclick="FW_CLOCK.set(${CUT-45e3});location.reload()">45 seconds before (watch it happen)</button>
 <button class=a onclick="FW_CLOCK.set(${CUT+36e5});location.reload()">1 hour after</button>
 <h4>Make a test career</h4><button class=a onclick="devAct('old41')">Old career: Day 41, $48,250</button><button class=a onclick="devAct('two')">Two old careers</button><button class=a onclick="devAct('old1')">Old career: Day 1 (no Founder)</button><button class=a onclick="devAct('bad')">Corrupted save</button><button class=a onclick="devAct('junk')">Junk in the slot</button>
-<h4>Fresh start</h4><button class=a onclick="devAct('live')">Run the reset pass now</button><button class=a onclick="devAct('ann')">Show the notice again</button>
+<h4>Fresh start</h4><button class=a onclick="devAct('live')">Run the reset pass now</button>
 <h4>Founder</h4><button class=a onclick="devAct('grant')">Make this career a Founder</button><button class=a onclick="devAct('strip')">Remove Founder from this career</button><button class=a onclick="devAct('save')">Save now</button>
 <h4>Stadium concert (adds demo songs if you have <3)</h4>${(typeof WT_DEST!='undefined'?WT_DEST.filter(d=>d.venue).sort((a,b)=>b.venue.cap-a.venue.cap).slice(0,3):[]).map((d,i)=>`<button class=a onclick="devAct('stad',${i})">${d.venue.n} (${Math.round(d.venue.cap/1000)}k, ${d.city||d.country})</button>`).join('')}
 <h4>State</h4><pre>${st}\nLegacy careers: ${lg.length}${lg.map(e=>'\n- '+(e.artist||'unreadable')+' day '+e.day+(e.fd?' founder':'')+(e.used?' (adopted)':'')).join('')}</pre>
