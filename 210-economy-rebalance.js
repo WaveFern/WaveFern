@@ -43,7 +43,7 @@ const w0=wakeUp;wakeUp=function(){let L0=0;try{L0=+S.listeners||0;if(S.eco&&S.ec
   if(L0<1){tgt=cap=54+Math.floor(Math.random()*14)}
   const Ln=+S.listeners||0,Lf=S.eco.dec?Math.max(1,Math.min(cap,tgt)):Math.min(cap,Math.max(Ln,tgt)),h=S.hist&&S.hist[S.hist.length-1],md=S.mlDiv;
   /* streams of the last 31 days must add up to listeners x divisor: set last night's streams to fill the gap */
-  if(h&&h.d===S.day-1&&!h.cp){h.cp=1;
+  if(h&&h.d===S.day-1&&!h.cp){h.cp=1;h.nat=+h.st||0;/* v57.0.35: the night's real streams, kept for the stream-surge listener bonus in 278 */
    const prev=S.hist.slice(-31,-1).reduce((a,x)=>a+(x.st||0),0),want=Math.max(Lf*md-prev,Lf*md/62),tot=Math.round(want);
    const songs=(S.songs||[]).filter(s=>s.pd===S.day-1),nat=songs.reduce((a,s)=>a+(s.today||0),0);
    if(nat>0){const k=tot/nat,mean=tot/songs.length;/* v55.31: part of the night's streams is shared evenly so weak songs keep earning (the total is unchanged). v55.42: 60% shared (was 35%) and songs at 0 streams that night (stream cap reached) are included, so a 30k-listener artist's weakest song gets about 0.6 x the average song's streams, not ~200 total */songs.forEach(s=>{const t0=s.today||0,dl=Math.round(t0*k*.4+mean*.6-t0);s.today=t0+dl;s.streams=(s.streams||0)+dl;const e=(s.dh||[]).find(x=>x[0]===S.day-1);if(e)e[1]=Math.round(s.today);else if(Array.isArray(s.dh)&&dl>0)s.dh.push([S.day-1,Math.round(s.today)])})}
