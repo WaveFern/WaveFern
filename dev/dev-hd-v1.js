@@ -183,7 +183,7 @@ void main(){
   /* lights at zero strength still cost every lit pixel a loop pass: switch them off while they are 0 (the owner keeps writing the intensity, so they come back the moment it is above 0) */
   const cullL=[];let cullT=-1e9;
   function cullLights(){const n=performance.now();if(n-cullT>500){cullT=n;cullL.length=0;for(const o of scene.children)if(o.isPointLight||o.isSpotLight)cullL.push(o)}
-   for(const l of cullL){const u=l.userData;if(l.intensity>.001||u.fwKeep){u.fwZ=n;if(!l.visible)l.visible=true}else if(l.visible&&n-(u.fwZ||0)>400)l.visible=false}}/* off only after 0.4 s at zero: a light that dips to 0 for a frame no longer changes the light count (that recompiles shaders and flashes) */
+   for(const l of cullL){const u=l.userData;if(l.intensity>.001||u.fwKeep){u.fwZ=n;if(!l.visible)l.visible=true}}}/* a light is switched on the moment it is above 0 and then stays on (v57.0.29; it used to switch off after 0.4 s at zero): every change of the light count recompiles every shader (a 100-400 ms freeze) and walking past lamps flipped it every few seconds. A light at 0 draws nothing, so the look is the same; at most a handful of lamp lights are ever on */
 
   const ob0=scene.onBeforeRender;
   let camOwn=true;const SNP=new THREE.Vector3();

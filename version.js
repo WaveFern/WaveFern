@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v57.0.31';
+const GAME_VERSION='v57.0.32';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v57.0.32',n:'Fewer lag spikes: light count stays steady (no shader recompiles walking past lamps), shaders prewarmed, skate-park scan only near the park, traffic steps slower indoors'},
  {v:'v57.0.31',n:'Property listing photos use the real in-game house models'},
  {v:'v57.0.30',n:'Property listing photos: lit 3D render of each home on a clean flat backdrop'},
  {v:'v57.0.29',n:'Property website: listing cards with photo, price first, beds/baths/area row; garage is an add-on row'},

@@ -322,7 +322,8 @@ function carveRays(){let n=0;scene.updateMatrixWorld();_crc.camera=cam;_crc.near
  for(const [x,z] of pts){_cor.set(CX+x,SLAB+3,CZ+z);_crc.set(_cor,_cdn);for(const o of cand){_chits.length=0;try{o.raycast(_crc,_chits)}catch(e){continue}
   for(const h of _chits)if(h.point.y<SLAB-.005&&!CARVO.includes(o)){CARVO.push(o);n++;try{console.log('skate park: cut ground',o.name||o.type,h.point.y.toFixed(3))}catch(e){}break}}}return n}
 function carveMats(){CARVO.forEach(o=>(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!m||m.clippingPlanes===CLIP)return;CARVED.push([m,m.clippingPlanes,m.clipIntersection]);m.clippingPlanes=CLIP;m.clipIntersection=true;m.needsUpdate=true}))}
-let carveT=0;function carveTick(dt){if(!CLIP.length)return;carveT+=dt;if(carveT<2)return;carveT=0;try{renderer.localClippingEnabled=true;carveScan();carveMats()}catch(e){soft(e,'carve2')}}
+/* v57.0.29: the ground scan (a scene walk plus rays, 30-130 ms) only matters while the park can be seen, so it waits until you are within 150 units of it (the scene-size check is kept, so it runs once on arrival) */
+let carveT=0;function carveTick(dt){if(!CLIP.length)return;carveT+=dt;if(carveT<2)return;carveT=0;if(Math.abs(P.x-CX)>150||Math.abs(P.z-CZ)>150)return;try{renderer.localClippingEnabled=true;carveScan();carveMats()}catch(e){soft(e,'carve2')}}
 function buildRamps(){
  const S2=soup(),cT=tcol('#b6bbc1'),cF=tcol('#9ea4aa'),cR=tcol('#8a8f96'),cS=tcol('#7e848b');
  EXT.forEach(e=>{if(e.kind=='hut'||e.kind=='rack'||e.kind=='prop'||e.kind=='box'&&e.id!='plat')return;
