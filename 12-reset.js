@@ -60,7 +60,6 @@ function rsRun(){if(!rsOn())return 0;let n=0;
     for(const f of ['code','prev']){const c=e[f];if(!c||typeof c!='string')continue;const st=rsStats(c);if(st&&st.rv>=RS.V)continue;if(!rsArchive(c,sc,m?+m[3]:0,'Vault copy before the fresh start'))continue;
      if(f=='code'){delete v.e[k]}else{delete e.prev;delete e.prevT}ch=1}}
     if(ch)localStorage.setItem('fw_vault',JSON.stringify(v))}}catch(e){console.warn('reset vault',e)}
-  if(n){try{sessionStorage.setItem('fw_msg','Fresh start: the game was too easy, so everyone began again. Your old career is kept as a Legacy career in Settings > Save, and your Founder badge stays.')}catch(e){}}
  }catch(e){console.warn('reset pass',e)}
  return n}
 if(!FW_TRL)rsRun();
