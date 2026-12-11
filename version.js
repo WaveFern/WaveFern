@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v57.0.30';
+const GAME_VERSION='v57.0.31';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v57.0.31',n:'Property listing photos use the real in-game house models'},
  {v:'v57.0.30',n:'Property listing photos: lit 3D render of each home on a clean flat backdrop'},
  {v:'v57.0.29',n:'Property website: listing cards with photo, price first, beds/baths/area row; garage is an add-on row'},
  {v:'v57.0.28',n:'Fewer light flickers: lamp lights keep their slot and edge lamps no longer pop in and out while you walk, and lights that dip to zero stay on for 0.4 s so the shader no longer recompiles'},
