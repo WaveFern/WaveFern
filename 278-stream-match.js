@@ -32,8 +32,8 @@ if(typeof lbElig=='function'){const o=lbElig;lbElig=function(l){const s0=S.strea
      +5% above, so it cannot run away. The matching natural streams (bonus x mlDiv) are added to the night and to S.streams, so the 31 day total stays equal
      to listeners x mlDiv and tomorrow's pacing does not see a gap (no feedback loop). Money is not paid on them. */
   try{const hh=(S.hist||[])[S.hist.length-1],md=+S.mlDiv||6;
-   if(hh&&hh.d===d&&!hh.lb&&L0>=1&&S.eco&&S.eco.L!=null){hh.lb=1;const ex=(+hh.st||0)-L0*md/31;
-    if(ex>0){const cp=L0*(L0>1e8?.05:L0>1e6?.15:.3),b=Math.floor(Math.min(cp,ex*sm0/SM.BR));
+   if(hh&&hh.d===d&&!hh.lb&&L0>=1&&S.eco&&S.eco.L!=null){hh.lb=1;const ex=(hh.nat!=null?+hh.nat:(+hh.st||0))-L0*md/31;
+    if(ex>0){const cp=L0*(L0>1e8?.1:L0>1e6?.4:1),b=Math.floor(Math.min(cp,ex/md));/* v57.0.35: one listener per md streams (same ratio as the 31 day total), real streams, higher caps */
      if(b>0){const Ln=(+S.listeners||0)+b,ns=b*md;S.listeners=Ln;S.eco.L=Ln;S.monthStreams=(S.monthStreams||0)+ns;hh.st=(+hh.st||0)+ns;S.streams=num(S.streams)+ns;S.eco.lb=b;
       if(Array.isArray(S.mlHist)){const m=S.mlHist[S.mlHist.length-1];if(m)m.ml=Ln}
       const cs0=document.querySelectorAll('#ui .box .cards .card');
@@ -48,7 +48,7 @@ if(typeof lbElig=='function'){const o=lbElig;lbElig=function(l){const s0=S.strea
   /* catch-up: lift every song toward natural x S.sm, at most 25% a night */
   songs.forEach(s=>{const nat=num(s.streams)-num(s.dx),want=Math.round(nat*S.sm),have=num(s.streams);if(want>have){const ex=put(s,Math.min(want-have,Math.ceil(have*(SM.up-1))));if(ex&&s.pd===d){s.today=num(s.today)+ex;const e=(s.dh||[]).find(x=>x[0]===d);if(e)e[1]=Math.round(s.today)}}});
   songs.forEach(s=>{if(s.pd===d)night+=num(s.today)});
-  const h=(S.hist||[])[S.hist.length-1];if(h&&h.d===d){h.sx=Math.round(night);hs=h.sx}
+  const h=(S.hist||[])[S.hist.length-1];if(h&&h.d===d){h.sx=Math.round(night);hs=Math.round(+h.st||0)/* v57.0.35: summary shows the streams that match listeners, not the display multiple */}
   /* the morning summary's Streams card shows the displayed number */
   const cs=document.querySelectorAll('#ui .box .cards .card');
   if(hs!=null&&hs>0&&cs.length&&/^Streams/.test(cs[0].textContent)){const b=cs[0].querySelector('b');if(b){const c=b.cloneNode(false);b.replaceWith(c);c.textContent='+'+hs.toLocaleString();const cu=typeof window.countUp=='function'?window.countUp:null;if(cu)cu(c,0,hs,1100,v=>'+'+Math.round(v).toLocaleString())}}

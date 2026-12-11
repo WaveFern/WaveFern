@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v57.0.36';
+const GAME_VERSION='v57.0.37';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v57.0.37',n:'Monthly listeners follow a night\'s real streams (1 listener per ~6 streams, higher caps); summary streams match listeners'},
  {v:'v57.0.36',n:'Steadier morning/evening/night light at high frame caps: shadows redraw on a steady frame cadence and follow the sun easing, lamp lights fade, quality governor slower to switch tiers'},
  {v:'v57.0.35',n:'Main menu: Sign in / Sign out / Confirm email are always the bottom buttons'},
  {v:'v57.0.34',n:'Removed the fresh start notice, the countdown box and the WaveFern-moved-domain card'},
