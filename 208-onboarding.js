@@ -42,7 +42,7 @@ async function box(){const F={h:window.fwUsername()},st=await stamps(),now=Date.
  if(document.getElementById('onbx'))return;
  const o=document.createElement('div');o.id='onbx';o.style.cssText='position:fixed;inset:0;z-index:99990;background:#000d;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box';
  const first=!hasU||!hasD;
- o.innerHTML=`<div class="box modal" style="width:min(430px,94vw)"><small style="font:11px Silkscreen,ui-monospace,monospace;letter-spacing:2px;color:var(--g)">${first?'WELCOME TO THE FRESH START':'YOUR NAME'}</small><h2 style="margin:4px 0 8px">${first?'Choose how you appear':'Change your name'}</h2>
+ o.innerHTML=`<div class="box modal" style="width:min(430px,94vw)"><small style="font:11px Silkscreen,ui-monospace,monospace;letter-spacing:2px;color:var(--g)">${first?'WELCOME':'YOUR NAME'}</small><h2 style="margin:4px 0 8px">${first?'Choose how you appear':'Change your name'}</h2>
 <p class=m>${hasU?'':'<b>Pick a username to finish setting up your account.</b> '}This is how friends and bandmates find and see you. Keep your real name out of it. Names that copy WaveFern, staff or someone else, or that are offensive, are refused.</p>
 <label class=m style="display:block;margin-top:8px">Username</label><input id=onbu maxlength=16 autocomplete=off spellcheck=false placeholder="3 to 16 letters, numbers or _" value="${esc(F.h||'')}" ${canU?'':'disabled'} style="width:100%;box-sizing:border-box">
 <p class=m style="margin:2px 0 0"><small>${canU?(hasU?'You can change it once every 30 days.':'Choose carefully: you can change it only once every 30 days.'):'You can change your username again on '+when(st.t+U_CD)+'.'}</small></p>
