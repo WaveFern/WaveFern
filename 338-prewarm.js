@@ -23,3 +23,6 @@ trafTick=function(dt){let ind=false;try{ind=(typeof IN!='undefined'&&!!IN)||(typ
  if(!ind){acc=0;k=0;return t0.apply(this,arguments)}
  acc+=dt;if(++k%4){H.skipped++;return}const d=acc;acc=0;return t0.call(this,d)};
 })();
+
+/* v57.0.34: account buttons (Sign in, Sign out, Confirm your email) are always the bottom buttons of the main menu. Many scripts add buttons to titleUI after 86; this outermost wrapper moves the account ones (with their note line) to the end of the box. */
+;(function(){try{if(typeof titleUI!='function')return;const t0=titleUI;titleUI=function(){const r=t0.apply(this,arguments);try{const b=document.querySelector('#ttl .ttbx');if(b){const sel='button[onclick*="fbSignOutAsk"],button[onclick*="fbSignInAsk"],button[onclick*="fbEmailOpen"]';[...b.querySelectorAll(':scope>'+sel)].forEach(x=>{const n=x.nextElementSibling,note=n&&n.tagName=='P'?n:null;b.appendChild(x);if(note)b.appendChild(note)})}}catch(e){}return r}}catch(e){}})();
