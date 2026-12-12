@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v57.0.38';
+const GAME_VERSION='v57.0.39';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v57.0.39',n:'Elf Workshop, Christmas part two, on /dev/ only: cutscene plays when you join /dev/ (replay in the dev panel), toy pieces, Chief Elf, workbench, green presents'},
  {v:'v57.0.38',n:'Streams earned follow monthly listeners: display multiplier retired, old inflated song streams removed'},
  {v:'v57.0.37',n:'Monthly listeners follow a night\'s real streams (1 listener per ~6 streams, higher caps); summary streams match listeners'},
  {v:'v57.0.36',n:'Steadier morning/evening/night light at high frame caps: shadows redraw on a steady frame cadence and follow the sun easing, lamp lights fade, quality governor slower to switch tiers'},

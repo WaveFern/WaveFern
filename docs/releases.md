@@ -41,6 +41,7 @@ Previously: None. v56.0.0 (2026-11-26) released everything that was held: News a
 |---|---|---|
 | Santa's Lodge (feed Santa treats, burp present) | `dev/dev-lodge-v1.js` | `FW_LODGE_LIVE()` (`dev/dev-lodge-gate-v1.js`): FW_DEV, or live from 1 Dec 2026 00:00 London |
 | Disbimp car (detailed hypercar, DISBIMP livery, Cars shop) | `dev/dev-disbimp-car-v1.js` | `FW_DEV` |
+| Elf Workshop, Christmas part two (cutscene, toy pieces, Chief Elf, workbench, green present) | `dev/dev-workshop-items-v1.js`, `dev/dev-workshop-v1.js`, `dev/dev-workshop-intro-v1.js` | `FW_DEV` |
 
 ## Avoiding merge pain
 The old pain was never the numbers: every PR edited the same few lines (`GAME_VERSION`, the top history entry, the `?v=` tags), so any two open PRs conflicted and each was renumbered by hand (55 of the last 300 commits are "Merge main; renumber").

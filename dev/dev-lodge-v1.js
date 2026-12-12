@@ -368,7 +368,10 @@ const M={};for(const k of Object.keys(B)){if(!B[k].a.length)continue;const mat=k
 
 stat.add(M.ext);stat.add(M.inn);stat.add(M.yard);stat.add(M.glow);cutG.add(M.cut);if(M.glowC)cutG.add(M.glowC);roofG.add(M.roof);
 const roofMat=MAT.roof;roofMat.transparent=true;
-window.FW_LODGE={root,cutG,roofG,LX,LZ,st,solid,inside};
+window.FW_LODGE={root,cutG,roofG,LX,LZ,st,solid,inside,stat,dynG,roofMat};
+/* v57 (dev only): the Elf Workshop (dev/dev-workshop-v1.js) knocks the lodge down and builds on its spot. retire(true) hides the lodge, its treats,
+   HUD, map drawing, collisions and talk spots and stops its tick; retire(false) brings it all back. Nothing calls it on the live site. */
+let RET=false;
 
 /* =====================================================================================================================
    RUNTIME: one tick per frame (hooked on the main camera's render), a tween list, a timeline, particles, sound
@@ -648,7 +651,7 @@ function stepPlace(dt){const d=lodgeDist();if(d>85){if(FIRE.intensity)FIRE.inten
 
 /* ---------- map: a pin on the big map and a lodge on the minimap and the big map ---------- */
 try{if(!POIS.some(q=>q[2]=="Santa's Lodge"))POIS.push([LX+2,LZ+14,"Santa's Lodge",'#e74c3c'])}catch(e){}
-{const m0=mapPaint;mapPaint=function(x,sx,sz,kx,kz,mini){const r=m0.apply(this,arguments);try{if(away())return r;x.save();x.lineJoin='round';x.translate(sx(LX),sz(LZ));x.scale(kx,kz);const fine=kx>.25;
+{const m0=mapPaint;mapPaint=function(x,sx,sz,kx,kz,mini){const r=m0.apply(this,arguments);try{if(away()||RET)return r;x.save();x.lineJoin='round';x.translate(sx(LX),sz(LZ));x.scale(kx,kz);const fine=kx>.25;
   const R=(cx,cz,w,d,col)=>{x.fillStyle=col;x.fillRect(cx-w/2,cz-d/2,w,d)};
   R(0,5,34,36,'#e9f0f6');R(.5,.5,25,19,'rgba(0,0,0,.25)');R(0,0,25,19,'#7c4d2c');R(0,-4.2,25,10.6,'#b83a30');R(0,4.2,25,10.6,'#a8302a');R(0,-4.2,25,3,'#f6f8fb');R(0,0,25,.6,'#f6f8fb');
   R(0,12,5,6,'#c58f55');R(0,17,3,10,'#8e9399');if(fine){R(-9,10,1.4,1.4,'#e04b3c');R(9,10,1.4,1.4,'#e04b3c');R(0,-17,1,1,'#2e8b4e')}
@@ -667,8 +670,8 @@ try{if(!POIS.some(q=>q[2]=="Santa's Lodge"))POIS.push([LX+2,LZ+14,"Santa's Lodge
 
 /* ---------- interactions: E near Santa; E on the present on the rug ---------- */
 const PRES_AT=[SNX,SNZ+3.8],PRES_HOME=PRES_AT.slice();/* where the present rests; after a burp it is wherever it rolled to (near home) */
-INT.push({x:LX+SNX,z:LZ+SNZ+1.6,get r(){return mode_()=='play'&&!SANTA.busy&&inside(P.x,P.z)?4.6:0},get l(){const s=st();return s.pr&&!s.pr.done?'Santa has a present for you':'Talk to Santa'},a:()=>talk()});
-INT.push({get x(){return LX+PRES_AT[0]},get z(){return LZ+PRES_AT[1]},get r(){return mode_()=='play'&&PRES.on&&PRES.ready&&!SANTA.busy?2.8:0},l:'Open the present',a:()=>openPresent()});
+INT.push({x:LX+SNX,z:LZ+SNZ+1.6,get r(){return !RET&&mode_()=='play'&&!SANTA.busy&&inside(P.x,P.z)?4.6:0},get l(){const s=st();return s.pr&&!s.pr.done?'Santa has a present for you':'Talk to Santa'},a:()=>talk()});
+INT.push({get x(){return LX+PRES_AT[0]},get z(){return LZ+PRES_AT[1]},get r(){return !RET&&mode_()=='play'&&PRES.on&&PRES.ready&&!SANTA.busy?2.8:0},l:'Open the present',a:()=>openPresent()});
 /* the main tick, run once per frame just before the main camera draws */
 let lastT=performance.now();
 const r0=renderer.render.bind(renderer);
@@ -693,7 +696,7 @@ function floorAt(wx,wz){const x=wx-LX,z=wz-LZ,ax=Math.abs(x);
   if(ax<1.3&&z>1.2&&z<8.6)return .445;if(Math.hypot(x+7.6,z+1.5)<1.7)return .47;return .41}
  if(ax<4.5&&z>=HD+.45&&z<HD+4.75)return .3;if(ax<1.6&&z>=HD+4.75&&z<HD+5.7)return .21;if(ax<1.8&&z>=HD+5.7&&z<HD+6.6)return .15;return 0}
 let FLY=0;
-{const w0=worldTick;worldTick=function(dt){const r=w0.apply(this,arguments);try{if(!away()&&!(P.sit)&&lodgeDist()<30){const h=floorAt(P.x,P.z);FLY+=(h-FLY)*Math.min(1,(dt||.016)*18);if(Math.abs(FLY-h)<.004)FLY=h;if(FLY>0||h>0)SY=FLY}else FLY=0}catch(e){soft(e,'floor')}return r}}
+{const w0=worldTick;worldTick=function(dt){const r=w0.apply(this,arguments);try{if(!RET&&!away()&&!(P.sit)&&lodgeDist()<30){const h=floorAt(P.x,P.z);FLY+=(h-FLY)*Math.min(1,(dt||.016)*18);if(Math.abs(FLY-h)<.004)FLY=h;if(FLY>0||h>0)SY=FLY}else FLY=0}catch(e){soft(e,'floor')}return r}}
 let hudT=0;
 function tick(dt){if(!away()){TSC+=(CUT.ts-TSC)*Math.min(1,dt*12);const ds=dt*TSC;stepAnims(ds);const near=stepPlace(dt);stepSpots(dt);stepParts(ds);if(near){santaIdle(ds);stepPresent(ds);stepTrain(dt);stepBubble(dt);camFx(dt)}}hudT-=dt;if(hudT<0){hudT=.3;hudSync();if(mode_()!='play'&&hud.style.display!='none')hud.style.display='none'}}
 
@@ -1187,7 +1190,7 @@ body:has(#lodged.tour.on) #fsgoal,body:has(#lodged.tour.on) #tdlg{display:none!i
 /* ---------- start-up, save changes, test hook, dev panel ---------- */
 let SPAWNED=false,lastS=null,sec1=0,HEAL=0;
 function sync(){syncSanta(true);const s=st();if(s.pr&&!s.pr.done)placePresent(true,s.pr);else{PRES.on=false;PRES.g.visible=false}}
-{const t0=tick;tick=function(dt){if(S!==lastS&&S&&S.day!==undefined){lastS=S;safe(sync,'sync');safe(()=>{if(SPAWNED)spawnSpots()},'respawn')}
+{const t0=tick;tick=function(dt){if(RET)return;if(S!==lastS&&S&&S.day!==undefined){lastS=S;safe(sync,'sync');safe(()=>{if(SPAWNED)spawnSpots()},'respawn')}
  if(!SPAWNED&&CLOCK>1.5&&lastS){SPAWNED=true;safe(spawnSpots,'spawn')}
  sec1-=dt;if(sec1<0){sec1=1;safe(refreshSpots,'refresh');
   /* the present can never stay lost: if Santa still owes you an unopened present but it is not on the rug (a refresh, a save swapped in late, a scene that was cut off), put it back on the rug, ready to open */
@@ -1197,7 +1200,10 @@ function sync(){syncSanta(true);const s=st();if(s.pr&&!s.pr.done)placePresent(tr
   if(SPAWNED&&lastS&&(ACTIVE.length<(SPOTN||SPOTS.length)*.5||!COLL.parent)){if(++HEAL<=6||HEAL%20==0)safe(()=>{if(!COLL.parent)WORLD.add(COLL);spawnSpots()},'heal')}else HEAL=0}
  return t0(dt)}}
 function testFeed(kind){const s=st();if((s.c[kind]||0)<1)s.c[kind]=1;feed(kind)}
-Object.assign(window.FW_LODGE,{talkTo,dlg:()=>DLG,icon,newModel,applySanta,SANTA,PRES,ACTIVE:()=>ACTIVE,SPOTS,st,feed,testFeed,talk,openPresent,burp,deflate,setStage,syncSanta,collect,spawnSpots,rollPrize,inside,presentTalk,presentClosed,floorAt,sync,
+function retire(on){on=!!on;if(on===RET)return;RET=on;root.visible=!on;COLL.visible=!on;inK=0;
+ safe(()=>SOL.forEach(q=>{const i=cols.indexOf(q);if(on&&i>=0)cols.splice(i,1);else if(!on&&i<0)cols.push(q)}),'retire');
+ if(on){hud.style.display='none';hudK='';FIRE.intensity=0;bub.classList.remove('on');if(TOASTE)TOASTE.classList.remove('on')}}
+Object.assign(window.FW_LODGE,{retire,retired:()=>RET,BULBM,FIRE,talkTo,dlg:()=>DLG,icon,newModel,applySanta,SANTA,PRES,ACTIVE:()=>ACTIVE,SPOTS,st,feed,testFeed,talk,openPresent,burp,deflate,setStage,syncSanta,collect,spawnSpots,rollPrize,inside,presentTalk,presentClosed,floorAt,sync,
  give(n){const s=st();s.c.cookie+=n||5;s.c.cane+=n||5;sv();hudSync(1)},
  reset(){const s=st();s.f=0;s.pr=null;s.cd={};abortScene();sync();spawnSpots()},
  go(){P.x=LX;P.z=LZ+HD+4;P.rot=Math.PI},goIn(){P.x=LX+1;P.z=LZ+2.5},
