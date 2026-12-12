@@ -633,7 +633,7 @@ html body #advr.xm .cl.later:hover{background:#56101a;color:#fff}
  function dailyTick(){safe(()=>{
   const a=Sv()&&st();if(!a||!(season()||testOn())||a.ld===dayKey())return;
   const m=typeof mode!='undefined'?mode:'';
-  if(m!='play'||W||REV||document.getElementById('lodgeintro')||document.getElementById('advw')||(typeof PAUSED!='undefined'&&PAUSED)||document.querySelector('.fwmodal,#modal:not(:empty)')){calmAt=0;return}
+  if(m!='play'||W||REV||document.getElementById('lodgeintro')||document.body.classList.contains('ewsfilm')||document.getElementById('advw')||(typeof PAUSED!='undefined'&&PAUSED)||document.querySelector('.fwmodal,#modal:not(:empty)')){calmAt=0;return}
   if(!calmAt){calmAt=performance.now();return}
   if(performance.now()-calmAt<3000)return;
   a.ld=dayKey();safe(()=>autoSave(),'save');
