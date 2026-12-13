@@ -23,12 +23,20 @@ if(!W||!W.kit||!L||!L.SANTA||typeof THREE=='undefined'||typeof renderer=='undefi
 const K=W.kit,LX=W.LX,LZ=W.LZ,HW=W.HW,HD=W.HD,FL=W.FL;
 /* EXTRA SCENES slotted into the story: at story time `at` the story holds still while the scene plays for `len` film seconds, then it carries on
    from at+skip (film clock T, story clock t). tour = close-ups of the workshop at work before the sack comes in; rum = the shelf elf's long rummage */
-const TOUR_X=13.0,RUM_X=14.6;
+const TOUR_X=21.6,RUM_X=14.6;
+/* the tour's shots, on its own clock R: hammer 0, saw 3.9, carrier 6.9, the Chief's orders 9.9, the inspection 14.1 to the end. The Chief's two
+   shots were first timed on a shorter clock r (orders at r 6, inspection at r 8.6); MK maps R-9.9 to r-6 so each beat keeps its own speed
+   (action at 1x) while the pauses between beats breathe: a bigger breath in, a beat after FASTER, a long stammer, a long Hmmm, a silent stare
+   at the fallen wheel. Wobbles, shivers and the wheel's fall run on R itself so nothing goes slow-motion */
+const TB=[0,3.9,6.9,9.9,14.1];
+const MK=[[0,0],[.75,.3],[.95,.45],[1.55,1.05],[2.1,1.35],[3.1,2.0],[3.4,2.3],[4.2,2.6],[5.5,3.0],[6.05,3.55],[6.45,3.95],[7.8,4.7],[7.85,4.75],[8.05,4.95],[8.95,5.1],[9.55,5.6],[10.95,7.0],[11.7,7.55]];
+const pw=(K,x,i,j)=>{if(x<=K[0][i])return K[0][j];for(let n=1;n<K.length;n++){const b=K[n];if(x<=b[i]){const a=K[n-1];return a[j]+(b[j]-a[j])*(b[i]>a[i]?(x-a[i])/(b[i]-a[i]):1)}}const a=K[K.length-1];return a[j]+(x-a[i])};
+const tOld=R=>R<TB[3]?R*6/TB[3]:6+pw(MK,R-TB[3],0,1),tNew=r=>TB[3]+pw(MK,r-6,1,0);let TR=0;
 const INS=[{id:'tour',at:43.2,len:TOUR_X,skip:0,sub:[],aud:[],ai:0},{id:'rum',at:52.75,len:RUM_X,skip:.85,sub:[],aud:[],ai:0}];
 const DUR=71+INS.reduce((a,s)=>a+s.len-s.skip,0);let RUM=-1,TOUR=-1,FT=0,CUR=null;
 function warp(T){let sh=0;for(const s of INS){const fa=s.at+sh;if(T<fa)break;if(T<fa+s.len){const r=T-fa;return{t:r<s.len-.25?s.at:s.at+s.skip,s,r}}sh+=s.len-s.skip}return{t:T-sh,s:null,r:-1}}
 const insStart=id=>{let sh=0;for(const s of INS){if(s.id==id)return s.at+sh;sh+=s.len-s.skip}return 0};
-INS[0].sub=[[8.62,9.5,'ELF',"F-f-for you, Chief..."],[6.3,7.3,'CHIEF ELF',"Faster! FASTER!"],[7.35,8.6,'CHIEF ELF',"Christmas waits for no elf!"],[9.9,10.75,'CHIEF ELF',"Hmmmmmm..."],[11.7,12.45,'CHIEF ELF',"REDO IT!!!"],[12.6,13.0,'CHIEF ELF',"Hmph."]];
+INS[0].sub=[[6.3,7.3,'CHIEF ELF',"Faster! FASTER!"],[7.35,8.6,'CHIEF ELF',"Christmas waits for no elf!"],[8.62,9.5,'ELF',"F-f-for you, Chief..."],[9.9,10.75,'CHIEF ELF',"Hmmmmmm..."],[11.7,12.45,'CHIEF ELF',"REDO IT!!!"],[12.6,13.4,'CHIEF ELF',"Hmph."]].map(q=>[tNew(q[0]),tNew(q[1]),q[2],q[3]]);
 INS[1].sub=[[.5,1.6,'???',"Hmm...? Where IS it...?"],[2.62,3.28,'???',"Ooh! Squeaky!"],[3.32,3.8,'???',"...wait. No."],[4.9,5.3,'???',"*sniff sniff*"],[5.38,6.1,'???',"EWWW! GROSS!"],
  [7.7,8.15,'???',"Hm? What's this?"],[8.4,9.1,'???',"Ooh... birdies..."],[10.05,10.5,'???',"Hnnngh...!"],[12.5,12.98,'???',"...Oops."],[13.66,14.6,'???',"Ooh... heh heh heh."]];
 /* keyframes: a track is [[time, value, ease], ...]; the ease shapes the move into that key. Values are numbers or arrays */
@@ -204,7 +212,7 @@ const css=document.createElement('style');css.textContent=`
 #ewscut i{top:0}#ewscut b{bottom:0}
 #ewscut s{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.32) 100%);z-index:1}
 #ewscut u{position:absolute;left:0;right:0;bottom:0;height:10.5vh;z-index:3;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 16px;box-sizing:border-box;text-decoration:none;color:#fff;font:700 clamp(12px,2vw,21px) Silkscreen,ui-monospace,monospace;letter-spacing:1px;text-shadow:2px 2px 0 #000;opacity:0;transition:opacity .15s}
-#ewscut u.on{opacity:1}#ewscut u span{color:#9dffc4;font-size:.68em;letter-spacing:3px;padding:2px 8px;border:2px solid currentColor;white-space:nowrap}#ewscut u span.s{color:#ffd75e}#ewscut u span.j{color:#ffb15e}
+#ewscut u.on{opacity:1}#ewscut u span{color:#9dffc4;font-size:.8em;letter-spacing:1px;white-space:nowrap}#ewscut u span.s{color:#ffd75e}#ewscut u span.j{color:#ffb15e}
 #ewscut q{position:absolute;inset:0;background:#fff;opacity:0;z-index:4}
 #ewscut h2{position:absolute;left:50%;top:30%;z-index:5;margin:0;transform:translate(-50%,-50%) scale(.6);opacity:0;text-align:center;font:700 clamp(26px,6vw,70px) Silkscreen,ui-monospace,monospace;letter-spacing:4px;color:#ffd75e;text-shadow:4px 4px 0 #1f6b3a,8px 8px 0 #000;white-space:nowrap}
 #ewscut h2 small{display:block;font-size:.26em;letter-spacing:8px;color:#fff;text-shadow:2px 2px 0 #000;margin-bottom:6px}
@@ -292,7 +300,7 @@ shot(66.9,71,(u,t)=>{const k=kartAt(t);return[-4.5,1.9,HD+11,k[0],.7,k[1],lerp(4
 function sackAt(t){const k=sm(43.4,47.6,t);return[0,lerp(HD+3.2,SACKP[1],k),k]}
 /* the height of the ground: workshop floor, porch deck, the two steps, the stone path, snow */
 function groundY(x,z){if(z<HD+.05&&Math.abs(x)<HW)return FL;if(z<HD+3.8&&Math.abs(x)<6.2)return .32;if(Math.abs(x)<2.1&&z<HD+4.05)return .23;if(Math.abs(x)<2.1&&z<HD+4.42)return .13;if(Math.abs(x)<1.3&&z<HD+15)return .12;return 0}
-const wclk=T=>{const s=insStart('tour')+6.4;return T+1.3*clamp(T-s,0,TOUR_X-6.4)};
+const wclk=T=>{const s=insStart('tour')+tNew(6.4);return T+1.3*clamp(T-s,0,TOUR_X-tNew(6.4))};
 function jinxRun(t){const P2=[[0,1.1],[0,HD+.6],[.6,HD+3.6],[3.8,HD+6.2]];const r=along(P2,64.75,6.2,t);return[r.x,r.z,r.yaw,r.ph,r.done]}
 const KP=[[5.2,HD+6.4],[1.4,HD+10.6],[0,HD+13.6],[0,HD+17],[4,HD+19.5],[60,HD+19.5]];/* out through the gate in the fence */
 function kartAt(t){/* he speeds up: distance = a t^2 then steady */const u=Math.max(0,t-67.3),d=u<1.6?2.6*u*u:6.66+(u-1.6)*8.3;let i=0,dd=d;for(;i<KP.length-1;i++){const a=KP[i],b=KP[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(dd<=l){const k=dd/l;return[lerp(a[0],b[0],k),lerp(a[1],b[1],k),yawTo(a[0],a[1],b[0],b[1]),d]}dd-=l}const b=KP[KP.length-1];return[b[0],b[1],Math.PI/2,d]}
@@ -404,9 +412,9 @@ function pose(t,dt){const A=L.SANTA;
  if(t>=56.42&&t<64.6){FILM.stop=V3(SACKP[0],1,SACKP[1]);FILM.sk=sm(56.42,56.9,t);FILM.jump=clamp((t-56.42)/.5,0,1);FILM.ja=t-56.42}else FILM.ja=null;
  if(t>=39.5)safe(()=>W.stepWork(dt,wclk(FT)),'work');if(TOUR>=0)safe(()=>tourPose(TOUR,dt),'tour');else{TOYCAR.visible=false;TOWER.visible=false;PLANK.visible=false;MINIB.visible=false}
  {const C=W.CH;C.root.position.set(...C.home);C.root.rotation.y=0;C.armsOv=null;C.walk=0;C.talk=talkOf('CHIEF ELF',t);C.lean=0;
-  if(TOUR>=0)tourChief(C,TOUR);else if(t>=56.42){const k=sm(56.42,56.9,t);C.look=lerp(0,clamp(yawTo(C.home[0],C.home[2],SACKP[0],SACKP[1]),-.9,.9),k);C.frown=lerp(.5,1,k);C.brOv=t>57.4&&t<59.3?1:0;C.tilt=.15*k;if(t>60.2){C.armsOv=[[-2.6,.4,-.5],[-2.6,-.4,-.5]]}}
+  if(TOUR>=0)tourChief(C,tOld(TOUR));else if(t>=56.42){const k=sm(56.42,56.9,t);C.look=lerp(0,clamp(yawTo(C.home[0],C.home[2],SACKP[0],SACKP[1]),-.9,.9),k);C.frown=lerp(.5,1,k);C.brOv=t>57.4&&t<59.3?1:0;C.tilt=.15*k;if(t>60.2){C.armsOv=[[-2.6,.4,-.5],[-2.6,-.4,-.5]]}}
   else{C.look=Math.sin(t*.3)*.4;C.frown=.6;C.brOv=0;C.tilt=0}if(t>=56.42&&t<57.4&&TOUR<0)C.talk=Math.max(C.talk,.9*sm(56.45,56.55,t));C.eye.forEach(e=>e.scale.x=1);safe(()=>K.chiefApply(C,dt),'chief');C.body.position.y=0;
-  if(TOUR<0&&t>=56.42&&t<57.6){const a=t-56.42,j=bump(0,.42,a),pop=a<.12?a/.12:Math.max(0,1-(a-.12)*.9);C.body.position.y=j*.4;C.chest.scale.y*=1+j*.12-(a>.42&&a<.6?Math.sin((a-.42)/.18*Math.PI)*.12:0);C.eye.forEach(e=>e.scale.set(1+pop*.9,(1+pop*.9)*e.scale.y,1));C.tip.rotation.x+=ring([[0,1]],a,14,4)}if(TOUR>=0)safe(()=>tourChiefPost(C,TOUR),'tchief')}
+  if(TOUR<0&&t>=56.42&&t<57.6){const a=t-56.42,j=bump(0,.42,a),pop=a<.12?a/.12:Math.max(0,1-(a-.12)*.9);C.body.position.y=j*.4;C.chest.scale.y*=1+j*.12-(a>.42&&a<.6?Math.sin((a-.42)/.18*Math.PI)*.12:0);C.eye.forEach(e=>e.scale.set(1+pop*.9,(1+pop*.9)*e.scale.y,1));C.tip.rotation.x+=ring([[0,1]],a,14,4)}if(TOUR>=0)safe(()=>tourChiefPost(C,tOld(TOUR)),'tchief')}
  /* ---- the shelf elf ---- */
  const jv=(t>=49&&t<59.6)||(t>=64.4&&t<71);J.root.visible=jv;if(!(t>=49&&t<59.6)){DUCK.visible=false;FLY.forEach(g=>g.visible=false);STARS.forEach(g=>g.visible=false);if(!(t>=53.6&&t<59.5))ANVIL.visible=false}KART.g.visible=t>=55&&t<71;
  if(t>=49&&t<59.6){const A2=J,H=A2.arm[1],O=A2.arm[0];A2.root.position.set(...JX);A2.root.rotation.y=0;
@@ -546,42 +554,45 @@ function rumItems(r,H,A2){const _w=new THREE.Vector3();
  STARS.forEach((s,i)=>{const on=r>=8.25&&r<9.15;s.visible=on;if(!on)return;A2.head.updateWorldMatrix(true,false);A2.head.getWorldPosition(_w);FG.worldToLocal(_w);const a=r*7+i*2.094,k=EZ.b(clamp((r-8.25)/.15,0,1))*(1-sm(9.0,9.15,r));
   s.position.set(_w.x+Math.cos(a)*.2,_w.y+.2+Math.sin(r*9+i)*.02,_w.z+Math.sin(a)*.2);s.rotation.set(0,r*6,r*4);s.scale.setScalar(.85*k)})}
 /* ============================================================ THE WORKSHOP AT WORK (close-ups before the sack comes in) ============================================================ */
-/* r is the tour clock (0..TOUR_X): the hammer elf (tap tap tap... a huge wind-up, WHAM, he twangs like a tuning fork), the saw elf (sawing so
+/* R is the tour clock (0..TOUR_X, shots start at TB): the hammer elf (tap tap tap... a huge wind-up, WHAM, he twangs like a tuning fork), the saw elf (sawing so
    fast he blurs, sawdust everywhere, the end drops off), an elf carrying a wobbling tower of presents (nearly drops it), the Chief Elf barking
    orders (the whole workshop speeds up), then the Chief inspects a toy car from a nervous elf: the wheel falls off... REDO IT! and the elf zips off */
-const TOWN=[2.4,4.3,6.0,8.6,13.0];
-const carX=r=>{const a=r-4.3;return a<.75?4.6-5.2*a:a<1.15?.7-1.0*sm(.75,1.15,a):-.3-8*(a-1.15)};
-function tourCam(r){
- if(r<2.4){const k=eio(r/2.4);return[lerp(4.2,4.05,k),lerp(1.02,.98,k),lerp(1.05,1.25,k),3.42,.78,2.25,46]}
- if(r<4.3){const k=eio((r-2.4)/1.9);return[lerp(6.35,6.25,k),1.2,lerp(1.95,2.1,k),5.52,.9,3.1,44]}
- if(r<6.0){const x=carX(r);return[.9,.95,7.2,lerp(clamp(x,-3,3.5),.4,.45),1.05,4.3,48]}
- if(r<8.6){const k=eio((r-6.0)/2.6);return[lerp(1.85,1.75,k),lerp(2.35,2.5,k),lerp(-1.9,-2.5,k),1.6,2.95,-6.6,50]}
- if(r<11.65){/* medium on the hand-over, push in on the inspection, back out when the wheel drops */const MED=[4.5,2.2,-2.5,1.85,2.75,-6.3,50],CLO=[2.45,3.2,-4.0,1.7,3.15,-6.4,42],MED2=[4.3,2.3,-2.9,1.85,2.6,-6.2,50];
+/* the carrier walks in carefully, teeters for a long moment (the tower sways one way, then the other), catches it, then zooms off */
+const carX=R=>{const a=R-TB[2];return a<1.3?4.6-2.6*a:a<2.0?1.22-1.0*sm(1.3,2.0,a):a<2.4?.22-.8*(a-2.0):-.1-7*(a-2.4)};
+function tourCam(R){
+ if(R<TB[1]){/* eases back for the wind-up so his whole arch stays in frame, then settles in again for the twang */const k=eio(R/TB[1]),w=sm(HTE-.1,HTE+.5,R)*(1-sm(HS+.45,HS+1.0,R));
+  return[lerp(4.2,4.05,k)+.07*w,lerp(1.02,.98,k)+.08*w,lerp(1.05,1.25,k)-.2*w,3.42,.78+.17*w,2.25,46+3*w]}
+ if(R<TB[2]){const k=eio((R-TB[1])/(TB[2]-TB[1]));return[lerp(6.35,6.25,k),1.2,lerp(1.95,2.1,k),5.52,.9,3.1,44]}
+ if(R<TB[3]){const x=carX(R);return[.9,1.2,7.7,lerp(clamp(x,-3,3.5),.4,.45),1.4,4.3,52]}/* wide and high enough for the whole tower */
+ const r=tOld(R);
+ if(r<8.6){const k=eio((r-6.0)/2.6);return[lerp(1.85,1.75,k),lerp(2.45,2.6,k),lerp(-1.9,-2.5,k),1.6,3.1,-6.6,50]}
+ if(r<11.65){/* medium on the hand-over, push in on the inspection, back out when the wheel drops */const MED=[4.5,2.2,-2.5,1.85,2.75,-6.3,50],CLO=[2.6,3.45,-3.9,1.65,3.45,-6.5,44],MED2=[4.3,2.3,-2.9,1.85,2.6,-6.2,50];
   const i=sm(9.55,10.0,r),o=EZ.e(clamp((r-10.78)/.25,0,1));return MED.map((v,j)=>lerp(lerp(v,CLO[j],i),MED2[j],o))}
  if(r<12.25){/* the snap zoom on "REDO IT!" */const k=EZ.b(clamp((r-11.65)/.14,0,1));return[lerp(4.3,2.9,k),lerp(2.3,3.45,k),lerp(-2.9,-4.1,k),lerp(1.85,1.5,k),lerp(2.6,3.5,k),lerp(-6.2,-6.6,k),lerp(50,42,k)]}
  const k=eio(clamp((r-12.25)/.75,0,1));return[lerp(5.5,5.8,k),2.6,lerp(-2.4,-2.2,k),lerp(2.0,2.3,k),2.5,lerp(-6.2,-6.0,k),48]}
 /* the hammer elf: three quick taps, a huge wind-up arched right back, WHAM, then he twangs like a tuning fork and grins at us */
+const HT0=.12,HTP=.36,HTE=HT0+4*HTP,HW1=HTE+.8,HS=HW1+.26;/* taps, wind-up, the hold at the top, the strike at HS */
 function tourHammer(e,a){const P=e.P;let arm=-1.1,lean=.05,sy=1,sxz=1,yy=0,hd=.15,ey=1,ez=0,hy=0;
- if(a<.95){const c=Math.max(0,(a-.08)/.27),ph=c-Math.floor(c),lift=a<.08?0:ph<.55?sm(0,.55,ph):1-sm(.55,.7,ph);arm=lerp(-1.05,-1.95,lift);lean=lerp(.2,.02,lift);hd=lerp(.32,.1,lift);const hit=a>.08&&ph>.7?Math.exp(-(ph-.7)*25):0;sy=1-hit*.08;sxz=1+hit*.04;yy=lift*.015}
- else if(a<1.5){const k=eio(clamp((a-.95)/.55,0,1));arm=lerp(-1.1,-3.9,k);lean=lerp(.05,-.4,k);sy=1+.18*k;sxz=1-.08*k;yy=.06*k;hd=lerp(.1,-.32,k);ey=lerp(1,.3,sm(.95,1.2,a))}
- else if(a<1.58){const k=(a-1.5)/.08,q=k*k;arm=lerp(-3.9,-.45,q);lean=lerp(-.4,.5,q);sy=lerp(1.18,.7,q);sxz=lerp(.92,1.2,q);hd=lerp(-.32,.35,q);ey=.3}
- else{const b=a-1.58,vib=Math.exp(-b*3.2),q=Math.exp(-b*7)*Math.cos(b*28);arm=-.5-Math.sin(b*9)*.08*vib;lean=.5*Math.exp(-b*5)+.05;sy=1-q*.22;sxz=1+q*.12;ey=1+.7*Math.exp(-b*2.5);hd=.2-.25*sm(.35,.55,b);
+ if(a<HTE){const c=Math.max(0,(a-HT0)/HTP),ph=c-Math.floor(c),lift=a<HT0?0:ph<.55?sm(0,.55,ph):1-sm(.55,.7,ph);arm=lerp(-1.05,-1.95,lift);lean=lerp(.2,.02,lift);hd=lerp(.32,.1,lift);const hit=a>HT0&&ph>.7?Math.exp(-(ph-.7)*18):0;sy=1-hit*.08;sxz=1+hit*.04;yy=lift*.015}
+ else if(a<HS){const k=eio(clamp((a-HTE)/(HW1-HTE),0,1)),tr=sm(HW1-.15,HW1,a)*Math.sin(TR*55)*.035;arm=lerp(-1.1,-3.9,k)+tr;lean=lerp(.05,-.4,k);sy=1+.18*k;sxz=1-.08*k;yy=.06*k;hd=lerp(.1,-.32,k);ey=lerp(1,.3,sm(HTE,HTE+.3,a));e.R.rotation.z=tr*.6}
+ else if(a<HS+.08){const k=(a-HS)/.08,q=k*k;arm=lerp(-3.9,-.45,q);lean=lerp(-.4,.5,q);sy=lerp(1.18,.7,q);sxz=lerp(.92,1.2,q);hd=lerp(-.32,.35,q);ey=.3}
+ else{const b=a-HS-.08,vib=Math.exp(-b*3.2),q=Math.exp(-b*7)*Math.cos(b*28);arm=-.5-Math.sin(b*9)*.08*vib;lean=.5*Math.exp(-b*5)+.05;sy=1-q*.22;sxz=1+q*.12;ey=1+.7*Math.exp(-b*2.5);hd=.2-.25*sm(.35,.55,b);
   ez=Math.sin(b*90)*.1*vib;hy=-.75*sm(.45,.65,b);if(P.hat0)P.hat0.rotation.y=Math.sin(b*40)*vib*.6}
- P.arm1.rotation.x=arm;P.arm0.rotation.x=-.9+(a>2.05?-.0:0);P.arm0.rotation.z=-.15;e.R.rotation.x=lean;e.R.rotation.z=ez;e.R.scale.set(sxz,sy,sxz);e.R.position.y=yy;P.head.rotation.x=hd;P.head.rotation.y=hy;
- if(P.eyes)P.eyes.scale.set(ey>1?ey:1,ey,1);if(P.hat1)P.hat1.rotation.x=lerp(.3,-.5,clamp(-lean*2,0,1))+ring([[1.58,.6]],a,18,4)}
+ P.arm1.rotation.x=arm;P.arm0.rotation.x=-.9;P.arm0.rotation.z=-.15;e.R.rotation.x=lean;if(a>=HS)e.R.rotation.z=ez;else if(a<HTE)e.R.rotation.z=0;e.R.scale.set(sxz,sy,sxz);e.R.position.y=yy;P.head.rotation.x=hd;P.head.rotation.y=hy;
+ if(P.eyes)P.eyes.scale.set(ey>1?ey:1,ey,1);if(P.hat1)P.hat1.rotation.x=lerp(.3,-.5,clamp(-lean*2,0,1))+ring([[HS+.08,.6]],a,18,4)}
 /* the saw elf: speeds up until he is a blur in a fountain of sawdust, the end of the plank drops off, he wipes his brow, a proud hop */
-const sawPh=a=>a<.35?9*a+7.1*a*a:a<1.3?4.02+46*(a-.35):a<1.45?47.72+46*(a-1.3)-153*(a-1.3)*(a-1.3):51.2;
-function tourSaw(e,a){const P=e.P,blur=sm(.3,.4,a)*(1-sm(1.28,1.4,a)),w=Math.sin(sawPh(a)),amp=lerp(.32,.24,blur)*(a<1.45?1:0);
+const SD=2.05,sawPh=a=>a<.6?9*a+30.8*a*a:a<1.9?16.49+46*(a-.6):a<SD?76.29+46*(a-1.9)-153*(a-1.9)*(a-1.9):79.75;
+function tourSaw(e,a){const P=e.P,blur=sm(.45,.6,a)*(1-sm(1.83,1.95,a)),w=Math.sin(sawPh(a)),amp=lerp(.32,.24,blur)*(a<SD?1:0);
  P.arm1.rotation.x=-1.15+w*amp;P.arm0.rotation.x=-.75;P.arm0.rotation.z=-.3;e.R.rotation.x=.16+w*.04*(1-blur);e.R.rotation.z=Math.sin(a*70)*.05*blur;e.R.position.y=Math.abs(Math.sin(a*60))*.025*blur;P.head.rotation.x=.3-.2*blur;
  if(P.hat2)P.hat2.rotation.x=Math.sin(a*50)*.7*blur;if(P.hat1)P.hat1.rotation.x=-.3*blur;if(P.eyes)P.eyes.scale.set(1,lerp(1,.35,blur),1);
- if(a>=1.45){const b=a-1.45;/* the end drops: eyes pop, then a wipe of the brow and a proud little hop */if(P.eyes)P.eyes.scale.setScalar(1+.6*Math.exp(-b*4));
+ if(a>=SD){const b=a-SD;/* the end drops: eyes pop, then a wipe of the brow and a proud little hop */if(P.eyes)P.eyes.scale.setScalar(1+.6*Math.exp(-b*4));
   const wipe=sm(.12,.25,b)*(1-sm(.55,.65,b));P.arm0.rotation.x=lerp(-.75,-2.7,wipe);P.arm0.rotation.z=lerp(-.3,.35+Math.sin(b*14)*.25,wipe);P.head.rotation.x=lerp(.3,-.1,wipe);
   const hop=bump(.62,.82,b);e.R.position.y=hop*.16;e.R.scale.set(1-hop*.06,1+hop*.14,1-hop*.06);P.arm1.rotation.x=-1.15-hop*.5}}
 /* the carrier: a tower of presents on his head that wobbles like jelly; he nearly trips and it nearly goes */
-function tourCarrier(e,r){const a=r-4.3,x=carX(r),sk=a>.75&&a<1.15,P=e.P;elfAt(e,x,FL,4.3,-Math.PI/2);elfProp(e,null);
+function tourCarrier(e,r){const a=r-TB[2],x=carX(r),sk=a>1.3&&a<2.0,P=e.P;elfAt(e,x,FL,4.3,-Math.PI/2);elfProp(e,null);
  const ph=(4.6-x)*5.2;K.elfWalk(e,ph,sk?.3:1,!sk);P.arm0.rotation.x=P.arm1.rotation.x=-2.95;P.arm0.rotation.z=-.1;P.arm1.rotation.z=.1;
- const th=ring([[.75,.55],[1.15,-.3]],a,9,2.6),flail=sk?bump(.75,1.15,a):0;
- if(sk){e.R.rotation.x=-.35*flail;P.arm0.rotation.z=-.1-flail*.9+Math.sin(a*30)*.3*flail;P.arm1.rotation.z=.1+flail*.9-Math.sin(a*30)*.3*flail;P.leg0.rotation.x=-.9*flail;e.R.position.y=.05*flail;if(P.eyes)P.eyes.scale.setScalar(1+.7*flail)}
+ const th=ring([[1.3,.55],[1.62,-.5],[2.0,-.3]],a,9,2.6),flail=sk?bump(1.3,2.0,a):0;
+ if(sk){e.R.rotation.x=-.35*flail;e.R.rotation.z=Math.sin((a-1.3)*14)*.22*flail;P.arm0.rotation.z=-.1-flail*.9+Math.sin(a*30)*.3*flail;P.arm1.rotation.z=.1+flail*.9-Math.sin(a*30)*.3*flail;P.leg0.rotation.x=-.9*flail;e.R.position.y=.05*flail;if(P.eyes)P.eyes.scale.setScalar(1+.7*flail)}
  TOWER.visible=true;if(TOWER.parent!==e.R)e.R.add(TOWER);TOWER.position.set(0,.98,0);
  TOWER.children.forEach((b,i)=>{const h=.17*i;b.position.set(.025*i*Math.sin(a*13-i*.7),h,Math.sin(th)*h*1.4+.02*i*Math.sin(a*11-i*.5));b.rotation.set(th*.5*(i/5),0,.04*Math.sin(a*12-i))})}
 /* the nervous elf with the toy car, on the front of the Chief's dais */
@@ -589,7 +600,7 @@ const NE=[2.45,.78,-5.5];
 function tourNervous(e,r){const P=e.P,a=r-8.6;e.g.visible=a>=0&&a<4.4;if(!e.g.visible)return;elfProp(e,null);let x=NE[0],y=NE[1];
  const give=sm(.75,.95,a),gulp=bump(2.6,3.0,a),shock=a>3.05?1:0;
  elfAt(e,x,y,NE[2],-2.3);/* turned to the Chief */
- /* knees knocking, trembling, arms up holding the car out */P.leg0.rotation.z=Math.sin(a*42)*.16;P.leg1.rotation.z=-Math.sin(a*42)*.16;e.R.rotation.z=Math.sin(a*37)*.035;
+ /* knees knocking, trembling, arms up holding the car out */P.leg0.rotation.z=Math.sin(TR*42)*.16;P.leg1.rotation.z=-Math.sin(TR*42)*.16;e.R.rotation.z=Math.sin(TR*37)*.035;
  P.arm0.rotation.x=P.arm1.rotation.x=lerp(-2.8,-.9,give);P.arm0.rotation.z=lerp(-.15,.45,give);P.arm1.rotation.z=lerp(.15,-.45,give);P.head.rotation.x=lerp(-.35,-.5,give);
  if(P.eyes)P.eyes.scale.setScalar(1.3+gulp*.5);e.R.scale.set(1+gulp*.05,1-gulp*.15,1+gulp*.05);
  if(a>=3.0){/* REDO IT: hat off, eyes out on stalks, legs spin... ZIP */const b=a-3.0;if(P.eyes)P.eyes.scale.setScalar(1.6+Math.exp(-b*3)*.8);e.R.scale.set(.9,1.25,.9);if(P.hat0)P.hat0.rotation.x=-.8*Math.min(1,b*6);
@@ -598,10 +609,10 @@ function tourNervous(e,r){const P=e.P,a=r-8.6;e.g.visible=a>=0&&a<4.4;if(!e.g.vi
 /* the toy car: in the elf's hands, the Chief's hand, then the wheel falls off and the car goes over his shoulder */
 function tourToy(r,ne){const a=r-8.6,C=W.CH,_w=new THREE.Vector3();TOYCAR.visible=a>=0&&a<4.4&&!(a>3.7&&TOYCAR.userData.gone);
  if(a<0||a>=4.4){TOYCAR.visible=false;WHEEL.userData.p0=null;return}
- if(a<.95){if(TOYCAR.parent!==FG)FG.add(TOYCAR);ne.R.updateWorldMatrix(true,true);ne.P.head.getWorldPosition(_w);FG.worldToLocal(_w);TOYCAR.position.set(_w.x+Math.sin(a*40)*.01,_w.y+.34+lerp(0,-.25,sm(.75,.95,a)),_w.z);TOYCAR.rotation.set(0,-.6,0);TOYCAR.scale.setScalar(1)}
- else if(a<3.7){if(TOYCAR.parent!==C.arm[1].h)C.arm[1].h.add(TOYCAR);TOYCAR.position.set(0,-.3,.14);TOYCAR.scale.setScalar(1/1.12);TOYCAR.rotation.set(0,a>1.3?(a-1.3)*.9:0,a>1.95&&a<2.15?Math.sin(a*60)*.2:0)}
+ if(a<.95){if(TOYCAR.parent!==FG)FG.add(TOYCAR);ne.R.updateWorldMatrix(true,true);ne.P.head.getWorldPosition(_w);FG.worldToLocal(_w);TOYCAR.position.set(_w.x+Math.sin(TR*40)*.01,_w.y+.34+lerp(0,-.25,sm(.75,.95,a)),_w.z);TOYCAR.rotation.set(0,-.6,0);TOYCAR.scale.setScalar(1)}
+ else if(a<3.7){if(TOYCAR.parent!==C.arm[1].h)C.arm[1].h.add(TOYCAR);TOYCAR.position.set(0,-.3,.14);TOYCAR.scale.setScalar(1/1.12);TOYCAR.rotation.set(0,a>1.3?(a-1.3)*.9:0,a>1.95&&a<2.15?Math.sin(TR*60)*.2:0)}
  else{if(TOYCAR.parent!==FG)FG.add(TOYCAR);const b=a-3.7;TOYCAR.position.set(1.5-b*.8,3.6+b*4-9*b*b,-6.9-b*1.5);TOYCAR.rotation.set(b*9,b*4,0);TOYCAR.scale.setScalar(1)}
- /* the wheel */const wa=a-2.15;if(wa<0){if(WHEEL.parent!==TOYCAR)TOYCAR.add(WHEEL);WHEEL.position.set(.1,.05,-.105);WHEEL.rotation.set(0,0,0);WHEEL.userData.p0=null;return}
+ /* the wheel */const wa=a<2.15?-1:TR-tNew(10.75);if(wa<0){if(WHEEL.parent!==TOYCAR)TOYCAR.add(WHEEL);WHEEL.position.set(.1,.05,-.105);WHEEL.rotation.set(0,0,0);WHEEL.userData.p0=null;return}
  if(WHEEL.parent!==FG){WHEEL.updateWorldMatrix(true,false);WHEEL.getWorldPosition(_w);FG.worldToLocal(_w);WHEEL.userData.p0=_w.clone();FG.add(WHEEL)}
  const p0=WHEEL.userData.p0||V3(2.1,2.8,-6.1);let x=p0.x,y=p0.y,z=p0.z,vx=.55,vy=.4,vz=.5,n=0;const dt=1/120;
  for(let s=0;s<wa/dt&&s<600;s++){vy-=9.8*dt;x+=vx*dt;y+=vy*dt;z+=vz*dt;const fl=(Math.abs(x-1.5)<1.75&&z<-5.15)?.825:FL+.045;if(y<fl){y=fl;if(vy<-.8){vy=-vy*.5;n++}else vy=0;vx*=.85;vz*=.85}}
@@ -611,48 +622,52 @@ function tourChief(C,r){C.walk=0;const IDLE0=[-.35,-.08,-1.05];
  if(r<6.0){C.look=Math.sin(r*.3)*.4;C.frown=.6;C.brOv=0;C.tilt=0;C.lean=0;C.armsOv=null;return}
  if(r<8.6){const a=r-6.0,inh=sm(0,.3,a)*(1-sm(.3,.45,a));C.lean=-.12*inh+.2*(bump(.42,.62,a)+bump(.8,1.0,a))+.12*bump(2.05,2.3,a);C.brOv=inh;C.frown=a<.35?.3:1;C.tilt=-.15*inh+.05;
   const sw=sm(1.35,2.0,a),wag=a>2.25?sm(2.25,2.35,a):0;C.look=a<1.35?-.25:lerp(-.6,.6,sw)*(1-wag);
-  const jab=bump(.42,.62,a)+bump(.8,1.0,a),pt=sm(.3,.42,a);C.armsOv=[IDLE0,wag?[lerp(-1.6,-2.7,wag),-.2+Math.sin(a*18)*.25*wag,lerp(-.05,-.7,wag)]:[lerp(-.3,-1.6-jab*.15,pt),lerp(.18,a<1.35?-.15:lerp(-.75,.7,sw),pt),lerp(-1.0,-.05+jab*.1,pt)]];return}
+  const jab=bump(.42,.62,a)+bump(.8,1.0,a),pt=sm(.3,.42,a);C.armsOv=[IDLE0,wag?[lerp(-1.6,-2.7,wag),-.2+Math.sin(TR*18)*.25*wag,lerp(-.05,-.7,wag)]:[lerp(-.3,-1.2-jab*.15,pt),lerp(.18,a<1.35?-.15:lerp(-.75,.7,sw),pt),lerp(-1.0,-.05+jab*.1,pt)]];return}
  const a=r-8.6,nl=yawTo(1.5,-6.65,NE[0],NE[2]);C.armsOv=null;C.lean=0;C.brOv=0;C.frown=.6;C.tilt=.3;C.look=nl*.9;
  const reach=sm(.4,.8,a)*(1-sm(.95,1.35,a)),up=sm(.95,1.35,a);C.lean=.3*reach+.1*bump(1.4,2.2,a);
  let A1=[lerp(-.3,-1.05,reach),lerp(.18,.42,reach),lerp(-1.0,-.3,reach)];if(up>0)A1=[lerp(A1[0],-1.15,up),lerp(A1[1],.1,up),lerp(A1[2],-1.0,up)];
- if(a>1.95&&a<2.15)A1[0]+=Math.sin(a*60)*.08;
+ if(a>1.95&&a<2.15)A1[0]+=Math.sin(TR*60)*.08;
  if(a<2.15){C.look=lerp(nl*.9,.25,up);C.tilt=lerp(.3,.08,up);C.frown=lerp(.6,.25,up);C.brOv=up*.6}
  else if(a<3.05){/* the wheel drops: he watches it go, then turns slowly to the elf, brows down, steaming */const w=sm(2.15,2.35,a),turn=sm(2.5,3.0,a);C.look=lerp(lerp(.25,.75,w),nl*.9,turn);C.tilt=lerp(lerp(.08,.55,w),.25,turn);C.frown=lerp(.4,1,sm(2.3,2.9,a));C.brOv=-.6*turn}
  else{/* REDO IT! */const b=a-3.05;C.look=nl*.9;C.tilt=.2-.25*bump(.1,.85,b);C.frown=1;C.brOv=-.6;C.lean=.28*bump(.05,.9,b);if(b>1.2){C.lean=-.05;C.look=lerp(nl*.9,0,sm(1.2,1.5,b));C.tilt=-.1}}
- if(a>=3.05){/* points at the elf while he yells, then the car goes over his shoulder */const k=sm(3.05,3.2,a);A1=[lerp(A1[0],-1.25,k),lerp(A1[1],.55,k),lerp(A1[2],-.1,k)];A1[0]+=Math.sin(a*30)*.06*k*(a<3.6?1:0)}
+ if(a>=3.05){/* points at the elf while he yells, then the car goes over his shoulder */const k=sm(3.05,3.2,a);A1=[lerp(A1[0],-1.25,k),lerp(A1[1],.55,k),lerp(A1[2],-.1,k)];A1[0]+=Math.sin(TR*30)*.06*k*(a<3.6?1:0)}
  if(a>=3.6){const k=sm(3.6,3.75,a);A1=[lerp(A1[0],-2.9,k),lerp(A1[1],.2,k),lerp(A1[2],-.6,k)]}
  if(a>=3.9){const k=sm(3.9,4.2,a);/* arms folded, hmph */A1=[lerp(-2.9,-1.2,k),lerp(.2,-.95,k),lerp(-.6,-1.7,k)];C.armsOv=[[lerp(-.35,-1.2,k),lerp(-.08,.95,k),lerp(-1.05,-1.7,k)],A1];return}
  C.armsOv=[IDLE0,A1]}
 function tourChiefPost(C,r){if(r<6.0)return;const a=r-6.0;
- if(r<8.6){const inh=sm(0,.3,a)*(1-sm(.3,.45,a));C.chest.scale.multiplyScalar(1+.08*inh);C.body.position.y=.05*bump(2.05,2.25,a);C.tip.rotation.x+=ring([[.45,.5],[.83,.5],[2.2,.7]],a,14,4);return}
+ if(r<8.6){const inh=sm(0,.3,a)*(1-sm(.3,.45,a));C.chest.scale.multiplyScalar(1+.08*inh);C.body.position.y=.05*bump(2.05,2.25,a);C.tip.rotation.x+=ring([[6.45,.5],[6.83,.5],[8.2,.7]].map(q=>[tNew(q[0]),q[1]]),TR,14,4);return}
  const b=r-8.6,mag=sm(1.3,1.5,b)*(1-sm(2.15,2.3,b));C.eye[1].scale.set(1+mag*.9,(1+mag*.9)*C.eye[1].scale.y,1);
  const sw=sm(2.6,3.0,b)*(1-sm(3.05,3.2,b));C.chest.scale.multiplyScalar(1+.06*sw);
  if(b>3.05){const c=b-3.05;C.tip.rotation.x+=ring([[.05,.9]],c,14,4);C.body.position.y=.06*bump(.05,.3,c)}}
-function tourPose(r,dt){
+function tourPose(R,dt){const r=tOld(R);
  SACK.visible=false;ROPE.visible=false;ELF[7].g.visible=false;
  /* the close-ups: a hammer elf at a crate, a saw elf at a sawhorse, out on the open floor where the camera can see them */
- const eh=ELF[2],es=ELF[3];MINIB.visible=PLANK.visible=r<TOWN[1]+.1;
- if(r<TOWN[1]+.1){elfAt(eh,3.4,FL,2.42,Math.PI);elfProp(eh,'hammer');tourHammer(eh,r);elfAt(es,5.6,FL,3.25,Math.PI);elfProp(es,'saw');tourSaw(es,Math.max(0,r-TOWN[0]))}
- {const a=r-TOWN[0],c=a-1.42;if(c<0){CUTP.position.set(-.1,.38,0);CUTP.rotation.set(0,0,0)}else{const y=Math.max(.025,.38-4.9*c*c),land=y<=.025;CUTP.position.set(-.1-c*.25,y,c*.1);CUTP.rotation.set(0,0,land?.0:c*5)}}
- const e1=ELF[1];if(r>=TOWN[1]&&r<TOWN[2]+.1){e1.g.visible=true;tourCarrier(e1,r)}else TOWER.visible=false;
+ const eh=ELF[2],es=ELF[3];MINIB.visible=PLANK.visible=R<TB[2]+.1;
+ if(R<TB[2]+.1){elfAt(eh,3.4,FL,2.42,Math.PI);elfProp(eh,'hammer');tourHammer(eh,R);elfAt(es,5.6,FL,3.25,Math.PI);elfProp(es,'saw');tourSaw(es,Math.max(0,R-TB[1]))}
+ {const a=R-TB[1],c=a-SD+.03;if(c<0){CUTP.position.set(-.1,.38,0);CUTP.rotation.set(0,0,0)}else{const y=Math.max(.025,.38-4.9*c*c),land=y<=.025;CUTP.position.set(-.1-c*.25,y,c*.1);CUTP.rotation.set(0,0,land?.0:c*5)}}
+ const e1=ELF[1];if(R>=TB[2]&&R<TB[3]+.1){e1.g.visible=true;tourCarrier(e1,R)}else TOWER.visible=false;
  const e0=ELF[0];tourNervous(e0,r);tourToy(r,e0)}
 
 /* ---------- the puffs and sounds of the script (listed once when the film starts) ---------- */
 const puffF=(t0,x,y,z,o)=>{const n0=PUFF.length;puff(t0,x,y,z,o);for(let i=n0;i<PUFF.length;i++)PUFF[i].f=1};
 function planFX(){PUFF.length=0;AUD.length=0;INS.forEach(s=>{s.aud.length=0;s.ai=0});
  /* the extra scenes keep their own sound lists on their own clocks; puffs and bumps in them go on the film clock */
- {const TS=insStart('tour'),ta=(r,f)=>INS[0].aud.push([r,f]);
-  /* hammer: tap tap tap, the wind-up creak, WHAM, the tuning-fork twang */[.36,.63,.9].forEach(r=>ta(r,()=>smp('tap1',{v:.3,rate:1.5})));ta(1.0,()=>blip(300,.04,.4));ta(1.58,()=>{smp('knock',{v:.55,rate:.8});smp('imp',{v:.4,rate:1.3})});
-  for(let i=0;i<10;i++)ta(1.6+i*.07,()=>blip(lerp(260,200,i/10),.07*(1-i/11),.09));SHK.push([TS+1.58,.06,1]);puffF(TS+1.58,3.4,FL+.24,2.08,{n:7,cols:['#e8c690','#d9b27a','#c99258'],sp:1.4,up:1.4,g:4,life:.7,sz:.035,grow:.4,floor:FL});
-  /* saw: rasping, faster and faster; the end drops off */for(let r=2.45;r<3.72;r+=r<2.75?.11:.045)ta(r,()=>smp(['tap2','tap1'][Math.round(r*99)%2],{v:.1,rate:2.4+hs(r)*.6}));ta(3.86,()=>cue('pop'));ta(4.12,()=>smp('knock',{v:.3,rate:1.6}));ta(4.3,()=>blip(880,.05,.12));
-  for(let i=0;i<34;i++){const r=2.75+i*.03;puffF(TS+r,5.15,FL+.4,2.82,{n:1,cols:['#f2d9a6','#e8c690','#d9b27a'],sp:1.1,up:1.6,g:3,life:.8,sz:.03,grow:.4,floor:FL})}
-  /* carrier: pitter-patter, a skid, the whoosh */for(let r=4.35;r<6;r+=.075)ta(r,()=>smp(Math.round(r*40)%2?'w0':'w1',{v:.12,rate:1.9}));ta(5.05,()=>{for(let i=0;i<5;i++)blip(1200-i*150,.04,.05)});ta(5.5,()=>cue('whoosh',.3));
-  for(let i=0;i<10;i++){const r=4.35+i*.16;puffF(TS+r,carX(r)+.2,FL+.05,4.3,{n:1,cols:['#f2e8d8','#ffffff'],sp:.3,up:.4,g:-.2,life:.5,sz:.12,grow:1.6,floor:FL})}
-  /* the Chief: a big breath in, the stomp */ta(6.05,()=>cue('sigh'));ta(8.25,()=>smp('land',{v:.45,rate:.8}));SHK.push([TS+8.25,.05,1]);
-  /* the inspection: the wheel bonks, the steam whistles, REDO IT, ZIP */ta(10.85,()=>smp('knock',{v:.3,rate:2.2}));ta(11.05,()=>smp('knock',{v:.2,rate:2.4}));ta(11.25,()=>blip(500,.04,.3));
-  for(let i=0;i<8;i++)ta(11.2+i*.06,()=>blip(2600+hs(i)*500,.02,.05));SHK.push([TS+11.72,.09,1]);ta(12.45,()=>cue('whoosh',.5));ta(12.32,()=>{blip(900,.05,.1);blip(1300,.05,.1)});ta(12.35,()=>cue('whoosh',.2));
-  for(let i=0;i<14;i++){const sd=i%2?1:-1;puffF(TS+11.18+i*.035,1.5+sd*.45,3.85,-6.6,{n:1,cols:['#ffffff','#f0f0f4'],sp:.15,up:1.2,vx:sd*.6,g:-.6,life:.7,sz:.1,grow:2,floor:0})}
-  puffF(TS+12.45,NE[0],NE[1]+.25,NE[2],{n:12,cols:['#f2e8d8','#ffffff','#e8dcc8'],sp:.9,up:.5,g:-.3,life:.9,sz:.22,grow:2,floor:NE[1]});}
+ {const TS=insStart('tour'),ta=(r,f)=>INS[0].aud.push([r,f]),tb=(r,f)=>ta(tNew(r),f),TO=r=>TS+tNew(r);
+  /* hammer: four taps, the wind-up creak, a straining squeak at the top, WHAM, the tuning-fork twang */for(let i=0;i<4;i++)ta(HT0+HTP*(i+.7)+.01,()=>smp('tap1',{v:.3,rate:1.5}));ta(HTE+.08,()=>blip(300,.04,.5));
+  for(let i=0;i<4;i++)ta(HW1-.1+i*.07,()=>blip(700+i*120,.03,.05));ta(HS+.08,()=>{smp('knock',{v:.55,rate:.8});smp('imp',{v:.4,rate:1.3})});
+  for(let i=0;i<10;i++)ta(HS+.1+i*.07,()=>blip(lerp(260,200,i/10),.07*(1-i/11),.09));SHK.push([TS+HS+.08,.06,1]);puffF(TS+HS+.08,3.4,FL+.24,2.08,{n:7,cols:['#e8c690','#d9b27a','#c99258'],sp:1.4,up:1.4,g:4,life:.7,sz:.035,grow:.4,floor:FL});
+  /* saw: slow rasps you can count, then faster and faster; the end drops off; the proud hop */const S0=TB[1];for(let r=.05;r<1.95;r+=r<.6?.13:.045)ta(S0+r,()=>smp(['tap2','tap1'][Math.round(r*99)%2],{v:.1,rate:2.4+hs(r)*.6}));
+  ta(S0+SD+.01,()=>cue('pop'));ta(S0+SD+.25,()=>smp('knock',{v:.3,rate:1.6}));ta(S0+SD+.64,()=>blip(880,.05,.12));
+  for(let i=0;i<44;i++)puffF(TS+S0+.6+i*.03,5.15,FL+.4,2.82,{n:1,cols:['#f2d9a6','#e8c690','#d9b27a'],sp:1.1,up:1.6,g:3,life:.8,sz:.03,grow:.4,floor:FL});
+  /* carrier: careful steps, the teeter (squeaks one way, then the other), tiptoes, then pitter-patter and the whoosh */const C0=TB[2];
+  for(let r=.05;r<1.3;r+=.23)ta(C0+r,()=>smp(Math.round(r*40)%2?'w0':'w1',{v:.12,rate:1.7}));ta(C0+1.32,()=>{for(let i=0;i<5;i++)blip(1200-i*150,.04,.05)});ta(C0+1.64,()=>{for(let i=0;i<4;i++)blip(700+i*160,.04,.05)});
+  for(let r=2.05;r<2.4;r+=.17)ta(C0+r,()=>smp('w1',{v:.08,rate:2.2}));for(let r=2.42;r<3.0;r+=.08)ta(C0+r,()=>smp(Math.round(r*40)%2?'w0':'w1',{v:.12,rate:1.9}));ta(C0+2.4,()=>cue('whoosh',.3));
+  for(let i=0;i<10;i++){const R=C0+.05+i*.3;puffF(TS+R,carX(R)+.2,FL+.05,4.3,{n:1,cols:['#f2e8d8','#ffffff'],sp:.3,up:.4,g:-.2,life:.5,sz:.12,grow:1.6,floor:FL})}
+  /* the Chief: a big breath in, the stomp */tb(6.05,()=>cue('sigh'));tb(8.25,()=>smp('land',{v:.45,rate:.8}));SHK.push([TO(8.25),.05,1]);
+  /* the inspection: the wheel bonks, the steam whistles, REDO IT, ZIP */const WH=tNew(10.75);ta(WH+.1,()=>smp('knock',{v:.3,rate:2.2}));ta(WH+.3,()=>smp('knock',{v:.2,rate:2.4}));ta(WH+.5,()=>blip(500,.04,.3));
+  for(let i=0;i<8;i++)tb(11.2+i*.06,()=>blip(2600+hs(i)*500,.02,.05));SHK.push([TO(11.72),.09,1]);tb(12.45,()=>cue('whoosh',.5));tb(12.32,()=>{blip(900,.05,.1);blip(1300,.05,.1)});tb(12.35,()=>cue('whoosh',.2));
+  for(let i=0;i<14;i++){const sd=i%2?1:-1;puffF(TO(11.18+i*.035),1.5+sd*.45,3.85,-6.6,{n:1,cols:['#ffffff','#f0f0f4'],sp:.15,up:1.2,vx:sd*.6,g:-.6,life:.7,sz:.1,grow:2,floor:0})}
+  puffF(TO(12.45),NE[0],NE[1]+.25,NE[2],{n:12,cols:['#f2e8d8','#ffffff','#e8dcc8'],sp:.9,up:.5,g:-.3,life:.9,sz:.22,grow:2,floor:NE[1]});}
  {const RS=insStart('rum'),ra=(r,f)=>INS[1].aud.push([r,f]);const dig=(a,b,v)=>{for(let r=a;r<b;r+=.06)ra(r,()=>smp(['tap1','tap2','knock'][Math.round(r*50)%3],{v:v||.12,rate:2.1+hs(r)*.4}))};
   dig(.05,.7);dig(1.62,2.0,.16);dig(4.0,4.6);dig(7.2,7.4);dig(9.9,10.5,.16);dig(13.0,13.6,.16);
   /* each thing comes out with a pop and goes over his shoulder with a whoosh */[2.04,4.64,7.44].forEach(r=>ra(r,()=>blip(1500,.05,.06)));[3.86,6.2,9.7].forEach(r=>ra(r,()=>cue('whoosh',.25)));[4.6,7.3,10.6].forEach(r=>ra(r,()=>smp('knock',{v:.12,rate:2.6})));
@@ -735,7 +750,7 @@ function end(){if(!F)return;const f=F;F=null;removeEventListener('keydown',keys,
  safe(()=>W.bubble("Right! Who's going to clean all this up?!",3.4),'bub')}
 function seek(t,dt){if(!F)return;F.t=clamp(t,0,DUR);frame(dt==null?1/30:dt)}
 /* one film frame: pose everything for F.t, aim the camera, fire the sounds we just passed */
-function frame(dt){const T=F.t,w=warp(T),t=w.t;CUR=w;FT=T;RUM=w.s&&w.s.id=='rum'?w.r:-1;TOUR=w.s&&w.s.id=='tour'?w.r:-1;safe(()=>pose(t,dt==null?1/30:dt),'pose');drawUI(t);
+function frame(dt){const T=F.t,w=warp(T),t=w.t;CUR=w;FT=T;RUM=w.s&&w.s.id=='rum'?w.r:-1;TOUR=w.s&&w.s.id=='tour'?w.r:-1;TR=Math.max(0,TOUR);safe(()=>pose(t,dt==null?1/30:dt),'pose');drawUI(t);
  if(!F.manual){while(F.ai<AUD.length&&AUD[F.ai][0]<=t){const a=AUD[F.ai++];if(t-a[0]<.25)safe(a[1],'aud')}INS.forEach(q=>{const r=T-insStart(q.id);while(q.ai<q.aud.length&&q.aud[q.ai][0]<=r){const a=q.aud[q.ai++];if(r-a[0]<.25)safe(a[1],'aud')}})}
  else{while(F.ai<AUD.length&&AUD[F.ai][0]<=t)F.ai++;INS.forEach(q=>{const r=T-insStart(q.id);q.ai=0;while(q.ai<q.aud.length&&q.aud[q.ai][0]<=r)q.ai++})}
  let c;if(window.FW_WSI_CAM)c=window.FW_WSI_CAM.slice();else if(TOUR>=0)c=tourCam(TOUR);
