@@ -47,6 +47,19 @@ const mkB=()=>({a:[],n:0,stg:0});
 function bx(B,w,h,d,c,x,y,z,ry,rx,rz){B.n++;const j=a=>1+(B.n*a%8)*.0004+.0002;B.a.push([w*j(7919),h*j(104729),d*j(1299709),c,x,y,z,ry||0,rx||0,rz||0,B.stg])}
 const TPL=new THREE.BoxGeometry(1,1,1),TP=TPL.attributes.position.array,TN=TPL.attributes.normal.array,TI=TPL.index.array;
 const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_s=new THREE.Vector3(),_p=new THREE.Vector3(),_v=new THREE.Vector3(),_nm=new THREE.Matrix3(),_c=new THREE.Color();
+/* no flicker: where two boxes of different colours share a face plane facing the same way and overlap, the smaller one is pushed out 8 mm so it always wins */
+function fixZ(lists){const F={},Q=.004,HP=Math.PI/2;let n=0;const all=[];
+ lists.forEach(L=>L.forEach(o=>{const ry=o[7]||0,rx=o[8]||0,rz=o[9]||0;if(Math.abs(rx)>1e-4||Math.abs(rz)>1e-4)return;const q=ry/HP,qi=Math.round(q);if(Math.abs(q-qi)>1e-4)return;
+  const sw=qi%2!==0,w=sw?o[2]:o[0],d=sw?o[0]:o[2];const b={o,sw,lo:[o[4]-w/2,o[5]-o[1]/2,o[6]-d/2],hi:[o[4]+w/2,o[5]+o[1]/2,o[6]+d/2],c:String(o[3])};all.push(b);
+  for(let a=0;a<3;a++)for(let sd=0;sd<2;sd++){const v=sd?b.hi[a]:b.lo[a],k=a*2+sd+'|'+Math.round(v/Q);(F[k]||(F[k]=[])).push([b,a,sd,v])}}));
+ const seen=new Set();
+ for(const k in F){const [as,qs]=k.split('|'),qq=+qs;const near=[F[k],F[as+'|'+(qq+1)]||[]];const A=near[0];
+  for(let i=0;i<A.length;i++)for(const B2 of near)for(let j=(B2===A?i+1:0);j<B2.length;j++){const f1=A[i],f2=B2[j];if(f1[0]===f2[0]||Math.abs(f1[3]-f2[3])>=Q)continue;const b1=f1[0],b2=f2[0];if(b1.c===b2.c)continue;
+   const a=f1[1],u=(a+1)%3,v=(a+2)%3;const ou=Math.min(b1.hi[u],b2.hi[u])-Math.max(b1.lo[u],b2.lo[u]),ov=Math.min(b1.hi[v],b2.hi[v])-Math.max(b1.lo[v],b2.lo[v]);if(ou<=1e-4||ov<=1e-4)continue;
+   const ar1=(b1.hi[u]-b1.lo[u])*(b1.hi[v]-b1.lo[v]),ar2=(b2.hi[u]-b2.lo[u])*(b2.hi[v]-b2.lo[v]),sm2=ar1<=ar2?b1:b2,key=all.indexOf(sm2)+':'+a+':'+f1[2];if(seen.has(key))continue;seen.add(key);
+   /* grow the small box along axis a on that side only */
+   const o=sm2.o,di=a==1?1:(a==0?(sm2.sw?2:0):(sm2.sw?0:2)),g=.008,sg=f1[2]?1:-1;o[di]+=g;o[4+a]+=sg*g/2;if(f1[2])sm2.hi[a]+=g;else sm2.lo[a]-=g;n++}}
+ return n}
 function geoOf(list,ox,oy,oz){const N=list.length,pos=new Float32Array(N*72),nor=new Float32Array(N*72),col=new Float32Array(N*72),idx=new Uint32Array(N*36);ox=ox||0;oy=oy||0;oz=oz||0;
  for(let k=0;k<N;k++){const o=list[k];_e.set(o[8],o[7],o[9],'YXZ');_q.setFromEuler(_e);_s.set(o[0],o[1],o[2]);_p.set(o[4]-ox,o[5]-oy,o[6]-oz);_m.compose(_p,_q,_s);_nm.getNormalMatrix(_m);_c.set(String(o[3]).replace('*','').slice(0,7));
   for(let i=0;i<24;i++){_v.set(TP[i*3],TP[i*3+1],TP[i*3+2]).applyMatrix4(_m);const p=(k*24+i)*3;pos[p]=_v.x;pos[p+1]=_v.y;pos[p+2]=_v.z;_v.set(TN[i*3],TN[i*3+1],TN[i*3+2]).applyMatrix3(_nm).normalize();nor[p]=_v.x;nor[p+1]=_v.y;nor[p+2]=_v.z;col[p]=_c.r;col[p+1]=_c.g;col[p+2]=_c.b}
@@ -339,6 +352,7 @@ const root=new THREE.Group();root.name='elfWorkshop';root.position.set(LX,0,LZ);
 const stat=new THREE.Group(),cutG=new THREE.Group(),roofG=new THREE.Group(),dynG=new THREE.Group();root.add(stat,dynG);stat.add(cutG,roofG);
 const MAT={ext:lam(),cut:lam(),roof:lam(),inn:lam(),yard:lam(),glow:glowMat(),glowC:glowMat(),glowR:glowMat()};
 const roofMat=MAT.roof;roofMat.transparent=true;MAT.glowR.transparent=true;
+window.FW_WS_FIXZ=fixZ(Object.keys(B).map(k=>B[k].a));
 const M={};for(const k of Object.keys(B)){if(B[k].a.length)M[k]=flush(B[k],MAT[k])}
 stat.add(M.ext,M.inn,M.yard,M.glow);cutG.add(M.cut,M.glowC);roofG.add(M.roof,M.glowR);
 cutG.add(flat(signTex,7.0,1.3,0,5.2,HD+.45,0,true));
@@ -412,7 +426,7 @@ const lm=c=>MC[c]||(MC[c]=new THREE.MeshLambertMaterial({color:c}));
 const grp=(par,x,y,z)=>{const g=new THREE.Group();g.position.set(x||0,y||0,z||0);if(par)par.add(g);return g};
 function part(par,w,h,d,c,x,y,z,r){const m=new THREE.Mesh(GBX,c[0]=='*'?new THREE.MeshBasicMaterial({color:c.slice(1)}):lm(c));m.scale.set(w,h,d);m.position.set(x||0,y||0,z||0);if(r)m.rotation.set(r[0]||0,r[1]||0,r[2]||0);m._gdyn=1;par.add(m);return m}
 /* a batch of boxes baked into one mesh under par (static pieces of a rig) */
-function baked(par,fn,x,y,z){const b=mkB();fn((w,h,d,c,px,py,pz,ry,rx,rz)=>bx(b,w,h,d,c,px,py,pz,ry,rx,rz));const glow=b.a.filter(o=>String(o[3])[0]=='*'),plain=b.a.filter(o=>String(o[3])[0]!='*');const g=grp(par,x,y,z);
+function baked(par,fn,x,y,z){const b=mkB();fn((w,h,d,c,px,py,pz,ry,rx,rz)=>bx(b,w,h,d,c,px,py,pz,ry,rx,rz));fixZ([b.a]);const glow=b.a.filter(o=>String(o[3])[0]=='*'),plain=b.a.filter(o=>String(o[3])[0]!='*');const g=grp(par,x,y,z);
  if(plain.length)g.add(new THREE.Mesh(geoOf(plain),lam()));if(glow.length)g.add(new THREE.Mesh(geoOf(glow),glowMat()));return g}
 const blob=(par,r,op)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(r,14),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:op||.28,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.015;par.add(m);return m};
 
@@ -432,7 +446,7 @@ function prop(e,kind,side){side=side==null?1:side;const arm=e.P['arm'+(side>0?1:
  return e.props[kind]=g}
 function noProps(e){for(const k in e.props){const g=e.props[k];if(g.parent)g.parent.remove(g)}e.props={}}
 /* neutral pose, then the shared elf animation (blink, breathe, look about) runs on top through petAnim */
-function elfBase(e){const P=e.P;['leg0','leg1','arm0','arm1','head','hat0','hat1','hat2','body'].forEach(n=>{if(P[n])P[n].rotation.set(0,0,0)});e.R.position.y=0;e.R.rotation.x=0;e.R.rotation.z=0}
+function elfBase(e){const P=e.P;e.R.scale.set(1,1,1);if(P.eyes)P.eyes.scale.setScalar(1);['leg0','leg1','arm0','arm1','head','hat0','hat1','hat2','body'].forEach(n=>{if(P[n])P[n].rotation.set(0,0,0)});e.R.position.y=0;e.R.rotation.x=0;e.R.rotation.z=0}
 /* walk/run cycle: ph is the stride phase, k 0..1 how much */
 function elfWalk(e,ph,k,run){const P=e.P,s=Math.sin(ph),c=Math.cos(ph),a=run?1.1:.75;
  P.leg0.rotation.x=s*a*k;P.leg1.rotation.x=-s*a*k;P.arm0.rotation.x=-s*(run?1.2:.7)*k;P.arm1.rotation.x=s*(run?1.2:.7)*k;if(run){P.arm0.rotation.z=-.15;P.arm1.rotation.z=.15}
@@ -442,7 +456,8 @@ function elfWalk(e,ph,k,run){const P=e.P,s=Math.sin(ph),c=Math.cos(ph),a=run?1.1
 function elfWork(e,kind,t){const P=e.P,s=e.sd;
  if(kind=='hammer'||kind=='mallet'){const cy=(t*1.25+s)%1,up=cy<.62?sm(0,.62,cy):1-sm(.62,.74,cy);/* slow lift, fast slam, little rebound */
   P.arm1.rotation.x=lerp(-1.05,-2.75,up)+(cy>.74&&cy<.86?Math.sin((cy-.74)/.12*Math.PI)*.12:0);P.arm0.rotation.x=-.9;P.arm0.rotation.z=-.15;
-  e.R.rotation.x=lerp(.18,-.06,up);P.head.rotation.x=lerp(.25,0,up);if(P.hat1)P.hat1.rotation.x=lerp(.3,-.3,up);return cy>.735&&cy<.76}
+  P.arm1.rotation.x-=up*.5;e.R.rotation.x=lerp(.22,-.18,up);P.head.rotation.x=lerp(.25,-.1,up);if(P.hat1)P.hat1.rotation.x=lerp(.3,-.4,up);
+  /* cartoon squash on the hit, stretch on the lift */const sq=cy>.74?Math.exp(-(cy-.74)*30)*Math.cos((cy-.74)*60)*.16:-up*.07;e.R.scale.set(1+sq*.5,1-sq,1+sq*.5);return cy>.735&&cy<.76}
  if(kind=='saw'){const w=Math.sin(t*9+s);P.arm1.rotation.x=-1.15+w*.32;P.arm0.rotation.x=-.75;P.arm0.rotation.z=-.3;e.R.rotation.x=.16+w*.04;e.R.rotation.z=w*.03;P.head.rotation.x=.3;return false}
  if(kind=='paint'){const w=Math.sin(t*3.2+s);P.arm1.rotation.x=-1.5+w*.42;P.arm1.rotation.z=.15+Math.sin(t*6.4)*.08;P.arm0.rotation.x=-.3;P.head.rotation.x=.12+w*.08;P.head.rotation.y=Math.sin(t*.7)*.2;return false}
  if(kind=='sand'){const w=Math.sin(t*12+s);P.arm1.rotation.x=-1.25+w*.22;P.arm0.rotation.x=-1.2-w*.22;e.R.rotation.x=.22;e.R.position.y=Math.abs(w)*.01;P.head.rotation.x=.35;return false}
@@ -505,31 +520,49 @@ function chiefApply(A,dt){A.t+=dt;const t=A.t,br=Math.sin(t*1.5);
   A.arm[0].a.rotation.set(-.35-s*.3*w,0,-.08);A.arm[0].f.rotation.set(-1.05,0,0);A.arm[0].h.rotation.set(0,.5,0);
   A.arm[1].a.rotation.set(-.3+s*.3*w-tap*.08,0,.18+tap*.05);A.arm[1].f.rotation.set(-1.0-tap*.25,0,0);A.arm[1].h.rotation.set(0,-.4,0)}}
 
-/* ---------- JINX, the elf on the shelf: small, lanky, a patchwork suit, an orange hat with a bell, a sly grin ---------- */
+/* ---------- the elf on the shelf (no name: just "that little menace"): classic red felt suit, white ruff, tall floppy hat, long poseable limbs, a big sly face ---------- */
 function mkJinx(){const A={};const g=A.root=new THREE.Group();const body=A.body=grp(g,0,0,0);
- const SK='#f6cba8',SKD='#e7a986',SU='#3d8c4f',SU2='#e67e22',PU='#7b3fa0';
- A.leg=[-1,1].map(s=>{const th=grp(body,s*.07,.34,0);for(let i=0;i<3;i++)part(th,.075,.06,.08,i%2?C.white:PU,0,-.03-i*.055,0);
-  const sh=grp(th,0,-.16,0);for(let i=0;i<3;i++)part(sh,.07,.055,.075,i%2?PU:C.white,0,-.03-i*.05,0);const ft=grp(sh,0,-.16,0);part(ft,.085,.06,.16,SU2,0,0,.03);part(ft,.06,.05,.06,SU2,0,.03,.12,[-.7,0,0]);part(ft,.035,.035,.035,C.gold,0,.07,.13);return{th,sh,ft}});
- const torso=A.torso=grp(body,0,.34,0);part(torso,.24,.22,.17,SU,0,.12,0);part(torso,.2,.08,.15,SU2,-.025,.06,.01);part(torso,.12,.1,.02,SU2,.05,.15,.09);part(torso,.26,.04,.18,'#2a1a10',0,.02,0);part(torso,.05,.04,.02,C.gold,0,.02,.095);
- A.pocket=part(torso,.1,.09,.04,'#2f6e3c',-.06,.08,.095);A.bulge=part(torso,.07,.06,.03,'#1a1a1a',-.06,.1,.11);
- for(let i=-2;i<=2;i++)part(torso,.05,.05,.02,i%2?SU2:'#f1c40f',i*.05,.25,.07,[0,0,.785]);
- A.arm=[-1,1].map(s=>{const u=grp(torso,s*.14,.22,0);part(u,.06,.13,.065,i2(s),0,-.06,0);const f=grp(u,0,-.13,0);part(f,.055,.12,.06,i2(s),0,-.05,0);part(f,.068,.03,.068,C.white,0,-.11,0);
-  const h=grp(f,0,-.14,0);part(h,.055,.055,.055,SK,0,-.02,0);part(h,.025,.03,.025,SK,-s*.03,0,.025);return{u,f,h}});function i2(s){return s<0?SU:SU2}
- const head=A.head=grp(torso,0,.25,.01);part(head,.24,.21,.21,SK,0,.11,0);part(head,.2,.06,.18,SK,0,.02,.005);part(head,.06,.06,.06,SKD,0,.1,.11);
- [[-.06,.05],[.07,.05],[-.08,.03],[.08,.035]].forEach(([fx,fy])=>part(head,.015,.015,.01,'#c98a62',fx,fy+.01,.106));
- A.eye=[-1,1].map(s=>{const e=grp(head,s*.055,.13,.106);part(e,.055,.05,.008,'#fff',0,0,0);A['pup'+(s<0?0:1)]=part(e,.032,.04,.01,'#2a1a14',s*.006,-.004,.003);part(e,.012,.012,.012,'#fff',s*.012,.01,.006);return e});
- A.lids=[-1,1].map(s=>part(head,.062,.03,.012,SKD,s*.055,.155,.112));
- A.brow=[-1,1].map(s=>part(head,.07,.018,.012,'#8a3f1a',s*.055,.185,.112));
- A.mouth=grp(head,0,.045,.107);part(A.mouth,.1,.02,.01,'#6a1e1e',0,0,0);[-1,1].forEach(s=>part(A.mouth,.025,.02,.01,'#6a1e1e',s*.055,.012,0));part(A.mouth,.04,.014,.008,'#fff',-.012,-.004,.004);
- [-1,1].forEach(s=>{const ear=grp(head,s*.12,.12,0);part(ear,.07,.05,.05,SK,s*.035,0,0);part(ear,.07,.04,.04,SK,s*.09,.04,-.01,[0,0,-s*.5]);part(ear,.05,.03,.03,SK,s*.14,.08,-.02,[0,0,-s*.8])});
- part(head,.25,.05,.06,'#b5521f',0,.21,.08);[-1,1].forEach(s=>part(head,.03,.1,.16,'#b5521f',s*.12,.15,-.01));
- const hat=A.hat=grp(head,0,.23,-.01);part(hat,.27,.05,.24,'#fff',0,0,0);part(hat,.23,.1,.2,SU2,0,.07,-.01);part(hat,.17,.1,.15,SU2,0,.16,-.03);
- A.hat1=grp(hat,0,.22,-.04);part(A.hat1,.12,.1,.11,'#d4691a',0,.04,-.02);part(A.hat1,.08,.08,.08,'#d4691a',0,.07,-.1);A.hat2=grp(A.hat1,0,.07,-.15);part(A.hat2,.05,.05,.05,'#d4691a',0,0,0);part(A.hat2,.06,.06,.06,C.gold,0,-.04,-.03);
- A.blob=blob(g,.16,.25);
- Object.assign(A,{t:0,look:0,tilt:0,lid:.2,grin:0});return A}
-function jinxFace(A,dt){A.t+=dt;const t=A.t;A.head.rotation.y=A.look;A.head.rotation.x=A.tilt;A.lids.forEach((l,i)=>{l.scale.y=.03*(.3+A.lid*2.4);l.position.y=.16-A.lid*.02});
- A.brow.forEach((b,i)=>{const s=i?1:-1;b.rotation.z=s*(.25+A.grin*.2);b.position.y=.185+A.grin*.01});A.mouth.scale.set(1+A.grin*.4,1+A.grin*.6,1);A.mouth.rotation.z=A.grin*.08;
- A.hat1.rotation.x=Math.sin(t*1.7)*.12;A.hat2.rotation.x=.3+Math.sin(t*2.1)*.2}
+ const SK='#f7caa4',SKD='#e8a985',RD='#d0262e',RD2='#b01c25',RDP='#9a1820',WH='#fbfbf6',WH2='#e9ebe4',GN='#2f8f4e',GN2='#23703c',BR='#5a3216',GD='#f1c40f';
+ /* legs: thin red felt, curled green shoes with a bell */
+ A.leg=[-1,1].map(s=>{const th=grp(body,s*.066,.36,0);part(th,.068,.18,.074,RD,0,-.085,0);part(th,.072,.03,.078,RD2,0,-.17,0);
+  const sh=grp(th,0,-.18,0);part(sh,.062,.15,.068,RD,0,-.075,0);part(sh,.078,.04,.082,WH,0,-.15,0);
+  const ft=grp(sh,0,-.17,0);part(ft,.08,.05,.15,GN,0,0,.03);part(ft,.06,.045,.07,GN,0,.025,.11,[-.6,0,0]);part(ft,.042,.04,.045,GN2,0,.07,.135,[-1.2,0,0]);part(ft,.03,.03,.03,GD,0,.1,.13);part(ft,.084,.012,.154,'#1a3a24',0,-.026,.03);return{th,sh,ft}});
+ /* body: round little belly, black belt, the pocket (where everything comes from) */
+ const torso=A.torso=grp(body,0,.36,0);part(torso,.21,.13,.16,RD,0,.065,0);part(torso,.2,.12,.15,RD,0,.18,0);part(torso,.17,.1,.03,RD,0,.08,.08);
+ part(torso,.225,.035,.172,'#1c1c20',0,.02,0);part(torso,.05,.042,.02,GD,0,.02,.09);part(torso,.026,.02,.022,'#1c1c20',0,.02,.092);
+ [-1,1].forEach(s=>part(torso,.012,.11,.01,RD2,s*.06,.15,.077));for(let i=0;i<3;i++)part(torso,.022,.022,.012,WH,0,.13+i*.045,.08);
+ const pk=A.pocket=grp(torso,.05,.085,.094);part(pk,.095,.08,.016,RDP,0,0,0);part(pk,.095,.01,.01,WH,0,.04,.004);for(let i=0;i<4;i++)part(pk,.006,.014,.006,WH,-.04+i*.027,-.02,.006);part(pk,.072,.014,.012,'#2a0a0c',0,.032,.004);
+ A.bulge=part(torso,.05,.042,.02,'#2a1a1c',.05,.09,.104);
+ /* the white ruff collar */
+ part(torso,.2,.03,.165,WH,0,.245,0);for(let i=0;i<10;i++){const a=i/10*Math.PI*2,c=Math.cos(a),sn=Math.sin(a);part(torso,.072,.032,.05,i%2?WH:WH2,sn*.1,.232-Math.abs(c)*.004,c*.085,[c*.45,a,0])}
+ /* arms: long, red sleeves, white mitten cuffs */
+ A.arm=[-1,1].map(s=>{const u=grp(torso,s*.128,.215,0);part(u,.056,.14,.062,RD,0,-.06,0);part(u,.062,.05,.068,RD2,0,0,0);const f=grp(u,0,-.135,0);part(f,.05,.12,.056,RD,0,-.05,0);part(f,.068,.032,.07,WH,0,-.11,0);
+  const h=grp(f,0,-.145,0);part(h,.056,.056,.05,SK,0,-.02,0);part(h,.044,.022,.046,SK,0,-.054,.004);part(h,.022,.032,.022,SK,-s*.032,-.004,.026);return{u,f,h}});
+ /* the head: big and round, side-eye pupils, thick brows, rosy cheeks, a crooked grin */
+ const head=A.head=grp(torso,0,.255,.005);part(head,.27,.24,.22,SK,0,.12,0);part(head,.25,.22,.235,SK,0,.12,0);part(head,.22,.05,.2,SK,0,.015,.005);
+ [-1,1].forEach(s=>part(head,.05,.036,.012,'#f08a8a',s*.088,.068,.118));part(head,.058,.05,.05,SKD,0,.098,.122);part(head,.022,.018,.01,'#fff3e6',-.012,.112,.148);
+ A.eye=[-1,1].map(s=>{const e=grp(head,s*.06,.145,.118);part(e,.074,.084,.01,'#ffffff',0,0,0);part(e,.07,.008,.012,'#d9d9d9',0,-.042,0);A['pup'+(s<0?0:1)]=part(e,.04,.05,.012,'#1e140f',.012,-.006,.004);part(e,.014,.014,.014,'#ffffff',.022,.012,.009);return e});
+ A.lids=[-1,1].map(s=>part(head,.08,.03,.014,SKD,s*.06,.18,.121));
+ A.brow=[-1,1].map(s=>part(head,.086,.024,.016,BR,s*.06,.205,.122));
+ A.mouth=grp(head,0,.046,.118);part(A.mouth,.11,.024,.012,'#5a1414',0,0,0);part(A.mouth,.034,.024,.012,'#5a1414',.058,.014,0,[0,0,.5]);part(A.mouth,.07,.014,.01,'#ffffff',.004,.004,.004);part(A.mouth,.03,.012,.008,'#d65a5a',-.02,-.008,.004);
+ [-1,1].forEach(s=>{const ear=grp(head,s*.135,.13,0);part(ear,.05,.065,.045,SK,s*.02,0,0);part(ear,.045,.05,.035,SK,s*.055,.04,-.01,[0,0,-s*.6]);part(ear,.03,.045,.025,SK,s*.085,.085,-.02,[0,0,-s*.9]);part(ear,.022,.03,.01,SKD,s*.02,0,.023)});
+ /* hair: a brown fringe peeking out under the hat */
+ for(let i=0;i<5;i++)part(head,.055,.04,.03,i%2?BR:'#6b3d1c',-.1+i*.05,.232-(i%2)*.01,.1,[0,0,(i-2)*.15]);[-1,1].forEach(s=>part(head,.03,.08,.12,BR,s*.128,.19,-.02));
+ /* the hat: fluffy white brim, a tall red cone that flops over, a pom-pom */
+ const hat=A.hat=grp(head,0,.25,-.005);part(hat,.3,.065,.26,WH,0,0,0);for(let i=0;i<6;i++){const a=i/6*Math.PI*2;part(hat,.07,.07,.07,WH2,Math.cos(a)*.13,.005,Math.sin(a)*.11)}
+ for(let i=0;i<7;i++){const k=i/6;part(hat,lerp(.25,.13,k),.05,lerp(.22,.12,k),i%3==2?RD2:RD,0,.055+i*.042,-.005-k*.03)}
+ A.hat1=grp(hat,0,.29,-.04);part(A.hat1,.11,.09,.1,RD,0,.04,-.01);part(A.hat1,.08,.08,.08,RD,0,.1,-.05,[-.4,0,0]);A.hat2=grp(A.hat1,0,.13,-.09);part(A.hat2,.055,.06,.055,RD2,0,0,-.01,[-.8,0,0]);
+ part(A.hat2,.075,.075,.075,WH,0,-.01,-.07);part(A.hat2,.05,.05,.05,WH2,.02,.02,-.09);
+ A.blob=blob(g,.17,.25);g.scale.setScalar(.86);
+ Object.assign(A,{t:0,look:0,tilt:0,lid:.2,grin:0,pop:0,dart:0,wink:0,brUp:0});return A}
+function jinxFace(A,dt){A.t+=dt;const t=A.t;A.head.rotation.y=A.look;A.head.rotation.x=A.tilt;
+ /* eyes: pop out on a take, pupils dart sideways (they always side-eye a little: he is up to something) */
+ const ps=1+A.pop*.9;A.eye.forEach((e,i)=>{e.scale.set(ps,ps*(1+A.pop*.15),1);e.position.z=.118+A.pop*.03});
+ [A.pup0,A.pup1].forEach((p,i)=>{p.position.x=.012+A.dart*.016;p.scale.set(.04*(1-A.pop*.35),.05*(1-A.pop*.35),.012)});
+ A.lids.forEach((l,i)=>{const c=Math.min(1,A.lid+(i==1?A.wink:0));l.scale.y=.03*(.3+c*2.6)*(1-A.pop*.8);l.position.y=.18-c*.022+A.pop*.03});
+ A.brow.forEach((b,i)=>{const s=i?1:-1;b.rotation.z=s*(.3+A.grin*.22)-s*A.brUp*.25;b.position.y=.205+A.grin*.008+A.brUp*.03+A.pop*.04});
+ A.mouth.scale.set(1+A.grin*.45,1+A.grin*.7,1);A.mouth.rotation.z=A.grin*.1;
+ A.hat1.rotation.x=Math.sin(t*1.7)*.12+(A.hatK||0);A.hat2.rotation.x=.3+Math.sin(t*2.1)*.2+(A.hatK||0)*1.4}
 
 /* ---------- the mini elf car: a candy-striped go-kart ---------- */
 function mkKart(){const g=new THREE.Group();const body=baked(g,b=>{
@@ -543,9 +576,18 @@ function mkKart(){const g=new THREE.Group();const body=baked(g,b=>{
  blob(g,.85,.25);return{g,body,W}}
 
 /* ---------- the bomb: a round black bomb with a brass cap and a curly fuse ---------- */
-function mkBomb(){const g=new THREE.Group();const m=baked(g,b=>{b(.3,.24,.3,'#1c1c24',0,0,0);b(.24,.3,.24,'#1c1c24',0,0,0);b(.34,.16,.22,'#22222c',0,0,0);b(.22,.16,.34,'#22222c',0,0,0);b(.08,.06,.04,'#5a5a6e',-.06,.07,.15);b(.04,.04,.03,'#9a9aae',-.08,.09,.17);
-  b(.12,.06,.12,'#b8902a',0,.16,0);b(.08,.04,.08,'#e6b422',0,.2,0);b(.025,.06,.025,'#c8b48a',0,.25,0);b(.025,.025,.06,'#c8b48a',0,.28,.02);b(.025,.06,.025,'#c8b48a',0,.31,.05)});
- const spark=part(g,.06,.06,.06,'*ffd23f',0,.35,.05);return{g,spark,R:.17}}
+/* the bomb: a proper cartoon bomb, round and glossy, tied up with a red Christmas ribbon and a bow, a brass cap and a curly fuse that fizzes */
+function mkBomb(){const g=new THREE.Group();const r=.17,NB='#1b1d2a',NB2='#262a3c',RB='#d42a32',RB2='#a81e26';
+ baked(g,b=>{const NL=14,lh=2*r/NL,PR=[[1,.3],[.95,.45],[.85,.56],[.7,.7],[.56,.85],[.45,.95],[.3,1]];
+  /* a voxel ball: every layer is a pixel circle made of crossing slabs */for(let i=0;i<NL;i++){const y=-r+(i+.5)*lh,rr=Math.sqrt(r*r-y*y),d=rr*2,c=i>NL*.68?NB2:NB;PR.forEach(([a,q])=>b(d*a,lh+.003,d*q,c,0,y,0));
+   /* the ribbon: a band over the top, front to back */b(.05,lh+.004,d*1.03+.01,RB,0,y,0)}
+  /* and one round the middle */PR.forEach(([a,q],k)=>b(2*r*a*1.035,.05,2*r*q*1.035,k%2?RB2:RB,0,0,0));
+  /* shine */b(.05,.03,.02,'#8fa0d8',-.07,.1,.135,0,0,.5);b(.03,.02,.02,'#dfe7ff',-.085,.112,.142,0,0,.5);b(.022,.022,.02,'#5a6aa0',-.04,.13,.12);
+  /* the bow, off to one side of the cap */b(.07,.05,.04,RB,.07,.17,.05,.3,0,.6);b(.07,.05,.04,RB,.12,.15,.08,.3,0,-.5);b(.035,.035,.035,RB2,.095,.16,.065);b(.025,.07,.02,RB,.08,.11,.1,0,0,.3);b(.025,.07,.02,RB,.11,.1,.1,0,0,-.3);
+  /* brass cap with rivets */b(.11,.06,.11,'#b8902a',0,.18,0);b(.11,.06,.11,'#b8902a',0,.18,0,.785);b(.13,.02,.13,'#e6b422',0,.15,0);for(let i=0;i<4;i++){const a=i/4*6.283;b(.018,.018,.018,'#fff1b0',Math.cos(a)*.056,.18,Math.sin(a)*.056)}
+  /* the curly fuse */[[0,.225,0],[.014,.255,.01],[.036,.282,.008],[.055,.305,-.012],[.058,.332,-.036],[.042,.356,-.052]].forEach((q,i)=>b(.026,.032,.026,i%2?'#c9a66b':'#a8824a',q[0],q[1],q[2],i*.4))});
+ const spark=grp(g,.034,.378,-.058);[['*fff6c8',.045,.045,.045],['*ffd23f',.12,.022,.022],['*ffd23f',.022,.12,.022],['*ffd23f',.022,.022,.12],['*ff7a2a',.08,.02,.02,.785],['*ff7a2a',.02,.08,.02,0,.785]].forEach(q=>part(spark,q[1],q[2],q[3],q[0],0,0,0,[q[5]||0,0,q[4]||0]));
+ return{g,spark,R:.17}}
 
 /* ---------- broken toy pieces (the collectibles): wheel, gear, spring, letter block, robot arm ---------- */
 const PIECES=['wheel','gear','spring','block','arm'],PNAME={wheel:'Toy wheel',gear:'Brass gear',spring:'Spring',block:'Letter block',arm:'Robot arm'};
@@ -621,8 +663,13 @@ function stepWork(dt,t){const near=dist()<40;if(!near&&!FILM.on)return;
  WORK.forEach(w=>{const e=w.e;elfBase(e);safe(()=>petAnim(e.g,dt),'pa');
   /* the cutscene: everyone stops dead and turns to look at something (FILM.stop = a point in workshop space, FILM.sk 0..1 how far turned) */
   if(FILM.stop){const q=FILM.stop,k=FILM.sk==null?1:FILM.sk,wx=e.g.position.x,wz=e.g.position.z,yaw=Math.atan2(q.x-wx,q.z-wz)-e.g.rotation.y,yw=((yaw+Math.PI*3)%(Math.PI*2))-Math.PI;
-   e.R.rotation.y=clamp(yw,-1.4,1.4)*.55*k;elfLook(e,clamp(yw,-1.4,1.4)*.45*k,lerp(0,-.15,k));const jump=FILM.jump?Math.max(0,Math.sin(clamp(FILM.jump,0,1)*Math.PI))*.12:0;e.R.position.y=jump;
-   e.P.arm0.rotation.x=e.P.arm1.rotation.x=lerp(-.3,-.75,k);e.P.arm0.rotation.z=-.35*k;e.P.arm1.rotation.z=.35*k;if(w.box)w.box.visible=w.job!='carry'||true;return}
+   e.R.rotation.y=clamp(yw,-1.4,1.4)*.55*k;elfLook(e,clamp(yw,-1.4,1.4)*.45*k,lerp(0,-.15,k));let jy=0,sq=0,pop=0,fl=0;const a=FILM.ja==null?-1:FILM.ja-(e.sd%1)*.08;
+   /* a Looney Tunes take: crouch, shoot straight up stretched long, hang there with eyes popping and arms flailing, drop, squash flat, wobble */
+   if(a>=0){if(a<.08){jy=-.03*(a/.08);sq=-.2*(a/.08)}else if(a<.2){const u=(a-.08)/.12;jy=lerp(-.03,.48,1-(1-u)*(1-u));sq=.35*(1-u*.3)}else if(a<.5){jy=.48-(a-.2)*.12;sq=.1*Math.cos((a-.2)*20)*Math.exp(-(a-.2)*6);fl=1}
+    else if(a<.62){const u=(a-.5)/.12;jy=lerp(.444,0,u*u);sq=.25*u}else{const b=a-.62;jy=0;sq=-.32*Math.exp(-b*7)*Math.cos(b*20)}pop=a<.12?a/.12:Math.max(.25,1-(a-.12)*1.2)}
+   e.R.position.y=jy;e.R.scale.set(1/Math.sqrt(1+sq),1+sq,1/Math.sqrt(1+sq));if(e.P.eyes)e.P.eyes.scale.setScalar(1+pop*.9);
+   if(fl){const wv=Math.sin((FILM.ja||0)*38+e.sd*3)*.35;e.P.arm0.rotation.x=e.P.arm1.rotation.x=-.2;e.P.arm0.rotation.z=-2.5+wv;e.P.arm1.rotation.z=2.5-wv}
+   else{e.P.arm0.rotation.x=e.P.arm1.rotation.x=lerp(-.3,-.75,k);e.P.arm0.rotation.z=-.35*k;e.P.arm1.rotation.z=.35*k}if(w.box)w.box.visible=w.job!='carry'||true;return}
   if(w.job=='carry'){const P2=w.path,n=P2.length;w.u=(w.u+dt*.065)%1;const f=w.u*n,i=Math.floor(f),k=f-i,a=P2[i],b=P2[(i+1)%n],ke=sm(0,1,k);
    const x=lerp(a[0],b[0],ke),z=lerp(a[1],b[1],ke),dx=b[0]-a[0],dz=b[1]-a[1];e.g.position.set(x,FL,z);const yaw=Math.atan2(dx,dz);e.g.rotation.y+=(((yaw-e.g.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*6);
    const sp=Math.sin(k*Math.PI);w.ph=(w.ph||0)+dt*9*sp;elfWalk(e,w.ph,sp);e.P.arm0.rotation.x=e.P.arm1.rotation.x=-1.25;e.P.arm0.rotation.z=-.2;e.P.arm1.rotation.z=.2;w.box.visible=i<2||i>3}
@@ -659,7 +706,7 @@ function santaIdle(dt){if(!SH.on||FILM.on)return;const A=L.SANTA;if(!A||A.root.p
  const pat=Math.max(0,Math.sin(t*.55))*(Math.sin(t*.13)>0?1:0);A.armOv=pat>.05?[-.55-pat*.25+Math.sin(t*9)*.08*pat,-.55-pat*.25+Math.sin(t*9+1)*.08*pat]:null;A.armZ=pat>.05?[.45*pat,-.45*pat]:null;A.swing=[Math.sin(t*1.3)*.05,Math.sin(t*1.3+2)*.05];
  A.cheek=.3;safe(()=>L.applySanta(),'as')}
 function talkSanta(){const A=L.SANTA;if(!A)return;A.talk=0;L.talkTo({name:'SANTA',sub:'outside the Elf Workshop',rig:A,theme:null,lines:pk([
- ["Ho ho ho! Look at it! The Elf Workshop! My elves haven't stopped hammering since it went up.","That rascal Jinx blew our toys all over town. Help the Chief Elf put them back together and he'll reward you with a GREEN present.","Mind him, though. His bark is worse than his bite. Mostly."],
+ ["Ho ho ho! Look at it! The Elf Workshop! My elves haven't stopped hammering since it went up.","That rascal from the shelf blew our toys all over town. Help the Chief Elf put them back together and he'll reward you with a GREEN present.","Mind him, though. His bark is worse than his bite. Mostly."],
  ["Oof. I'm still full, you know. Best meal of the year, thanks to you.","Look for the green sparkles around town. Those are the broken toy pieces. Five of them make a toy!"]])})}
 
 /* ---------- interactions ---------- */
@@ -723,7 +770,7 @@ function hudSync(force){const s=st(),show=ON&&(s.c>0||s.h>0)&&mode_()=='play'&&!
    ===================================================================================================================== */
 const say=(lines,buttons)=>{CH.talk=0;return L.talkTo({name:'CHIEF ELF',sub:'Elf Workshop',rig:CH,theme:'ews',pitch:82,lines,buttons})};
 function chiefTalk(){const s=st();if(chiefBusy||DLG().open)return;
- if(!s.seen){s.seen=1;sv();return say(["So. You're the one Santa won't stop talking about.","I am the Chief Elf. I run this workshop. And I do NOT like surprises.","That little menace Jinx threw a bomb in our toy sack. Broken toys all over town!","Broken pieces are lying everywhere: the park, the meadows, the streets. Look for the green sparkles.","Bring me five pieces and I'll let you use a workbench. Build me a proper toy and there's a GREEN present in it for you.","Well? What are you waiting for? Go!"],[{label:'WHERE ARE THE PIECES?',fn:where}])}
+ if(!s.seen){s.seen=1;sv();return say(["So. You're the one Santa won't stop talking about.","I am the Chief Elf. I run this workshop. And I do NOT like surprises.","That little menace from the shelf threw a bomb in our toy sack. Broken toys all over town!","Broken pieces are lying everywhere: the park, the meadows, the streets. Look for the green sparkles.","Bring me five pieces and I'll let you use a workbench. Build me a proper toy and there's a GREEN present in it for you.","Well? What are you waiting for? Go!"],[{label:'WHERE ARE THE PIECES?',fn:where}])}
  if(s.pr&&!s.pr.done)return say(["Your present is still sitting by the workbench. Open it before somebody wraps it again."],[{label:'OPEN THE PRESENT',go:1,fn:()=>{if(!PRES.on)placeGreen(true,s.pr);openGreen()}}]);
  if(s.h>=5)return say([pk(["Five pieces. That's a toy's worth. The workbench is yours.","Don't just stand there. Workbench. Now. Build something I can be proud of."])],[{label:'GO TO THE WORKBENCH',go:1,fn:()=>benchOpen()}]);
  if(s.c>0){const n=Math.min(s.c,5-s.h);return say([n==1?"One piece? Hmph. Hand it over.":"You've got "+s.c+" pieces. Let's see them."],[{label:'HAND IN '+n+' PIECE'+(n>1?'S':''),go:1,fn:()=>handIn(n)}])}
@@ -871,8 +918,12 @@ function benchOpen(){const s=st();if(BEN.on||s.h<5||chiefBusy||FILM.on)return;if
   const p=PARTS2[i],w=worldAt(n);drag={i,p,pos:w.clone(),tgt:w.clone(),vx:0,lx:n.x,hot:0,id:e.pointerId};p.real.visible=true;p.real.position.copy(w).sub(p.c);p.real.scale.setScalar(.6);
   if(!LS('pickup','cookie'))safe(()=>sdHit(700,.12,.1,[[1,1,1],[2,.2,.4]],{jit:0}),'pick');W.querySelector('.ebhint').classList.add('off')});
  cv.addEventListener('pointermove',e=>{const n=ndc(e);if(!drag){const i=slotAt(n);PARTS2.forEach((p,j)=>p.hovT=j===i&&!placed[j]?1:0);cv.style.cursor=i>=0&&!placed[i]?'grab':'default';return}
-  drag.tgt=worldAt(n).sub(drag.p.c);drag.vx=(n.x-drag.lx)*60;drag.lx=n.x;cv.style.cursor='grabbing'});
+  drag.tgt=worldAt(n).sub(drag.p.c);drag.vx=(n.x-drag.lx)*60;drag.lx=n.x;drag.n=n;cv.style.cursor='grabbing'});
  const up=e=>{if(!drag)return;const d=drag;drag=null;try{cv.releasePointerCapture(d.id)}catch(_){}const tp=new THREE.Vector3(...d.p.pt.p);
+  /* forgiving drop: close to its own outline on screen, or anywhere over the toy, and the part flies to its spot */
+  if(!d.hot){safe(()=>{const n=e&&e.clientX!=null?ndc(e):d.n;if(!n)return;const sp=v=>{const q=v.clone().project(CAM);return[q.x,q.y]};const asp=SW/SH2;
+   const own=sp(tp.clone().add(d.p.c)),dd=Math.hypot((n.x-own[0])*asp,n.y-own[1]);let x0=9,x1=-9,y0=9,y1=-9;PARTS2.forEach(q=>{const c=sp(new THREE.Vector3(...q.pt.p).add(q.c));x0=Math.min(x0,c[0]);x1=Math.max(x1,c[0]);y0=Math.min(y0,c[1]);y1=Math.max(y1,c[1])});
+   const m=.22;if(dd<.45||(n.x>x0-m&&n.x<x1+m&&n.y>y0-m*1.6&&n.y<y1+m*1.6))d.hot=1},'drop')}
   if(d.hot){placed[d.i]=1;const from=d.p.real.position.clone(),t0=performance.now();const snap=()=>{const k=Math.min(1,(performance.now()-t0)/260);d.p.real.position.lerpVectors(from,tp,sm(0,1,k));d.p.real.scale.setScalar(lerp(1.15,1,eob(k)));if(k<1)requestAnimationFrame(snap)};snap();
    shake=.6;burst(tp.clone().add(new THREE.Vector3(0,.1,0)),22,['#7dffb0','#ffd75e','#ffffff']);if(!LS('land',2))safe(()=>sdHit(220,.2,.25,[[1,1,1],[2.4,.3,.5]],{}),'snap');safe(()=>sdHit(1320+count()*120,.4,.08,[[1,1,1],[2,.2,.4]],{del:.06,jit:0,rev:.3}),'chime');
    const s=st();s.mg=[ti,placed.slice()];sv();label();if(count()>=5)finish()}
@@ -905,7 +956,7 @@ function benchOpen(){const s=st();if(BEN.on||s.h<5||chiefBusy||FILM.on)return;if
   R.setScissorTest(true);PARTS2.forEach((p,i)=>{if(placed[i]||(drag&&drag.i===i))return;const r=slotRect(i);R.setViewport(r.x,r.y,r.w,r.h);R.setScissor(r.x,r.y,r.w,r.h);R.clearDepth();TC.aspect=r.w/r.h;TC.updateProjectionMatrix();
    TS.children.forEach(o=>{if(o.isGroup)o.visible=o===p.tray});p.tray.scale.setScalar(p.ts*(1+p.hov*.18+(count()==0&&i==0?Math.sin(T*5)*.05:0)));p.tray.rotation.set(.3,p.rot,0);R.render(TS,TC)});R.setScissorTest(false)};
  BEN.raf=requestAnimationFrame(frame);
- FW_WORKSHOP.bench={W,place:i=>{placed[i]=1;PARTS2[i].real.visible=true;PARTS2[i].real.position.set(...PARTS2[i].pt.p);label();if(count()>=5)finish()},close}}
+ FW_WORKSHOP.bench={W,placed:()=>placed.slice(),proj:i=>{const r=cv.getBoundingClientRect(),v=new THREE.Vector3(...PARTS2[i].pt.p).add(PARTS2[i].c).project(CAM);return{x:r.left+(v.x+1)/2*r.width,y:r.top+(1-v.y)/2*r.height}},slot:i=>{const q=slotRect(i),r=cv.getBoundingClientRect();return{x:r.left+(q.x+q.w/2)/SW*r.width,y:r.bottom-(q.y+q.h/2)/SH2*r.height}},place:i=>{placed[i]=1;PARTS2[i].real.visible=true;PARTS2[i].real.position.set(...PARTS2[i].pt.p);label();if(count()>=5)finish()},close}}
 
 /* =====================================================================================================================
    EVERY FRAME (only while the game camera draws, like the lodge) and keeping in step with the save
