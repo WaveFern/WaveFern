@@ -19,7 +19,11 @@
 if(!window.FW_DEV||/[?&]noworkshop/.test(location.search))return;
 const W=window.FW_WORKSHOP,L=window.FW_LODGE;
 if(!W||!W.kit||!L||!L.SANTA||typeof THREE=='undefined'||typeof renderer=='undefined')return;
-const K=W.kit,LX=W.LX,LZ=W.LZ,HW=W.HW,HD=W.HD,FL=W.FL,DUR=71;
+const K=W.kit,LX=W.LX,LZ=W.LZ,HW=W.HW,HD=W.HD,FL=W.FL;
+/* the long rummage: at story time INS_A the rest of the film holds still for INS_X seconds while the shelf elf digs in his pocket (film clock T, story clock t) */
+const INS_A=52.75,INS_X=2.6,DUR=71+INS_X;let RUM=-1;
+const storyT=T=>T<INS_A?T:T<INS_A+INS_X?INS_A:T-INS_X;
+const INS_SUB=[[.5,1.55,"Hmm...? Where IS it...?"],[1.8,2.55,"Ooh... heh heh heh."]];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const eob=x=>{const c=1.70158,d=c+1;return 1+d*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
@@ -56,7 +60,7 @@ const PC=new THREE.PerspectiveCamera(40,16/9,.1,1400);
 const KEY=new THREE.DirectionalLight(0xfff0dc,0),FILL=new THREE.PointLight(0xffc27a,0,26,1.6);KEY.position.set(LX+8,30,LZ+20);KEY.target.position.set(LX,0,LZ);
 let built=false,F=null;/* F = the running film */
 const ELF=[];/* film elves */
-let J=null,KART=null,BOMB=null,DUCK=null,ANVIL=null,SACK=null,ROPE=null,SCAF=null,LCH=null,WCH=null,TOYS=[],PUFF=[],POOL=[],BPATH=null,BTOT=0;
+let J=null,KART=null,BOMB=null,DUCK=null,ANVIL=null,FLY=[],SACK=null,ROPE=null,SCAF=null,LCH=null,WCH=null,TOYS=[],PUFF=[],POOL=[],BPATH=null,BTOT=0;
 const PG=new THREE.BoxGeometry(1,1,1),PMC={};const pmat=c=>PMC[c]||(PMC[c]=new THREE.MeshBasicMaterial({color:c,transparent:true,depthWrite:false}));
 
 function buildOnce(){if(built)return;built=true;WORLD.add(FG);scene.add(KEY,KEY.target,FILL);
@@ -67,6 +71,8 @@ function buildOnce(){if(built)return;built=true;WORLD.add(FG);scene.add(KEY,KEY.
  /* what else lives in that pocket: a rubber duck and an anvil */
  DUCK=new THREE.Group();K.baked(DUCK,b=>{b(.13,.09,.1,'#ffd23f',0,0,0);b(.15,.06,.08,'#ffd23f',0,-.01,0);b(.08,.08,.08,'#ffd23f',.03,.08,0);b(.05,.025,.05,'#ff8a1a',.08,.075,0);b(.015,.02,.012,'#1a1a1a',.05,.095,.035);b(.015,.02,.012,'#1a1a1a',.05,.095,-.035);b(.04,.05,.06,'#f5c02a',-.07,.03,0,0,0,.5)});DUCK.visible=false;FG.add(DUCK);
  ANVIL=new THREE.Group();K.baked(ANVIL,b=>{b(.22,.05,.12,'#3a3d44',0,0,0);b(.1,.07,.08,'#33363c',0,.055,0);b(.26,.06,.12,'#44484f',.01,.115,0);b(.08,.04,.08,'#44484f',.16,.115,0,0,0,-.2);b(.24,.012,.1,'#8a9098',.01,.148,0)});ANVIL.visible=false;FG.add(ANVIL);
+ /* and what flies out of it during the deep dive: a striped sock, a spring, a gear */
+ FLY=[0,1,2].map(i=>{const g=new THREE.Group();if(i==0)K.baked(g,b=>{for(let k=0;k<5;k++)b(.07,.05,.07,k%2?'#ffffff':'#d0262e',0,k*.05,0);b(.07,.05,.12,'#d0262e',0,-.03,.03);b(.075,.03,.075,'#2f8f4e',0,.24,0)});else{const m=K.pieceModel(i==1?'spring':'gear');m.scale.setScalar(.22);g.add(m)}g.visible=false;FG.add(g);return g});
  /* the huge toy sack: a lumpy burlap sack taller than the elf, tied at the top, toys poking out */
  SACK=new THREE.Group();K.baked(SACK,b=>{const S='#b08a5a',S2='#a07c4c',S3='#c49a68',SD='#8a6a3e';
   /* a round, slumped sack: each layer is a square and the same square turned 45 degrees, so it reads as round */
@@ -188,16 +194,16 @@ document.head.appendChild(css);document.body.appendChild(UI);
 const SU=UI.querySelector('u'),SN=UI.querySelector('u span'),ST=UI.querySelector('u em'),FLASH=UI.querySelector('q'),TITLE=UI.querySelector('h2'),CAP=UI.querySelector('p');
 UI.querySelector('button').onclick=()=>skip();
 let subK='';
-function drawUI(t){let cur=null;for(const s of SUBS)if(t>=s[0]&&t<s[1]){cur=s;break}
+function drawUI(t0){let cur=null,t=t0;if(RUM>=0){for(const s of INS_SUB)if(RUM>=s[0]&&RUM<s[1]){cur=[s[0]+1000,s[1]+1000,'???',s[2]];t=RUM+1000;break}}else for(const s of SUBS)if(t>=s[0]&&t<s[1]){cur=s;break}
  const k=cur?cur[0]+'|'+Math.floor(Math.min(cur[3].length,(t-cur[0])*34)):'';
  if(k!==subK){subK=k;if(cur){SU.classList.add('on');SN.textContent=cur[2];SN.className=cur[2]=='SANTA'?'s':cur[2]=='???'?'j':'';ST.textContent=cur[3].slice(0,Math.ceil(Math.min(cur[3].length,(t-cur[0])*34+1)))}else SU.classList.remove('on')}
  /* the flash of the bomb, the title, the last words */
  FLASH.style.opacity=t>59.45&&t<60.6?String(Math.pow(1-clamp((t-59.45)/1.1,0,1),2)):'0';
- const tk=t<40.1?0:t<40.6?eob((t-40.1)/.5):t<42.6?1:1-sm(42.6,43.1,t);TITLE.style.opacity=String(clamp(tk,0,1));TITLE.style.transform=`translate(-50%,-50%) scale(${.6+.4*Math.max(0,tk)})`;
+ t=t0;const tk=t<40.1?0:t<40.6?eob((t-40.1)/.5):t<42.6?1:1-sm(42.6,43.1,t);TITLE.style.opacity=String(clamp(tk,0,1));TITLE.style.transform=`translate(-50%,-50%) scale(${.6+.4*Math.max(0,tk)})`;
  const ck=sm(68.8,69.5,t)*(1-sm(70.5,71,t));CAP.style.opacity=String(ck);CAP.innerHTML='The toys are scattered all over town.<br>Find the broken pieces and help the Chief Elf!';
  UI.style.background=t>68.6?`rgba(0,0,0,${sm(68.6,69.4,t)})`:t<.5?`rgba(0,0,0,${1-sm(0,.5,t)})`:'transparent'}
 /* how far open a speaker's mouth is right now (from the subtitle that is being typed) */
-function talkOf(who,t){for(const s of SUBS){if(s[2]!==who&&!(who=='ELF'&&s[2]=='ELVES'))continue;if(t<s[0]||t>s[1])continue;const n=(t-s[0])*34;if(n>s[3].length+2)return 0;const ch=s[3][Math.floor(n)]||' ';return /[a-z]/i.test(ch)?.18+Math.abs(Math.sin(t*23+s[0]))*.22:.03}return 0}
+function talkOf(who,t){if(RUM>=0){if(who!=='???')return 0;for(const s of INS_SUB){if(RUM<s[0]||RUM>s[1])continue;const n=(RUM-s[0])*34;if(n>s[2].length+2)return 0;const ch=s[2][Math.floor(n)]||' ';return /[a-z]/i.test(ch)?.18+Math.abs(Math.sin(RUM*23))*.22:.03}return 0}for(const s of SUBS){if(s[2]!==who&&!(who=='ELF'&&s[2]=='ELVES'))continue;if(t<s[0]||t>s[1])continue;const n=(t-s[0])*34;if(n>s[3].length+2)return 0;const ch=s[3][Math.floor(n)]||' ';return /[a-z]/i.test(ch)?.18+Math.abs(Math.sin(t*23+s[0]))*.22:.03}return 0}
 /* syllable voices as the subtitles type */
 SUBS.forEach(s=>{const v=VOX[s[2]];for(let i=0;i<s[3].length;i+=2){const ch=s[3][i];if(!/[a-z]/i.test(ch))continue;const t=s[0]+i/34;at(t,()=>{if(v.p){if(!cue('syl'))blip(140+hs(t)*60,.05,.09)}else blip(v.f*(.9+hs(t*7)*.25),.035,.06)})}});
 
@@ -268,10 +274,13 @@ function kartAt(t){/* he speeds up: distance = a t^2 then steady */const u=Math.
 
 /* ---------- the bomb's path: thrown from the shelf elf's hand, bounces like Santa's presents, rolls up to the sack ---------- */
 const BT0=55.05,BSLOW=.82;let BLAND=99;
+const SPR=[[0,.62],[.2,.78],[.36,.86],[.52,.9],[.68,.89],[.84,.85],[1.0,.78],[1.15,.68],[1.3,.55],[1.43,.42],[1.55,.3],[1.7,.24],[2.0,.2]];
+function sackR(y){if(y<=0)return SPR[0][1]*1.12;for(let i=1;i<SPR.length;i++)if(y<=SPR[i][0]){const a=SPR[i-1],b=SPR[i],k=(y-a[0])/(b[0]-a[0]);return lerp(a[1],b[1],k)*1.12}return 0}
 function makeBombPath(){const S=[],g=13,p=V3(JX[0]+.25,JX[1]+.9,JX[2]+.25),hit=V3(-.8,FL+.17,-.9),T=1.05;const v=hit.clone().sub(p).multiplyScalar(1/T);v.y+=.5*g*T;
  let a=0,w=9,ax=V3(1,0,.3).normalize(),land=-1;const dt=1/120;for(let s=0;s<=600;s++){S.push(p.x,p.y,p.z,a,v.x,v.y,v.z);v.y-=g*dt;p.addScaledVector(v,dt);a+=w*dt;
   if(p.y<FL+.17){p.y=FL+.17;if(land<0)land=s*dt;if(v.y<-1.4){v.y=-v.y*.42;v.x*=.72;v.z*=.72;w*=.7}else{v.y=0;v.x*=.985;v.z*=.985;w*=.985}}
-  const dx=p.x-SACKP[0],dz=p.z-SACKP[1],d=Math.hypot(dx,dz);if(d<1.02&&p.y<1.2){p.x=SACKP[0]+dx/d*1.02;p.z=SACKP[1]+dz/d*1.02;const vn=(v.x*dx+v.z*dz)/d;if(vn<0){v.x-=1.3*vn*dx/d;v.z-=1.3*vn*dz/d}v.x*=.4;v.z*=.4;w*=.5}}
+  /* the sack is solid: its real round shape plus the bomb's own size, so the bomb bumps off it and comes to rest against it, never inside */
+  const dx=p.x-SACKP[0],dz=p.z-SACKP[1],d=Math.hypot(dx,dz)||1e-4,rs=sackR(p.y-FL)+.22;if(d<rs){p.x=SACKP[0]+dx/d*rs;p.z=SACKP[1]+dz/d*rs;const vn=(v.x*dx+v.z*dz)/d;if(vn<0){v.x-=1.45*vn*dx/d;v.z-=1.45*vn*dz/d}v.x*=.55;v.z*=.55;w*=.6}}
  BPATH=S;BTOT=600*dt;BLAND=land}
 function bombAt(t){if(!BPATH)makeBombPath();const pt=clamp((t-BT0)*BSLOW,0,BTOT),i=Math.min(599,Math.floor(pt*120)),k=pt*120-i,o=i*7,q=o+7,S=BPATH;
  return{p:[lerp(S[o],S[q],k),lerp(S[o+1],S[q+1],k),lerp(S[o+2],S[q+2],k)],a:lerp(S[o+3],S[q+3],k),v:[S[o+4],S[o+5],S[o+6]],t:pt}}
@@ -376,7 +385,7 @@ function pose(t,dt){const A=L.SANTA;
  if(t>=49&&t<59.6){const A2=J,H=A2.arm[1],O=A2.arm[0];A2.root.position.set(...JX);A2.root.rotation.y=0;
   /* Looney Tunes acting: bored swinging legs, a big take, scheming hand-rub, the bottomless pocket (a rubber duck, an anvil, then the bomb), a wink, a windmill wind-up and the throw */
   const gaze=yawTo(JX[0],JX[2],SACKP[0],SACKP[1]),pulse=(a,b,x)=>x>a&&x<b?Math.sin((x-a)/(b-a)*Math.PI):0,spr=(x,f,d)=>x<0?0:Math.exp(-x*d)*Math.sin(x*f);
-  let sx=1,sy=1,by=-.2,ry=0,rx=0,look=-.2,tilt=.08,lid=.45,grin=.15,pop=0,dart=.4,wink=0,brUp=0,hatK=0;
+  let sx=1,sy=1,by=-.2,ry=0,rx=0,rz=0,look=-.2,tilt=.08,lid=.45,grin=.15,pop=0,dart=.4,wink=0,brUp=0,hatK=0,oh=0,brL=0;
   /* legs dangle and swing; they kick on the take and on the throw */
   const kick=pulse(50.55,50.9,t)*.6+pulse(54.75,55.15,t)*.8;A2.leg.forEach((l,i)=>{l.th.rotation.x=-1.5-kick*.4;l.sh.rotation.x=1.35+Math.sin(t*(t<50.4?2.4:5)+i*2)*.28-kick;l.ft.rotation.x=-.2});
   /* the take: dip, then SNAP to the sack with eyes popping, then an elastic settle */
@@ -405,9 +414,19 @@ function pose(t,dt){const A=L.SANTA;
   if(t>=55.05){/* follow through, then he watches it go, a hand shading his eyes; later he covers his ears */const a=t-55.05;const fo=Math.exp(-a*5)*Math.cos(a*12);hu=[-1.0+fo*.6,0,.1];hf=-.3;rx=.45*Math.exp(-a*3)+.08;
    const b=bombAt(Math.min(t,57.3));look=clamp(yawTo(JX[0],JX[2],b.p[0],b.p[2]),-1.4,1.4)*.85;tilt=clamp(.3+(JX[1]-b.p[1])*.06,.1,.6);grin=1;dart=1;
    ou=[-2.5,0,.2];of=-1.25;if(t>58.6){const k=sm(58.6,58.85,t);hu=L3(hu,[-2.6,0,-.7],k);hf=lerp(hf,-2.2,k);ou=L3(ou,[-2.6,0,.7],k);of=lerp(of,-2.2,k);lid=lerp(lid,.85,k);sy*=1-.1*k;by-=.03*k;rx=lerp(rx,.2,k)}}
+  if(RUM>=0){/* THE LONG RUMMAGE: dig, a puzzled look at us, a deep dive up to the shoulder (stuff flies out), then a sly 'aha' */
+   const r=RUM,m=sm(0,.15,r)*(1-sm(2.42,2.6,r)),J2=(a,b)=>a+(b-a)*m,jig=Math.sin(r*40),jig2=Math.cos(r*33);
+   let T_={hu:[POCK[0]+jig*.18,0,POCK[2]+jig2*.1],hf:-1.35,hp:DEEP.map(v=>v*.85),rx:.2,ry:-.1,rz:0,look:.1,tilt:.38,lid:.55,grin:.35,pop:0,dart:.8,brUp:-.6,brL:0,oh:0,by:-.2+Math.abs(jig)*.008,hatK:jig*.15,kick:.5};
+   if(r>=.55&&r<1.0){const k=sm(.55,.68,r);T_={...T_,hu:L3(T_.hu,POCK,k),hp:DEEP.map(v=>v*.7),rx:lerp(.2,.05,k),ry:0,look:lerp(.1,.02,k),tilt:lerp(.38,-.02,k),lid:lerp(.55,0,k),grin:lerp(.35,-.2,k),oh:k,pop:.35*k,dart:Math.sin(r*16),brUp:lerp(-.6,1,k),brL:.5*k,by:-.2,hatK:-.2*k,kick:.1}}
+   if(r>=1.0&&r<1.75){const k=sm(1.0,1.12,r),sh=Math.sin(r*44);T_={...T_,hu:[POCK[0]+sh*.22,0,POCK[2]+Math.cos(r*37)*.14],hp:DEEP.map(v=>v*lerp(.7,1.5,k)),rx:.2*k,ry:-.22*k,rz:sh*.07*k,look:.08,tilt:.2*k,lid:.9*k,grin:.75*k,oh:0,pop:0,dart:.9,brUp:-1*k,brL:0,by:-.2+Math.abs(sh)*.012*k,hatK:Math.sin(r*25)*.7*k,kick:1.2*k}}
+   if(r>=1.75){const k=sm(1.75,1.9,r),a=r-1.75;T_={...T_,hu:[POCK[0],0,POCK[2]],hp:DEEP.map(v=>v*.75),rx:lerp(.48,.02,k),ry:0,rz:0,look:lerp(.08,0,k),tilt:lerp(.55,.04,k),lid:lerp(.9,.25,k),grin:lerp(.75,1,k),oh:0,pop:Math.max(0,.6*Math.exp(-a*5)*Math.cos(a*14))*k,dart:-.6,brUp:(Math.sin(Math.max(0,a-.2)*22)>0?1:0)*k*(a>.2&&a<.65?1:0),brL:0,by:-.2+pulse(1.75,1.95,r)*.04,hatK:-.4*Math.exp(-a*5)*Math.cos(a*15),kick:.3}}
+   hu=L3(hu,T_.hu,m);hf=J2(hf,T_.hf);hp=L3(hp,T_.hp,m);rx=J2(rx,T_.rx);ry=J2(ry,T_.ry);rz=J2(rz,T_.rz);look=J2(look,T_.look);tilt=J2(tilt,T_.tilt);lid=J2(lid,T_.lid);grin=J2(grin,T_.grin);oh=J2(oh,T_.oh);pop=J2(pop,T_.pop);dart=J2(dart,T_.dart);brUp=J2(brUp,T_.brUp);brL=J2(brL,T_.brL);by=J2(by,T_.by);hatK=J2(hatK,T_.hatK);
+   /* the other hand braces on the shelf, the legs kick */ou=L3(ou,[.2,0,.55],m);of=J2(of,-.4);A2.leg.forEach((l,i)=>{l.th.rotation.x=-1.5+Math.sin(r*15+i*2.4)*.3*T_.kick*m;l.sh.rotation.x=1.35+Math.sin(r*13+i*2)*.5*T_.kick*m})}
   H.u.rotation.set(hu[0],hu[1],hu[2]);H.f.rotation.set(hf,0,0);H.u.position.set(.128+hp[0],.215+hp[1],hp[2]);H.u.scale.set(1,hs2,1);O.u.rotation.set(ou[0],ou[1],ou[2]);O.f.rotation.set(of,0,0);
-  A2.body.position.y=by;A2.torso.rotation.set(rx,ry,0);A2.root.scale.set(.86*sx,.86*sy,.86*sx);
-  Object.assign(A2,{look,tilt,lid,grin,pop,dart,wink,brUp,hatK});safe(()=>K.jinxFace(A2,dt),'jf');A2.head.rotation.x=tilt;A2.head.rotation.y=look-ry;
+  A2.body.position.y=by;A2.torso.rotation.set(rx,ry,rz);A2.root.scale.set(.86*sx,.86*sy,.86*sx);
+  Object.assign(A2,{look,tilt,lid,grin,pop,dart,wink,brUp,hatK,oh,brL});safe(()=>K.jinxFace(A2,dt),'jf');A2.head.rotation.x=tilt;A2.head.rotation.y=look-ry;
+  /* the deep dive throws things out of the pocket */
+  FLY.forEach((g,i)=>{const a=RUM-[1.12,1.32,1.52][i];g.visible=RUM>=0&&a>=0&&a<1.2;if(!g.visible)return;const v=[[-1.5,2.4,-.2],[1.4,2.7,-.3],[-.4,3.1,-.4]][i];g.position.set(JX[0]+.045+v[0]*a,JX[1]+.21+v[1]*a-4.9*a*a,JX[2]+.1+v[2]*a);g.rotation.set(a*(8+i*3),a*(5+i),a*(6-i*2));g.scale.setScalar(Math.min(1,a*8)*(i?1:.6))});
   /* the props from the pocket */
   DUCK.visible=t>=53.0&&t<54.4;if(DUCK.visible){if(t<53.18){if(DUCK.parent!==H.h)H.h.add(DUCK);DUCK.position.set(0,-.07,.05);DUCK.rotation.set(0,.4,0);DUCK.scale.setScalar(lerp(.3,1,eob(clamp((t-53.0)/.08,0,1))))}
    else{if(DUCK.parent!==FG)FG.add(DUCK);const a=t-53.18;DUCK.position.set(JX[0]+.1-a*1.3,JX[1]+.62+a*2.6-a*a*5.5,JX[2]+.15-a*.5);DUCK.rotation.set(a*9,a*5,a*7);DUCK.scale.setScalar(1)}}
@@ -418,7 +437,7 @@ function pose(t,dt){const A=L.SANTA;
  if(t>=BT0&&t<59.5){if(BOMB.g.parent!==FG)FG.add(BOMB.g);const b=bombAt(t);BOMB.g.position.set(...b.p);BOMB.g.scale.setScalar(1.25);BOMB.g.rotation.set(b.a,b.a*.3,0);BOMB.g.visible=true}
  else if(t<53.85||t>=59.5){if(BOMB.g.parent!==FG)FG.add(BOMB.g);BOMB.g.visible=false}
  BOMB.spark.scale.setScalar(.7+Math.abs(Math.sin(t*41))*.9);BOMB.spark.rotation.set(t*13,t*9,t*17);BOMB.spark.visible=t>=53.95;
- if(t>=64.4&&t<71){const j=jinxRun(t),A2=J;A2.body.position.y=0;A2.torso.rotation.set(.3,0,0);A2.look=0;A2.tilt=0;A2.grin=1;A2.lid=.3;A2.pop=0;A2.dart=0;A2.wink=0;A2.brUp=0;A2.hatK=0;A2.root.scale.setScalar(.86);
+ if(t>=64.4&&t<71){const j=jinxRun(t),A2=J;A2.body.position.y=0;A2.torso.rotation.set(.3,0,0);A2.look=0;A2.tilt=0;A2.grin=1;A2.lid=.3;A2.pop=0;A2.dart=0;A2.wink=0;A2.brUp=0;A2.hatK=0;A2.oh=0;A2.brL=0;A2.root.scale.setScalar(.86);
   A2.arm.forEach(a=>{a.u.position.set(a===A2.arm[1]?.128:-.128,.215,0);a.u.scale.set(1,1,1)});
   const ks=67.0,inKart=t>=ks+.35;
   if(!inKart){let x=j[0],z=j[1],y=t<64.8?FL:0;
@@ -444,7 +463,12 @@ function pose(t,dt){const A=L.SANTA;
  drawPuffs(t)}
 
 /* ---------- the puffs and sounds of the script (listed once when the film starts) ---------- */
-function planFX(){PUFF.length=0;AUD.length=0;
+const INS_AUD=[];
+function planFX(){PUFF.length=0;AUD.length=0;INS_AUD.length=0;
+ /* the long rummage's own sounds, on its own clock: digging, a puzzled 'hm', the deep dive (clatter, a boing, a squeak), the sly laugh */
+ {const ia=(t,f)=>INS_AUD.push([t,f]);for(let i=0;i<8;i++)ia(.06+i*.06,()=>smp(['tap1','tap2','knock'][i%3],{v:.12,rate:2.1+hs(i)*.4}));for(let i=0;i<11;i++)ia(1.02+i*.065,()=>smp(['tap1','tap2','knock','nail'][i%4],{v:.15,rate:1.9+hs(i*3)*.5}));
+  ia(1.12,()=>blip(1500,.05,.06));ia(1.32,()=>{blip(330,.18,.1);blip(440,.18,.1)});ia(1.52,()=>smp('knock',{v:.3,rate:2.4}));ia(1.76,()=>cue('pop'));
+  INS_SUB.forEach(s=>{for(let i=0;i<s[2].length;i+=2){if(!/[a-z]/i.test(s[2][i]))continue;const t=s[0]+i/34;ia(t,()=>blip(760*(.9+hs(t*7)*.25),.035,.06))}});INS_AUD.sort((a,b)=>a[0]-b[0])}
  SUBS.forEach(s=>{const v=VOX[s[2]];for(let i=0;i<s[3].length;i+=2){const ch=s[3][i];if(!/[a-z]/i.test(ch))continue;const t=s[0]+i/34;at(t,()=>{if(v.p){if(!cue('syl'))blip(140+hs(t)*60,.05,.09)}else blip(v.f*(.9+hs(t*7)*.25),.035,.06)})}});
  at(.9,()=>cue('ho',2));at(3.4,()=>{cue('belly',1)||cue('burp',0)});at(3.7,()=>cue('mmm'));at(11.6,()=>cue('bell'));
  /* the zip-offs: a dust puff and a whoosh each */[[-6,-1.2],[6,-5.6],[-3.6,-6.8],[-8,3],[8,2]].forEach((p,i)=>{const tz=12.0+i*.22+.38;puff(tz,p[0],.55,p[1],{n:7,cols:['#e8dcc8','#d8cbb8','#ffffff'],sp:1.3,up:.5,g:-.2,life:.6,sz:.22,grow:2.2,floor:.5});at(tz,()=>cue('whoosh',.15))});
@@ -517,9 +541,10 @@ function end(){if(!F)return;const f=F;F=null;removeEventListener('keydown',keys,
  safe(()=>W.bubble("Right! Who's going to clean all this up?!",3.4),'bub')}
 function seek(t,dt){if(!F)return;F.t=clamp(t,0,DUR);frame(dt==null?1/30:dt)}
 /* one film frame: pose everything for F.t, aim the camera, fire the sounds we just passed */
-function frame(dt){const t=F.t;safe(()=>pose(t,dt==null?1/30:dt),'pose');drawUI(t);
- if(!F.manual){while(F.ai<AUD.length&&AUD[F.ai][0]<=t){const a=AUD[F.ai++];if(t-a[0]<.25)safe(a[1],'aud')}}else{while(F.ai<AUD.length&&AUD[F.ai][0]<=t)F.ai++}
- const c=window.FW_WSI_CAM||camAt(t);const sk=shake(t),hx=Math.sin(t*1.3)*.03+Math.sin(t*2.9)*.015,hy=Math.sin(t*1.7+1)*.02;
+function frame(dt){const T=F.t,t=storyT(T);RUM=T>=INS_A&&T<INS_A+INS_X?T-INS_A:-1;safe(()=>pose(t,dt==null?1/30:dt),'pose');drawUI(t);
+ if(!F.manual){while(F.ai<AUD.length&&AUD[F.ai][0]<=t){const a=AUD[F.ai++];if(t-a[0]<.25)safe(a[1],'aud')}F.ri=F.ri||0;while(F.ri<INS_AUD.length&&INS_AUD[F.ri][0]+INS_A<=T){const a=INS_AUD[F.ri++];if(T-INS_A-a[0]<.25)safe(a[1],'aud')}}
+ else{while(F.ai<AUD.length&&AUD[F.ai][0]<=t)F.ai++;F.ri=0;while(F.ri<INS_AUD.length&&INS_AUD[F.ri][0]+INS_A<=T)F.ri++}
+ const c=(window.FW_WSI_CAM||camAt(t)).slice();if(RUM>=0){/* creep in on his face while he digs, and back out */const k=Math.sin(Math.PI*clamp(RUM/INS_X,0,1))*.38;for(let i=0;i<3;i++)c[i]=lerp(c[i],c[i+3],k);c[4]+=.04*k}const sk=shake(t),hx=Math.sin(t*1.3)*.03+Math.sin(t*2.9)*.015,hy=Math.sin(t*1.7+1)*.02;
  PC.fov=c[6]||40;PC.aspect=innerWidth/innerHeight;PC.updateProjectionMatrix();
  PC.position.set(LX+c[0]+hx+(hs(t*61)-.5)*sk,c[1]+hy+(hs(t*67)-.5)*sk,LZ+c[2]+(hs(t*71)-.5)*sk);PC.lookAt(LX+c[3]+hx*.5,c[4]+hy*.5,LZ+c[5]);
  /* light: a warm key in the lodge and in the workshop, cooler outside */

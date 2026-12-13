@@ -542,8 +542,8 @@ function mkJinx(){const A={};const g=A.root=new THREE.Group();const body=A.body=
  const head=A.head=grp(torso,0,.255,.005);part(head,.27,.24,.22,SK,0,.12,0);part(head,.25,.22,.235,SK,0,.12,0);part(head,.22,.05,.2,SK,0,.015,.005);
  [-1,1].forEach(s=>part(head,.05,.036,.012,'#f08a8a',s*.088,.068,.118));part(head,.058,.05,.05,SKD,0,.098,.122);part(head,.022,.018,.01,'#fff3e6',-.012,.112,.148);
  A.eye=[-1,1].map(s=>{const e=grp(head,s*.06,.145,.118);part(e,.074,.084,.01,'#ffffff',0,0,0);part(e,.07,.008,.012,'#d9d9d9',0,-.042,0);A['pup'+(s<0?0:1)]=part(e,.04,.05,.012,'#1e140f',.012,-.006,.004);part(e,.014,.014,.014,'#ffffff',.022,.012,.009);return e});
- A.lids=[-1,1].map(s=>part(head,.08,.03,.014,SKD,s*.06,.18,.121));
- A.brow=[-1,1].map(s=>part(head,.086,.024,.016,BR,s*.06,.205,.122));
+ /* the lids live on the eyes, in front of the glint, so they scale with the eyes and never fight the brows for the same spot */A.lids=A.eye.map(e=>part(e,.082,.03,.01,SKD,0,.03,.022));
+ A.brow=[-1,1].map(s=>part(head,.086,.024,.016,BR,s*.06,.205,.134));
  A.mouth=grp(head,0,.046,.118);part(A.mouth,.11,.024,.012,'#5a1414',0,0,0);part(A.mouth,.034,.024,.012,'#5a1414',.058,.014,0,[0,0,.5]);part(A.mouth,.07,.014,.01,'#ffffff',.004,.004,.004);part(A.mouth,.03,.012,.008,'#d65a5a',-.02,-.008,.004);
  [-1,1].forEach(s=>{const ear=grp(head,s*.135,.13,0);part(ear,.05,.065,.045,SK,s*.02,0,0);part(ear,.045,.05,.035,SK,s*.055,.04,-.01,[0,0,-s*.6]);part(ear,.03,.045,.025,SK,s*.085,.085,-.02,[0,0,-s*.9]);part(ear,.022,.03,.01,SKD,s*.02,0,.023)});
  /* hair: a brown fringe peeking out under the hat */
@@ -554,14 +554,14 @@ function mkJinx(){const A={};const g=A.root=new THREE.Group();const body=A.body=
  A.hat1=grp(hat,0,.29,-.04);part(A.hat1,.11,.09,.1,RD,0,.04,-.01);part(A.hat1,.08,.08,.08,RD,0,.1,-.05,[-.4,0,0]);A.hat2=grp(A.hat1,0,.13,-.09);part(A.hat2,.055,.06,.055,RD2,0,0,-.01,[-.8,0,0]);
  part(A.hat2,.075,.075,.075,WH,0,-.01,-.07);part(A.hat2,.05,.05,.05,WH2,.02,.02,-.09);
  A.blob=blob(g,.17,.25);g.scale.setScalar(.86);
- Object.assign(A,{t:0,look:0,tilt:0,lid:.2,grin:0,pop:0,dart:0,wink:0,brUp:0});return A}
+ Object.assign(A,{t:0,look:0,tilt:0,lid:.2,grin:0,pop:0,dart:0,wink:0,brUp:0,oh:0,brL:0});return A}
 function jinxFace(A,dt){A.t+=dt;const t=A.t;A.head.rotation.y=A.look;A.head.rotation.x=A.tilt;
  /* eyes: pop out on a take, pupils dart sideways (they always side-eye a little: he is up to something) */
  const ps=1+A.pop*.9;A.eye.forEach((e,i)=>{e.scale.set(ps,ps*(1+A.pop*.15),1);e.position.z=.118+A.pop*.03});
  [A.pup0,A.pup1].forEach((p,i)=>{p.position.x=.012+A.dart*.016;p.scale.set(.04*(1-A.pop*.35),.05*(1-A.pop*.35),.012)});
- A.lids.forEach((l,i)=>{const c=Math.min(1,A.lid+(i==1?A.wink:0));l.scale.y=.03*(.3+c*2.6)*(1-A.pop*.8);l.position.y=.18-c*.022+A.pop*.03});
- A.brow.forEach((b,i)=>{const s=i?1:-1;b.rotation.z=s*(.3+A.grin*.22)-s*A.brUp*.25;b.position.y=.205+A.grin*.008+A.brUp*.03+A.pop*.04});
- A.mouth.scale.set(1+A.grin*.45,1+A.grin*.7,1);A.mouth.rotation.z=A.grin*.1;
+ A.lids.forEach((l,i)=>{const c=clamp(A.lid+(i==1?A.wink:0),0,1)*(1-A.pop*.85),h=.012+c*.078;l.scale.y=h;l.position.y=.043-h/2});
+ A.brow.forEach((b,i)=>{const s=i?1:-1,up=A.brUp+(i==0?A.brL:0);b.rotation.z=s*(.3+A.grin*.22)-s*up*.3;b.position.y=.205+A.grin*.008+up*.03+A.pop*.04});
+ /* mouth: a wide grin, or a small round 'oh' */A.mouth.scale.set((1+A.grin*.45)*(1-A.oh*.55),(1+A.grin*.7)*(1+A.oh*1.6),1);A.mouth.rotation.z=A.grin*.1*(1-A.oh);
  A.hat1.rotation.x=Math.sin(t*1.7)*.12+(A.hatK||0);A.hat2.rotation.x=.3+Math.sin(t*2.1)*.2+(A.hatK||0)*1.4}
 
 /* ---------- the mini elf car: a candy-striped go-kart ---------- */
