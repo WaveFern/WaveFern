@@ -32,7 +32,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Setup Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
       # Refresh the wiki's tables (wiki/data.js) from the game itself. If this fails, the committed copy is published.
       - name: Refresh wiki data
         continue-on-error: true
