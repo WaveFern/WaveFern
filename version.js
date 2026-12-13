@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v57.0.42';
+const GAME_VERSION='v57.0.43';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v57.0.43',n:'Elf Workshop (dev only): workshop close-ups (hammer, saw, present tower, the Chief barking orders and inspecting a toy), a much longer pocket rummage with a duck, sock, spring and anvil, the runaway elf stays on the floor, smoother title shot'},
  {v:'v57.0.42',n:'Elf Workshop (dev only): the shelf elf now pulls out a sock, a spring and a gear, reacts to each and tosses it over his shoulder'},
  {v:'v57.0.41',n:'Elf Workshop (dev only): shelf elf\'s eyelids no longer flicker, a longer cartoony pocket rummage with more faces, the bomb stops at the present sack'},
  {v:'v57.0.40',n:'Elf Workshop on /dev/: Looney Tunes cartoon pass on the cutscene, new design for the bomb elf (no name) and the bomb, pocket gag, workbench drops snap reliably, flickering surfaces fixed'},
