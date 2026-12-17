@@ -114,7 +114,9 @@ addEventListener('keydown',e=>{if(e.isTrusted)setLast('kbd')},true);
 const W={map:m=>m=='play',ph:m=>m=='play'&&typeof openPhone=='function',st:m=>m=='play'&&typeof canFurn=='function'&&canFurn(),pz:m=>m=='play'||m=='drive'};
 /* v49.37.0: on stage (a festival set or a tour show) only the joystick shows, for walking around the stage, and it hides while a crowd game is up */
 const onStage=m=>{try{if(m=='fest')return typeof FEST!='undefined'&&FEST.view&&FEST.set&&!FEST.set.end&&!FEST.set.mg;if(m=='dshow'){const H=DCITY.show&&DCITY.show();return!!(H&&!H.mg&&!H.end)}}catch(_){}return false};
-setInterval(()=>{if(!act||!ui)return;const m=M(),stg=onStage(m),ok=(m=='play'||m=='drive'||m=='cutawd'||stg)&&typeof S!='undefined'&&S&&!document.getElementById('load');
+/* v57.0.45: surf, skate and golf sessions show the joystick too (339-touch-activities.js adds their action buttons); fishing has no joystick, a drag aims */
+const ACT={surf:1,skate:1,golf:1};
+setInterval(()=>{if(!act||!ui)return;const m=M(),stg=onStage(m)||!!ACT[m],ok=(m=='play'||m=='drive'||m=='cutawd'||stg)&&typeof S!='undefined'&&S&&!document.getElementById('load');
  if(!ok){if(!ui.classList.contains('off')){ui.classList.add('off');relAll()}if(typeof keys!='undefined'&&runOn&&keys.shift&&m!='pause')delete keys.shift;return}
  ui.classList.remove('off');document.body.classList.toggle('tdrv',m=='drive');ui.classList.toggle('tstg',!!stg);
  if(typeof keys!='undefined'){if(runOn&&m=='play')keys.shift=1;else if(runOn)delete keys.shift}
