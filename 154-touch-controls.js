@@ -123,5 +123,7 @@ setInterval(()=>{if(!act||!ui)return;const m=M(),stg=onStage(m),ok=(m=='play'||m
  ui.querySelector('.tr2').classList.toggle('hid',m!='play');ui.querySelector('.tfs').classList.toggle('hid',!fsOk());
  ui.querySelectorAll('.tcol button').forEach(b=>b.classList.toggle('hid',!W[b.dataset.w](m)))},120);
 addEventListener('blur',relAll);
+/* turning the phone drops any held finger (the pointer ids die with the old layout) and re-measures the buttons once the new size has settled */
+const rot=()=>{relAll();lastSig=''};addEventListener('orientationchange',rot);try{screen.orientation&&screen.orientation.addEventListener('change',rot)}catch(_){}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)relAll()});
 })();
