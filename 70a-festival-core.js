@@ -124,18 +124,19 @@ function festStageGeo(G,Gl,grp,st,kind){/* kind: 'fest' full stage, 'build' half
    for(let i=0;i<3;i++)fBox(G,10,.9,.7,steel,cx-8+i*1.3,.45+i*.9,zf+6+i*.9);fBox(G,12,.9,.7,steel,cx+4,H*.65+2,zf+.5)}
   if(full){fBox(G,w+2,H-h,.4,blk,cx,h+(H-h)/2,zb+.2);/* back wall */
    /* PA hangs at the front corners, side screens on scaffold, lights on the truss */
-   [x0-1.2,x1+1.2].forEach(x=>{fBox(G,1.2,H*.42,1.2,'#121216',x,H*.62,zf+1.4);for(let y=H*.43;y<H*.83;y+=.7)fBox(G,1.22,.04,1.22,'#2b2b31',x,y,zf+1.4)});
+   /* st.ckBare (281-festival-show.js): the copy shown during your set leaves out the PA boxes, the light boxes and the band gear: the concert kit dresses it */
+   if(!st.ckBare)[x0-1.2,x1+1.2].forEach(x=>{fBox(G,1.2,H*.42,1.2,'#121216',x,H*.62,zf+1.4);for(let y=H*.43;y<H*.83;y+=.7)fBox(G,1.22,.04,1.22,'#2b2b31',x,y,zf+1.4)});
    const sw=Math.min(7,w*.3),sh=sw*.58;[x0-2.6-sw/2,x1+2.6+sw/2].forEach(x=>{fBox(G,sw+.4,sh+.4,.4,'#0c0c0e',x,H*.55,zf+.2);fBox(G,.3,H*.55-sh/2,.3,steel,x-sw/2,(H*.55-sh/2)/2,zf+.2);fBox(G,.3,H*.55-sh/2,.3,steel,x+sw/2,(H*.55-sh/2)/2,zf+.2)});
-   const LC=['#ff4a6a','#ffe066','#6ad5ff','#b07aff','#ffffff'];for(let x=x0-.6,i=0;x<x1+.7;x+=1.4,i++){fBox(Gl,.28,.28,.32,LC[i%LC.length],x,H-.95,zf+.6)}
-   for(let x=x0;x<x1;x+=2.2)fBox(Gl,.22,.22,.22,'#fff5c8',x+1,H-.95,zb+3)}
+   const LC=['#ff4a6a','#ffe066','#6ad5ff','#b07aff','#ffffff'];if(!st.ckBare)for(let x=x0-.6,i=0;x<x1+.7;x+=1.4,i++){fBox(Gl,.28,.28,.32,LC[i%LC.length],x,H-.95,zf+.6)}
+   if(!st.ckBare)for(let x=x0;x<x1;x+=2.2)fBox(Gl,.22,.22,.22,'#fff5c8',x+1,H-.95,zb+3)}
   else if(fr>0){/* a few bare beams */fBox(G,w+2.4,.5,.5,steel,cx,H*fr,zf+.3);if(fr>.5)fBox(G,w+2.4,.5,.5,steel,cx,H*fr,zb+.4)}}
  if(full){/* stage furniture: drum riser and kit, amps, monitor wedges, a fan, the crowd barrier */
-  fBox(G,Math.min(5,w*.3),.45,3,'#24242a',cx,h+.22,zb+2.4,0,'#2f2f36');
+  if(!st.ckBare){fBox(G,Math.min(5,w*.3),.45,3,'#24242a',cx,h+.22,zb+2.4,0,'#2f2f36');
   xgPrism(G,.45,.45,.75,10,'#c23030',cx,h+.45,zb+2.6,{top:'#eeeeee'});xgPrism(G,.3,.3,.18,10,'#d8d8d8',cx-.8,h+.85,zb+2.9);xgPrism(G,.3,.3,.18,10,'#d8d8d8',cx+.8,h+.85,zb+2.9);
   xgPrism(G,.42,.42,.02,12,'#d9b54a',cx-1.1,h+1.55,zb+2.2);xgPrism(G,.42,.42,.02,12,'#d9b54a',cx+1.2,h+1.65,zb+2.1);fBox(G,.04,1.1,.04,'#888',cx-1.1,h+1,zb+2.2);fBox(G,.04,1.2,.04,'#888',cx+1.2,h+1.05,zb+2.1);
   [[cx-w*.33,'#222'],[cx+w*.33,'#222']].forEach(([x,c])=>{fBox(G,1.1,1.2,.7,c,x,h+.6,zb+3,0,'#333');fBox(G,.9,.9,.02,'#3a3a3a',x,h+.6,zb+3.36)});
   [-2.4,2.4].forEach(o=>xgBoxR(G,.8,.4,.5,'#141418',cx+o,h+.18,zf-.4,-.45,0,0));
-  if(st.n<=2){xgPrism(G,.55,.55,.3,14,'#2a2a2a',x1-1.6,h+.75,zf-1.2,{top:'#3b3b3b'});fBox(G,.15,.5,.15,'#333',x1-1.6,h+.25,zf-1.2)}
+  if(st.n<=2){xgPrism(G,.55,.55,.3,14,'#2a2a2a',x1-1.6,h+.75,zf-1.2,{top:'#3b3b3b'});fBox(G,.15,.5,.15,'#333',x1-1.6,h+.25,zf-1.2)}}
   fBox(G,w+8,1.1,.45,'#b9bec6',cx,.55,st.zf+1.8,0,'#d5d9de');for(let x=x0-4;x<x1+4;x+=1)fBox(G,.05,1.1,.6,'#9aa0a8',x,.55,st.zf+1.8)}}
 
 /* ---- 3. festival ground (fest day) ---- */

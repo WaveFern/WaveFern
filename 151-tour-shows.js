@@ -301,9 +301,11 @@ function finale(){const H=SH;if(H.state=='finale')return;H.state='finale';H.stT=
  shout(H.fin==2?'CURFEW! THANK YOU '+(SH.C.d.city||SH.C.d.country).toUpperCase()+'!':D.words(H.C.s.lang).ty.toUpperCase()+' '+(H.C.d.city||H.C.d.country).toUpperCase()+'!',5);boom(1);if(H.prod.pyro)fireworks(H.k=='venue'?6:2);if(H.prod.confetti)confetti();screenDraw(1)}
 /* effects every frame */
 function showFx(dt){const H=SH,A=H.A,t=H.t,T=A.stage,k=H.k,hy=H.hype;
- A.sky.sky.position.copy(H.cam.position);if(!A.skyF||Math.abs(A.skyF-S.t)>3){A.skyF=S.t;const hz=D.skyCol(A.sky.sky,H.C.s);scene.fog.color.copy(hz)}scene.fog.near=k=='venue'?160:60;scene.fog.far=k=='venue'?900:200;
+ A.sky.sky.position.copy(H.cam.position);if(!A.skyF||Math.abs(A.skyF-S.t)>3){A.skyF=S.t;A.hz=D.skyCol(A.sky.sky,H.C.s)}
+ /* night (from about 20:30, dark by 21:00): sky, haze and ambient go properly dark so the beams, LED wall and phones carry the picture */
+ const nk=Math.max(0,Math.min(1,(S.t-295)/30));A.sky.sky.material.color.setScalar(1-.82*nk);if(A.hz)scene.fog.color.copy(A.hz).multiplyScalar(1-.8*nk);scene.fog.near=k=='venue'?160:60;scene.fog.far=k=='venue'?900:200;
  const on=H.state=='song'||H.state=='intro'||H.state=='finale';H.dark=Math.max(0,(H.dark||0)-dt);
- amb.intensity=(k=='club'?.42:(S.t>300?.55:.75))*(H.state=='intro'?.8:1);amb.color.set(H.state=='inter'?'#8a7ab8':'#d8c8ff');CU.uLit.value=Math.min(1.05,(S.t>=330?.12:.3)+amb.intensity*.95);
+ amb.intensity=(k=='club'?.42:.75-.5*nk)*(H.state=='intro'?.8:1);amb.color.set(H.state=='inter'?'#8a7ab8':'#d8c8ff');sun.intensity=Math.min(sun.intensity,.85-.78*nk);CU.uLit.value=Math.min(1.05,(.3-.16*nk)+amb.intensity*.95);
  /* v57: the light programme (150b): one palette per song, cues change on the bar lines, blackout between songs */
  if(A.lp){const sc=H.sec||{sec:'gap',e:.2,bar:0};A.lp.tick(dt,{beat:H.bpos||0,bar:sc.bar,energy:H.E||.3,sec:sc.sec,drop:sc.drop,slow:H.slow,state:H.state=='song'||H.state=='finale'?'song':H.state=='talk'||H.state=='encq'?'talk':'off'});CKIT.liveLights=A.lp}
  const las=(H.prod.lasers||k=='club'&&H.prod.lasers)&&H.state=='song'&&(H.mg&&H.mg.sc>=.75||Math.sin(t*.4)>.55);A.lasers.forEach((m,i)=>{m.material.opacity+=((las?.55:0)-m.material.opacity)*Math.min(1,dt*6);m.rotation.set(-.08-Math.abs(Math.sin(t*.8+i))*.15,(i-A.lasers.length/2)*.09+Math.sin(t*1.3+i*.4)*.25,0)});
@@ -364,7 +366,8 @@ function mkShots(H){const A=H.A,T=A.stage,ven=H.k=='venue',S2={},art=(c,v,dy)=>v
  if(ven){
   S2.foh={feel:'tight',w:1.2,pos:(c,u,v)=>v.set(1.4,6.7,28.2),tgt:(c,u,v)=>art(c,v,1.25),fov:(c,u)=>4.3-1.3*CKIT.ease(u)*(c.energy>.6?1:.5)};
   S2.jib={feel:'mid',w:1,pos:(c,u,v)=>{const e=CKIT.ease(u);v.set(-8+4.5*e,4.6+6*e+Math.sin(Math.PI*e)*1.5,-6-11*e)},tgt:(c,u,v)=>art(c,v,1.3),fov:42};
-  S2.ots={feel:'wide',w:1,hand:.5,ok:c=>!c.mg,pos:(c,u,v)=>v.set(c.px-.8,T.h+2.3,c.pz-2.4),tgt:(c,u,v)=>v.set(c.px+1.4-u*1.2,T.h+.3,c.pz+26),fov:50};
+  /* over the shoulder: from where your figure really is (the catwalk lowers you, walking moves you), far enough back and up that the camera never sits in your head */
+  S2.ots={feel:'wide',w:1,hand:.5,ok:c=>!c.mg,pos:(c,u,v)=>v.set(c.mx-1.25,c.my+2.45,c.mz-3.4),tgt:(c,u,v)=>v.set(c.mx+1.3-u*1.0,c.my+.5,c.mz+26),fov:50};
   S2.gtr2={feel:'mid',w:.9,hand:.4,pos:(c,u,v)=>{const g=bd(c,'gtr',3.4),mx=(g.x+c.px)/2,mz=(g.z+c.pz)/2;v.set(mx-2.6+u*1.2,T.h+1.6,mz+13.5)},tgt:(c,u,v)=>{const g=bd(c,'gtr',3.4);v.set((g.x+c.px)/2,T.h+1.1,(g.z+c.pz)/2)},fov:38};
   S2.cable={feel:'wide',w:.9,ok:c=>!c.mg,pos:(c,u,v)=>{const e=CKIT.ease(u),d=c.n%2?1:-1;v.set(d*(-26+44*e),22-3*e,12-8*e)},tgt:(c,u,v)=>v.set(0,T.h+3,T.z),fov:50};
   S2.tier={feel:'wide',w:.8,pos:(c,u,v)=>{const th=(c.n%2?2.16:.98)+(u-.5)*.05,k=1.824;v.set(Math.cos(th)*58*k,18.4,Math.sin(th)*46*k)},tgt:(c,u,v)=>v.set(0,T.h+4.5,T.z+2),fov:22};
@@ -379,7 +382,8 @@ function mkShots(H){const A=H.A,T=A.stage,ven=H.k=='venue',S2={},art=(c,v,dy)=>v
 function showCam(dt){const H=SH,c=H.cam,A=H.A,ax=OX+AX,az=OZ+AZ;
  if(!H.dir){H.dir=A.dir=CKIT.director(c,mkShots(H),{origin:[ax,0,az]});CKIT.live=H.dir;if(H.state=='intro')H.dir.force('intro',STATES.intro+.4)}
  const band={};A.band.forEach(b=>{const g=b.o.g;band[b.role]={x:g.position.x-ax,y:g.position.y,z:g.position.z-az}});
- const ctx={t:H.t,beat:H.bpos||0,bpm:H.bpm||120,energy:H.state=='song'?(H.E||.4):.3,slow:H.slow||H.state=='talk'||H.state=='inter',px:P.x-ax,pz:P.z-az,band,cat:!!(H.cat&&H.state=='song'),mg:!!H.mg,n:H.dir.n,state:H.state};
+ const mp=P.mesh?P.mesh.position:{x:P.x,y:A.stage.h,z:P.z};
+ const ctx={t:H.t,beat:H.bpos||0,bpm:H.bpm||120,energy:H.state=='song'?(H.E||.4):.3,slow:H.slow||H.state=='talk'||H.state=='inter',px:P.x-ax,pz:P.z-az,mx:mp.x-ax,my:mp.y,mz:mp.z-az,band,cat:!!(H.cat&&H.state=='song'),mg:!!H.mg,n:H.dir.n,state:H.state};
  /* while you walk, cut to a shot from behind you so the controls match the picture */
  if(H.state!='intro'&&window.STW&&STW.walking()&&!['back','wide','cat','cable','tier','foh'].includes(H.dir.cur))H.dir.force('back',R(5,9));
  if(H.state!='intro'&&H.dir.cur=='intro')H.dir.cutTo(H.dir.pick(ctx),ctx,0);

@@ -28,11 +28,12 @@
    - CKIT.crowd(spots,o) -> {g,mat}: low-poly concert-goers (about 100 triangles, 'lite' 50; the FW_NPCX figures are about 400,
        far too many for a stadium) in a concert clothing palette, colours per person, tiled and instanced, with motion groups
        (still, sway, jump, overhead clap, fist pump) on the beat. spots [{x,y,z,r,lod (0 front rows, 1 mid, 2 far/stands; or lite=2),front 0-1}],
-       o {uniforms (uT,uAmp,uRate,uHype,uWave,uBeat,uSlow,uLit as {value}), neon, acc, seed}.
+       o {uniforms (uT,uAmp,uRate,uHype,uWave,uBeat,uSlow,uLit as {value}), neon, acc, seed, tops (shirt colours, default the concert palette)}.
+       Returns {g,mat,tiles:[{im,L}]}: L is that tile's spots in the order given, so a caller can show the first k of them with im.count=k.
    - CKIT.figures(list) -> Group of static merged NPCs, list [{cfg,x,y,z,r}].
    - CKIT.imag({w,h}) -> {rt,tex,cam,meshes,render(scene)}: a low-res live camera for the side screens (hide its meshes while drawing).
    - CKIT.director(cam,shots,o) -> {tick(dt,ctx),force(name,hold),cur}: concert-film camera. shots {name:{pos(c,u,v),tgt(c,u,v),fov,
-       feel:'wide'|'mid'|'tight',w,ok(c),hand}}; cuts land on bar lines of ctx.beat, 1-2 bars when ctx.energy is high, 4-8 in
+       feel:'wide'|'mid'|'tight',w,ok(c),hand,maxBars}}; cuts land on bar lines of ctx.beat, 1-2 bars when ctx.energy is high, 4-8 in
        verses and slow songs, never the same shot twice running, wide and tight preferred in turn. o.origin [x,y,z] is added.
    FW_CK: {shot(name), shots(), info()} drives whichever director is live (CKIT.live). */
 (()=>{
@@ -301,7 +302,7 @@ CKIT.crowdMat=u=>{const m=tg(new THREE.MeshBasicMaterial({vertexColors:true}));i
  transformed.y+=lift+wv*.7;
 #endif`)};
  m.customProgramCacheKey=()=>'ckcrowd3';return m};
-CKIT.crowd=(spots,o)=>{o=o||{};const mat=CKIT.crowdMat(o.uniforms),grp=new THREE.Group(),TS=o.tile||40,r=rngOf(o.seed||7),tiles={},col=new THREE.Color(),hc=new THREE.Color(),neon=o.neon||'#ff4a9a',acc=o.acc||'#3a6ae8';
+CKIT.crowd=(spots,o)=>{o=o||{};const mat=CKIT.crowdMat(o.uniforms),grp=new THREE.Group(),out=[],TS=o.tile||40,r=rngOf(o.seed||7),tiles={},col=new THREE.Color(),hc=new THREE.Color(),neon=o.neon||'#ff4a9a',acc=o.acc||'#3a6ae8',TP=o.tops||TOPS;
  spots.forEach(p=>{const k=Math.floor(p.x/TS)+','+Math.floor(p.z/TS)+','+Math.floor((p.y||0)/12)+'|'+(p.lod!=null?p.lod:p.lite?2:0);(tiles[k]=tiles[k]||[]).push(p)});
  const M=new THREE.Matrix4(),q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),v=new THREE.Vector3(),s=new THREE.Vector3();
  Object.keys(tiles).forEach(k=>{const L=tiles[k],src=figGeo(L[0].lod!=null?L[0].lod:L[0].lite?2:0),g=new THREE.BufferGeometry();for(const a in src.attributes)g.setAttribute(a,src.attributes[a]);g.setIndex(src.index);
@@ -310,11 +311,11 @@ CKIT.crowd=(spots,o)=>{o=o||{};const mat=CKIT.crowdMat(o.uniforms),grp=new THREE
   L.forEach((p,i)=>{q.setFromAxisAngle(Y,(p.r||0)+(r()-.5)*.45);v.set(p.x,p.y||0,p.z);const hh=.9+r()*.2,ww=.9+r()*.2;s.set(ww,hh,ww);M.compose(v,q,s);im.setMatrixAt(i,M);const bb=.88+r()*.16;col.setRGB(bb,bb,bb);im.setColorAt(i,col);
    const d=Math.sin(p.x*12.9898+p.z*78.233)*43758.5453;pa[i*2]=d-Math.floor(d);pa[i*2+1]=Math.atan2(p.z,p.x);
    const fr=p.front||0,u=r(),W=(p.y||0)>.5?[.3,.65,.72,.87]:fr>.45?[.04,.18,.6,.75]:[.14,.46,.66,.8];gf[i*2]=u<W[0]?0:u<W[1]?1:u<W[2]?2:u<W[3]?3:4;gf[i*2+1]=fr;
-   const m=r();col.set(m<.08?neon:m<.12?acc:TOPS[Math.floor(r()*TOPS.length)]);c1.set([col.r,col.g,col.b],i*4);col.set(PANTS[Math.floor(r()*PANTS.length)]);c2.set([col.r,col.g,col.b],i*4);col.set(SKINS[Math.floor(r()*SKINS.length)]);c3.set([col.r,col.g,col.b],i*4);
+   const m=r();col.set(m<.08?neon:m<.12?acc:TP[Math.floor(r()*TP.length)]);c1.set([col.r,col.g,col.b],i*4);col.set(PANTS[Math.floor(r()*PANTS.length)]);c2.set([col.r,col.g,col.b],i*4);col.set(SKINS[Math.floor(r()*SKINS.length)]);c3.set([col.r,col.g,col.b],i*4);
    hc.set(HAIRS[Math.floor(r()*HAIRS.length)]);c1[i*4+3]=hc.r;c2[i*4+3]=hc.g;c3[i*4+3]=hc.b});
   g.setAttribute('aPA',new THREE.InstancedBufferAttribute(pa,2));g.setAttribute('aGF',new THREE.InstancedBufferAttribute(gf,2));g.setAttribute('aC1',new THREE.InstancedBufferAttribute(c1,4));g.setAttribute('aC2',new THREE.InstancedBufferAttribute(c2,4));g.setAttribute('aC3',new THREE.InstancedBufferAttribute(c3,4));
-  im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.frustumCulled=true;/* r128 InstancedMesh defaults to false; the tile's own bounding sphere is set above */im.userData.dsOwn=1;grp.add(im)});
- return{g:grp,mat}};
+  im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.frustumCulled=true;/* r128 InstancedMesh defaults to false; the tile's own bounding sphere is set above */im.userData.dsOwn=1;grp.add(im);out.push({im,L})});
+ return{g:grp,mat,tiles:out}};
 const FIG={};
 CKIT.figures=list=>{const grp=new THREE.Group(),by={};list.forEach(p=>{const k=JSON.stringify(p.cfg);(by[k]=by[k]||[]).push(p)});
  Object.keys(by).forEach(k=>{const L=by[k];let geo=FIG[k];if(!geo&&window.FW_NPCX&&FW_NPCX.flat){try{geo=FIG[k]=FW_NPCX.flat(L[0].cfg)}catch(e){}}
@@ -335,7 +336,7 @@ CKIT.director=(cam,shots,o)=>{o=o||{};const V=new THREE.Vector3(),L=new THREE.Ve
  const D={cam,shots,cur:null,prev:null,feel:'',el:0,dur:1,cutAt:-1,hold:0,n:0,log:[],
   force(name,hold){if(!shots[name])return false;D.cutTo(name,D.ctx,hold==null?8:hold);return true},
   cutTo(name,c,hold){D.prev=D.cur;D.cur=name;D.feel=shots[name].feel||'mid';D.el=0;D.n++;D.hold=hold||0;D.log.push(name);if(D.log.length>40)D.log.shift();
-   const e=c?c.energy:.5,slow=c&&c.slow,bars=slow||e<.4?4+Math.floor(Math.random()*5):e>.75?1+Math.floor(Math.random()*2):2+Math.floor(Math.random()*3),b=c?c.beat:0;
+   const e=c?c.energy:.5,slow=c&&c.slow,mb=shots[name].maxBars||99,bars=Math.min(mb,slow||e<.4?4+Math.floor(Math.random()*5):e>.75?1+Math.floor(Math.random()*2):2+Math.floor(Math.random()*3)),b=c?c.beat:0;
    D.cutAt=(Math.floor(b/4+.02)+bars)*4;D.dur=Math.max(1,(D.cutAt-b)*60/((c&&c.bpm)||120),D.hold)},
   pick(c){const names=Object.keys(shots).filter(n=>n!=D.cur&&!shots[n].manual&&(!shots[n].ok||shots[n].ok(c)));if(!names.length)return D.cur||Object.keys(shots)[0];
    const w=names.map(n=>{const s=shots[n],f=s.feel||'mid';let k=s.w||1;if(n==D.prev)k*=.35;if(D.feel&&f!=D.feel)k*=f=='mid'||D.feel=='mid'?1.6:3;else if(D.feel)k*=.5;return k});
