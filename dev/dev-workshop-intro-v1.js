@@ -1,4 +1,4 @@
-/* WaveFern dev: THE ELF WORKSHOP CUTSCENE (Christmas part two, about 71 s). Only runs on /dev/ (window.FW_DEV), loads right after dev-workshop-v1.js. ?noworkshop skips it.
+/* WaveFern dev: THE ELF WORKSHOP CUTSCENE (Christmas part two, about 71 s). Live in the game (same date gate as Santa's Lodge, FW_LODGE_LIVE), loads right after dev-workshop-v1.js. ?noworkshop skips it.
 
    STORY     Inside Santa's Lodge Santa rubs his belly: he is finally full, thanks you, and sends the elves outside to get the presents ready.
              The elves knock the lodge down with mallets (it shakes, then flies apart into planks and dust) and build the Elf Workshop in its
@@ -11,13 +11,13 @@
    HOW       Real 3D in the game world, through its own perspective camera (swapped in under the HD pass, so it gets the HD pixel look),
              letterbox and subtitles. Every pose is worked out from the film clock alone (seek(t) shows any moment), the debris, toys
              and the bomb run on paths worked out when the film starts.
-   WHEN      Once per player: the first time the game is calm in the open world (2 s, no dialog or calendar open) after Santa has eaten
-             his fill (5 treats in the lodge) and the lodge login film is done. Saved as S.ews.cut; it is marked the moment it starts so a
-             reload never repeats it. Skip with the SKIP button, Esc, Enter or Space. Dev panel: Elf Workshop > Play the workshop cutscene.
+   WHEN      Once per player, when they join: the first time the game is calm in the open world (2 s, no dialog or calendar open)
+             after the lodge login film is done. Saved as S.ews.cut; it is marked the moment it starts so a reload or a later join never
+             repeats it (on /dev/ too). Skip with the SKIP button, Esc, Enter or Space. Dev panel: Elf Workshop > Play the workshop cutscene.
    HOOK      window.FW_WORKSHOP_INTRO = {play(opts), skip(), seek(t), on(), DUR, t()}. play({force:1}) replays it, play({force:1,manual:1})
              holds the clock so seek(t) steps it (used to record the video). */
 (function(){
-if(!window.FW_DEV||/[?&]noworkshop/.test(location.search))return;
+if(!(window.FW_LODGE_LIVE&&window.FW_LODGE_LIVE())||/[?&]noworkshop/.test(location.search))return;
 const W=window.FW_WORKSHOP,L=window.FW_LODGE;
 if(!W||!W.kit||!L||!L.SANTA||typeof THREE=='undefined'||typeof renderer=='undefined')return;
 const K=W.kit,LX=W.LX,LZ=W.LZ,HW=W.HW,HD=W.HD,FL=W.FL;
@@ -771,11 +771,11 @@ function frame(dt){const T=F.t,w=warp(T),t=w.t;CUR=w;FT=T;RUM=w.s&&w.s.id=='rum'
   return r0(sc,c)}}
 
 /* ============================================================ WHEN IT PLAYS ============================================================ */
-let calm=0,joined=false;
-/* on /dev/ it plays every time you join (James asked), once the game is calm; the dev panel button plays it again */
-setInterval(()=>{const dj=!!window.FW_DEV&&!joined;if(F||(seen()&&!dj))return;let ok=false;safe(()=>{const LI=window.FW_LODGE_INTRO,ls=L.st();
- ok=mode_()=='play'&&!(LI&&LI.on&&LI.on())&&(dj||!(LI&&LI.seen&&!LI.seen()))&&ls&&(dj||(ls.t||0)>=5)&&!(ls.pr&&!ls.pr.done)&&!L.dlg().open&&!document.getElementById('advw')&&!document.getElementById('ewsbench')&&!(L.SANTA&&L.SANTA.busy)&&!(typeof PAUSED!='undefined'&&PAUSED)&&!(window.TRAVEL&&TRAVEL.abroad&&TRAVEL.abroad())},'calm');
- calm=ok?calm+1:0;if(calm>=4){if(dj){if(play({force:1}))joined=true}else play()}},500);
+let calm=0;
+/* once per player, on the join after the update (James asked: not every join); the dev panel button plays it again */
+setInterval(()=>{if(F||seen())return;let ok=false;safe(()=>{const LI=window.FW_LODGE_INTRO,ls=L.st();
+ ok=mode_()=='play'&&!(LI&&LI.on&&LI.on())&&!(LI&&LI.seen&&!LI.seen())&&ls&&!(ls.pr&&!ls.pr.done)&&!L.dlg().open&&!document.getElementById('advw')&&!document.getElementById('ewsbench')&&!(L.SANTA&&L.SANTA.busy)&&!(typeof PAUSED!='undefined'&&PAUSED)&&!(window.TRAVEL&&TRAVEL.abroad&&TRAVEL.abroad())},'calm');
+ calm=ok?calm+1:0;if(calm>=4)play()},500);
 
 window.FW_WORKSHOP_INTRO={play,skip,seek,on:()=>!!F,t:()=>F?F.t:0,DUR,seen,preload,cam:PC};
 })();
