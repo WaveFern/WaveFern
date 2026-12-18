@@ -1,4 +1,4 @@
-/* WaveFern dev: THE GREEN PRESENT PRIZES (Christmas part two). Only runs on /dev/ (window.FW_DEV), loads right before dev-workshop-v1.js. ?noworkshop skips it.
+/* WaveFern dev: THE GREEN PRESENT PRIZES (Christmas part two). Live in the game (same date gate as Santa's Lodge, FW_LODGE_LIVE), loads right before dev-workshop-v1.js. ?noworkshop skips it.
 
    What the Chief Elf's green presents hold (dev-workshop-v1.js rolls them with the lodge's rarity odds). Nothing here is sold anywhere:
    the cars and pets are flagged xm like the lodge ones, so the shops, the pet menu and the garage paint shop leave them out.
@@ -12,7 +12,7 @@
    Saves: cars and pets are indices in CARS / PETS, appended after the lodge's (this file must keep its place in index.html and its order); furniture keys ew_* in S.inv.
    HOOK window.FW_WORKSHOP_ITEMS = {list, byTier(t), CAR1, CAR2, PETS}. */
 (function(){
-if(!window.FW_DEV||/[?&]noworkshop/.test(location.search))return;
+if(!(window.FW_LODGE_LIVE&&window.FW_LODGE_LIVE())||/[?&]noworkshop/.test(location.search))return;
 if(typeof THREE=='undefined'||typeof F=='undefined'||typeof CARS=='undefined'||typeof PETS=='undefined'||typeof ptGeo!='function'||typeof carList!='function'||typeof carBuild!='function'||!window.FW_LODGE_ITEMS)return;
 const safe=(f,t)=>{try{return f()}catch(e){if(!safe[t]){safe[t]=1;console.warn('workshop items '+t,e)}}};
 const RED='#d23a3a',RDD='#a52a2a',WHT='#f6f6f6',GRN='#2f9e4f',DKG='#1f6e36',GOLD='#e8b923',GLD2='#c8961a',BRN='#8d5a2b',INK='#1a1a1a',WD='#b57d46',WD2='#9a6334',WD3='#c99258',WDK='#5a3418',BLU='#2f6fb5',YEL='#f1c40f',SIL='#c8ced6',SIL2='#9aa3ad';
