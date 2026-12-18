@@ -1,4 +1,4 @@
-/* WaveFern dev: THE ELF WORKSHOP (Christmas part two). Only runs on /dev/ (window.FW_DEV). Add ?noworkshop to skip it.
+/* WaveFern dev: THE ELF WORKSHOP (Christmas part two). Live in the game (same date gate as Santa's Lodge, FW_LODGE_LIVE). Add ?noworkshop to skip it.
    Loads right after dev-workshop-items-v1.js and before dev-workshop-intro-v1.js (the cutscene that knocks Santa's Lodge down and builds this).
 
    PLACE     Santa's Lodge spot (centre 95,-27, the meadow south of Central Park). Once the cutscene has played (S.ews.cut) the lodge is retired
@@ -17,7 +17,7 @@
    STATE     S.ews={cut, c (pieces carried), h (handed in, 0..5), n (toys built), sp, cd, pr (green present waiting), tour} (lazy).
    HOOK      window.FW_WORKSHOP (bottom of file); FW_WORKSHOP.kit holds the rigs and models the cutscene uses. */
 (function(){
-if(!window.FW_DEV||/[?&]noworkshop/.test(location.search))return;
+if(!(window.FW_LODGE_LIVE&&window.FW_LODGE_LIVE())||/[?&]noworkshop/.test(location.search))return;
 const L=window.FW_LODGE;
 if(typeof THREE=='undefined'||!L||!L.root||typeof L.retire!='function'||typeof WORLD=='undefined'||typeof S=='undefined'||typeof renderer=='undefined'||typeof cam=='undefined'||typeof P=='undefined'||typeof petModel!='function'||!window.FW_LODGE_ITEMS||!window.FW_ADVENT)return;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,rr=(a,b)=>a+Math.random()*(b-a),pk=a=>a[Math.floor(Math.random()*a.length)];
