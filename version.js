@@ -3,10 +3,11 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v57.0.45';
+const GAME_VERSION='v57.0.46';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v57.0.45',n:'Mobile: buttons and HUD re-lay out correctly after rotating the phone'},
+ {v:'v57.0.46',n:'Mobile: buttons and HUD re-lay out correctly after rotating the phone'},
+ {v:'v57.0.45',n:'Christmas part two is live: the Elf Workshop opens, and its cutscene plays once when you join'},
  {v:'v57.0.44',n:'Elf Workshop cutscene (dev only): the workshop close-ups run longer and calmer, clearer framing'},
  {v:'v57.0.43',n:'Elf Workshop (dev only): workshop close-ups (hammer, saw, present tower, the Chief barking orders and inspecting a toy), a much longer pocket rummage with a duck, sock, spring and anvil, the runaway elf stays on the floor, smoother title shot'},
  {v:'v57.0.42',n:'Elf Workshop (dev only): the shelf elf now pulls out a sock, a spring and a gear, reacts to each and tosses it over his shoulder'},
