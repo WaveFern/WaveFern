@@ -72,6 +72,7 @@ function festCtx(s){const set=FEST.set,h=s.h,cx=s.cx,zb=s.zb,zf=s.zf,w=s.w,camZ=
  const ob=[box(cx-rw/2,zb+.9,cx+rw/2,zb+3.9),box(cx-w*.33-.55,zb+2.65,cx-w*.33+.55,zb+3.35),box(cx+w*.33-.55,zb+2.65,cx+w*.33+.55,zb+3.35),
   box(cx-2.8,zf-.65,cx-2,zf-.15),box(cx+2,zf-.65,cx+2.8,zf-.15)];if(s.n<=2)ob.push(circ(()=>s.x1-1.6,()=>s.zf-1.2,.55));
  const st=g=>{if(!g)return;const p=g.position;ob.push(circ(()=>p.x,()=>p.z,.22))};st(SW.myStand);st(SW.ftStand);
+ (FEST.ckOb||[]).forEach(o=>ob.push(circ(()=>o.x,()=>o.z,o.r)));/* the concert-kit band during your set (281-festival-show.js) */
  if(set.ft){const o=set.ft;if(SW.ftO!==o){SW.ftO=o;SW.ftOb=circ(()=>o.g.position.x,()=>o.g.position.z,.35)}ob.push(SW.ftOb)}
  /* you stay in front of the camera that stands on the deck behind you */
  return{ox:0,oz:0,y:h,obst:ob,inside:(x,z,r)=>x-r>s.x0+.35&&x+r<s.x1-.35&&z+r<zf-.25&&z-r>Math.max(zb+.5,camZ+2.3)}}
