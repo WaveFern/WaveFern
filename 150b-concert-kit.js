@@ -95,9 +95,12 @@ CKIT.foh=(P,x,z,k)=>{k=k||1;P.at(x,0,z);const W=6*k,h=2.4*k,c='#8d939b';
 CKIT.ledMat=(tex,cols,rows,px)=>{const m=tg(new THREE.MeshBasicMaterial({map:tex,fog:false})),py=Math.max(1,Math.round(px*rows/cols*((tex.image&&tex.image.width)?tex.image.height/tex.image.width*cols/rows:1)));
  m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`
  vec2 ckP=vec2(${(+px).toFixed(1)},${(+py).toFixed(1)});vec2 ckQ=(floor(vUv*ckP)+.5)/ckP;vec4 texelColor=texture2D(map,ckQ);texelColor=mapTexelToLinear(texelColor);
- vec2 ckM=fract(vUv*vec2(${(+cols).toFixed(1)},${(+rows).toFixed(1)}));float ckS=step(.018,ckM.x)*step(ckM.x,.982)*step(.03,ckM.y)*step(ckM.y,.97);
- vec2 ckF=abs(fract(vUv*ckP)-.5);float ckD=1.-.22*smoothstep(.3,.5,max(ckF.x,ckF.y));
- diffuseColor*=texelColor;diffuseColor.rgb=diffuseColor.rgb*ckD*mix(.1,1.,ckS)+vec3(.012);`)};
+ /* seams and the pixel grid fade out when they get smaller than a screen pixel (no moire stripes from far away) */
+ vec2 ckMC=vec2(${(+cols).toFixed(1)},${(+rows).toFixed(1)});vec2 ckM=fract(vUv*ckMC);vec2 ckW=fwidth(vUv*ckMC);
+ float ckSF=1.-smoothstep(.02,.06,max(ckW.x,ckW.y));
+ float ckS=mix(1.,smoothstep(.0,ckW.x+.001,ckM.x-.012)*smoothstep(.0,ckW.x+.001,.988-ckM.x)*smoothstep(.0,ckW.y+.001,ckM.y-.02)*smoothstep(.0,ckW.y+.001,.98-ckM.y),ckSF);
+ vec2 ckF=abs(fract(vUv*ckP)-.5);vec2 ckPW=fwidth(vUv*ckP);float ckPF=1.-smoothstep(.2,.45,max(ckPW.x,ckPW.y));float ckD=1.-.1*ckPF*smoothstep(.3,.5,max(ckF.x,ckF.y));
+ diffuseColor*=texelColor;diffuseColor.rgb=diffuseColor.rgb*ckD*mix(.5,1.,ckS)+vec3(.012);`)};m.extensions={derivatives:true};
  m.customProgramCacheKey=()=>'ckled'+cols+'x'+rows+'p'+px;return m};
 CKIT.beamGeo=(L,r0,r1)=>{const g=new THREE.CylinderGeometry(r1,r0,L,14,1,true);g.translate(0,L/2,0);return tg(g)};
 CKIT.beamMat=col=>{const m=tg(new THREE.ShaderMaterial({uniforms:{uC:{value:new THREE.Color(col||'#ffffff')},uI:{value:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false,
@@ -347,6 +350,26 @@ CKIT.director=(cam,shots,o)=>{o=o||{};const V=new THREE.Vector3(),L=new THREE.Ve
    cam.position.set(O[0]+V.x,O[1]+V.y,O[2]+V.z);cam.lookAt(O[0]+L.x,O[1]+L.y,O[2]+L.z);const fv=typeof s.fov=='function'?s.fov(c,u):s.fov||45;if(cam.fov!==fv||cam.aspect!==innerWidth/innerHeight){cam.fov=fv;cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}}};
  return D};
 CKIT.ease=ease;
+/* CKIT.perform(o, st, f): the lead singer's moves (you, or a featured artist). o {g, arms, legs} from buildChar (arms[mic] holds the
+   mic), st a plain object kept by the caller, f {dt, beat (quarter notes, continuous), e (energy 0-1), sec ('verse'|'chorus'|...),
+   y (floor height), mic (0|1, which arm), talk, seed}. Everything is locked to the song's beat and eased (no metronome swinging):
+   a knee bounce on every beat, the mic to the mouth, a slow turn between the two halves of the crowd, and the free arm picks
+   one gesture per bar from what the section calls for (rest, point at the crowd, fist pump on the beat, wave over the head,
+   open arm to the side), holding it for the bar and blending into the next. */
+const GEST={rest:[-.25,0],point:[-1.55,.12],pump:[-2.75,.05],wave:[-2.85,.25],open:[-1.25,1.05],chest:[-1.1,-.55]};
+CKIT.perform=(o,st,f)=>{if(!o||!o.arms)return;if(f.walk){/* the walk cycle (188) owns the limbs: just let the side gestures fall back */o.arms.forEach(a=>a.rotation.z*=.8);o.g.rotation.x=o.g.rotation.z=0;st.bar=null;return}const dt=Math.min(.1,f.dt||.016),b=f.beat||0,e=f.e==null?.5:f.e,ph=((b%1)+1)%1,bar=Math.floor(b/4),mic=f.mic==null?1:f.mic,fr=1-mic,k=Math.min(1,dt*9),sd=f.seed||0;
+ if(st.bar!==bar){st.bar=bar;const r=((Math.sin((bar+sd)*12.9898)*43758.5453)%1+1)%1,ch=f.sec=='chorus'||f.sec=='outro';
+  const L=f.talk?['open','point','wave','chest']:ch&&e>.6?['pump','wave','point','pump','open']:e>.45?['point','rest','open','chest','pump']:['rest','rest','chest','open'];
+  st.g=L[Math.floor(r*L.length)];if(r>.82)st.turn=(r>.91?1:-1)*.42*(.5+e)}
+ const G=GEST[st.g||'rest'],pulse=Math.pow(1-ph,3);
+ let ax=G[0],az=G[1];if(st.g=='pump')ax+=-.35+pulse*.45;else if(st.g=='wave')az+=Math.sin(b*Math.PI/2)*.45;else if(st.g=='rest')ax+=Math.sin(b*Math.PI)*.12;else if(st.g=='point')ax+=pulse*.08;
+ const A=o.arms[fr],M=o.arms[mic],side=fr?-1:1;
+ A.rotation.x+=(ax-A.rotation.x)*k;A.rotation.z+=(az*side-A.rotation.z)*k;
+ M.rotation.x+=((-2.25+pulse*.06*e)-M.rotation.x)*k;M.rotation.z+=(.32*(mic?1:-1)*-1-M.rotation.z)*k;
+ /* knees: a dip on each beat (both legs, a little apart), the body follows; deeper in the chorus */
+ const dip=(.03+.06*e)*Math.pow(Math.sin(ph*Math.PI),.8);o.legs[0].rotation.x+=((.06+dip*1.4)-o.legs[0].rotation.x)*k;o.legs[1].rotation.x+=((-.04+dip*1.1)-o.legs[1].rotation.x)*k;
+ st.turn=(st.turn||0)*(1-dt*.08);st.ry=(st.ry||0)+((st.turn||0)+Math.sin(b*Math.PI/8)*.12-(st.ry||0))*Math.min(1,dt*2);
+ o.g.position.y=(f.y||0)+.03-dip*.55+Math.max(0,Math.sin(ph*Math.PI))*.02*e;o.g.rotation.y=st.ry;o.g.rotation.x=.05*e*pulse;o.g.rotation.z=Math.sin(b*Math.PI/2)*.025*e};
 
 window.FW_CK={
  shot:name=>{const d=CKIT.live;return d?d.force(name,8):false},
