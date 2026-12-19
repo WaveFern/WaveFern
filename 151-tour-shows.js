@@ -316,9 +316,9 @@ function showFx(dt){const H=SH,A=H.A,t=H.t,T=A.stage,k=H.k,hy=H.hype;
  if(A.ribM){const c=new THREE.Color(H.C.s.neon).lerp(new THREE.Color(H.C.s.acc),.5+.5*Math.sin(t*3));A.ribM.color.copy(c).multiplyScalar(on?.7+.3*Math.abs(Math.sin(t*Math.PI*(H.bpm||126)/60)):.3)}
  /* you on stage: sing, jump, walk the catwalk */
  let px=T.x,pz=T.zf-2.2;if(H.cat&&H.state=='song'&&A.cat){H.catT+=dt;const u=Math.min(1,Math.max(0,H.sm/H.dur));const w=u<.25?u/.25:u<.7?1:Math.max(0,1-(u-.7)/.2);pz=T.zf-2.2+(A.cat.bz-(T.zf-2.2))*(w*w*(3-2*w))}
- P.x=OX+AX+px;P.z=OZ+AZ+pz;const hide=H.state=='inter';if(P.mesh){P.mesh.visible=!hide;const bb=Math.max(0,Math.sin(t*(H.bpm||126)/60*Math.PI))*.06;const y=(H.cat&&pz>T.zf?1.42:T.h)+bb;P.mesh.position.set(P.x,y,P.z);P.mesh.rotation.y=Math.sin(t*.9)*.25;
-  P.arms[1].rotation.x=-2.2+Math.sin(t*4)*.12;P.arms[0].rotation.x=hy>.7&&Math.sin(t*.7)>.2?-2.9:-.3+Math.sin(t*2.1*Math.PI)*.3;P.legs[0].rotation.x=Math.sin(t*2.1*Math.PI)*.12;P.legs[1].rotation.x=-P.legs[0].rotation.x}
- if(A.ft){const o=A.ft;o.g.rotation.y=Math.sin(t*.8+1)*.2;o.arms[0].rotation.x=-2.2+Math.sin(t*4+1)*.12;o.arms[1].rotation.x=hy>.6?-2.9:-.4}
+ P.x=OX+AX+px;P.z=OZ+AZ+pz;const hide=H.state=='inter';if(P.mesh){P.mesh.visible=!hide;const y=(H.cat&&pz>T.zf?1.42:T.h);P.mesh.position.x=P.x;P.mesh.position.z=P.z;H.pf=H.pf||{};
+  const sec=H.sec&&H.sec.sec,bt=H.state=='song'||H.state=='finale'?(H.bpos||t*2):t*.9;CKIT.perform({g:P.mesh,arms:P.arms,legs:P.legs},H.pf,{dt,beat:bt,e:H.state=='song'?(H.E||.5):H.state=='talk'?.35:.25,sec,y,mic:1,talk:H.state=='talk'||H.state=='encq',walk:!!(window.STW&&STW.walking())})}
+ if(A.ft){const o=A.ft;H.pf2=H.pf2||{};CKIT.perform(o,H.pf2,{dt,beat:(H.bpos||t*2)+.5,e:(H.E||.5)*.9,sec:H.sec&&H.sec.sec,y:T.h,mic:0,seed:7})}
  {const play=H.state=='song'||H.state=='finale';A.band.forEach((b,i)=>{if(b.ck){b.ck.tick(dt,t,H.bpos||0,H.E||.3,play);if(b.role=='gtr'||b.role=='bass')b.o.g.rotation.y=b.ck.ry+Math.sin(t*.23+i*2)*.28}})}
  /* v49.37.0: you can walk around the stage; the band and a featured artist wander now and then (188-stage-walk.js) */
  if(window.STW&&H.state!='inter'){const w=STW.show(H,dt,px,pz);if(w){px=w.x;pz=w.z}}
@@ -340,9 +340,9 @@ function screenDraw(force,part){const H=SH,A=H.A,t=H.t,s=H.C.s,nm=(S.artist||'YO
  if(part!=2){const x=A.scrTex.userData.x,W=x.canvas.width,Hh=x.canvas.height,pal=A.lp?A.lp.pal.c.map(c=>'#'+c.getHexString()):[s.neon,s.acc,'#ffffff'],b=H.bpos||0,E=H.E||.4,city=(H.C.d.city||H.C.d.country).toUpperCase();
   x.globalAlpha=1;x.fillStyle='#000';x.fillRect(0,0,W,Hh);x.textAlign='center';x.textBaseline='middle';let big='',sub='',dim=1;
   if((H.state=='song'||H.state=='finale')&&H.song){const md=fHash('v'+H.song.id)%4,pb=Math.pow(1-(((b%1)+1)%1),2);
-   if(md==0){const n=24;for(let i=0;i<n;i++){const hh=Hh*(.12+.8*E*Math.abs(Math.sin(b*Math.PI/2+i*.45)))*(.75+.25*pb);x.fillStyle=i%6==0?pal[1]:pal[0];x.fillRect(i*W/n+2,Hh-hh,W/n-4,hh)}}
+   if(md==0){const n=24;for(let i=0;i<n;i++){const hh=Hh*(.1+.62*(.35+.65*E)*Math.abs(Math.sin(b*Math.PI/2+i*.45)))*(.8+.2*pb);x.fillStyle=i%6==0?pal[1]:pal[0];x.fillRect(i*W/n+2,Hh-hh,W/n-4,hh)}}
    else if(md==1){x.lineWidth=Math.max(3,Hh*.05);for(let i=0;i<6;i++){const r=((b*.5+i/6)%1);x.strokeStyle=i%2?pal[1]:pal[0];x.globalAlpha=1-r;x.strokeRect(W/2-r*W*.55,Hh/2-r*Hh*1.1,r*W*1.1,r*Hh*2.2)}x.globalAlpha=1}
-   else if(md==2){const n=9;for(let i=0;i<n;i++){const y=((i/n+b*.25)%1)*Hh,g=x.createLinearGradient(0,y,0,y+Hh/n);g.addColorStop(0,pal[0]);g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,y,W,Hh/n*.7)}if(pb>.6&&E>.75){x.fillStyle='rgba(255,255,255,'+((pb-.6)*1.5).toFixed(2)+')';x.fillRect(0,0,W,Hh)}}
+   else if(md==2){/* a soft wash: one glow breathing on the beat, the second colour drifting across (no hard stripes) */const cx=W*(.5+.3*Math.sin(b*Math.PI/16)),g=x.createRadialGradient(cx,Hh*.55,Hh*.05,cx,Hh*.55,W*(.45+.12*pb*E));g.addColorStop(0,pal[0]);g.addColorStop(.55,pal[1]);g.addColorStop(1,'#000');x.globalAlpha=.55+.45*E;x.fillStyle=g;x.fillRect(0,0,W,Hh);x.globalAlpha=1;if(pb>.6&&E>.75){x.fillStyle='rgba(255,255,255,'+((pb-.6)*1.2).toFixed(2)+')';x.fillRect(0,0,W,Hh)}}
    else{const cs=Hh/9;for(let j=0;j<9;j++)for(let i=0;i<Math.ceil(W/cs);i++){const d=Math.hypot(i*cs-W/2,j*cs-Hh/2)/W,r=cs*.45*Math.max(0,Math.sin(b*Math.PI-d*12))*(.4+.6*E);if(r<.6)continue;x.fillStyle=(i+j)%7==0?pal[1]:pal[0];x.beginPath();x.arc(i*cs+cs/2,j*cs+cs/2,r,0,7);x.fill()}}
    if(H.state=='finale'){big=D.words(s.lang).ty.toUpperCase()+'!';sub=city}
    else if(H.stT<6){x.globalAlpha=Math.max(0,Math.min(1,H.stT*2,6-H.stT))*.85;x.fillStyle='#000';x.fillRect(0,Hh*.22,W,Hh*.56);x.globalAlpha=Math.max(0,Math.min(1,H.stT*2,6-H.stT));big=H.song.title.toUpperCase();sub=nm+(H.song.ft?' FEAT. '+H.song.ft.toUpperCase():'')}}
@@ -358,8 +358,9 @@ function screenDraw(force,part){const H=SH,A=H.A,t=H.t,s=H.C.s,nm=(S.artist||'YO
 /* camera: concert-film cuts between shots (v57: the 150b director; cuts land on bar lines, short shots at peaks, long ones in verses and slow songs) */
 const DEVSHOTS=['pit','foh','jib','steadi','ots','drum','gtr2','cable','tier','wide','back','intro'];
 function mkShots(H){const A=H.A,T=A.stage,ven=H.k=='venue',S2={},art=(c,v,dy)=>v.set(c.px,T.h+(dy==null?1.5:dy),c.pz),bd=(c,r,dz)=>c.band[r]||{x:0,y:T.h,z:T.zb+(dz||2)};
- S2.back={feel:'mid',w:.5,pos:(c,u,v)=>v.set(c.px+Math.sin(c.t*.37)*.4,T.h+2.8,c.pz-(ven?6.5:3.2)),tgt:(c,u,v)=>v.set(c.px+Math.sin(c.t*.37)*.16,T.h+.4,c.pz+30),fov:58};
- S2.cat={feel:'mid',w:1.2,ok:c=>c.cat,pos:(c,u,v)=>v.set(c.px+Math.sin(c.t*.37)*.4,T.h+2.2,c.pz-5),tgt:(c,u,v)=>v.set(c.px,1.6,c.pz+40),fov:58};
+ /* back and cat follow your real figure (mx/my/mz: the catwalk lowers you, walking moves you), so the lens never ends up in your head */
+ S2.back={feel:'mid',w:.5,pos:(c,u,v)=>v.set(c.mx+Math.sin(c.t*.37)*.4,c.my+3.1,c.mz-(ven?6.8:3.6)),tgt:(c,u,v)=>v.set(c.mx+Math.sin(c.t*.37)*.16,c.my+.6,c.mz+30),fov:56};
+ S2.cat={feel:'mid',w:1.2,ok:c=>c.cat,pos:(c,u,v)=>v.set(c.mx+Math.sin(c.t*.37)*.4,c.my+3.4,c.mz-6.2),tgt:(c,u,v)=>v.set(c.mx,c.my+.3,c.mz+40),fov:54};
  S2.steadi={feel:'tight',w:1.2,hand:1,ok:()=>ven,pos:(c,u,v)=>{const a=(u*2-1)*1.3*(c.n%2?1:-1),r=ven?3.8:2.6;v.set(c.px+Math.sin(a)*r,T.h+1.75,c.pz+Math.cos(a)*r)},tgt:(c,u,v)=>art(c,v,1.3),fov:38};
  S2.pit={feel:'tight',w:1.3,hand:.5,pos:(c,u,v)=>v.set(c.px+.9+(u-.5)*1.4*(.4+c.energy),ven?2.15:1.25,T.zf+(ven?2.9:.75)),tgt:(c,u,v)=>art(c,v,1.25),fov:ven?30:36};
  S2.drum={feel:'mid',w:.8,hand:.3,ok:c=>!c.mg,pos:(c,u,v)=>{const d=bd(c,'drum');v.set(d.x+1.3-u*.7,d.y+(ven?2.5:2),d.z-(ven?.55:.35))},tgt:(c,u,v)=>v.set(c.px*.4,T.h+.7,c.pz+7),fov:52};
@@ -372,7 +373,8 @@ function mkShots(H){const A=H.A,T=A.stage,ven=H.k=='venue',S2={},art=(c,v,dy)=>v
   S2.cable={feel:'wide',w:.9,ok:c=>!c.mg,pos:(c,u,v)=>{const e=CKIT.ease(u),d=c.n%2?1:-1;v.set(d*(-26+44*e),22-3*e,12-8*e)},tgt:(c,u,v)=>v.set(0,T.h+3,T.z),fov:50};
   S2.tier={feel:'wide',w:.8,pos:(c,u,v)=>{const th=(c.n%2?2.16:.98)+(u-.5)*.05,k=1.824;v.set(Math.cos(th)*58*k,18.4,Math.sin(th)*46*k)},tgt:(c,u,v)=>v.set(0,T.h+4.5,T.z+2),fov:22};
   S2.wide={feel:'wide',w:.5,pos:(c,u,v)=>v.set(Math.sin(c.t*.05)*8,32,52),tgt:(c,u,v)=>v.set(0,8,T.z),fov:50};
-  S2.intro={feel:'wide',manual:1,pos:(c,u,v)=>{const e=CKIT.ease(u);v.set(0,26-11*e,118-52*e)},tgt:(c,u,v)=>v.set(0,9.5,T.z),fov:42}}
+  /* a crane move inside the bowl: from high over the floor, over the mix tower, down towards the B-stage (never through the stands or the tower) */
+  S2.intro={feel:'wide',manual:1,pos:(c,u,v)=>{const e=CKIT.ease(u);v.set(-6+6*e,30-19*e,42-26*e)},tgt:(c,u,v)=>{const e=CKIT.ease(u);v.set(0,8-3*e,T.z)},fov:44}}
  else{
   S2.foh={feel:'tight',w:1,pos:(c,u,v)=>v.set(1.4,3,10.4),tgt:(c,u,v)=>art(c,v,1.3),fov:(c,u)=>17-4*CKIT.ease(u)};
   S2.wide={feel:'wide',w:.8,pos:(c,u,v)=>v.set(Math.sin(c.t*.05)*3,5.4,11),tgt:(c,u,v)=>v.set(0,2,T.z),fov:50};
