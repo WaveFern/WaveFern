@@ -856,8 +856,8 @@ addEventListener('keydown',e=>{if(!guard())return;if(e.ctrlKey||e.metaKey||/^f\d
 addEventListener('keyup',e=>{const k=keyName(e);if(!guard()&&!GK[k])return;delete GK[k];if(k==' '||k=='enter'){if(G)G.hold=false;if(G)G.rel=1}if(guard())e.stopImmediatePropagation()},true);
 addEventListener('blur',()=>{for(const k in GK)delete GK[k];if(G){G.hold=false;if(G.on&&!G.paused&&G.st!='card')pauseCard()}});
 addEventListener('contextmenu',e=>{if(guard())e.preventDefault()},true);
-addEventListener('pointerdown',e=>{if(!guard()||G.paused||JO)return;if(e.target&&e.target.closest&&e.target.closest('#fishhud button, #fishjrn'))return;MOUSE.x=e.clientX;MOUSE.y=e.clientY;MOUSE.has=true;if(e.button==2){G.pressS=1;return}if(e.button!=0)return;G.hold=true;G.pressed=1;e.preventDefault()},true);
-addEventListener('pointerup',e=>{if(!guard())return;if(e.button==0){G.hold=false;G.rel=1}},true);
+addEventListener('pointerdown',e=>{if(!guard()||G.paused||JO)return;if(e.target&&e.target.closest&&e.target.closest('#fishhud button, #fishjrn, #tact'))return;MOUSE.x=e.clientX;MOUSE.y=e.clientY;MOUSE.has=true;if(e.button==2){G.pressS=1;return}if(e.button!=0)return;G.hold=true;G.pressed=1;e.preventDefault()},true);
+addEventListener('pointerup',e=>{if(!guard())return;if(e.target&&e.target.closest&&e.target.closest('#tact'))return;if(e.button==0){G.hold=false;G.rel=1}},true);
 addEventListener('pointermove',e=>{if(!guard())return;const dx=Math.abs(e.clientX-MOUSE.x);MOUSE.x=e.clientX;MOUSE.y=e.clientY;if(dx>1.5||!MOUSE.has){MOUSE.has=true;if(G)G.mouseAim=true}},true);
 const KL=()=>!!(GK.a||GK.arrowleft),KR=()=>!!(GK.d||GK.arrowright);
 
