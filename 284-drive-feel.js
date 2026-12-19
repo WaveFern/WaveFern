@@ -7,6 +7,7 @@
    - tyre squeal: a band-passed noise voice that rises with how hard you are cornering or braking; goes through MG like the engine
      (follows the Effects slider, silent when paused or muted).
    - rain and storms: blue-grey wheel spray from the rear tyres above ~8 units/s
+   - off the road in the home city (npcOnRoad false): dust puffs, or snow powder when the ground is snowy
    - idle: the body shivers a hair at rest with the engine running. */
 (function(){
 'use strict';
@@ -42,6 +43,9 @@ update=function(dt){u0(dt);
  /* rain and storms: wheel spray (smaller, bluer, quicker puffs from the rear tyres) once you are moving */
  else if(S.wx&&(S.wx.k=='rain'||S.wx.k=='storm')&&Math.abs(v)>8){puffT-=dt;if(puffT<=0){puffT=.1;const b=typeof drvBox=='function'?drvBox():{hl:1.8,hw:.8},sn=Math.sin(dr.h),cs=Math.cos(dr.h),bk=-b.hl*.8,sg=v>0?1:-1;
    [-1,1].forEach(sd=>puff(dr.x+sn*bk*sg+cs*sd*b.hw,dr.z+cs*bk*sg-sn*sd*b.hw,.55+u*.5,'#bcd2e6'))}}
+ /* off the road in the home city: dust from the rear tyres (snow powder when the ground is snowy); npcOnRoad (14) is the road test */
+ else if(Math.abs(v)>5&&!(typeof DCITY!='undefined'&&DCITY.on)&&typeof npcOnRoad=='function'&&dr.z<INTERIOR_Z&&!npcOnRoad(dr.x,dr.z)){puffT-=dt;if(puffT<=0){puffT=.12-.05*u;const b=typeof drvBox=='function'?drvBox():{hl:1.8,hw:.8},sn=Math.sin(dr.h),cs=Math.cos(dr.h),bk=-b.hl*.8,sg=v>0?1:-1,snow=window.FW_XMAS||(S.wx&&S.wx.k=='snow');
+   [-1,1].forEach(sd=>puff(dr.x+sn*bk*sg+cs*sd*b.hw,dr.z+cs*bk*sg-sn*sd*b.hw,.6+u*.8,snow?'#d6e0ec':'#b89a6a'))}FD.off=1}
  const a=sfxOk()?voice():null;if(a)a.g.gain.setTargetAtTime(slip>.2?slip*.09:0,a.c.currentTime,.06),a.f.frequency.setTargetAtTime(1700+900*u+500*slip,a.c.currentTime,.1);
  }catch(e){if(!FD.err){FD.err=String(e&&e.stack||e)}}};
 })();
