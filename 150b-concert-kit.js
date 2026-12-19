@@ -271,7 +271,9 @@ function figGeo(lod){if(FGEO[lod])return FGEO[lod];const P=[],N=[],C=[],A=[],V=[
  const FACES=[[[1,0,0],[[1,-1,1],[1,-1,-1],[1,1,-1],[1,1,1]]],[[-1,0,0],[[-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,1,-1]]],[[0,1,0],[[-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1]]],[[0,0,1],[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]]],[[0,0,-1],[[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1]]]];
  const box=(w,h,d,c,x,y,z,arm,pv,only,top,skip)=>{FACES.forEach(([n,q],fi)=>{if(only!=null&&fi!==only)return;if(skip&&skip.includes(fi))return;const cc=fi==2&&top?top:c,o=P.length/3;q.forEach(([a,b,e])=>{P.push(x+a*w/2,y+b*h/2,z+e*d/2);N.push(n[0],n[1],n[2]);C.push(cc[0],cc[1],cc[2]);A.push(arm||0);V.push(pv?pv[0]:0,pv?pv[1]:0,pv?pv[2]:0)});I.push(o,o+1,o+2,o,o+2,o+3)})};
  const SH=[1,0,0],PA=[0,1,0],SK=[0,0,1],HA=[0,0,0],EY=[1,1,0],w=.56,d=.36;
- if(lod==2){box(w,1.1,d,SH,0,.55,0,0,0,null,null,[2]);box(.5,.56,.5,SK,0,1.38,0,0,0,null,HA)}
+ if(lod==2){box(w,1.1,d,SH,0,.55,0,0,0,null,null,[2]);box(.5,.56,.5,SK,0,1.38,0,0,0,null,HA);
+  /* v57: stands fans get arms (6 triangles each: outer side, front and top only) so they wave and pump like the front rows */
+  [-1,1].forEach((sg,i)=>{const px=sg*(w/2+.07);box(.14,.62,.18,SH,px,.76,0,i+1,[px,1.07,0],null,null,[sg<0?0:1,4])})}
  else{
   if(lod==1)box(.5,.5,.3,PA,0,.25,0,0,0,null,null,[2]);else{box(.23,.5,.3,PA,-.14,.25,0,0,0,null,null,[2]);box(.23,.5,.3,PA,.14,.25,0,0,0,null,null,[2])}
   box(w,.6,d,SH,0,.8,0);box(.5,.5,.5,SK,0,1.36,0,0,0,null,lod==1?HA:null);

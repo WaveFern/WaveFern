@@ -3,10 +3,11 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v57.0.50';
+const GAME_VERSION='v57.0.51';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v57.0.50',n:'Phones: surf, skate, fishing and golf now have touch controls (joystick, action buttons, golf finger swing)'},
+ {v:'v57.0.51',n:'Phones: surf, skate, fishing and golf now have touch controls (joystick, action buttons, golf finger swing)'},
+ {v:'v57.0.50',n:'Stand fans in stadium shows and festival crowds get arms and wave with the beat (lod 2 crowd figure, 6 triangles per arm)'},
  {v:'v57.0.49',n:'Each festival stage now has its own sound (tempo, key, instruments) that gets louder and clearer as you walk toward it (283-festival-bleed.js)'},
  {v:'v57.0.48',n:'Festival flags and bunting: swaying cloth flags, bunting over the concourse, a gate arch and per-stage flag palettes (282-festival-flags.js)'},
  {v:'v57.0.47',n:'Concert cutscenes fixed: the opening crane shot no longer flies through the stands, cameras stay clear of you and the crowd flags, no more shimmering stripes on the LED wall, and you now move to the beat on stage'},
