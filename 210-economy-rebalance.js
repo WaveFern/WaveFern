@@ -30,6 +30,13 @@ function step(L0,rel,st,day){const P=press(day);let m;if(st.slow>0){st.slow--;m=
  const g=rate(L0)*m*(st.p||1)*(1-.25*P),idle=rel?1:IDLE*(1-P);let tgt=Math.floor(L0*Math.exp(g*FIX*idle)+ADD*(rel?1:.2)*(1-P));
  if(!rel&&P>0&&L0>1e3){tgt=Math.min(tgt,Math.floor(L0*(1-.012*P*(.5+Math.random()))));st.dec=1}else st.dec=0;
  const cap=Math.floor(L0*Math.exp(g*FIX*CAPX)+ADD*1.5);return{tgt,cap}}
+/* v56 quality drive: song quality (avg of your last 5 songs) scales both streams per listener (QS) and growth speed (QG), at ANY listener count.
+   Neutral by design: at the quality a typical player has at that stage (QEXP) both are x1, so the pacing and income tables are unchanged.
+   Far above it (even 1 listener with q 500) streams per listener go up to x4 and growth up to x2.5; far below, down to x0.6 and x0.7. */
+const QEXP=L=>35+10*Math.log10(Math.max(L,1e3)/1e3),QCL=(x,a,b)=>Math.max(a,Math.min(b,x));
+function qdrive(L){let q=0;try{const a=(S.songs||[]).slice(-5).map(x=>+x.q||0);q=a.length?a.reduce((x,y)=>x+y,0)/a.length:0}catch(e){}
+ if(!(q>0))return{qs:1,qg:1,q:0};const r=q/QEXP(L);return{qs:QCL(Math.pow(r,.8),.6,4),qg:QCL(Math.pow(r,.6),.7,2.5),q}}
+window.__ecoQ=qdrive;
 window.__ecoStep=step;/* a festival day counts like a release day: no idle slump when nothing was released that day */
 /* the official listener count only changes at night: catalogue boosts, gifts and stream bursts during the day cannot inflate it */
 setInterval(()=>{try{if(typeof S=='object'&&S&&S.eco&&S.eco.L!=null&&!S.cheat){const m=Math.floor(S.eco.L*1.02+30);if(S.listeners>m)S.listeners=m}}catch(e){}},1000);
@@ -38,10 +45,11 @@ const w0=wakeUp;wakeUp=function(){let L0=0;try{L0=+S.listeners||0;if(S.eco&&S.ec
  try{if(S.cheat)return r0;
   S.eco=S.eco||{slow:0,catch:0};if(!S.eco.p)S.eco.p=.9+Math.random()*.2;
   if(!(S.mlDiv>=4)){S.mlDiv=4+Math.floor(Math.random()*6)}
-  const fd=(()=>{try{return FEST.adm===S.day-1||festPhaseOf(S.day-1)=='fest'}catch(e){return false}})(),rel=fd||(S.songs||[]).some(s=>s.day==S.day-1),T=step(L0,rel,S.eco,S.day);let tgt=T.tgt,cap=T.cap;
+  const fd=(()=>{try{return FEST.adm===S.day-1||festPhaseOf(S.day-1)=='fest'}catch(e){return false}})(),rel=fd||(S.songs||[]).some(s=>s.day==S.day-1),T=step(L0,rel,S.eco,S.day),QD=S.cheat?{qs:1,qg:1}:qdrive(L0);let tgt=T.tgt,cap=T.cap;
+  /* quality speeds up or slows down the night's growth (neutral at the typical quality for this stage) */if(L0>=1&&QD.qg!==1){const kq=tgt>=L0?QD.qg:1/QD.qg;tgt=Math.floor(L0+(tgt-L0)*kq);cap=Math.floor(L0+(cap-L0)*QD.qg)}
   /* festival boost: +3% on the night after a festival day */if(fd&&L0>=1){tgt=Math.ceil(tgt*1.03);cap=Math.ceil(cap*1.03);S.eco.fb=1}else S.eco.fb=0;
-  if(L0<1){tgt=cap=54+Math.floor(Math.random()*14)}
-  const Ln=+S.listeners||0,Lf=S.eco.dec?Math.max(1,Math.min(cap,tgt)):Math.min(cap,Math.max(Ln,tgt)),h=S.hist&&S.hist[S.hist.length-1],md=S.mlDiv;
+  if(L0<1){tgt=cap=Math.round((54+Math.floor(Math.random()*14))*QD.qg)}
+  const Ln=+S.listeners||0,Lf=S.eco.dec?Math.max(1,Math.min(cap,tgt)):Math.min(cap,Math.max(Ln,tgt)),h=S.hist&&S.hist[S.hist.length-1],md=S.mlDiv*QD.qs;S.eco.qs=+QD.qs.toFixed(2);
   /* streams of the last 31 days must add up to listeners x divisor: set last night's streams to fill the gap */
   if(h&&h.d===S.day-1&&!h.cp){h.cp=1;
    const prev=S.hist.slice(-31,-1).reduce((a,x)=>a+(x.st||0),0),want=Math.max(Lf*md-prev,Lf*md/62),tot=Math.round(want);
@@ -51,7 +59,7 @@ const w0=wakeUp;wakeUp=function(){let L0=0;try{L0=+S.listeners||0;if(S.eco&&S.ec
    S.streams=(S.streams||0)+dS;h.st=tot;h.e=e1;
    S.money=+Math.max(0,S.money+dE).toFixed(2);S.earn=+((S.earn||0)+dE).toFixed(2)}
   try{if(S.eco.fb){const bx=document.querySelector('#ui .box.modal'),cs=bx&&bx.querySelector('.cards');if(cs&&!bx.querySelector('.fwfb')){const p=document.createElement('p');p.className='m fwfb';p.style.margin='6px 0';p.innerHTML='<b style="color:#ff6ad5">Festival boost:</b> +3% monthly listeners from the festival.';cs.after(p)}}}catch(e){}
-  S.listeners=Lf;S.eco.L=Lf;S.monthStreams=Lf*md;
+  S.listeners=Lf;S.eco.L=Lf;S.monthStreams=Math.round(Lf*md);
   if(Array.isArray(S.mlHist)){const m=S.mlHist[S.mlHist.length-1];if(m)m.ml=Lf}
   /* the morning summary was drawn before this adjustment: redraw its three numbers with the final figures */
   try{const cs=document.querySelectorAll('#ui .box .cards .card');if(cs.length>=3&&h&&h.d===S.day-1&&/Streams/.test(cs[0].textContent)&&/Monthly listeners/.test(cs[2].textContent)){
