@@ -158,9 +158,10 @@ function festLeave(){const set=FEST.set;FEST.set=null;festViewOff();festHud();co
 
 /* ---- 10. every frame ---- */
 /* the set itself and you on stage (the performer's dance); also run by the Sunset Beach Club gig (dev/dev-island-places.js) */
-function festOnStage(dt,t){festSetTick(dt);const s=FEST.set&&FEST.set.st;if(s&&P.mesh&&FEST.view){const b=Math.max(0,Math.sin(t*2.1*Math.PI))*.05;P.mesh.position.set(P.x,s.h+b,P.z);P.mesh.rotation.y=Math.sin(t*.9)*.15;
-    P.arms[1].rotation.x=-2.2+Math.sin(t*4)*.12;P.arms[0].rotation.x=(FEST.set.hype>.7&&Math.sin(t*.7)>.2)?-2.9:-.3+Math.sin(t*2.1*Math.PI)*.3;P.legs[0].rotation.x=Math.sin(t*2.1*Math.PI)*.12;P.legs[1].rotation.x=-P.legs[0].rotation.x;
-    if(FEST.set.ft){const o=FEST.set.ft;o.g.rotation.y=Math.sin(t*.8+1)*.2;o.g.position.y=s.h+Math.max(0,Math.sin(t*2.1*Math.PI+.5))*.05;o.arms[0].rotation.x=-2.2+Math.sin(t*4+1)*.12;o.arms[1].rotation.x=(FEST.set.hype>.6&&Math.sin(t*.6+2)>.3)?-2.9:-.4}}}
+function festOnStage(dt,t){festSetTick(dt);const s=FEST.set&&FEST.set.st;if(s&&P.mesh&&FEST.view){P.mesh.position.x=P.x;P.mesh.position.z=P.z;
+    /* v57: beat-locked moves from the concert kit (150b); the beat clock comes from the festival show (281) when it runs */
+    const set=FEST.set,X=window.FW_FSHOW&&FW_FSHOW.X,bt=X&&X.bpos?X.bpos:t*2.1,sec=X&&X.sec?X.sec.sec:'verse',e=X&&X.E!=null?X.E:Math.min(1,.3+.6*(set.hype||.5));set.pf=set.pf||{};
+    if(window.CKIT&&CKIT.perform){CKIT.perform({g:P.mesh,arms:P.arms,legs:P.legs},set.pf,{dt,beat:bt,e,sec,y:s.h,mic:1,walk:!!(window.STW&&STW.walking())});if(set.ft){set.pf2=set.pf2||{};CKIT.perform(set.ft,set.pf2,{dt,beat:bt+.5,e:e*.9,sec,y:s.h,mic:0,seed:7})}}}}
 function festTick(dt){festSync();if(FEST.set&&FEST.set.end&&mode=='play')festLeave();const ph=FEST.ph;FEST.t+=dt;const t=FEST.t;
  const near=!IN&&!HIN&&P.x>FEST.X0-90&&P.x<FEST.X1+90&&P.z>FEST.Z0-90&&P.z<FEST.Z1+70;
  if(ph=='fest'&&FEST.grp.fest){FEST.grp.fest.visible=near||!!FEST.view;
