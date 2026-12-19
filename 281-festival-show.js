@@ -108,7 +108,7 @@ function crowd(X){const s=X.s,cr=s.cr;if(!cr||!cr.f)return;const f=cr.f,spots=[]
  X.ph.frustumCulled=false;X.ph.visible=false;X.phO=O;X.g.add(X.ph)}
 function crowdTick(X){const C=X.cr,s=X.s,cr=s.cr;if(!C||!cr)return;const f=cr.f,n=Math.min(f.length,Math.max(0,Math.round(cr.C))),need=cr.carpet?Math.min(C.cells,Math.max(0,Math.ceil((cr.C-f.length)/7.4))):0,T=n+need;
  /* the old figures stay hidden (and unposed: T.k=0) while the kit's crowd is up */
- cr.tiles.forEach(t=>{t.k=0;t.top.visible=t.skin.visible=t.arms.visible=false});
+ cr.tiles.forEach(t=>{t.k=0;t.top.visible=t.skin.visible=t.arms.visible=t.hair.visible=false});
  if(T===C.T)return;C.T=T;C.tiles.forEach(t=>{let k=0;while(k<t.o.length&&t.o[k]<T)k++;t.im.count=k;t.im.visible=k>0});
  if(X.ph){const O=X.phO;let k=0;while(k<O.length&&O[k]<T)k++;X.ph.geometry.setDrawRange(0,k)}}
 

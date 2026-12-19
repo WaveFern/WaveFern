@@ -3,10 +3,11 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v57.0.53';
+const GAME_VERSION='v57.0.54';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v57.0.53',n:'Phones: surf, skate, fishing and golf now have touch controls (joystick, action buttons, golf finger swing)'},
+ {v:'v57.0.54',n:'Phones: surf, skate, fishing and golf now have touch controls (joystick, action buttons, golf finger swing)'},
+ {v:'v57.0.53',n:'Festival crowd: hair and caps in their own colours (blonde, red, grey, coloured caps) instead of every head brown'},
  {v:'v57.0.52',n:'Festival passport: stamp it at the banner pole of each stage, four stamps pay a prize (285-festival-passport.js)'},
  {v:'v57.0.51',n:'Driving feel: the car body rolls into corners and pitches under braking and acceleration, tyre smoke and squeal on hard turns and stops (284-drive-feel.js)'},
  {v:'v57.0.50',n:'Stand fans in stadium shows and festival crowds get arms and wave with the beat (lod 2 crowd figure, 6 triangles per arm)'},
