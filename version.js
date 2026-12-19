@@ -3,9 +3,10 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v57.0.55';
+const GAME_VERSION='v57.0.56';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
+ {v:'v57.0.56',n:'People on the street glance at you as you walk or drive past (286-npc-notice.js)'},
  {v:'v57.0.55',n:'Rain and storm wheel spray while driving (284-drive-feel.js)'},
  {v:'v57.0.54',n:'Highways abroad get roadside signs in the region\'s own style: guide sign colours and speed sign shape follow the country (250-country-edges.js)'},
  {v:'v57.0.53',n:'Festival crowd: hair and caps in their own colours (blonde, red, grey, coloured caps) instead of every head brown'},
