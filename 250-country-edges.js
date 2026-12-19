@@ -247,6 +247,15 @@ function build(C){const t0=performance.now(),s=C.s,W=C.W,zM=C.zMax,seed=(typeof 
   const n=Math.round(RR(7,16)*q);for(let i=0,m=0;i<n*8&&m<n;i++){const x=c[0]+RR(-70,70),z=c[1]+RR(-70,70),w=RR(6,10),dp=RR(5,8);if(bad(x,z,Math.max(w,dp)/2+1.5,{road:5}))continue;house(x,z,w,dp,RR(3.2,4.6),{});m++;
    if(R()<.5){const tx=x+RR(-6,6),tz=z+RR(-6,6);if(!bad(tx,tz,1.2))treeAt(tx,tz,pickW(kinds,R()),RR(.8,1.1))}}
   if(row[0]=='temp'||row[0]=='brit'||row[0]=='alpine'||id=='swe'){const x=c[0]+RR(-40,40),z=c[1]+RR(-40,40);if(!bad(x,z,5,{road:8})){const y=G(x,z);house(x,z,7,12,7,{wall:row[0]=='brit'?'#a8a090':'#e8e2d4',roof:'#4a4e56',noWin:1});xgBox(GS,3,9,3,row[0]=='brit'?'#a8a090':'#e8e2d4',x,y+9,z-4.5);xgPrism(GS,2.3,0,5,4,'#4a4e56',x,y+13.5,z-4.5,{ph:Math.PI/4})}}}});
+ /* 2b. roadside signs in each region's own style (v57): guide sign colours and the speed sign shape follow the country */
+ const SIGNS=[];{const ST={us:['#1f6b45','#ffffff','rect'],uk:['#1d4f9c','#ffffff','ring'],eu:['#1d5fb0','#ffffff','ring'],jp:['#1f7a4d','#ffffff','ring'],kr:['#1f6aa8','#ffffff','ring'],cn:['#1f5aa8','#ffffff','ring'],in:['#1f6b45','#f2c230','rect'],ae:['#6a4a2a','#ffffff','ring'],au:['#1f6b45','#ffffff','rect'],af:['#1f6b45','#ffffff','ring'],sa:['#1f6b45','#ffffff','rect']},
+  MP={nyc:'us',la:'us',mia:'us',tor:'us',mex:'sa',rio:'sa',sao:'sa',bue:'sa',col:'sa',chl:'sa',lon:'uk',man:'uk',irl:'uk',tyo:'jp',osa:'jp',sel:'kr',sha:'cn',mum:'in',dxb:'ae',syd:'au',mel:'au',nzl:'au',bkk:'cn',idn:'cn'},
+  sg=ST[MP[id]]||(/^(lag|jnb|cpt|cai|ken|mar)$/.test(id)?ST.af:ST.eu);
+  roads.forEach((Rd,ri)=>{for(let k=14,j=0;k<Rd.P.length-3;k+=20,j++){const A=Rd.P[k],B=Rd.P[k+1];if(dOut(A[0],A[1])<150)continue;const dx=B[0]-A[0],dz=B[1]-A[1],l=Math.hypot(dx,dz)||1,sd=(j+ri)%2?1:-1,x=A[0]-dz/l*7.6*sd,z=A[1]+dx/l*7.6*sd,y=G(x,z),ry=Math.atan2(dx,dz);
+   xgBox(GS,.14,3.2,.14,'#9aa0a8',x,y+1.6,z);xgBox(GS,3.1,1.5,.09,'#f4f4f4',x,y+3.2,z,ry);xgBox(GS,2.9,1.3,.12,sg[0],x,y+3.2,z,ry);
+   const qx=x+dz/l*1.9*sd,qz=z-dx/l*1.9*sd;xgBox(GS,.14,2.2,.14,'#9aa0a8',qx,y+1.1,qz);SIGNS.push([x,y,z]);
+   if(sg[2]=='ring'){xgBox(GS,1.1,1.1,.09,'#d82a2a',qx,y+2.6,qz,ry);xgBox(GS,.74,.74,.12,'#ffffff',qx,y+2.6,qz,ry)}
+   else{xgBox(GS,.95,1.25,.09,'#ffffff',qx,y+2.6,qz,ry);xgBox(GS,.8,1.1,.11,'#16161a',qx,y+2.6,qz,ry);xgBox(GS,.66,.96,.13,sg[1],qx,y+2.6,qz,ry)}}})}
  /* 3. farms in the fields */
  if(bi.farm)for(let i=0,n=0;i<600&&n<(bi.barn?22:14)*q;i++){const x=RR(gx0,gx1),z=RR(gz0,gz1),ci=cellAt(x,z);if(ci<0||cellT[ci]!=1||dOut(x,z)<120||Math.hypot(x-cx0,z-cz0)>1150)continue;if(bad(x,z,16))continue;
   if(row[0]=='temp'||row[0]=='brit'||id=='swe'||id=='tor'){barn(x,z);n++}else{house(x,z,RR(7,10),RR(6,8),RR(3.2,4),{});xgBox(GS,6,3,8,'#8a7a5a',x+9,G(x+9,z)+1.5,z);n++}}
@@ -289,7 +298,7 @@ function build(C){const t0=performance.now(),s=C.s,W=C.W,zM=C.zMax,seed=(typeof 
    c.m.position.set(A[0]+dx*u-dz/l*o,Rd.hp[lo]+(Rd.hp[hi]-Rd.hp[lo])*u+.22,A[1]+dz*u+dx/l*o);c.m.rotation.y=Math.atan2(dx*c.dir,dz*c.dir);c.m.updateMatrixWorld()}
   for(const r of rot){r.m.rotation.z=-(t*r.spd+r.ph);r.m.updateMatrixWorld()}};
  C.edge={H:G,roads,lakes,biome:row[0]};
- const st={id,biome:row[0],ms:Math.round(performance.now()-t0),cells:nx*nz,trees:nTree,houses:nHouse,roads:roads.map(r=>r.P.length),lakes:lakes.length,meshes:nMesh+n2,cars:movers.length,rotors:rot.length};
+ const st={id,biome:row[0],ms:Math.round(performance.now()-t0),cells:nx*nz,trees:nTree,houses:nHouse,roads:roads.map(r=>r.P.length),lakes:lakes.length,meshes:nMesh+n2,cars:movers.length,rotors:rot.length,signs:SIGNS.slice(0,40)};
  window.FW_EDGES.last=st;return st}
 function seedR(sd){let a=sd>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 window.FW_EDGES={H:(x,z)=>{const C=D.C;return C&&C.edge?C.edge.H(x,z):null},last:null,build};
