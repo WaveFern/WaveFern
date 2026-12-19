@@ -135,10 +135,14 @@ function shots(X){const s=X.s,{cx,zb,zf,w,d,h,H}=s,x0=s.x0,x1=s.x1,tent=!!s.tent
  const sx=tent?x1-.45:bc?x1+.9:x1+.95;
  S2.side={feel:'mid',w:1,hand:.6,pos:(c,u,v)=>v.set(sx,h+1.62,c.mz-1.1-u*.4),tgt:(c,u,v)=>v.set(c.mx,h+1.35,c.mz+1.4),fov:(c,u)=>cl(2*Math.atan(2.4/Math.max(1,sx-c.mx))*180/Math.PI,16,46)};
  if(!bc)S2.drum={feel:'mid',w:.8,hand:.3,ok:c=>!!c.band.drum,pos:(c,u,v)=>{const q=bd(c,'drum');v.set(q.x+1.7-u*.4,q.y+2.5,Math.max(zb+.6,q.z-1.5))},tgt:(c,u,v)=>v.set(c.mx,h+1.15,c.mz+10),fov:50};
- S2.crowd={feel:'wide',w:1,hand:.35,ok:c=>c.crowdR>7,pos:(c,u,v)=>{const R=cl(c.crowdR*.5,7,20),sg=c.n%2?1:-1;v.set(cx+sg*(2.4+u*.8),2.75,zf+R)},tgt:(c,u,v)=>v.set(cx,h+1.7,zf-3),fov:42};
+ /* the crowd camera stands clear of the flags held up in the crowd (a flag cloth hangs at lens height) */
+ const flagFree=(x,z)=>{const fl=s.cr&&s.cr.fl;if(!fl)return 1;for(const q of fl)if(Math.hypot(q.x-x,q.z-z)<4.2)return 0;return 1};
+ S2.crowd={feel:'wide',w:1,hand:.35,ok:c=>c.crowdR>7,pos:(c,u,v)=>{const R=cl(c.crowdR*.5,7,20),sg=c.n%2?1:-1;
+  if(c.n!==X.crN){X.crN=c.n;X.crX=sg*2.4;let f=0;for(const o of[2.4,4.6,6.8,9]){for(const g of[sg,-sg])if(!f&&flagFree(cx+g*o,zf+R)){X.crX=g*o;f=1}}}
+  v.set(cx+X.crX+Math.sign(X.crX)*u*.8,3.3,zf+R)},tgt:(c,u,v)=>v.set(cx,h+1.7,zf-3),fov:42};
  if(s.tw)S2.tower={feel:'wide',w:1,pos:(c,u,v)=>{const sg=c.n%2?1:-1;v.set(cx+sg*(s.tw-.3)-sg*u*.4,11.7,zf+s.tz+.3)},tgt:(c,u,v)=>v.set(cx,H*.42,(zb+zf)/2+2),fov:(c,u)=>38-5*ez(u)};
  else S2.tower={feel:'wide',w:.9,pos:(c,u,v)=>{const sg=c.n%2?1:-1;v.set(cx+sg*(w*.45+2)-sg*u*1.2,H+3.2,zf+(bc?17:22))},tgt:(c,u,v)=>v.set(cx,h+2.2,(zb+zf)/2+1),fov:42};
- S2.jib={feel:'mid',w:1,pos:(c,u,v)=>{const e=ez(u),sg=c.n%2?1:-1;v.set(cx-sg*(7-4*e),2.4+(H*.55)*e+Math.sin(Math.PI*e)*1.1,zf+4+8*e)},tgt:(c,u,v)=>art(c,v,1.2),fov:40};
+ S2.jib={feel:'mid',w:1,pos:(c,u,v)=>{const e=ez(u),sg=c.n%2?1:-1;v.set(cx-sg*(7-4*e),3.6+(H*.5)*e+Math.sin(Math.PI*e)*1.1,zf+4+8*e)},tgt:(c,u,v)=>art(c,v,1.2),fov:40};
  return S2}
 
 /* ---------- every frame ---------- */
@@ -151,7 +155,7 @@ function tick(X,dt){const set=FEST.set,s=X.s,v=FEST.view3,cm=v.cam;X.t+=dt;X.fra
  /* the song form, squeezed to the song's length (a festival song lasts well under a minute of real time) */
  const u=cl((set.sm||0)/(set.dur||40),0,1),sec=CKIT.section(u*84*4),bar=Math.floor(X.bpos/4);if(sec.sec!==X.lastSec){if(sec.sec=='chorus'&&X.lastSec)X.dropTo=X.bpos+4;X.lastSec=sec.sec}
  const hype=set.hype||.5,E0=cl(.3*hype+.7*sec.e*(.55+.45*hype),0,1),E=X.slow?E0*.7:E0,play=!set.fin&&!set.end,nk=nightK();
- const ctx={beat:X.bpos,bar,energy:E,sec:sec.sec,drop:X.bpos<X.dropTo,slow:X.slow,state:play?'song':'talk',dim:.18+.82*nk};X.E=E;
+ const ctx={beat:X.bpos,bar,energy:E,sec:sec.sec,drop:X.bpos<X.dropTo,slow:X.slow,state:play?'song':'talk',dim:.18+.82*nk};X.E=E;X.sec=sec;
  X.lp.tick(dt,ctx);
  X.band.forEach((b,i)=>{b.tick(dt,X.t,X.bpos,E,play);if((b.role=='gtr'||b.role=='bass'))b.g.rotation.y=b.ry+Math.sin(X.t*.23+i*2)*.22});
  /* crowd uniforms */
