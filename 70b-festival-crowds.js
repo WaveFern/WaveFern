@@ -22,7 +22,8 @@ const FCR={};
 function festCrowdGeo(){if(FCR.top)return;const mk=(fn)=>{const D=xgNew();D.all=1;const B=xgCell(D,30,30);fn((w,h,d,c,x,y,z)=>xgBox(D,w,h,d,c,x+30,y,z+30));return xgGeo(B).translate(-30,0,-30)};
  /* figures face -z (towards their stage) */
  FCR.top=mk(b=>b(.6,.6,.4,'#ffffff',0,.82,0));
- FCR.skin=mk(b=>{b(.52,.53,.3,'#3c4766',0,.26,0);b(.52,.52,.5,'#ffffff',0,1.38,0);b(.56,.34,.36,'#4a3020',0,1.56,.1)});
+ FCR.skin=mk(b=>{b(.52,.53,.3,'#3c4766',0,.26,0);b(.52,.52,.5,'#ffffff',0,1.38,0)});
+ FCR.hair=mk(b=>b(.56,.34,.36,'#ffffff',0,1.56,.1));/* v57: hair and caps are their own instanced mesh so each person has their own colour (they used to be one brown) */
  FCR.arms=mk(b=>{b(.16,.5,.2,'#ffffff',-.39,-.25,0);b(.16,.5,.2,'#ffffff',.39,-.25,0)});
  FCR.flag=mk(b=>{b(.06,4.6,.06,'#9a9a9a',0,2.3,0);b(1.3,.85,.03,'#ffffff',.68,4.1,0)});
  FCR.mat=new THREE.MeshLambertMaterial({vertexColors:true});
@@ -30,7 +31,8 @@ function festCrowdGeo(){if(FCR.top)return;const mk=(fn)=>{const D=xgNew();D.all=
  FCR.ctex=fTex(64,64,(x)=>{x.fillStyle='#2a2430';x.fillRect(0,0,64,64);const C=['#f2c09a','#e0a878','#c68642','#8d5524','#5a3a24','#ffdbac'],T=['#ffffff','#e03a3a','#2f6fd0','#ffe066','#1d1d22','#2fae5a','#ff7ac8','#888888','#ff8a30'];
   for(let i=0;i<150;i++){const a=RI(0,62),b=RI(0,62);x.fillStyle=pick(T);x.fillRect(a,b+1,3,2);x.fillStyle=pick(C);x.fillRect(a+.5|0,b,2,2)}});
  FCR.ctex.magFilter=FCR.ctex.minFilter=THREE.NearestFilter;FCR.ctex.wrapS=FCR.ctex.wrapT=THREE.RepeatWrapping;FCR.cmat=new THREE.MeshLambertMaterial({map:FCR.ctex})}
-const FSHIRT=['#ffffff','#ffffff','#1d1d22','#e03a3a','#2f6fd0','#ffe066','#2fae5a','#ff7ac8','#888888','#ff8a30','#6ad5ff','#b07aff','#f4e1c1','#5a3a24'],FSKIN=['#ffdbac','#f2c09a','#e0a878','#c68642','#8d5524','#5a3a24'];
+/* mostly dark and brown hair like a real crowd, some blonde, red and grey, and about one in nine in a coloured cap */
+const FHAIR=['#1a1410','#1a1410','#241a12','#241a12','#3a2616','#3a2616','#4a3020','#6a4426','#a8803c','#d8b868','#8a3a1e','#9a9a9e','#e03a3a','#2f6fd0','#ffe066','#f4efe4','#2fae5a'],FSHIRT=['#ffffff','#ffffff','#1d1d22','#e03a3a','#2f6fd0','#ffe066','#2fae5a','#ff7ac8','#888888','#ff8a30','#6ad5ff','#b07aff','#f4e1c1','#5a3a24'],FSKIN=['#ffdbac','#f2c09a','#e0a878','#c68642','#8d5524','#5a3a24'];
 function festCrowdBuild(s){festCrowdGeo();const rnd=fRng(fHash('crowd'+s.n)),J=(a)=>(rnd()-.5)*a,[ax0,az0,ax1,az1]=s.area,ox=s.cx,oz=s.oz,f=[],inEx=(x,z,m)=>s.ex.some(e=>x>e[0]-m&&x<e[2]+m&&z>e[1]-m&&z<e[3]+m);
  for(let r=1.2;f.length<s.figs&&r<180;r+=.74*(1+r/45)){const n=Math.max(3,Math.floor(Math.PI*r/(.74*(1+r/45))));for(let k=0;k<n&&f.length<s.figs;k++){const a=(k+.5+J(.5))/n*Math.PI,rr=r+J(.3),x=ox+Math.cos(a)*rr,z=oz+Math.sin(a)*rr;
   if(x<ax0+.4||x>ax1-.4||z<az0||z>az1-.4||inEx(x,z,.5))continue;f.push({x,z,r:rr,ry:Math.atan2(-(ox-x),-(oz-z))+J(.5),s:.88+rnd()*.2,ph:rnd()*6.28,arm:rnd()<.45?2.6+J(.6):J(.3),up:rnd(),dn:(rnd()*4)|0})}}
@@ -41,9 +43,9 @@ function festCrowdBuild(s){festCrowdGeo();const rnd=fRng(fHash('crowd'+s.n)),J=(
  f.forEach((p,i)=>{const k=Math.floor((p.x-ax0)/TS)+','+Math.floor((p.z-az0)/TS);(tm[k]=tm[k]||[]).push(i)});
  Object.keys(tm).forEach(k=>{const ids=tm[k];let cx=0,cz=0,rr=0;ids.forEach(i=>{cx+=f[i].x;cz+=f[i].z});cx/=ids.length;cz/=ids.length;ids.forEach(i=>{rr=Math.max(rr,Math.hypot(f[i].x-cx,f[i].z-cz))});
   const bs=new THREE.Sphere(new THREE.Vector3(cx,1,cz),rr+2.5),gq=g=>{const q=g.clone();q.boundingSphere=bs.clone();return q},
-   T={ids,bs,k:-1,top:new THREE.InstancedMesh(gq(FCR.top),FCR.mat,ids.length),skin:new THREE.InstancedMesh(gq(FCR.skin),FCR.mat,ids.length),arms:new THREE.InstancedMesh(gq(FCR.arms),FCR.mat,ids.length)};
-  ids.forEach((i,j)=>{col.set(FSHIRT[(rnd()*FSHIRT.length)|0]);T.top.setColorAt(j,col);T.arms.setColorAt(j,col);col.set(FSKIN[(rnd()*FSKIN.length)|0]);T.skin.setColorAt(j,col)});
-  [T.top,T.skin,T.arms].forEach(m=>{m.frustumCulled=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.count=0;cr.grp.add(m)});cr.tiles.push(T)});
+   T={ids,bs,k:-1,top:new THREE.InstancedMesh(gq(FCR.top),FCR.mat,ids.length),skin:new THREE.InstancedMesh(gq(FCR.skin),FCR.mat,ids.length),arms:new THREE.InstancedMesh(gq(FCR.arms),FCR.mat,ids.length),hair:new THREE.InstancedMesh(gq(FCR.hair),FCR.mat,ids.length)};
+  ids.forEach((i,j)=>{col.set(FSHIRT[(rnd()*FSHIRT.length)|0]);T.top.setColorAt(j,col);T.arms.setColorAt(j,col);col.set(FSKIN[(rnd()*FSKIN.length)|0]);T.skin.setColorAt(j,col);col.set(FHAIR[(rnd()*FHAIR.length)|0]);T.hair.setColorAt(j,col)});
+  [T.top,T.skin,T.arms,T.hair].forEach(m=>{m.frustumCulled=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.count=0;cr.grp.add(m)});cr.tiles.push(T)});
  /* carpet cells (2 x 2 m) beyond the last figure, nearest first; the draw range shows as many as the crowd needs */
  const rMax=f.length?f[f.length-1].r:0,cells=[];for(let x=ax0+1;x<ax1;x+=2)for(let z=az0+1;z<az1;z+=2){const r=Math.hypot(x-ox,z-oz);if(r>rMax-.5&&!inEx(x,z,1))cells.push([x,z,r])}cells.sort((a,b)=>a[2]-b[2]);
  const Pp=[],U=[],N=[],I=[];cells.forEach((c,i)=>{const y=1.45,u=(rnd()*4|0)*.25,v=(rnd()*4|0)*.25;Pp.push(c[0]-1,y,c[1]-1,c[0]+1,y,c[1]-1,c[0]+1,y,c[1]+1,c[0]-1,y,c[1]+1);U.push(u,v+.5,u+.5,v+.5,u+.5,v,u,v);N.push(0,1,0,0,1,0,0,1,0,0,1,0);const k=i*4;I.push(k,k+2,k+1,k,k+3,k+2)});
@@ -58,7 +60,7 @@ function festAmbient(s){const k=festSlotAt(),r=fRng(fHash('amb'+S.day+':'+s.n+':
 const FQ=new THREE.Quaternion(),FQ2=new THREE.Quaternion(),FV=new THREE.Vector3(),FSV=new THREE.Vector3(),FMX=new THREE.Matrix4(),FAX=new THREE.Vector3(1,0,0),FAY=new THREE.Vector3(0,1,0),FQ3=new THREE.Quaternion(),FAZ=new THREE.Vector3(0,0,1);
 const FFR=new THREE.Frustum(),FPM=new THREE.Matrix4();
 function festCrowdPose(cr,t,force,camr){const f=cr.f,n=Math.min(f.length,Math.max(0,Math.round(cr.C))),hy=cr.hype,live=FEST.set&&FEST.set.st===cr.s,bpm=live?2.1:1.6;
- if(n!==cr.shown){cr.shown=n;force=1;cr.tiles.forEach(T=>{let k=0;while(k<T.ids.length&&T.ids[k]<n)k++;T.k=k;T.top.count=T.skin.count=T.arms.count=k;T.top.visible=T.skin.visible=T.arms.visible=k>0});
+ if(n!==cr.shown){cr.shown=n;force=1;cr.tiles.forEach(T=>{let k=0;while(k<T.ids.length&&T.ids[k]<n)k++;T.k=k;T.top.count=T.skin.count=T.arms.count=T.hair.count=k;T.top.visible=T.skin.visible=T.arms.visible=T.hair.visible=k>0});
   let k=0;cr.fl.forEach((q,j)=>{if(q.i<n){FV.set(q.x,0,q.z);FQ.setFromAxisAngle(FAY,q.ry);FSV.set(1,1,1);FMX.compose(FV,FQ,FSV);cr.flag.setMatrixAt(k,FMX);k++}});cr.flag.count=k;cr.flag.instanceMatrix.needsUpdate=true}
  if(cr.carpet){const need=Math.min(cr.cells,Math.max(0,Math.ceil((cr.C-f.length)/7.4)));if(need!==cr.need){cr.need=need;cr.carpet.geometry.setDrawRange(0,need*6)}cr.carpet.visible=need>0&&!!FEST.view}
  if(cr.carpet&&cr.carpet.visible){const y=Math.max(0,Math.sin(t*bpm*Math.PI))*.05*hy;if(Math.abs(y-cr.carpetY)>.004){cr.carpet.position.y=y;cr.carpetY=y}}
@@ -73,10 +75,10 @@ function festCrowdPose(cr,t,force,camr){const f=cr.f,n=Math.min(f.length,Math.ma
    else if(dn==3){jump=Math.max(0,bo)*.05+(hy>.7&&bo>.85?.12:0)}
    else jump=Math.max(0,bo)*(.04+.26*e);
    if(hy>.8&&live)jump=Math.max(jump,Math.max(0,Math.sin(t*bpm*Math.PI))*.3);
-   FQ.setFromAxisAngle(FAY,ry);FSV.set(p.s,p.s,p.s);FV.set(x,jump,p.z);FMX.compose(FV,FQ,FSV);T.top.setMatrixAt(j,FMX);T.skin.setMatrixAt(j,FMX);
+   FQ.setFromAxisAngle(FAY,ry);FSV.set(p.s,p.s,p.s);FV.set(x,jump,p.z);FMX.compose(FV,FQ,FSV);T.top.setMatrixAt(j,FMX);T.skin.setMatrixAt(j,FMX);T.hair.setMatrixAt(j,FMX);
    FQ2.setFromAxisAngle(FAX,arm);if(az){FQ3.setFromAxisAngle(FAZ,az);FQ2.premultiply(FQ3)}FQ2.premultiply(FQ);FV.y=jump+1.04*p.s;FMX.compose(FV,FQ2,FSV);T.arms.setMatrixAt(j,FMX)}
-  T.top.instanceMatrix.needsUpdate=T.skin.instanceMatrix.needsUpdate=T.arms.instanceMatrix.needsUpdate=true;
-  if(force&&T.top.instanceColor)T.top.instanceColor.needsUpdate=T.skin.instanceColor.needsUpdate=T.arms.instanceColor.needsUpdate=true});
+  T.top.instanceMatrix.needsUpdate=T.skin.instanceMatrix.needsUpdate=T.arms.instanceMatrix.needsUpdate=T.hair.instanceMatrix.needsUpdate=true;
+  if(force&&T.top.instanceColor)T.top.instanceColor.needsUpdate=T.skin.instanceColor.needsUpdate=T.arms.instanceColor.needsUpdate=T.hair.instanceColor.needsUpdate=true});
  if(cr.flag.count){let k=0;cr.fl.forEach(q=>{if(q.i<n){FQ.setFromAxisAngle(FAY,q.ry+Math.sin(t*1.3+q.ph)*.5);FSV.set(1,1,1);FV.set(q.x,Math.max(0,Math.sin(t*bpm*Math.PI+q.ph))*.15*hy,q.z);FMX.compose(FV,FQ,FSV);cr.flag.setMatrixAt(k++,FMX)}});cr.flag.instanceMatrix.needsUpdate=true}}
 
 /* ---- 6. festival-goers walking about, and the crew on build / take-down days ---- */
