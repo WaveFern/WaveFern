@@ -3,10 +3,11 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v57.0.48';
+const GAME_VERSION='v57.0.49';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v57.0.48',n:'Song quality now drives streams per listener and growth (neutral at typical quality)'},
+ {v:'v57.0.49',n:'Song quality now drives streams per listener and growth (neutral at typical quality)'},
+ {v:'v57.0.48',n:'Festival flags and bunting: swaying cloth flags, bunting over the concourse, a gate arch and per-stage flag palettes (282-festival-flags.js)'},
  {v:'v57.0.47',n:'Concert cutscenes fixed: the opening crane shot no longer flies through the stands, cameras stay clear of you and the crowd flags, no more shimmering stripes on the LED wall, and you now move to the beat on stage'},
  {v:'v57.0.46',n:'Tour shows and festival sets look like a filmed concert: real stage rig (truss, LED wall, line arrays, moving lights), a band that plays, live side screens, varied crowd, camera cuts on the beat'},
  {v:'v57.0.45',n:'Christmas part two is live: the Elf Workshop opens, and its cutscene plays once when you join'},
