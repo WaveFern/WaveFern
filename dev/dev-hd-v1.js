@@ -279,7 +279,7 @@ if(uHdA>0.){
   if(h2>.9993){float k=hdH(cell+3.7);add=k<.4?vec3(.95,.95,.88):(k<.75?vec3(.98,.86,.3):vec3(.95,.55,.7));m=0.;}
  }else if(top>.5&&mx>.82&&sat<.09){
   /* snow: faint blue-grey drifts and a few sparkles */
-  m*=pa<.38?.95:1.;if(h>.996)m*=1.08;
+  m*=mix(.975,1.,smoothstep(.28,.5,pa));if(h>.996)m*=1.06;/* v57 look pass: soft drifts (the hard .95 step read as blotches once snow stopped clipping to white) */
  }else if(sat<.09&&lum<.36){
   /* asphalt: grit and soft stains */
   m*=pa<.32?.95:(pa>.7?1.03:1.);if(h>.9)m*=1.09;else if(h<.07)m*=.91;
