@@ -69,6 +69,12 @@ document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest
 const sm=()=>innerWidth<=640||(innerWidth>innerHeight&&innerHeight<=560);
 const fwc=()=>{const b=document.body,on=b.classList.contains('tch')||sm();if(b.classList.contains('fwc')!=on)b.classList.toggle('fwc',on)};
 fwc();addEventListener('resize',fwc);addEventListener('orientationchange',fwc);
+/* Rotation fix: phones (iOS Safari especially) fire resize/orientationchange before innerWidth/innerHeight and the safe-area insets have
+   updated, so the HUD class, the 3D canvas size and the touch buttons were laid out for the old orientation. Re-run them as the size settles. */
+{let t=[];const fix=()=>{try{fwc()}catch(e){}try{gfxSize()}catch(e){}try{if(window.PH&&PH.camOn)camPx()}catch(e){}try{const u=document.getElementById('tch');if(u){u.style.display='none';void u.offsetHeight;u.style.display=''}}catch(e){}};
+ const go=()=>{t.forEach(clearTimeout);t=[0,120,350,800].map(d=>setTimeout(fix,d))};
+ addEventListener('orientationchange',go);try{screen.orientation&&screen.orientation.addEventListener('change',go)}catch(e){}
+ try{let w=innerWidth>innerHeight;visualViewport.addEventListener('resize',()=>{const n=innerWidth>innerHeight;if(n!=w){w=n;go()}})}catch(e){}}
 try{new MutationObserver(fwc).observe(document.body,{attributes:true,attributeFilter:['class']})}catch(e){}
 /* closer camera on phones: the normal view is 9 world units tall, which is ~41 px per unit on a 375 px screen. Aim for ~60 px per
    unit in landscape (portrait is already narrow, so it keeps 1). Runs after the normal camera step and Settings > Camera zoom. */
