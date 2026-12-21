@@ -3,10 +3,13 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v57.0.62';
+const GAME_VERSION='v57.0.65';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v57.0.62',n:'Mobile fixes: Songbook panel and message toasts no longer draw over menus or the phone, soft keyboard no longer hides touch controls, Advent PRESENT labels fit, bigger Songbook close button'},
+ {v:'v57.0.65',n:'Mobile fixes: Songbook panel and message toasts no longer draw over menus or the phone, soft keyboard no longer hides touch controls, Advent PRESENT labels fit, bigger Songbook close button'},
+ {v:'v57.0.64',n:'Phones: surf, skate, fishing and golf now have touch controls (joystick, action buttons, golf finger swing)'},
+ {v:'v57.0.63',n:'Santa outside the Elf Workshop has Santa\'s Songbook again'},
+ {v:'v57.0.62',n:'Mobile: buttons and HUD re-lay out correctly after rotating the phone'},
  {v:'v57.0.61',n:'Snow ground is smooth: the HD detail pass drew hard-edged darker patches on snow, now soft drifts'},
  {v:'v57.0.60',n:'Look pass: warm sun and cool shade by day, amber golden hour, violet dusk, navy nights; snow a step below white and ploughed grey roads (289-look.js)'},
  {v:'v57.0.59',n:'People blink: everyone built with buildChar gets eyelids that close for a moment every few seconds (288-blink.js)'},

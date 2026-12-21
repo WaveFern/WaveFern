@@ -705,7 +705,7 @@ function santaIdle(dt){if(!SH.on||FILM.on)return;const A=L.SANTA;if(!A||A.root.p
  /* he pats his full belly now and then */
  const pat=Math.max(0,Math.sin(t*.55))*(Math.sin(t*.13)>0?1:0);A.armOv=pat>.05?[-.55-pat*.25+Math.sin(t*9)*.08*pat,-.55-pat*.25+Math.sin(t*9+1)*.08*pat]:null;A.armZ=pat>.05?[.45*pat,-.45*pat]:null;A.swing=[Math.sin(t*1.3)*.05,Math.sin(t*1.3+2)*.05];
  A.cheek=.3;safe(()=>L.applySanta(),'as')}
-function talkSanta(){const A=L.SANTA;if(!A)return;A.talk=0;L.talkTo({name:'SANTA',sub:'outside the Elf Workshop',rig:A,theme:null,lines:pk([
+function talkSanta(){const A=L.SANTA;if(!A)return;A.talk=0;L.talkTo({name:'SANTA',sub:'outside the Elf Workshop',rig:A,theme:null,songbook:true,lines:pk([
  ["Ho ho ho! Look at it! The Elf Workshop! My elves haven't stopped hammering since it went up.","That rascal from the shelf blew our toys all over town. Help the Chief Elf put them back together and he'll reward you with a GREEN present.","Mind him, though. His bark is worse than his bite. Mostly."],
  ["Oof. I'm still full, you know. Best meal of the year, thanks to you.","Look for the green sparkles around town. Those are the broken toy pieces. Five of them make a toy!"]])})}
 
