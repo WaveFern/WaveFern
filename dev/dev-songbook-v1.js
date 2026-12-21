@@ -103,10 +103,10 @@ safe(()=>{/* pixel-art present (10x10): red box, gold ribbon and bow */
  const fade=(a,b)=>{a.style.opacity='0';setTimeout(()=>{a.style.display='none'},350);b.style.opacity='0';b.style.display='block';requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.opacity='1'}))};
  const place=()=>{let y=0;try{[ml,document.getElementById('mpb')].forEach(e=>{if(e&&e.style.display!='none'&&e.getClientRects().length)y=Math.max(y,e.getBoundingClientRect().bottom)});if(mm&&mm.style.display!='none')y=Math.max(y,mm.getBoundingClientRect().bottom)}catch(e){}
   if(!y&&tp)return;const t=y?Math.round(y+14)+'px':'34%';if(t!==tp){tp=t;el.style.top=ic.style.top=t}};
- const build=()=>{el=document.createElement('div');el.setAttribute('aria-live','off');el.style.cssText=css+';padding:7px 24px 7px 10px;max-width:230px;pointer-events:none';
-  const x=document.createElement('button');x.type='button';x.textContent='X';x.setAttribute('aria-label','Hide mission panel');x.style.cssText='position:absolute;top:1px;right:1px;width:20px;height:20px;padding:0;background:#000a;color:#ffd75e;border:2px solid #000;font:700 11px Silkscreen,monospace;cursor:pointer;pointer-events:auto';
+ const build=()=>{el=document.createElement('div');el.id='sbkp';el.setAttribute('aria-live','off');el.style.cssText=css+';padding:7px 32px 7px 10px;max-width:230px;pointer-events:none';
+  const x=document.createElement('button');x.type='button';x.textContent='X';x.setAttribute('aria-label','Hide mission panel');x.style.cssText='position:absolute;top:1px;right:1px;width:28px;height:28px;padding:0;background:#000a;color:#ffd75e;border:2px solid #000;font:700 11px Silkscreen,monospace;cursor:pointer;pointer-events:auto';
   x.onclick=e=>{e.stopPropagation();hid=1;fade(el,ic)};el.appendChild(x);el._x=x;
-  ic=document.createElement('button');ic.type='button';ic.setAttribute('aria-label','Show mission panel');ic.style.cssText=css+';width:34px;height:34px;padding:6px;color:#ffd75e;cursor:pointer;pointer-events:auto;font-size:18px';
+  ic=document.createElement('button');ic.type='button';ic.id='sbki';ic.setAttribute('aria-label','Show mission panel');ic.style.cssText=css+';width:34px;height:34px;padding:6px;color:#ffd75e;cursor:pointer;pointer-events:auto;font-size:18px';
   ic.innerHTML=PRES;
   ic.onclick=e=>{e.stopPropagation();hid=0;fade(ic,el)};
   document.body.appendChild(el);document.body.appendChild(ic)};
