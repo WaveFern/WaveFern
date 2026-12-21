@@ -3,10 +3,11 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v57.0.61';
+const GAME_VERSION='v57.0.62';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v57.0.61',n:'Song quality now drives streams per listener and growth (neutral at typical quality)'},
+ {v:'v57.0.62',n:'Song quality now drives streams per listener and growth (neutral at typical quality)'},
+ {v:'v57.0.61',n:'Snow ground is smooth: the HD detail pass drew hard-edged darker patches on snow, now soft drifts'},
  {v:'v57.0.60',n:'Look pass: warm sun and cool shade by day, amber golden hour, violet dusk, navy nights; snow a step below white and ploughed grey roads (289-look.js)'},
  {v:'v57.0.59',n:'People blink: everyone built with buildChar gets eyelids that close for a moment every few seconds (288-blink.js)'},
  {v:'v57.0.58',n:'Driving off the road kicks up dust (snow powder when the ground is snowy) in the home city (284-drive-feel.js)'},
