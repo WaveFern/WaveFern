@@ -16,7 +16,7 @@
  if(!window.FW_FEAT||!XMAS)return;
  if(/[?&]noxmas/.test(location.search))return;
  const R=(a,b)=>a+Math.random()*(b-a),RI=(a,b)=>Math.floor(R(a,b+1)),pk=a=>a[Math.floor(Math.random()*a.length)];
- const SNOW=new THREE.Color('#f1f5fa'),ICE=new THREE.Color('#bfe0f0');
+ const SNOW=new THREE.Color('#dde4ec')/* v57 look pass: snow a step below white so sun and shade both read on it */,ICE=new THREE.Color('#bfe0f0');
  const outdoorXZ=(x,z)=>z<260&&x<880;
  /* the player's own home (and its extension) is left as it was */
  /* only the house itself (and its back wing, once built) is left bare; the garden behind it snows like everywhere else */
@@ -63,10 +63,10 @@
     float green=step(c0.r*1.12,c0.g)*step(c0.b*1.3,c0.g);
     float top=step(.5,normal.y);
     vec3 ice=mix(c0,vec3(.75,.88,.94),top*water*.55*ok);/* water is frozen all winter */
-    vec3 tgt=mix(vec3(.945,.96,.98),vec3(.78,.82,.87),dark);
+    vec3 tgt=mix(vec3(.865,.895,.925),vec3(.55,.59,.65),dark);/* v57 look pass: roads and dark paving stay ploughed grey slush, not white */
     vec3 sn=ice;
     sn=mix(sn,tgt,top*(1.-water)*mix(.9,.88,dark)*mix(1.,1.11,green));/* every grass top turns fully snowy (same white as the lawn texture and the grass blocks) */
-    sn=mix(sn,vec3(.945,.96,.98),(1.-top)*green*step(.9,wq.y)*.72);
+    sn=mix(sn,vec3(.865,.895,.925),(1.-top)*green*step(.9,wq.y)*.72);
     vColor=mix(ice,sn,min(1.,ok+okF)*uSnow);}
 #endif`);
    m.userData.xmsh=sh};
@@ -298,7 +298,7 @@
  const bset=[];let bOn=false;
  function bApply(on){bOn=on;bset.forEach(e=>{e.o.material=on?e.sn:e.orig});
   lawns.forEach(lawn=>{try{const k=lawn.cv.getContext('2d',{willReadFrequently:true}),W2=lawn.cv.width,H2=lawn.cv.height;k.putImageData(lawn.orig,0,0);
-   if(on){/* solid snow, the same white as the snowy grass everywhere else, with a few slightly cooler flecks */k.fillStyle='#f1f5fa';k.fillRect(0,0,W2,H2);k.fillStyle='#e6edf5';for(let i=0;i<W2*H2/8;i++)k.fillRect(RI(0,W2-1),RI(0,H2-1),1,1)}
+   if(on){/* solid snow, the same white as the snowy grass everywhere else, with a few slightly cooler flecks */k.fillStyle='#dde4ec';k.fillRect(0,0,W2,H2);k.fillStyle='#d0d8e2';for(let i=0;i<W2*H2/8;i++)k.fillRect(RI(0,W2-1),RI(0,H2-1),1,1);k.fillStyle='#eaeff5';for(let i=0;i<W2*H2/40;i++)k.fillRect(RI(0,W2-1),RI(0,H2-1),1,1)}
    lawn.map.needsUpdate=true}catch(e){}})}
  const lawns=[];
  /* read pixels through a scratch canvas made with willReadFrequently: the lawn canvases were created elsewhere without it, so asking again on them is ignored and Chrome warns on every readback */
