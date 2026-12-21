@@ -128,6 +128,7 @@ WaveFern (also written "WaveFern game") is a video game: the free browser music 
 Plain-words write-ups of each big WaveFern update, newest first. Feed: https://wavefern.com/newsletter/feed.xml
 
 - [Newsletter index](https://wavefern.com/newsletter/)
+- [Week of 21 Dec: the Elf Workshop opens, and festivals come alive](https://wavefern.com/newsletter/weekly-2026-12-21/): 21 December 2026. Christmas part two is live. Santa's Lodge has become the Elf Workshop. A short cutscene plays once when you join, and then the workshop is there, with a conveyor belt, a tree and a Chief Elf at...
 - [Week of 14 Dec: HD pixel graphics, new shop interiors and a smoother game](https://wavefern.com/newsletter/weekly-2026-12-14/): 14 December 2026. The game has a new look. The HD pixel pass keeps the chunky pixels but adds soft contact shadows, edge lines, night glow, sun glare and moonlight. It is on by default. If it runs slowly on your...
 - [Snow all day and a Christmas profile frame](https://wavefern.com/newsletter/christmas-snow-and-frames/): 6 December 2026. It snows all day, every day, for the whole event. Footprints and tyre tracks fade out in the snow again.
 - [A new Christmas genre for your songs](https://wavefern.com/newsletter/christmas-genre/): 5 December 2026. Open Make a song until 6 January and you will find a Christmas button under the usual genres. It has twenty styles, from sleigh bells to choir to jazz.
