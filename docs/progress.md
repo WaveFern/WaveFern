@@ -2,6 +2,7 @@
 
 Newest first. One line per shipped change; details live in `version.js` (`VERSION_HISTORY`).
 
+- v57.0.68 (2026-12-23): furniture merging (`335`) works again for the starter furniture (the Christmas snow pass had tagged every box, so all were skipped) and the Christmas garlands merge by material: 630 to 429 draw calls a frame at home on High.
 - v57.0.67 (2026-12-23): software review, round 3: swallowed errors are counted (`FW_IGNORED()`), dev-only files left out of the live bundle, `sw.js` for offline play and faster returns.
 - v57.0.66 (2026-12-23): software review, round 2: the boot is five files in a row and the bundle about 20 hashed parts, so the loading screen keeps moving and a release only re-downloads what changed; the WebGL support check frees its context.
 - v57.0.65 (2026-12-23): software review, round 1. Deploys wait for `.github/workflows/check.yml`; only `_site/` is published; update check polls `version.json` every 5 min; save codes carry a version with one migration list (`SC_MIG`), get quotes and ids cleaned, and failed saves tell the player; `#fwmove=` takes career keys only; Firebase/reCAPTCHA load only when needed; music tracks download when played; the menu no longer waits for the stadium; Delete account and a photo opt-in; new privacy page; one live copy of the rules in `firebase-rules/current/` (**needs publishing by James**), mail Worker cap counts only sent mail (**needs deploying by James**). Left for later rounds: see `docs/known-issues.md`.
