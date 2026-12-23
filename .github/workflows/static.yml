@@ -73,7 +73,7 @@ jobs:
       - name: Build the site folder
         run: node tools/build-site.js
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: _site
       # Give GitHub a moment to list the just-uploaded artifact (deploy-pages sometimes could not find it right after upload).
