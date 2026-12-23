@@ -8,3 +8,4 @@
 - 2026-12-23: Cloudflare's analytics beacon stays blocked by the CSP: it would run before the player answers the consent box. Turn it off in Cloudflare rather than allow it.
 - 2026-12-23: Firebase rules cannot limit writes per minute without a counter that today's clients do not write, so that waits for App Check enforcement plus a billing budget alert, not a half-working rule.
 - 2026-12-23: The old-address hop (`00-moved-saves.js`) stays: players who last opened the game on the old address still have careers there. It now imports career keys only.
+- 2026-12-23: The chain of files that wrap `update` (about 60), `worldTick` and `wakeUp` stays. Many wrappers skip or change the inner call depending on the mode, so their order is behaviour: moving them to a hook list is a rewrite of the whole game loop with no speed gain a player would notice. New files should still add as little as they can to the chain.
