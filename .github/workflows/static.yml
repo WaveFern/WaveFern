@@ -62,7 +62,7 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/tz" terser@5.51.4
           TERSER_DIR="$RUNNER_TEMP/tz" node tools/build-dev-bundle.js
-      # One-request script bundle for the live game (fw-bundle.js). Rewrites index.html in the deployed copy only and keeps the original as
+      # One-request script bundle for the live game (about 20 fw-bundle-<hash>.js parts). Rewrites index.html in the deployed copy only and keeps the original as
       # index-src.html. A script that does not parse stops the deploy. Must run after the dev bundle step.
       - name: Build production bundle
         timeout-minutes: 5
