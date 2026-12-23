@@ -20,7 +20,7 @@ const NTL=[];/* labels not yet known to be a name tag or a sign */
 
 /* the page layer that holds the tags: above the 3D view, below the HUD, menus and toasts */
 const NTAG={box:null,list:[]};
-function ntBox(){if(NTAG.box)return NTAG.box;const d=document.createElement('div');d.id='ntags';const h=document.getElementById('hud');document.body.insertBefore(d,h||document.body.firstChild);return NTAG.box=d}
+function ntBox(){if(NTAG.box)return NTAG.box;const d=document.createElement('div');d.id='ntags';d.setAttribute('aria-hidden','true');/* floating names over people: drawn for the eye, noise for a screen reader */const h=document.getElementById('hud');document.body.insertBefore(d,h||document.body.firstChild);return NTAG.box=d}
 {const st=document.createElement('style');st.textContent=
  '#ntags{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}'+
  /* v49.33.0: in the game's own style (v49.33.1: bigger): the pixel font on a dark panel with a hard black edge and drop shadow, and a little pixel tail */

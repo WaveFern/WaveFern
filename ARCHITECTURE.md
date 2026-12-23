@@ -7,9 +7,9 @@ Keep it accurate: update it in the same commit as any structural change (new fil
 
 WaveFern is a static browser game (GitHub Pages; the repo has no build step, but the deploy workflow bundles and minifies the scripts into `fw-bundle.js`, see §4). Everything is **classic `<script>` files sharing one global scope**, loaded by `index.html` in the order the tags appear. There are no ES modules and no imports: a file uses a function or variable simply because an earlier file declared it.
 
-- 257 game scripts in the repo root + 67 files in `dev/` = **324 local script tags** in `index.html` (checked by `tools/check-globals.js`). Every root script is loaded; there are no orphan scripts. Other `.js` files (`tools/`, `wiki/`, `trailer/` etc.) are not part of the game page.
+- About 310 game scripts in the repo root + 100 files in `dev/` = **407 local script tags** in `index.html` (checked by `tools/check-globals.js`). Every root script is loaded; there are no orphan scripts. Other `.js` files (`tools/`, `wiki/`, `trailer/` etc.) are not part of the game page.
 - Three.js r128 (CDN, with a cdnjs fallback) renders the 3D world. The "computer", phone and menus are plain DOM (`style.css`, see `docs/THEMES.md`).
-- Firebase (Auth, Firestore, Analytics) is optional: the game runs fully offline as a guest. Rules are in `firebase-rules/<version>/` (Firestore + Realtime Database). **Security rules for every change: `docs/SECURITY_CHECKLIST.md`.**
+- Firebase (Auth, Firestore, Analytics) is optional: the game runs fully offline as a guest. Rules are in `firebase-rules/current/` (Firestore + Realtime Database). **Security rules for every change: `docs/SECURITY_CHECKLIST.md`.**
 - Version and changelog live in `version.js` (`GAME_VERSION`, `VERSION_HISTORY`). Bump both in the same commit as every change.
 
 ### The "patch layering" style (most important thing to understand)
@@ -130,6 +130,8 @@ The real order is the order of tags in `index.html`, not file numbers. Known non
 - `208-onboarding` → `213-public-profile` → `209-founder-cloud` / `209-carlos` / `209-alfonso`; `158z-responsive` after `215`; `dev-menu-sync-v1` before `216-friends-hub`.
 - Cache-busting `?v=` query strings in `index.html` are per file; bump the one for a file you change (and `GAME_VERSION`), or players keep the old file.
 - The dev bundle builder (`tools/build-dev-bundle.js`) and `dev/index.html` read the script list from `index.html`, so adding a tag there is all that is needed, but **renaming or moving a file needs those and `tools/*` checked**.
+- **Checks before every deploy**: `.github/workflows/check.yml` (every pull request, and called by `static.yml` before `deploy`; a failure stops the deploy) runs `check-globals`, `bump.js check`, `seal-test`, the mail Worker tests, the database rules tests in the emulators, and `load-test` against the built site.
+- **What is published**: only `_site/`, made by `tools/build-site.js` from the built copy: no `docs/`, `tools/`, `worker/`, `firebase-rules/`, `*.md` or dotfiles. A new top-level folder is published unless it is added to the skip list there. It also writes `version.json` (`{v,n,s}`: build id, number of builds, shown number), which `94-update-check.js` polls every 5 minutes; it does not exist when you serve the repo, and the 404 is ignored. The bundle holds the build ids of `VERSION_HISTORY` without the notes: `versions.html` reads those from `version.js`.
 - **Production bundle**: `.github/workflows/static.yml` runs `tools/build-prod-bundle.js` on the deployed copy only. It joins every local script after the 3D library into `fw-bundle.js` (run in the same order, each as its own classic script) and rewrites that copy's `index.html`; the original page is kept as `index-src.html`. An inline fallback writes the normal tags (from the first script the bundle had not run) if the bundle is missing or stops. Nothing is committed from this step, so edit scripts and tags as usual. `index.html` also has `modulepreload` links for the three Firebase files (keep the version equal to `FB_V` in `86-google-signin.js`).
 - No dynamic script loading of game files exists. The only runtime script injection is `161-multiplayer.js` (loads PeerJS from a list of CDNs) and `dev/index.html` (re-serves the tag list). Keep both working.
 
@@ -141,6 +143,9 @@ The real order is the order of tags in `index.html`, not file numbers. Known non
 - Cloud saves (`86-google-signin.js`, `86-vault-cloud.js`): when signed in, careers live under `fw_u_{uid}_save_N` and Firestore holds a second copy; on sign-in the **cloud save wins** over a guest career, and a cloud load never overwrites a career with an empty or unreadable one. Signing out keeps the cloud copy and the device careers.
 - `12-reset.js` holds the scheduled fresh start (`RS`) with Founder rewards (`206`, `209-founder-cloud`).
 - Adding a saved field: add a default in `S` (`02-data.js`) so old saves load, never rely on it existing, and bump nothing in the codec.
+- **Loading a save** (`loadCode`): decode, `scClean2` (strips `<`/`>`), `scSafe` (quotes that could break out of an inline handler), `scIds` (whole-number ids), then `scMigrate`, which runs the ordered list `SC_MIG` from the save's own version. `SAVE_V` is the length of that list and is written as `v` in every code. To change old saves, append one function to `SC_MIG`; never edit or remove an earlier one. A code with a higher `v` is refused (`scNewer`), and a newer cloud save is neither loaded nor overwritten.
+- **A save that cannot be written** goes through `saveFail` (console, and a message to the player at most every 5 minutes).
+- **Accounts**: Firebase loads at boot only for a signed-in player or a sign-in in progress (`FB_AUTO` in `86-google-signin.js`); otherwise it loads when sign-in, Multiplayer or the Leaderboard opens. `acctDelete` (`86-vault-cloud.js`, Settings > Save) removes everything the account has online: a new place that stores data per account must be added there and to `privacy/index.html`.
 
 ## 6. Development guidance
 

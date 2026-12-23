@@ -173,7 +173,7 @@ function regAuth(){/* v55.30.5: the rooms rules now need a Google account, so th
  if(NET.ra)return NET.ra;if(typeof FB_ON=='undefined'||!FB_ON)return Promise.reject('off');const u='https://www.gstatic.com/firebasejs/'+FB_V+'/firebase-';
  return NET.ra=Promise.all([import(u+'app.js'),import(u+'auth.js'),import(u+'firestore.js'),import(u+'app-check.js').catch(()=>null)]).then(([a,m,f,ac])=>{const app=a.initializeApp(FB_CFG,'rooms');fbAppCheck(ac,app);const au=m.getAuth(app);
   return(au.currentUser?Promise.resolve(au.currentUser):m.signInAnonymously(au).then(r=>r.user)).then(usr=>({uid:usr.uid,F:f,D:f.getFirestore(app)}))}).catch(e=>{NET.ra=null;throw e})}
-function regBeat(){if(NET.regT||!isHost())return;const w=()=>{if(NET.closed||!NET.on)return;
+function regBeat(){if(NET.regT||!isHost())return;if(typeof FBU=='undefined'||!FBU)return;/* the rules only accept signed-in hosts, so a guest host does not load Firebase for a write that is always refused */const w=()=>{if(NET.closed||!NET.on)return;
   regAuth().then(r=>r.F.setDoc(r.F.doc(r.D,'rooms',MPS.code),{code:MPS.code,band:String(MPS.band||'Band').slice(0,24),n:Object.keys(MB).length,uid:r.uid,t:Date.now()})).then(()=>{if(NET.regBad){NET.regBad=0;try{say('Room list: registered.')}catch(e){}}console.log('[rooms] registered',MPS.code)},e=>{const c=(e&&e.code)||String(e);console.warn('[rooms] register failed',c,e);if(!NET.regBad){NET.regBad=1;try{say('Admin room list: could not register this room ('+c+').')}catch(x){}}})};
  w();NET.regT=setInterval(w,20000);addEventListener('visibilitychange',()=>{if(!document.hidden)w()});addEventListener('online',w)}
 window.mpAdminJoin=c=>{try{mpJoinUI();$('mpcd').value=c;mpFind()}catch(e){console.error(e)}};
@@ -192,7 +192,7 @@ function hostData(c,d){if(!d||!d.t)return;
   const cl=Object.values(MB).find(m=>m.inst==d.inst&&m.id!==c.peer&&m.id!==ME.id);if(cl&&(!NET.conns[cl.id]||!NET.conns[cl.id].open||cl.nm==d.nm))drop(cl.id);
   const L=Object.values(MB).filter(m=>m.id!==c.peer);
   NET.seenU=NET.seenU||{};if(NET.lock&&!NET.seenU[gu]){try{c.send({t:'no',why:'The host has locked this room, so no new players can join right now.'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},1500);return}
-  const kd=!d.ad&&(NET.kk[c.peer]||(d.uid&&NET.kk['u'+d.uid]));
+  const kd=NET.kk[c.peer]||(d.uid&&NET.kk["u"+d.uid]);
   const no=kd?'The host removed you from this room.':L.length>=MAXN?'The room is full.':L.some(m=>m.inst==d.inst)?'Someone in the room already plays '+(INS[d.inst]?INS[d.inst].n:'that')+'.':!INS[d.inst]?'Unknown instrument.':'';
   if(no){try{c.send({t:'no',why:no})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},1500);return}
   NET.seenU[gu]=1;c.mp=1;NET.conns[c.peer]=c;MB[c.peer]=Object.assign(MB[c.peer]||{},{ad:d.ad?1:0,fd:d.fd?1:0,id:c.peer,uid:String(d.uid||'').slice(0,16),nm:String(d.nm||'Player').slice(0,24),inst:d.inst,look:d.look||null,rd:null,zone:'menu'});
@@ -243,6 +243,7 @@ const FB={vc:{},un:[],gun:[],r:null};
 let FBRP=null;
 function rtdb(){if(FBRP)return FBRP;if(typeof FB_ON=='undefined'||!FB_ON)return Promise.reject(new Error('off'));
  const u='https://www.gstatic.com/firebasejs/'+FB_V+'/firebase-';
+ if(!FBA&&typeof fbLoad=='function')fbLoad().catch(()=>{});/* sign-in code loads on demand now */
  const waitA=()=>new Promise((res,rej)=>{let n=0;const t=setInterval(()=>{if(FBA){clearInterval(t);res()}else if(++n>300){clearInterval(t);rej(new Error('auth'))}},100)});
  return FBRP=waitA().then(()=>FBA.authStateReady()).then(()=>import(u+'database.js')).then(R=>{const usr=FBA.currentUser;if(!usr||usr.isAnonymous)throw new Error('Google sign-in needed');
   return FB.r={R,db:R.getDatabase(FBA.app,RTDB_URL),uid:usr.uid}}).catch(e=>{FBRP=null;throw e})}
@@ -815,7 +816,7 @@ function frPresence(){const r=FR.r;if(!r||!FR.h)return;const{R,db,uid}=r,o={h:FR
 function frWhy(R,db,uid){const h=FR.h;if(!h)return;R.get(R.ref(db,'f/n/'+h)).then(n=>{const v=n.val();
  if(!n.exists()){FR.why='f/n/'+h+' is missing';console.warn('[friends] presence refused: username entry f/n/'+h+' is missing, re-creating it');FR.pbo=0;return R.update(R.ref(db),{['f/n/'+h]:uid,['f/u/'+uid+'/t']:R.serverTimestamp()}).then(()=>{FR.pk='';FR.pw=0;frPresence()},e=>console.warn('[friends] could not re-create f/n/'+h,e&&e.code))}
  if(v!==uid){FR.why='@'+h+' belongs to another account';console.warn('[friends] presence refused: @'+h+' is owned by another account in the database (f/n/'+h+'). Pick a new username in Friends.');FR.pbo=Date.now()+36e5;return}
- FR.why='rules refused the write (username is yours)';console.warn('[friends] presence refused although @'+h+' is yours: check the published database rules match firebase-rules/v55.52.27')}).catch(e=>console.warn('[friends] presence check failed',e&&e.code))}
+ FR.why='rules refused the write (username is yours)';console.warn('[friends] presence refused although @'+h+' is yours: check the published database rules match firebase-rules/current')}).catch(e=>console.warn('[friends] presence check failed',e&&e.code))}
 setInterval(()=>{try{if(!FR.on)frStart();else frPresence()}catch(e){}},4000);
 /* v55.50.0: a hidden tab shows offline to friends after 5s (debounced, so quick tab flicks write nothing); back online at once on return. onDisconnect still removes o. */
 document.addEventListener('visibilitychange',()=>{try{if(document.hidden){FR.hs=Date.now();setTimeout(()=>{try{if(document.hidden)frPresence()}catch(e){}},5200)}else{FR.hs=0;FR.pbo=0;frPresence()}}catch(e){}});

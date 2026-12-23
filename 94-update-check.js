@@ -1,16 +1,18 @@
 /* ---------- update notice ----------
-   Every 20 seconds while visible (and on tab return, focus, reconnect, with retry after a failed fetch) checks version.js on the server.
-   Any newer build (patch included) shows the notice with the player-facing number (fwShowVer, v2.N).
+   Every 5 minutes while visible (and on tab return, focus, reconnect, with retry after a failed fetch) checks version.json on the server:
+   about 60 bytes {v: build id, n: history length, s: shown number}, written at deploy by tools/build-site.js from version.js.
+   It used to download all of version.js (128 KB zipped) every 20 seconds.
+   Any newer build (patch included) shows the notice with the player-facing number (v2.N).
    Update saves the game (and to the cloud when signed in), refreshes the cached game files, then reloads. */
 const UPD={seen:null,busy:0};
-/* v55.49.1: checks while the tab is visible (every 20 s), the moment it comes back (visibility, focus, pageshow, online), and retries a failed fetch
-   after 5/10/20/40 s. Never checks while hidden (no battery drain). Calls closer than 4 s apart are skipped; the request is the tiny version.js with a cache-busting query. */
-UPD.last=0;UPD.fail=0;UPD.rt=0;
+/* never checks while hidden (no battery drain). Calls closer than 60 s apart are skipped; a failed fetch retries after 5/10/20/40 s.
+   version.json only exists on the deployed site: a local copy gets a 404 and stays quiet. */
+UPD.last=0;UPD.fail=0;UPD.rt=0;UPD.every=300000;UPD.gap=60000;
 function updCheck(force){if(UPD.busy||location.protocol=='file:'||document.hidden)return;
- const n=Date.now();if(!force&&n-UPD.last<4000)return;UPD.last=n;clearTimeout(UPD.rt);
- fetch('version.js?t='+n,{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{UPD.fail=0;const m=t.match(/GAME_VERSION\s*=\s*'([^']+)'/);
-  const ids=[...t.matchAll(/^ \{v:'([^']+)'/gm)].map(x=>x[1]);/* v56.0.232: also needs the server history to be at least as long as ours, so a build that is ahead of the deployed one (v2.612 running, v2.611 live) never offers a downgrade */
-  if(m&&updNewer(m[1],GAME_VERSION)&&(!ids.length||typeof VERSION_HISTORY=='undefined'||ids.length>=VERSION_HISTORY.length)&&m[1]!=UPD.seen)updShow(m[1],fwShowVer(m[1],ids))}).catch(()=>{if(UPD.fail<4)UPD.rt=setTimeout(()=>updCheck(1),5000*Math.pow(2,UPD.fail++))})}
+ const n=Date.now();if(!force&&n-UPD.last<UPD.gap)return;UPD.last=n;clearTimeout(UPD.rt);
+ fetch('version.json?t='+n,{cache:'no-store'}).then(r=>r.ok?r.json():r.status==404?null:Promise.reject()).then(d=>{UPD.fail=0;if(!d||typeof d.v!='string'||!/^v\d+\.\d+\.\d+$/.test(d.v))return;
+  /* v56.0.232: also needs the server history to be at least as long as ours, so a build that is ahead of the deployed one (v2.612 running, v2.611 live) never offers a downgrade */
+  if(updNewer(d.v,GAME_VERSION)&&(typeof VERSION_HISTORY=='undefined'||+d.n>=VERSION_HISTORY.length)&&d.v!=UPD.seen)updShow(d.v,/^v[12]\.\d+$/.test(d.s||'')?d.s:d.v)}).catch(()=>{if(UPD.fail<4)UPD.rt=setTimeout(()=>updCheck(1),5000*Math.pow(2,UPD.fail++))})}
 /* v56.0.118: any newer build (major, minor or patch) triggers the notice, since players now see every build as its own v2.N number.
    Compares the build ids part by part: 'v56.0.118' > 'v56.0.117'. */
 function updNewer(a,b){const p=v=>String(v).replace(/^v/,'').split('.').map(x=>parseInt(x,10)||0);const x=p(a),y=p(b);
@@ -37,6 +39,6 @@ function updGo(){if(UPD.busy)return;UPD.busy=1;try{sessionStorage.setItem('fw_up
   if(window.FW_DEV)todo.push('/dev/bundle.json');
   return Promise.all(todo.map(u=>fetch(u,{cache:'reload'}).catch(()=>{})))}).catch(()=>{}),8000);
  Promise.all([cloud,fresh]).then(()=>{if(b)b.textContent='Updating…';location.replace(location.pathname+'?r='+Date.now())})}
-setTimeout(updCheck,5000);setInterval(updCheck,20000);
+setTimeout(updCheck,5000);setInterval(updCheck,UPD.every);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck()});
 ['focus','pageshow','online'].forEach(e=>addEventListener(e,()=>updCheck()));

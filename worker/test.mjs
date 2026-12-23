@@ -35,6 +35,7 @@ r = await handle(rq('/verify', {}), env, fake); ok('no token refused', r.status 
 r = await handle(rq('/reset', { email: 'x@y.co' }), env, fake); const a = await r.text(); ok('reset known address sends', sent.length === 2 && a === '{"ok":true}');
 known = false; r = await handle(rq('/reset', { email: 'nobody@y.co' }), env, fake); ok('reset unknown address same answer, no mail', (await r.text()) === a && sent.length === 2);
 r = await handle(rq('/reset', { email: 'x@y.co' }), env, fake); ok('reset cooldown still answers ok', (await r.text()) === a && sent.length === 2);
+{ const g = () => JSON.parse(kv.get([...kv.keys()].find(k => k.startsWith('g-')))).n; ok('daily cap counts only sent mail', g() === sent.length); }
 r = await handle(rq('/reset', { email: 'bad' }), env, fake); ok('bad email 400', r.status === 400);
 r = await handle(rq('/reset', { email: 'x@y.co' }, { Origin: 'https://evil.com' }), env, fake); ok('other origin refused', r.status === 403);
 r = await handle(new Request('https://w.test/reset', { method: 'GET', headers: { Origin: 'https://wavefern.com' } }), env, fake); ok('GET refused', r.status === 403);

@@ -4,7 +4,7 @@ Read this before touching: multiplayer/friends/leaderboard/profile code, anythin
 Threat model: WaveFern is a static page. **Everything in the browser is attacker-controlled** (JS, saves, `localStorage`, `FBU`, `isAdmin()`, messages from a host or bandmate). Only the Firebase rules, Firebase Auth and Firebase's own servers are trusted. Last audit: v55.30.18 (20 Nov 2026, outside audit).
 
 ## 1. Rules (the real security boundary)
-- [ ] Rules live in `firebase-rules/<version>/` (`firestore.rules`, `database.rules.json`). Change them there, bump the folder name to the game version, fix every path mention (`grep -rn "firebase-rules/"`).
+- [ ] Rules live in `firebase-rules/current/` (`firestore.rules`, `database.rules.json`). One copy only; older versions are in git history. CI runs `tools/rules-test.js` against it before every deploy.
 - [ ] Every Firestore/RTDB write is limited to the writer's own uid, bounded in size and shape (`hasOnly`, length and number limits, regexes with no `<>"`), and `auth != null` alone is **not** enough: use `google()` (Firestore) or `auth.token.firebase.sign_in_provider === 'google.com'` (RTDB) so free anonymous accounts cannot be used for spam.
 - [ ] Anything a player can create in bulk (usernames, rooms, profiles) needs a one-per-account rule or an accepted, documented limit. Usernames: created only in the same batch as `profiles/{me}.h` and only when the old name is released.
 - [ ] Anything that grants a privilege (admin, Founder, DEV, gifts, usernames) is decided by the rules or by a fixed uid list, never by a field the player writes.
@@ -30,8 +30,8 @@ Threat model: WaveFern is a static page. **Everything in the browser is attacker
 - [ ] The `/dev/` password gate is a convenience, not security (hash is public, scripts are public). The dev build must stay cut off from the cloud (`dev/dev-shim.js`).
 
 ## 4. Saves and client-side data
-- [ ] Never trust a loaded save, `localStorage` value or `#fwmove=` import for anything that affects other players. Leaderboard and profile numbers are self-reported: rules only bound them. Tainted careers (`S.tainted`, `S.cheat`) must stay off the leaderboard.
-- [ ] Do not remove old save decoders, but unsigned codes stay refused (`SEAL_LEGACY_UNTIL`). New string fields in `S` get `<`/`>` stripped on load (`scClean2`).
+- [ ] Never trust a loaded save, `localStorage` value or `#fwmove=` import (career keys only, `00-moved-saves.js`) for anything that affects other players. Leaderboard and profile numbers are self-reported: rules only bound them. Tainted careers (`S.tainted`, `S.cheat`) must stay off the leaderboard.
+- [ ] Do not remove old save decoders, but unsigned codes stay refused (`SEAL_LEGACY_UNTIL`). New string fields in `S` get `<`/`>` stripped (`scClean2`), handler-breaking quotes replaced (`scSafe`) and ids forced to whole numbers (`scIds`) on load. Still escape them where they are drawn.
 
 ## 5. Secrets and config
 - [ ] The Firebase web config (`apiKey`, `projectId`, `appId`, `databaseURL`) is public by design. Never commit a service account, admin SDK key, OAuth client secret, GitHub token or `.env`. Run `grep -rIn -E "AIza|BEGIN .*PRIVATE|ghp_|github_pat_|sk-" --exclude-dir=node_modules .` before merging: only the public web key may match.
@@ -39,7 +39,8 @@ Threat model: WaveFern is a static page. **Everything in the browser is attacker
 
 ## 6. Deploy and dependencies
 - [ ] `.github/workflows/static.yml` keeps minimal `permissions`, no secrets, no `pull_request_target`, actions pinned to a major version, npm installs pinned to a version.
-- [ ] Everything in the repo root is published. Do not add private notes, keys, exports or save files to the repo.
+- [ ] Only what `tools/build-site.js` copies to `_site/` is on the website, but the repo itself is public. Do not add private notes, keys, exports or save files.
+- [ ] The deploy waits for `check.yml`. Do not add `continue-on-error` to a check or to the bundle or site steps.
 - [ ] CDN scripts: pinned version + SRI hash. The CSP (`index.html`) cannot be strict because the game uses inline handlers; keep `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`.
 - [ ] GitHub Pages cannot send `X-Frame-Options` / `frame-ancestors`; putting the domain behind Cloudflare would allow it.
 

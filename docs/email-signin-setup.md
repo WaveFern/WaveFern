@@ -6,7 +6,7 @@ Email + password sign-in next to Google. No Firebase Blaze plan: a free Cloudfla
 1. **Resend:** Domains > Add `wavefern.com`, add the DNS records it shows, wait for "Verified". Create an API key (sending access, that domain only). Keep it private.
 2. **Firebase console (project waveferndata):** Authentication > Sign-in method > enable **Email/Password** (Email link off). Keep "Link accounts that use the same email" on (default).
 3. **Firebase/Google Cloud: a service account for the Worker.** Google Cloud console > IAM > Service accounts > Create, name `wavefern-mail`, give it **only** the role *Firebase Authentication Admin*. Keys tab > Add key > JSON. Keep the file private; never put it in the repo or chat.
-4. **Publish the rules:** `firebase-rules/v56.0.4/firestore.rules` and `database.rules.json`. Safe to do first: Google players are unaffected.
+4. **Publish the rules:** `firebase-rules/current/firestore.rules` and `database.rules.json`. Safe to do first: Google players are unaffected.
 5. **Cloudflare (free account):** on a computer, in the repo's `worker/` folder:
    - `npx wrangler login`
    - `npx wrangler kv namespace create RL`, paste the printed id into `wrangler.toml`

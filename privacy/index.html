@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><script>/* anti-embed: other sites may not frame WaveFern (GitHub Pages cannot send frame-ancestors). Same-origin frames (our own trailer page) are allowed. */(function(){if(window.top===window.self)return;try{if(window.top.location.origin===location.origin)return}catch(e){}try{document.documentElement.style.display="none"}catch(e){}try{window.top.location=window.self.location.href}catch(e){}try{document.open();document.write("");document.close()}catch(e){}})();</script><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://www.gstatic.com https://www.google.com https://apis.google.com https://www.googletagmanager.com https://www.google-analytics.com https://www.youtube.com https://s.ytimg.com https://*.firebasedatabase.app"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><script>/* anti-embed: other sites may not frame WaveFern (GitHub Pages cannot send frame-ancestors). Same-origin frames (our own trailer page) are allowed. */(function(){if(window.top===window.self)return;try{if(window.top.location.origin===location.origin)return}catch(e){}try{document.documentElement.style.display="none"}catch(e){}try{window.top.location=window.self.location.href}catch(e){}try{document.open();document.write("");document.close()}catch(e){}})();</script><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/three@0.128.0/ https://cdn.jsdelivr.net/npm/peerjs@1.5.4/ https://unpkg.com/three@0.128.0/ https://unpkg.com/peerjs@1.5.4/ https://www.gstatic.com/firebasejs/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://apis.google.com https://www.googletagmanager.com https://www.google-analytics.com https://*.firebasedatabase.app"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Privacy Policy | WaveFern</title>
 <meta name="description" content="What information WaveFern, the free browser music career game, uses, why, and the choices you have.">
 <link rel="canonical" href="https://wavefern.com/privacy/">
@@ -12,9 +12,9 @@
 <header id="top"><a id="logo" href="/" class="px">WAVEFERN<small>Music career sim</small></a><a class="btn go play" href="/">Play free</a></header>
 <div id="wrap"><main id="main"><article class="panel">
 <h1>Privacy Policy</h1>
-<p class="upd">Last updated 28 November 2026</p>
+<p class="upd">Last updated 23 December 2026</p>
 <p class="lead">WaveFern is a free browser game made by James Hutchinson and Rowan Burton ("we", "us"). This page explains what information the game and this website use, why, and the choices you have. We keep it short because we collect very little.</p>
-<div class="note"><b>The short version.</b> You can play without an account, and then your game is saved only in your own browser. Signing in, with Google or with an email and password, is optional and is used for cloud saves and band rooms. Google Analytics only runs if you allow it, and you can turn it off any time in Settings &gt; Game. We never sell your data and there are no ads.</div>
+<div class="note"><b>The short version.</b> You can play without an account, and then your game is saved only in your own browser. Signing in, with Google or with an email and password, is optional and is used for cloud saves, band rooms, friends, public profiles and the leaderboard. You can delete your account yourself in Settings &gt; Save. Google Analytics only runs if you allow it, and you can turn it off any time in Settings &gt; Game. We never sell your data and there are no ads.</div>
 
 <h2 id="collect">What we collect and why</h2>
 <h3>Playing as a guest</h3>
@@ -25,8 +25,18 @@
 <p>If you choose to create an account with an <b>email address and password</b>, we receive the email address and password you type. Firebase Authentication keeps the password only in scrambled (hashed) form, so we cannot read it. We send you a confirmation email, and a password-reset email if you ask for one, from no-reply@wavefern.com. These emails are made by a small service we run on Cloudflare Workers and delivered by Resend, so both of them process your email address to send the message. Until you confirm your address the account has no access to cloud saves, friends or band rooms. You can ignore the email and nothing is created that you can use.</p>
 <p>Your cloud save is stored in Google Cloud Firestore and contains your saved game, your in-game day, your artist name and the time it was saved. The game's admin (one of the makers) can view saves to help with problems and to send in-game gifts. Other players cannot see your save.</p>
 
+<h3>Public profile, username and leaderboard (only with an account)</h3>
+<p>When you are signed in and have chosen a username, the game publishes a profile that <b>every signed-in player can see</b>: your username, artist name, bio, fame level, monthly listeners, top five songs with their streams, achievements, band name and instrument, Founder badge, the date your account was made and your profile picture border. A profile picture is shown only if you upload one or switch on your Google photo in Edit profile; your Google photo is off until you do.</p>
+<p>Your leaderboard row is also visible to signed-in players: artist name, days played, listeners, streams, money, fame level, songs, followers and Founder badge. We never publish your email address or Google name.</p>
+
+<h3>Friends</h3>
+<p>If you use Friends we store your username, display name, friends list, requests, blocked players, room invites and nudges in Firebase Realtime Database. Friends can see when you are online and which band room you are in. Someone you send a request to sees your username and display name.</p>
+
+<h3>Protection against bots (reCAPTCHA)</h3>
+<p>When the sign-in code loads (you open Sign in, or you are already signed in on this browser), Google reCAPTCHA Enterprise checks that requests come from the real game (Firebase App Check). Google receives your IP address, browser details and how the page is used, and may set a cookie. The <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a> and <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Terms</a> apply. If you play as a guest and never open Sign in, reCAPTCHA is not loaded by the game.</p>
+
 <h3>Band rooms (multiplayer)</h3>
-<p>Band rooms need a sign-in (Google, or an email account you have confirmed). To run a room we use the room code, the band name, the player name you type, your instrument and the game updates that go between band members (such as songs, chats with in-game artists and positions). These are sent through Firebase Realtime Database (hosted by Google in Europe) and through PeerJS, which helps browsers connect to each other directly. When browsers connect directly, the other players' browsers can see your IP address. A small room record (room code, band name, player count and the host's user ID) is used to show your rooms list. Only play in rooms with people you know.</p>
+<p>Band rooms need a sign-in (Google, or an email account you have confirmed). To run a room we use the room code, the band name, the player name you type, your instrument and the game updates that go between band members (such as songs, chats with in-game artists and positions). These are sent through Firebase Realtime Database (hosted by Google in Europe) and through PeerJS, which helps browsers connect to each other directly. When browsers connect directly, the other players' browsers can see your IP address. When a direct connection is not possible, the same messages pass through a relay server instead: Firebase Realtime Database or a public relay run by Metered (Open Relay). Google and Twilio servers help browsers find each other and see your IP address while doing so. A small room record (room code, band name, player count and the host's user ID) is used to show your rooms list. Only play in rooms with people you know.</p>
 
 <h3>Analytics (only if you allow it)</h3>
 <p>When you first open the game we ask whether you allow anonymous usage stats. If you say yes, Google Analytics for Firebase counts visits and a few game events: starting a career, recording or releasing a song, releasing an album, signing to a label and reaching day milestones, along with the game version and in-game day. We do not send names, emails, save data or account IDs. Google will still receive standard technical information such as your IP address (used for an approximate location), device and browser type, and will store an identifier in a cookie or local storage. You can change your choice any time in <b>Settings &gt; Game &gt; Analytics</b>. If you say no, Google Analytics is not loaded at all.</p>
@@ -35,7 +45,7 @@
 <p>If you <a href="/contact/">email us</a>, we receive your email address and your message. We only use them to read and reply to you.</p>
 
 <h3>Hosting, fonts and code libraries</h3>
-<p>The website is hosted on GitHub Pages. Fonts come from Google Fonts, and code libraries are loaded from cdnjs (Cloudflare), jsDelivr and unpkg. Like any website, these services receive your IP address and browser details when your browser downloads files from them, and they may keep short-term logs for security and performance. We do not get access to those logs.</p>
+<p>The website is hosted on GitHub Pages. Fonts come from Google Fonts, and code libraries are loaded from jsDelivr and unpkg, brand fonts from Adobe Fonts when you open those screens. Like any website, these services receive your IP address and browser details when your browser downloads files from them, and they may keep short-term logs for security and performance. We do not get access to those logs.</p>
 
 <h2 id="storage">Cookies and storage on your device</h2>
 <p>WaveFern does not use advertising cookies. It stores the following in your browser:</p>
@@ -43,26 +53,27 @@
 <tr><td>Local storage (keys starting <code>fw_</code>)</td><td>Your careers, backups, settings and choices, including your analytics choice</td><td>Yes, the game needs this to save</td></tr>
 <tr><td>Session storage</td><td>Remembers things for the current tab only, such as which band room you are in</td><td>Yes</td></tr>
 <tr><td>Firebase sign-in storage (IndexedDB)</td><td>Keeps you signed in, only if you sign in</td><td>Only with sign-in</td></tr>
+<tr><td>Google reCAPTCHA cookie (<code>_GRECAPTCHA</code>)</td><td>Stops bots using accounts</td><td>Only with sign-in</td></tr>
 <tr><td>Google Analytics cookies (such as <code>_ga</code>)</td><td>Counting visits and game events</td><td>No, only if you allow analytics</td></tr>
 </table>
 
 <h2 id="bases">Legal bases (UK and EU)</h2>
-<p>If you are in the UK or the EU, we rely on: <b>providing the game you asked for</b> for saves, sign-in and band rooms; <b>your consent</b> for analytics (which you can withdraw any time); and <b>our legitimate interests</b> for keeping the game secure and replying to messages.</p>
+<p>If you are in the UK or the EU, we rely on: <b>providing the game you asked for</b> for saves, sign-in, profiles, friends, the leaderboard and band rooms; <b>your consent</b> for analytics (which you can withdraw any time); and <b>our legitimate interests</b> for keeping the game secure and replying to messages.</p>
 
 <h2 id="share">Who we share it with</h2>
-<p>We do not sell or rent personal information and there is no advertising in WaveFern. Information is handled by the services that run the game for us: Google (Firebase Authentication, Firestore, Realtime Database and Analytics), Cloudflare (Workers) and Resend for sign-in emails, PeerJS, Web3Forms, GitHub and the font and code providers above. Some of them process data outside your country, including in the United States, under their own safeguards. We may also share information if the law requires it.</p>
+<p>We do not sell or rent personal information and there is no advertising in WaveFern. Information is handled by the services that run the game for us: Google (Firebase Authentication, Firestore, Realtime Database, reCAPTCHA and Analytics), Cloudflare (Workers) and Resend for sign-in emails, PeerJS, Metered and Twilio for band-room connections, Adobe Fonts, Web3Forms, GitHub and the font and code providers above. Some of them process data outside your country, including in the United States, under their own safeguards. We may also share information if the law requires it.</p>
 
 <h2 id="keep">How long we keep it</h2>
 <ul>
 <li>Saves on your device: until you delete the career or clear your browser data.</li>
-<li>Cloud saves and sign-in records: until you ask us to delete them.</li>
+<li>Cloud save, profile, username, leaderboard row, friends data and sign-in record: until you delete your account (Settings &gt; Save &gt; Delete account) or ask us to.</li>
 <li>Band room data: only as long as needed to run the room and your rooms list.</li>
 <li>Analytics: kept by Google for the limited period set in our Analytics settings, then deleted.</li>
 <li>Emails to support: as long as needed to deal with them.</li>
 </ul>
 
 <h2 id="rights">Your choices and rights</h2>
-<p>You can play without signing in, turn analytics off in Settings, sign out at any time, and delete careers in the game. Depending on where you live, you may also have the right to ask for a copy of your data, to correct it, to delete it, or to object to how it is used. To ask, or to have your cloud save and sign-in record deleted, <a href="/contact/">email us</a> and say which Google account it is about. If you are in the UK or EU you can also complain to your data protection authority (in the UK, the ICO).</p>
+<p>You can play without signing in, turn analytics off in Settings, sign out at any time, and delete careers in the game. Signed-in players can delete their account in <b>Settings &gt; Save &gt; Delete account</b>: this removes the cloud save, public profile, username, leaderboard row, friends data and the sign-in record straight away. Careers on your own device stay there. A few records only we can remove, such as a Founder list entry, a gift we sent you or a one-time code you used: email us and we will. Depending on where you live, you may also have the right to ask for a copy of your data, to correct it, to delete it, or to object to how it is used. To ask, or to have your cloud save and sign-in record deleted, <a href="/contact/">email us</a> and say which Google account it is about. If you are in the UK or EU you can also complain to your data protection authority (in the UK, the ICO).</p>
 
 <h2 id="children">Children</h2>
 <p>WaveFern is a family-friendly game, but it is not aimed at children under 13 and we do not knowingly collect personal information from them. Google sign-in, and band rooms are for players aged 13 or over (or older where your country sets a higher age, which is up to 16 in some EU countries). Younger players can play as a guest, with saves kept only on their device, and should leave analytics switched off unless a parent agrees. If you are a parent and think your child has given us personal information, contact us and we will delete it.</p>

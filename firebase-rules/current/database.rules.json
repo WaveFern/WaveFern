@@ -51,7 +51,7 @@
           "$from": {
             ".write": "auth != null && (auth.token.firebase.sign_in_provider === 'google.com' || (auth.token.firebase.sign_in_provider === 'password' && auth.token.email_verified === true)) && (auth.uid === $to || auth.uid === $from) && (!newData.exists() || (auth.uid === $from && !root.child('f').child('b').child($to).child($from).exists() && (!root.child('f').child('s').child($from).exists() || root.child('f').child('s').child($from).val() < now - 10000) && newData.parent().parent().parent().child('s').child($from).val() === now))",
             ".validate": "$to.matches(/^[A-Za-z0-9]{6,128}$/) && $from.matches(/^[A-Za-z0-9]{6,128}$/) && (!newData.exists() || newData.hasChildren(['h', 't']))",
-            "h": { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9_]{3,16}$/)" },
+            "h": { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9_]{3,16}$/) && root.child('f').child('n').child(newData.val()).val() === $from" },
             "nm": { ".validate": "newData.isString() && newData.val().length <= 26" },
             "t": { ".validate": "newData.val() === now" },
             "$other": { ".validate": false }
