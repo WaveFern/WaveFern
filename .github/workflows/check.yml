@@ -1,0 +1,57 @@
+# The checks every change must pass. Runs on pull requests, and static.yml runs it before every deploy (a failure blocks the deploy).
+name: Checks
+on:
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  code:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - name: Every script parses and no global clashes
+        run: node tools/check-globals.js
+      - name: Version lines agree
+        run: node tools/bump.js check
+      - name: Save codes seal, load and get cleaned
+        run: node tools/seal-test.js
+      - name: Mail Worker
+        run: node worker/test.mjs
+  boot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Install browser and minifier
+        run: |
+          npm install --prefix "$RUNNER_TEMP/t" playwright@1.56.1 terser@5.51.4 three@0.128.0
+          "$RUNNER_TEMP/t/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Build the site the way the deploy does
+        run: |
+          TERSER_DIR="$RUNNER_TEMP/t" node tools/build-prod-bundle.js
+          node tools/build-site.js
+      - name: Boot the built game, start a career, open the apps, save
+        run: |
+          python3 -m http.server 8099 --directory _site >/dev/null 2>&1 &
+          sleep 1
+          NODE_PATH="$RUNNER_TEMP/t/node_modules" THREE_JS="$RUNNER_TEMP/t/node_modules/three/build/three.min.js" node tools/load-test.js http://127.0.0.1:8099/index.html
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Database rules in the Firebase emulators
+        run: |
+          npm install --prefix "$RUNNER_TEMP/r" firebase-tools@13 @firebase/rules-unit-testing@3 firebase@10
+          NODE_PATH="$RUNNER_TEMP/r/node_modules" "$RUNNER_TEMP/r/node_modules/.bin/firebase" emulators:exec --only firestore,database --project demo-wf --config firebase-rules/firebase.json "node tools/rules-test.js"

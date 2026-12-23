@@ -632,6 +632,7 @@ html body #advr.xm .cl.later:hover{background:#56101a;color:#fff}
  let calmAt=0;
  function dailyTick(){safe(()=>{
   const a=Sv()&&st();if(!a||!(season()||testOn())||a.ld===dayKey())return;
+  if((+Sv().day||1)<2)return;/* never over the first day of a new career: that is the tutorial. The calendar button still opens it */
   const m=typeof mode!='undefined'?mode:'';
   if(m!='play'||W||REV||document.getElementById('lodgeintro')||document.body.classList.contains('ewsfilm')||document.getElementById('advw')||(typeof PAUSED!='undefined'&&PAUSED)||document.querySelector('.fwmodal,#modal:not(:empty)')){calmAt=0;return}
   if(!calmAt){calmAt=performance.now();return}

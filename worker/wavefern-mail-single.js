@@ -187,10 +187,11 @@ async function send(to, mail, env, fetchFn) {
 }
 
 /* one use of `key`; false when over `max` inside the window or inside the cooldown (KV is not atomic: good enough for a mail limiter) */
-async function allow(env, key, { max, windowMs, cooldownMs = 0 }) {
+async function allow(env, key, { max, windowMs, cooldownMs = 0, peek = false }) {
   const now = Date.now(); let d = null; try { d = JSON.parse(await env.RL.get(key)); } catch (e) {}
   d = d || {}; const fresh = !d.w || now - d.w > windowMs, n = fresh ? 0 : d.n;
   if (n >= max || now - (d.last || 0) < cooldownMs) return false;
+  if (peek) return true; /* only look, count later */
   await env.RL.put(key, JSON.stringify({ n: n + 1, w: fresh ? now : d.w, last: now }), { expirationTtl: Math.max(60, Math.ceil(windowMs / 1000)) });
   return true;
 }
@@ -202,7 +203,9 @@ export async function handle(req, env, fetchFn = fetch) {
   if (req.method === 'OPTIONS') return new Response(null, { status: okOrigin ? 204 : 403, headers: cors });
   if (req.method !== 'POST' || !okOrigin) return json({ error: 'no' }, 403, cors);
   const ip = req.headers.get('CF-Connecting-IP') || '', day = new Date().toISOString().slice(0, 10), cap = +env.DAILY_CAP || 90;
-  const overall = async () => (await allow(env, 'i-' + await sha(ip), { max: 30, windowMs: 3600000 })) && (await allow(env, 'g-' + day, { max: cap, windowMs: 86400000 }));
+  const overall = async () => (await allow(env, 'i-' + await sha(ip), { max: 30, windowMs: 3600000 })) && (await allow(env, 'g-' + day, { max: cap, windowMs: 86400000, peek: true }));
+  /* the daily cap counts only mail that really went out, so requests for unknown addresses cannot use it up */
+  const counted = () => allow(env, 'g-' + day, { max: cap, windowMs: 86400000 });
   try {
     if (url.pathname === '/verify') {
       const c = await verifyIdToken((req.headers.get('Authorization') || '').replace(/^Bearer /, ''), env, fetchFn);
@@ -211,6 +214,7 @@ export async function handle(req, env, fetchFn = fetch) {
       if (!(await allow(env, 'v-' + c.sub, { max: 5, windowMs: 86400000, cooldownMs: 60000 }))) return json({ error: 'wait' }, 429, cors);
       if (!(await overall())) return json({ error: 'busy' }, 429, cors);
       await send(c.email, verifyEmail(await makeLink('VERIFY_EMAIL', c.email, env, fetchFn)), env, fetchFn);
+      await counted();
       return json({ ok: true }, 200, cors);
     }
     if (url.pathname === '/reset') {
@@ -219,7 +223,7 @@ export async function handle(req, env, fetchFn = fetch) {
       /* every outcome after this answers the same, so the reply never shows whether an account exists */
       if (!(await allow(env, 'r-' + await sha(email), { max: 5, windowMs: 86400000, cooldownMs: 60000 }))) return json({ ok: true }, 200, cors);
       if (!(await overall())) return json({ error: 'busy' }, 429, cors);
-      try { await send(email, resetEmail(await makeLink('PASSWORD_RESET', email, env, fetchFn)), env, fetchFn); } catch (e) { if (e.message !== 'nouser') console.error('reset', e.message); }
+      try { await send(email, resetEmail(await makeLink('PASSWORD_RESET', email, env, fetchFn)), env, fetchFn); await counted(); } catch (e) { if (e.message !== 'nouser') console.error('reset', e.message); }
       return json({ ok: true }, 200, cors);
     }
   } catch (e) { console.error(url.pathname, e.message); return json({ error: 'fail' }, 500, cors); }

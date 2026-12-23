@@ -1,6 +1,6 @@
 /* WaveFern dev: redeem code "Disbimpcustomcar2911" (live since v56.0.66; loads right after dev-disbimp-car-v1).
    Type it in Settings > Save > Redeem code (not the save-code box). It gives the Disbimp car and works for ONE player, ever:
-   the first signed-in player creates the Firestore document redeem/disbimpcustomcar2911 = {uid,t}; the rules (firebase-rules/v56.0.59)
+   the first signed-in player creates the Firestore document redeem/disbimpcustomcar2911 = {uid,t}; the rules (firebase-rules/current)
    allow create only and never update or delete, so every later player is refused. The same player typing it again gets the car back
    if it is missing from their save. Needs a signed-in cloud account (Google, or verified email). */
 (function(){

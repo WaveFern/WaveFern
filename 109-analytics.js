@@ -38,6 +38,9 @@ function anNotice(){let seen=0;try{seen=localStorage.getItem('fw_an_seen')}catch
  '#annote button#anok{order:2;flex:1.4;background:#2fe68a;border-color:#2fe68a;color:#04120a;font-weight:700;animation:anglow 2.4s ease-in-out infinite}'+
  '#annote button#anok:hover{filter:brightness(1.12);animation-play-state:paused;box-shadow:0 0 12px 2px #2fe68a99}'+
  '#annote button#anoff{order:1}'+
+ /* short screens (phone landscape): a narrow box in the top right corner, clear of the menu buttons on the left; tall screens: above the footer links */
+ '@media(min-height:561px){#annote{bottom:max(44px,calc(34px + env(safe-area-inset-bottom,0px)))}}'+
+ '@media(max-height:560px) and (min-width:520px){#annote{left:auto;right:max(10px,env(safe-area-inset-right,0px));top:max(10px,env(safe-area-inset-top,0px));bottom:auto;transform:none;width:min(300px,42vw);max-height:calc(100% - 20px);overflow:auto;font-size:11px;padding:9px 10px}}'+
  '@keyframes anglow{0%,100%{box-shadow:0 0 0 0 #2fe68a00}50%{box-shadow:0 0 12px 2px #2fe68a88}}'+
  '@media (prefers-reduced-motion:reduce){#annote button#anok{animation:none}}';document.head.appendChild(st)}
  const d=document.createElement('div');d.id='annote';d.setAttribute('role','dialog');d.setAttribute('aria-label','Anonymous stats');

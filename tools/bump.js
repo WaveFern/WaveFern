@@ -14,7 +14,7 @@ const tryS=c=>{try{return sh(c)}catch(e){return null}};
 const VJ='version.js',IX='index.html';
 const verOf=t=>(t.match(/GAME_VERSION='v(\d+)\.(\d+)\.(\d+)'/)||[]).slice(1).map(Number);
 const fmt=v=>v.join('.');
-function shown(vj){const ids=[...vj.matchAll(/^ \{v:'([^']+)'/gm)].map(x=>x[1]),r=ids.indexOf((vj.match(/FW_RESET_BUILD\s*=\s*'([^']+)'/)||[])[1]);return r<0?'?':'2.'+r}
+function shown(vj){const ids=[...vj.matchAll(/^ ?\{v:'([^']+)'/gm)].map(x=>x[1]),r=ids.indexOf((vj.match(/FW_RESET_BUILD\s*=\s*'([^']+)'/)||[])[1]);return r<0?'?':'2.'+r}
 function next(cur,kind){return kind=='drop'?[cur[0]+1,0,0]:[cur[0],cur[1],cur[2]+1]}
 function changedFiles(){const a=tryS('git diff --name-only origin/main...HEAD')||'',b=tryS('git diff --name-only HEAD')||'',c=tryS('git ls-files -o --exclude-standard')||'';
  return new Set((a+b+c).split('\n').filter(Boolean))}

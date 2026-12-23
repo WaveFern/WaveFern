@@ -1,18 +1,17 @@
-# WaveFern – free music career game in your browser
+# WaveFern: free music career game in your browser
 
-Play the WaveFern game free at **[wavefern.com](https://wavefern.com/)** (no download). Guide: [WaveFern Wiki](https://wavefern.com/wiki/).
+Play at **[wavefern.com](https://wavefern.com/)** (no download). Guide: [WaveFern Wiki](https://wavefern.com/wiki/).
 
-## The code (split version)
+## Run it
+No build step: serve the folder (`python3 -m http.server 8099`) and open `http://127.0.0.1:8099/index.html`. It needs internet for the 3D library and the font.
 
+## Find your way round
+- [`ARCHITECTURE.md`](ARCHITECTURE.md): which files hold which game system, the script order, shared globals, saving. Start here.
+- [`docs/releases.md`](docs/releases.md): versions and release day. `version.js` holds the build id (`v57.x.y`); players see `v2.N`, worked out from it.
+- [`docs/SECURITY_CHECKLIST.md`](docs/SECURITY_CHECKLIST.md) and `firebase-rules/current/`: the database rules (one live copy).
+- [`docs/THEMES.md`](docs/THEMES.md): colours, fonts and shared classes for every app.
 
-Open `index.html` in a browser (needs internet for the 3D library and the font).
-
-- `css/style.css` – all styles
-- `js/01…27-*.js` – the game code, split by section and loaded in order (keep the order in `index.html`)
-- `assets/` – the two music tracks and the wallpaper, taken out of the old single file
-- `js/27-boot.js` – starts the game
-
-Edit the newest features in `js/25-v21.js` and `js/26-v24-upstairs-redesign.js`.
-
-- `docs/THEMES.md` – theme sheet: colours, fonts, buttons, bubbles and shared classes for every app. Read it before changing any app UI.
-- `docs/SOCIAL-MEDIA.md` – social media plan: channels, content calendar, Reddit and video copy, hashtags, creator outreach emails.
+## Checks
+`npm ci`, then `node tools/check-globals.js`, `node tools/bump.js check`, `node tools/seal-test.js`, `node tools/load-test.js <url>`.
+`.github/workflows/check.yml` runs these, the database rules tests and a boot of the built game on every pull request and before every deploy. A failure stops the deploy.
+Only what `tools/build-site.js` copies into `_site/` is published.

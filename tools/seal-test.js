@@ -11,7 +11,7 @@ vm.createContext(ctx);
 const seal=fs.readFileSync(base+'12-save-seal.js','utf8');
 // codec first for SC_C; seal needs it only at call time
 vm.runInContext(seal.replace(/\bconst /g,'var ').replace(/\blet /g,'var ')+'\n'+codec.replace(/\bconst /g,'var ').replace(/\blet /g,'var ')+'\nvar S={day:5,money:100,earn:50,artist:"A<b>",songs:[],inv:{a:1}},ch={},PL=[],VOL=1,FX=2;',ctx);
-const T=(n,f)=>{try{const r=f();console.log(r===true||r===undefined?'ok  ':'FAIL',n,r===true||r===undefined?'':r)}catch(e){console.log('FAIL',n,e.message)}};
+const T=(n,f)=>{try{const r=f(),ok=r===true||r===undefined;if(!ok)process.exitCode=1;console.log(ok?'ok  ':'FAIL',n,ok?'':r)}catch(e){process.exitCode=1;console.log('FAIL',n,e.message)}};
 T('sha256 vs node',()=>{for(const n of [0,1,55,56,63,64,65,1000,100000]){const b=crypto.randomBytes(n);const a=Buffer.from(ctx.sha256(new Uint8Array(b))).toString('hex');if(a!==crypto.createHash('sha256').update(b).digest('hex'))return 'mismatch '+n}return true});
 T('hmac vs node',()=>{const k=crypto.randomBytes(32),m=crypto.randomBytes(300);return Buffer.from(ctx.sealHmac(new Uint8Array(k),new Uint8Array(m))).toString('hex')===crypto.createHmac('sha256',k).update(m).digest('hex')||'bad'});
 const code=vm.runInContext('saveCode()',ctx);
@@ -27,3 +27,10 @@ T('legacy FW3 still decodes',()=>{ctx.j=JSON.stringify({S:{day:9}});const c='FW3
 T('scCheck money',()=>{ctx.s={money:1e12,earn:10,day:3,songs:[],inv:{x:1e9}};const b=vm.runInContext('scCheck(s,true)',ctx);return (b.includes('money')&&ctx.s.money<=1e8&&ctx.s.inv.x===9999)||JSON.stringify(ctx.s)});
 T('scCheck clean ok',()=>vm.runInContext('scCheck({day:400,money:5e6,earn:2e6,followers:1e6,songs:[{streams:5}]})',ctx).length===0);
 T('scClean2 markup+proto',()=>{ctx.o=JSON.parse('{"a":"<img onerror=x>","__proto__":{"p":1},"b":["<"]}');vm.runInContext('scClean2(o)',ctx);return (ctx.o.a.indexOf('<')<0&&!Object.prototype.hasOwnProperty.call(ctx.o,'__proto__')&&ctx.o.b[0]=='‹')||JSON.stringify(ctx.o)});
+/* ---- v57: cleaning, integer ids, save version ---- */
+T('normal text is untouched',()=>{const o={S:{artist:"O'Neil",songs:[{id:3,title:"Don't Stop (Rock 'n' Roll)"},{id:4,title:'She said "yes" = love'}],msgs:[{id:7,body:"It's you & me (forever); I'm \"in\""}],wc:{hat:'#ff00aa'},posts:[{id:1,u:'skye.daily',cap:"livin' the dream"}],pic:'data:image/jpeg;base64,AAA+/='}};ctx.o=JSON.parse(JSON.stringify(o));vm.runInContext('scSafe(o)',ctx);return JSON.stringify(ctx.o)===JSON.stringify(o)||JSON.stringify(ctx.o)});
+T('handler breakouts lose their quotes',()=>{const evil=["x');alert(1)//","x'-alert(1)-'","x' in alert(1)//","x'*alert(1)*'","x'&&alert(1)||'",'x" onmouseover="alert(1)',"x',alert`1`,'"];
+ ctx.o={S:{wc:{hat:evil.slice()},a:evil.slice(),id:evil.slice()}};evil.forEach(e=>ctx.o.S.wc[e]=1);vm.runInContext('scSafe(o)',ctx);return !/['"`]/.test([].concat(ctx.o.S.wc.hat,ctx.o.S.a,ctx.o.S.id,Object.keys(ctx.o.S.wc)).join(''))||JSON.stringify(ctx.o)});
+T('song, draft and album ids are whole numbers',()=>{ctx.o={songs:[{id:'alert(1)'},{id:'12'},{id:5},null],drafts:[{id:{}}],albums:[{id:2.5}]};vm.runInContext('scIds(o)',ctx);return JSON.stringify(ctx.o)==='{"songs":[{"id":0},{"id":12},{"id":5}],"drafts":[{"id":0}],"albums":[{"id":2}]}'||JSON.stringify(ctx.o)});
+T('save carries its version; old saves migrate once',()=>{const d=vm.runInContext('scDecode(saveCode())',ctx);if(d.v!==vm.runInContext('SAVE_V',ctx))return 'no version';ctx.o={S:{followers:400}};vm.runInContext('scMigrate(o);scMigrate(o)',ctx);return ctx.o.S.followers===100&&ctx.o.v===1||JSON.stringify(ctx.o)});
+T('newer save is recognised',()=>vm.runInContext('scNewer({v:SAVE_V+1})&&!scNewer({v:SAVE_V})&&!scNewer({})',ctx));

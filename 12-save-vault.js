@@ -21,7 +21,7 @@ function vtTouch(){if(typeof FW_TRL!='undefined'&&FW_TRL)return;try{const v=vtGe
   if(e&&e.code&&vtOK(e.code)&&(!e.prevT||now-e.prevT>6e5||e.artist!=c.artist)){n.prev=e.code;n.prevT=now}else if(e&&e.prev){n.prev=e.prev;n.prevT=e.prevT}
   v.e[c.k]=n;ch=1});
  if(!ch)return;v.t=now;v.v=1;
- try{localStorage.setItem(VT_K,JSON.stringify(v))}catch(x){for(const k in v.e)delete v.e[k].prev;try{localStorage.setItem(VT_K,JSON.stringify(v))}catch(y){}}}catch(e){}}
+ try{localStorage.setItem(VT_K,JSON.stringify(v))}catch(x){for(const k in v.e)delete v.e[k].prev;try{localStorage.setItem(VT_K,JSON.stringify(v))}catch(y){console.warn('save vault is full',y)}}}catch(e){console.warn('save vault',e)}}
 setInterval(()=>{try{if(typeof requestIdleCallback=='function')requestIdleCallback(vtTouch,{timeout:5000});else vtTouch()}catch(e){}},60000);
 addEventListener('pagehide',vtTouch);document.addEventListener('visibilitychange',()=>{if(document.hidden)vtTouch()});
 setTimeout(vtTouch,4000);
@@ -47,7 +47,7 @@ function vtImport(txt){try{const d=JSON.parse(txt);if(!d||d.app!='wavefern'||!d.
  if(filled){try{sessionStorage.setItem('fw_msg',m)}catch(e){}wiping=true;location.reload()}else say(m)}catch(e){snd('err');say('That is not a WaveFern save file.')}}
 function vtRestore(){const e=vtGet().e[slotKey()];const c=e&&(e.code&&vtOK(e.code)?e:null);if(!c){say('No backup copy of this career yet.');return}
  if(!confirm('Load the backup copy of '+(c.artist||'this career')+' (Day '+c.day+', saved '+new Date(c.t).toLocaleString()+')? Your current career is kept in Recovered backups.'))return;
- try{bakKeep(saveCode(),'Kept before the backup copy loaded')}catch(x){}loadCode(c.code);autoSave()}
+ try{bakKeep(saveCode(),'Kept before the backup copy loaded')}catch(x){console.warn('keeping the current career',x)}loadCode(c.code);autoSave()}
 {const b0=stBody;stBody=function(){const h=b0.apply(this,arguments);if(STAB!='save')return h;
  const v=vtGet(),t=v.t?new Date(v.t).toLocaleString([],{dateStyle:'medium',timeStyle:'short'}):'not yet';
  return h+`<div class=row2 style="margin-top:10px"><button onclick="vtExport()">Export save</button><button onclick="vtImportPick()">Import save</button></div><div class=row2 style="margin-top:6px"><button onclick="vtRestore()">Load backup copy</button></div><p class=m><small>Export downloads a file with every career on this device. Import it on any browser or after WaveFern moves servers. Backup copy last updated: ${t}.</small></p>`}}

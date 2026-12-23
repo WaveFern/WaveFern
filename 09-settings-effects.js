@@ -52,7 +52,7 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('but
 /* v26.97: Settings has tabs (Sound, Music, Game, Save) and more options; everything except the volumes lives in OPT (08-music.js) */
 let STAB='sound';const TRN=['Track 1','Track 2','Track 3','Box','Catch','Rocket','Refresh','Froggy','Gem','Karl'];
 const stTog=(l,on,f,n)=>`<div class=so><span>${l}${n?`<small class=m>${n}</small>`:''}</span><button class="${on?'go':''}" onclick="${f};stDraw()">${on?'On':'Off'}</button></div>`;
-const stSl=(l,v,f,c='')=>`<div class=so><span>${l}</span><input type=range min=0 max=100 value=${Math.round(v*100)} oninput="${f}" ${c} style="padding:0"></div>`;
+const stSl=(l,v,f,c='')=>`<div class=so><span>${l}</span><input type=range min=0 max=100 aria-label="${l}" value=${Math.round(v*100)} oninput="${f}" ${c} style="padding:0"></div>`;
 function stOpt(k,v){OPT[k]=v==null?OPT[k]?0:1:v;svOpt();if(k=='menuMus'||k=='pauseMus')menuSync();if(k=='tags')document.body.classList.toggle('notags',!OPT.tags)}
 function stTrack(i){OPT.tracks[i]=OPT.tracks[i]?0:1;svOpt();if(!OPT.tracks[i]&&MU.cur==i&&MU.pl)musSkip()}
 /* fade the soundtrack track out over a moment and let the next one (if any is on) start */

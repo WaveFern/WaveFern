@@ -254,6 +254,8 @@
    return}
   return r0(sc,c)};
 
+ /* graphics on Low (chosen, or picked by Auto): the still picture stays, nothing is built */
+ const lowGfx=()=>{try{return!force&&(GFX.p=='auto'?GFX.al:GFX.p)=='low'}catch(e){return false}};
  let was=false;
  function tick(){
   requestAnimationFrame(tick);
@@ -261,7 +263,7 @@
   try{
    if(!fade.isConnected&&document.body)document.body.appendChild(fade);
    const on=document.body.classList.contains('fwmenubg');
-   if(on&&!ready&&!building&&!wantBuild&&window.FW_NPCX&&FW_NPCX.ready)wantBuild=setTimeout(()=>{wantBuild=0;if(document.body.classList.contains('fwmenubg'))build()},900);
+   if(on&&!ready&&!building&&!wantBuild&&!lowGfx()&&window.FW_NPCX&&FW_NPCX.ready)wantBuild=setTimeout(()=>{wantBuild=0;if(document.body.classList.contains('fwmenubg'))build()},900);
    if(!on&&wantBuild){clearTimeout(wantBuild);wantBuild=0}
    const show=on&&ready;if(show!==was){was=show;document.body.classList.toggle('fwmenustage',show);if(show){T.last=performance.now();T.shot=-1;fade.style.opacity=0}}
   }catch(e){}

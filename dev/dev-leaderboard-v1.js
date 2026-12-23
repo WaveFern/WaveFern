@@ -21,7 +21,7 @@
  setInterval(()=>{try{window.fwTainted()}catch(e){}},1000);
  const ps0=window.fwProfileSync;if(typeof ps0=='function')window.fwProfileSync=function(){if(window.fwTainted())return Promise.resolve(0);return ps0.apply(this,arguments)};
  const meName=()=>S.artist||'You';
- /* Real data: Firestore leaderboard/{uid} = {a,day,lis,str,mon,fame,sg,fol,f,t} (see firebase-rules/live/firestore.rules).
+ /* Real data: Firestore leaderboard/{uid} = {a,day,lis,str,mon,fame,sg,fol,f,t} (see firebase-rules/current/firestore.rules).
     A signed-in player writes only their own row (from the career being played); everyone signed in reads the top rows per category. */
  const CAP=25,TTL=10000,cache={},LBS={st:'idle',err:''};
  const live=()=>typeof FBU!='undefined'&&FBU&&typeof FBF!='undefined'&&FBF&&typeof FBD!='undefined'&&FBD;
@@ -51,7 +51,7 @@
    let mr=rows.find(r=>r.me),pct=0;
    if(!mr){try{const m=await F.getDoc(F.doc(FBD,'leaderboard',uid));if(m.exists()){const x=m.data();mr={id:uid,name:x.a,v:+x[k]||0,me:true,fdr:!!x.f,out:1};rows.push(mr)}}catch(e){}}
    if(mr){try{const col=F.collection(FBD,'leaderboard');
-     if(F.getCountFromServer&&F.where){const [t,ab]=await Promise.all([F.getCountFromServer(col),F.getCountFromServer(F.query(col,F.where(k,'>',mr.v)))]);pct=pctOf(ab.data().count+1,t.data().count)}
+     if(F.getCountFromServer&&F.where){/* counts are capped at 5000 rows (the rules refuse a query without a limit); the plain count is the fallback while older rules are still published */const cnt=(...q)=>F.getCountFromServer(F.query(col,...q,F.limit(5000))).catch(()=>F.getCountFromServer(q.length?F.query(col,...q):col)),[t,ab]=await Promise.all([cnt(),cnt(F.where(k,'>',mr.v))]);pct=pctOf(ab.data().count+1,t.data().count)}
      else if(sn.size<CAP)pct=pctOf(rows.findIndex(r=>r.me)+1,sn.size)}catch(e){console.warn('leaderboard count',e&&e.code)}
     if(pct)mr.pct=pct;if(mr.out)mr.rk=pct?'Top '+pct+'%':'25+'}
    cache[k]={at:Date.now(),rows};LBS.st='ok'},e=>{LBS.st='err';LBS.err=(e&&e.code)||'error';cache[k]={at:Date.now()-TTL+8000,rows:c?c.rows:[]};console.warn('leaderboard read',LBS.err)}).then(()=>{if(document.getElementById('lbd')&&CATS[cur].k==k)draw()})};

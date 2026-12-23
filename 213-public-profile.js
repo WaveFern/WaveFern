@@ -9,10 +9,10 @@ const live=()=>typeof FBU!='undefined'&&FBU&&typeof FBF!='undefined'&&FBF&&typeo
 let lastSig='',lastAt=0,busy=0,ownF=0;
 const enc=u=>new Promise(r=>{const done=v=>{window.__pfPdU=u;window.__pfPd=v;r()};try{if(localStorage.getItem('fw_pd_off')==u)return done('');const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.drawImage(im,0,0,64,64);const v=c.toDataURL('image/jpeg',.7);done(v.length<=12000?v:'')}catch(e){done('')}};im.onerror=()=>{try{localStorage.setItem('fw_pd_off',u)}catch(e){}done('')};/* Google sometimes sends the photo without CORS headers; remember that so the console error is not repeated */im.src=u}catch(e){done('')}setTimeout(()=>{if(window.__pfPdU!==u)done('')},8000)});
 window.fwProfileSync=function(force){try{
- const h=typeof fwUsername=='function'?fwUsername():'';if(busy||!live()||!h||typeof S!='object'||!S||!S.artist||mode=='creator')return Promise.resolve(0);
+ const h=typeof fwUsername=='function'?fwUsername():'';if(busy||wiping||!live()||!h||typeof S!='object'||!S||!S.artist||mode=='creator')return Promise.resolve(0);
  const a=String((typeof fwDisplayName=='function'&&fwDisplayName())||S.artist).replace(/[<>"]/g,'').slice(0,24);if(!a)return Promise.resolve(0);
  const gp=f=>{try{return f()}catch(e){return undefined}};
- const ph=gp(()=>JSON.parse(localStorage.getItem('fw_prof_mock')).gphoto)===0?'':String(gp(()=>fwPhoto())||'');const sgs=((S.songs)||[]).slice().sort((x,y)=>(y.streams||0)-(x.streams||0)).slice(0,5).map(x=>String(x.title||'Song').replace(/[<>"|]/g,'').slice(0,40)+'|'+cl(x.streams,1e13));
+ const ph=String(gp(()=>fwPhotoPublic())||'');const sgs=((S.songs)||[]).slice().sort((x,y)=>(y.streams||0)-(x.streams||0)).slice(0,5).map(x=>String(x.title||'Song').replace(/[<>"|]/g,'').slice(0,40)+'|'+cl(x.streams,1e13));
  const ts=cl(S.songs&&S.songs.reduce((q,x)=>q+(x.streams||0),0),1e13),fl=cl(gp(()=>fameLevel()),1000),lq=cl(S.listeners,1e12),ns=(S.songs||[]).length;
  const ac=[ns>=1,ns>=10,lq>=1e5,lq>=1e6,fl>=25,fl>=50,!!gp(()=>MPS&&MPS.band),ts>=1e9].reduce((q,v,i)=>q|(v?1<<i:0),0);
  const mb=gp(()=>MPS&&MPS.band)?String(MPS.band).replace(/[<>"]/g,'').slice(0,24):'';
@@ -67,7 +67,7 @@ window.fwProfileOpen=async function(handle,byUid){
  const o=document.createElement('div');o.id='pubpf';o.style.cssText='position:fixed;inset:0;z-index:99995;background:#000a;display:flex;align-items:center;justify-content:center;padding:12px';o.onclick=e=>{if(e.target===o)o.remove()};
  const box=h=>{o.innerHTML='<div class="box modal" style="width:min(380px,94vw)">'+h+'<div class=row2 style="margin-top:10px"><button onclick="document.getElementById(\'pubpf\').remove()">Close</button></div></div>'};
  const full=(p,handle,me,uid)=>{const P=window.FW_PROFILE;if(P&&P.open&&me){o.remove();P.open('me');return}if(P&&P.openData&&!me){o.remove();const sg=(Array.isArray(p.sg)?p.sg:[]).slice(0,5).map(x=>String(x).split('|')).map(x=>[x[0],+x[1]||0,0]);
-  const ac=+p.ac||0;const pd=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p.pd||'')?p.pd:'';P.openData({uid:uid||'',artist:p.a||'',user:handle,founder:p.founder?1:0,fame:Math.round(+p.fame||0),listeners:+p.lis||0,joined:+p.j||0,bio:p.bio||'',songs:sg,border:/^[a-z]{3,12}$/.test(p.pb||'')?p.pb:'',band:p.bn?{name:p.bn,inst:p.bi||'',members:+p.bm||1}:null,ach:ACH.map((_,i)=>i).filter(i=>ac>>i&1),photo:pd||/^https:\/\/([a-z0-9-]+\.)+googleusercontent\.com\//.test(p.p||'')?p.p:''});return}
+  const ac=+p.ac||0;const pd=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p.pd||'')?p.pd:'';P.openData({uid:uid||'',artist:p.a||'',user:handle,founder:p.founder?1:0,fame:Math.round(+p.fame||0),listeners:+p.lis||0,joined:+p.j||0,bio:p.bio||'',songs:sg,border:/^[a-z]{3,12}$/.test(p.pb||'')?p.pb:'',band:p.bn?{name:p.bn,inst:p.bi||'',members:+p.bm||1}:null,ach:ACH.map((_,i)=>i).filter(i=>ac>>i&1),photo:pd||(/^https:\/\/([a-z0-9-]+\.)+googleusercontent\.com\//.test(p.p||'')?p.p:'')});return}
   o.innerHTML=ppHtml(Object.assign({},p,{_u:me?FBU.uid:uid}),handle,me)};
  box('<p class=m>Loading…</p>');document.body.appendChild(o);
  try{const{R,db}=F.r,uid=byUid||(await R.get(R.ref(db,'f/n/'+handle))).val();
