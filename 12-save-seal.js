@@ -71,3 +71,29 @@ function scCheck(s,fix){const bad=[];if(!s||typeof s!='object')return['career'];
 function scClean2(v,dp){dp=dp||0;if(typeof v=='string')return/[<>]/.test(v)?v.replace(/</g,'‹').replace(/>/g,'›'):v;if(!v||typeof v!='object'||dp>12)return v;
  if(Array.isArray(v)){for(let i=0;i<v.length;i++)v[i]=scClean2(v[i],dp+1);return v}
  for(const k in v){if(k=='__proto__'||k=='constructor'||k=='prototype'){delete v[k];continue}v[k]=scClean2(v[k],dp+1)}return v}
+/* a shared code must not carry script either. Ids, usernames, colours and object keys end up inside onclick='...' text, where a quote
+   would break out, so scSafe (run on every save that loads, after scClean2) keeps only harmless characters in them:
+   - ID keys (id, k, u, key, uid, inst, ...) lose quotes, brackets, backslashes, ; = and backticks. Ordinary ids never have them.
+   - the ids of songs, drafts and albums are whole numbers, always.
+   - free text and object keys (titles, messages, names) keep their apostrophes, unless a quote in them is followed by code that could break out
+     of a handler, an event attribute or a script link: then the quotes become typographic ones, which look the same and do nothing. */
+const SC_IDK=/^(id|ids|k|u|key|uid|inst|iso|kind|type)$/,SC_BAD=/['"`\\()\[\]{};=<>]/g,
+ SC_EVIL=/\bon[a-z]{3,}\s*=|javascript\s*:|['"`]\s*(?:[^\w\s'"`]|in\b|instanceof\b)[^]*[(=`]/i;
+const scQ=v=>/["'`\\]/.test(v)&&SC_EVIL.test(v)&&!/^data:image\/[a-z]+;base64,[A-Za-z0-9+\/=]*$/.test(v)?v.replace(/'/g,'\u2019').replace(/"/g,'\u201d').replace(/`/g,'\u2018').replace(/\\/g,'/'):v;
+function scSafe(v,key,dp){dp=dp||0;if(dp>40)return null;
+ if(typeof v=='string')return key&&SC_IDK.test(key)&&!/^data:image\//.test(v)?v.replace(SC_BAD,''):scQ(v);
+ if(!v||typeof v!='object')return v;
+ if(Array.isArray(v)){for(let i=0;i<v.length;i++)v[i]=scSafe(v[i],key,dp+1);return v}
+ for(const k of Object.keys(v)){const n=scQ(k).replace(/[<>]/g,''),x=scSafe(v[k],n,dp+1);if(n!==k){delete v[k];if(n&&!(n in v))v[n]=x}else v[k]=x}return v}
+function scIds(s){for(const l of ['songs','drafts','albums'])if(s&&Array.isArray(s[l]))s[l]=s[l].filter(q=>{if(!q||typeof q!='object')return false;if(q.id!==undefined&&!Number.isSafeInteger(q.id)){const n=Math.floor(+q.id);q.id=Number.isSafeInteger(n)?n:0}return true});return s}
+/* ---------- save version ----------
+   Every save carries v (outside the career, next to S). SAVE_V goes up by one only when a change would break an older copy of the game or needs old data rewritten:
+   add ONE function at the end of SC_MIG, which turns a save of version i into version i+1. They run in order when a save loads (loadCode), before anything reads it.
+   A save from a newer version is refused with a message instead of being loaded, cut down and saved over. New fields with a default in S need no new version. */
+const SC_MIG=[
+ /* 0 -> 1: saves from before versions existed. v49.87.0 divided followers by 4 (folNerf marks saves already done) */
+ d=>{const s=d.S;if(!s.folNerf){s.followers=Math.round((+s.followers||0)/4);s.igF=Math.round((+s.igF||0)/4);s.folNerf=1}}
+];
+const SAVE_V=SC_MIG.length;
+const scNewer=d=>!!d&&+d.v>SAVE_V;
+function scMigrate(d){let v=Math.max(0,Math.floor(+d.v||0));for(;v<SAVE_V;v++)SC_MIG[v](d);d.v=SAVE_V;return d}

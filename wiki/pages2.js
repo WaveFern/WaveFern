@@ -3,7 +3,7 @@ const tierLv=i=>i<0?'':'Lv '+((D.fame&&D.fame.ftl)||[])[i];
 
 /* ===================== Career ===================== */
 page('money','Money','career',{e:'',sum:'Every way to earn and spend money.',src:['29-v26.js','02-data.js'],kw:'cash earn income spend pay',body:()=>`
-<p class=lead>You start with $100. Most of your income comes from streams, paid every morning.</p>
+<p class=lead>You start with $400: $250 in your pocket and a $150 gift from Big Vee. Most of your income comes from streams, paid every morning.</p>
 ${H2('Earning')}${T(['Source','How much'],[[L('streams','Streams'),'$'+(D.tune||{}).payRate+' per stream, paid each morning (minus a label\'s cut)'],[L('collabs','Collabs they pay for'),'What you agree in Messages'],[L('festival','Festival sets'),'$0.08 × stage multiplier × crowd, after every song'],[L('world-tour','Tour shows'),'Tickets sold × (ticket price × 0.05 + 1)'],[L('labels','Signing with a label'),'A one-off advance'],[L('quests','Quests'),'Daily and weekly rewards'],[L('fans','Autographs'),'A small tip when a fan stops you'],[L('first-day','Tutorial'),'$150 gift plus small step rewards']])}
 ${H2('Spending')}<p>${[L('gear'),L('collabs'),L('promotions'),L('radio'),L('cars'),L('homes'),L('furniture'),L('clothes'),L('barbershop'),L('pets'),L('bodyguards'),L('jewellery'),L('food'),L('gphone','phones'),L('apps'),L('flights'),L('world-tour')].join(' · ')}</p>
 ${N(`Carrying lots of cash in the street can get you robbed. See ${L('fans','Fans and robbery')}.`,'warn')}`});

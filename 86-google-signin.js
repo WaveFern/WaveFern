@@ -18,7 +18,7 @@ const FB_CFG={
 /* ===== END FIREBASE CONFIG ===== */
 const FB_V='10.12.2',FB_RC='6Lcv_ycuAAAAAEB34hu7jkN3uogbbgyCDmun3DDm'/* v55.29.0: public reCAPTCHA Enterprise site key for Firebase App Check */,FB_ON=!/^PASTE_/.test(FB_CFG.apiKey)&&!FW_TRL&&(!window.FW_DEV||!!window.FW_DEV_AUTH)/* v56.0.4: /dev?devauth=1 lets only sign-in through (dev/dev-shim.js); saves, rooms and friends stay blocked */;
 /* v55.29.0: App Check. Attaches a reCAPTCHA token to every Firebase request so Firebase can later reject calls that do not come from the real game. Best effort: if it cannot load, the game carries on without a token. */
-function fbAppCheck(ac,app){if(!ac)return;try{ac.initializeAppCheck(app,{provider:new ac.ReCaptchaEnterpriseProvider(FB_RC),isTokenAutoRefreshEnabled:true})}catch(e){}}
+function fbAppCheck(ac,app){if(!ac)return;const no=e=>console.warn('App Check: no token ('+(e&&(e.code||e.message)||e)+'). Cloud features stop working if App Check is enforced.');try{const k=ac.initializeAppCheck(app,{provider:new ac.ReCaptchaEnterpriseProvider(FB_RC),isTokenAutoRefreshEnabled:true});ac.getToken(k,false).catch(no)}catch(e){no(e)}}
 let FBU=null,FBA=null,FBM=null,FBD=null,FBF=null;
 function fbLoad(){if(!FB_ON)return Promise.reject('off');if(FBA)return Promise.resolve();
  const u='https://www.gstatic.com/firebasejs/'+FB_V+'/firebase-';
@@ -29,7 +29,7 @@ function fbLoad(){if(!FB_ON)return Promise.reject('off');if(FBA)return Promise.r
    cloud save never lands on another account's or a guest's career. The first time after this update, careers this device
    already synced with the signed-in account move into its slots. */
 const CS_KEY=SAVE_PRE+'cloud';
-function csAcct(usr){const id=usr?usr.uid:'';if(id==FW_ACCT)return false;autoSave();
+function csAcct(usr){const id=usr?usr.uid:'';if(id==FW_ACCT)return false;if(typeof acctDelete=='function'&&acctDelete.b)return true;/* deleting the account: 86-vault-cloud.js tidies up and reloads itself */autoSave();
  try{if(id){const p='fw_u_'+id+'_';let m={};try{m=JSON.parse(localStorage.getItem('fw_cloud'))||{}}catch(e){}
    if(!FW_ACCT&&m.uid==id&&!localStorage.getItem(p+'save_1')&&!localStorage.getItem(p+'save_2')){
     for(let n=1;n<=SLOTS;n++){const c=localStorage.getItem('fw_save_'+n);if(c){localStorage.setItem(p+'save_'+n,c);localStorage.removeItem('fw_save_'+n)}}
@@ -65,18 +65,18 @@ function fbSignIn(){if(fbBusy)return;fbBusy=1;snd('click');CLD.signing=1;/* v56.
 function fbSignInAsk(){snd('click');const prev=mode;CLD.pre=prev;
  /* v56.0.28: the "Before you sign in" screen is gone. With email on (dev only until release) sign up opens in one centred panel; otherwise Sign in goes straight to Google. */
  if(!FB_EMAIL)return fbSignInGo();
- FBE.v='up';FBE.msg='';fbLoad().catch(()=>0);return fbEmailUI()
+ FBE.v='up';FBE.msg='';fbLoad().then(()=>FBA.authStateReady()).then(()=>{if(FBP&&FBE.v=='up'&&document.getElementById('fbem')){FBE.v='verify';fbEmailUI('')}}).catch(()=>0);return fbEmailUI()
 }
 function fbSignInBack(){const prev=CLD.pre;CLD.pre=null;if(prev=='title'){mode='title';titleUI()}else if(prev=='creator'){mode='creator';creatorUI()}else if(prev=='pause'){mode='pause';pauseUI()}else closeUI()}
 function fbSignInGo(){fbSignInBack();fbSignIn()}
 /* v56.0.4 (behind FB_EMAIL, live): email + password sign-in next to Google. Same Firebase Auth, same cloud save and profile code: only the
    way in differs. A password account that has not clicked its confirm link is kept OUT of the game (FBU stays null, FBP holds it), so
-   it can never reach saves, friends or band rooms; the rules also refuse it (firebase-rules/v56.0.4). Same address as a Google account =
+   it can never reach saves, friends or band rooms; the rules also refuse it (firebase-rules/current). Same address as a Google account =
    one account: Firebase links them, and "Forgot password?" lets a Google player add a password. Emails are sent by the Cloudflare Worker in worker/ through Resend; links open /account/. */
 const FB_EMAIL=true/* LIVE v56.0.45 (was dev only). Needs: the mail Worker deployed (worker/), RESEND_API_KEY and SA_JSON secrets set, Email/Password enabled in Firebase Authentication, rules v56.0.4 published. If any is missing, email sign-up shows an error but Google still works. */;
 let FBP=null,FBFM=null;const FBE={v:'in',msg:'',bad:0,t:0,busy:0};
 const fbHold=u=>!!u&&!u.emailVerified&&u.providerData.length>0&&u.providerData.every(p=>p.providerId=='password');
-function fbAuthSet(usr){window.FW_AUTH_DONE=1;if(fbHold(usr)){FBP=usr;FBU=null;CLD.ok=0;fbRedraw();return}FBP=null;if(csAcct(usr))return;FBU=usr;CLD.ok=0;CLD.last='';if(usr&&!CLD.signing)csCheck();fbRedraw()}
+function fbAuthSet(usr){window.FW_AUTH_DONE=1;try{if(fbHold(usr))localStorage.setItem('fw_fbp','1');else localStorage.removeItem('fw_fbp')}catch(e){}if(fbHold(usr)){FBP=usr;FBU=null;CLD.ok=0;fbRedraw();return}FBP=null;if(csAcct(usr))return;FBU=usr;CLD.ok=0;CLD.last='';if(usr&&!CLD.signing)csCheck();fbRedraw()}
 const FB_MAIL_URL='https://wavefern-mail.wavefernfirebase.workers.dev'/* set to the Worker's address after deploy (worker/, docs/email-signin-setup.md) */;
 function fbMail(kind,email){const h={'Content-Type':'application/json'};
  const go=()=>fetch(FB_MAIL_URL+(kind=='verify'?'/verify':'/reset'),{method:'POST',headers:h,body:JSON.stringify(kind=='verify'?{}:{email})}).then(r=>{if(!r.ok){const e=new Error('mail');e.code=r.status==429?'mail/busy':'mail/fail';throw e}return r.json()});
@@ -164,7 +164,10 @@ function csPush(force){if(!FBU||!CLD.ok||CLD.busy||!FBF||['creator','load'].incl
 setInterval(()=>csPush(),90000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)csPush()});
 addEventListener('pagehide',()=>csPush());
-if(FB_ON)fbLoad().catch(()=>{window.FW_AUTH_DONE=1});
+/* Firebase and reCAPTCHA (about 550 KB, and a Google cookie) load only for players who use an account: signed in on this device, coming back from a Google
+   redirect, or waiting to confirm an email. Everyone else gets them when they open Sign in. Multiplayer, Friends and the Leaderboard all need a sign-in first. */
+const FB_AUTO=(()=>{try{return!!(FW_ACCT||CLD.signing||localStorage.getItem('fw_fbp'))}catch(e){return true}})();
+if(FB_ON&&FB_AUTO)fbLoad().catch(()=>{window.FW_AUTH_DONE=1});else window.FW_AUTH_DONE=1;
 
 /* v26.87: main menu shown when the site opens: Play, Settings, Google sign-in, profile in the top right.
    The world stays paused behind it; Save & quit in the pause menu comes back here. */
@@ -176,7 +179,7 @@ function titleOpen(){titleMsg();TT.on=1;mode='title';PAUSED=1;for(const k in key
 function titleUI(){if(!TT.on)return;const busy=FBU&&!CLD.ok&&!CLD.err,nm=FBU?(FBU.displayName||FBU.email||'Player'):'';
  const NI='<i class=ttni aria-label="Not signed in"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="12" cy="8" r="4.5"/><path d="M3.5 21c0-4.6 3.8-7.5 8.5-7.5s8.5 2.9 8.5 7.5z"/></svg></i>';
  const pf=FBU?`<div class=ttpf title="${esc(nm)}">${fwPhoto()?`<img src="${esc(fwPhoto())}" referrerpolicy=no-referrer alt="Your profile picture" onerror="this.outerHTML=${esc(JSON.stringify(NI))}">`:NI}</div>`:`<div class=ttpf>${NI}</div>`;
- $('ui').innerHTML=`<div id=ttl>${FB_ON?pf:''}<div class=ttm><h1>WAVEFERN</h1><div class=px>Music Career Sim</div><div class=ttbx>
+ $('ui').innerHTML=`<div id=ttl>${FB_ON?pf:''}<div class=ttm><h1>WAVEFERN</h1><div class=px>Music Career Sim</div><div class=ttag>Record songs, climb the charts, play stadiums and tour the world, all in one free 3D game.</div><div class=ttbx>
   <button class=go onclick="ttWorlds()" ${busy?'disabled':''}>${busy?'Loading your save…':'Play'}</button>
   <button onclick="ttSet()">Settings</button><button onclick="ttWiki()">Wiki</button><button onclick="ttLink('newsletter')">Newsletter</button>${FBU?`<button onclick="fbSignOutAsk()" ${busy?'disabled':''}>Sign out${FBU.providerData&&FBU.providerData.some(x=>x.providerId=='google.com')?' of Google':''}</button>`:''}${FB_ON&&!FBU&&FBP?`<button class=go onclick="CLD.pre='title';fbEmailOpen('verify')">Confirm your email</button><p class=m><small>${esc(FBP.email||'')} is waiting to be confirmed.</small></p>`:''}${FB_ON&&!FBU&&!FBP?`<button onclick="fbSignInAsk()">${FB_EMAIL?'Sign in':'Sign in with Google'}</button><p class=m><small>Sign in to keep your game in the cloud and play on any device.</small></p>`:''}</div></div><div class=ttft>${typeof GAME_VERSION!='undefined'?fwShowVer(GAME_VERSION)+' · ':''}Fictional game · <a href="privacy/" target="_blank" rel="noopener">Privacy</a> · <a href="terms/" target="_blank" rel="noopener">Terms</a> · <a href="legal/" target="_blank" rel="noopener">Legal</a> · <a href="#" onclick="ttLink('contact');return false">Contact</a> · <a href="https://buymeacoffee.com/wavefern" target="_blank" rel="noopener">Buy me a coffee</a></div></div>`}
 /* Main menu Newsletter button + footer Contact link: both open a page of this site in a new tab. Live for everyone since v56.0.0. */
@@ -271,6 +274,8 @@ function fwIsGif(u){u=String(u||'');if(!u)return Promise.resolve(false);if(u in 
  return Promise.all([u].concat(alt).map(look)).then(r=>{if(bad)try{localStorage.setItem(NOC,'1')}catch(e){}return r.some(Boolean)||byName()}).catch(byName).then(g=>(PFP_C[u]=!!g))}
 function fwCustomPfp(){try{const u=FBU&&FBU.uid;const v=u?localStorage.getItem('fw_pfp_'+u):'';return v&&v.indexOf('data:image/jpeg;base64,')==0?v:''}catch(e){return ''}}
 function fwPhoto(){return FBU?(fwCustomPfp()||FBU.photoURL||''):''}
+/* the picture other players see on your public profile: one you uploaded, or your Google photo only if you switched it on (Edit profile). It used to be on unless switched off */
+function fwPhotoPublic(){let g;try{g=(JSON.parse(localStorage.getItem('fw_prof_mock'))||{}).gphoto}catch(e){}return g===0||!FBU?'':fwCustomPfp()||(g===1?FBU.photoURL||'':'')}
 function fwPfpCache(v){try{if(FBU)localStorage.setItem('fw_pfp_'+FBU.uid,v)}catch(e){}}
 function fwPfpPart(){const v=fwCustomPfp();return v?{pfp:v}:{}}
 function fwPfpSave(v){const uid=FBU&&FBU.uid;if(!uid)return Promise.reject(new Error('Sign in first.'));

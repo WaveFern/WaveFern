@@ -19,7 +19,9 @@ let terser=null;try{terser=require('terser')}catch(e){try{terser=require(path.jo
  const files=[];let raw=0,min=0;
  for(const t of mine){
   const f=t[1].split('?')[0];let code=fs.readFileSync(path.join(root,f),'utf8');raw+=code.length;
-  if(terser){try{const r=await terser.minify(code,{compress:{passes:1,toplevel:false},mangle:false,format:{comments:false}});if(r.code)code=r.code}catch(e){console.warn('not minified:',f,e.message)}}
+  /* the game only needs the list of build ids (fwShowVer); the notes are read from version.js itself by versions.html. Saves about 126 KB zipped */
+  if(f=='version.js'){const slim=code.replace(/^( ?\{v:'[^']+'),n:(?:'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")\}/gm,'$1}');if((slim.match(/^ ?\{v:'/gm)||[]).length!=(code.match(/^ ?\{v:'/gm)||[]).length||/^ ?\{v:'[^']+',n:/m.test(slim))throw new Error('version.js: could not cut the history down to ids');code=slim}
+  if(terser){try{const r=await terser.minify(code,{compress:{passes:1,toplevel:false},mangle:false,format:{comments:false}});if(r.code)code=r.code}catch(e){throw new Error(f+' does not parse: '+e.message)}/* a script the browser would skip must not ship */}
   min+=code.length;files.push([f,code]);
  }
  const body='(function(F){window.FWB_OK=0;window.FWB_N=0;for(var i=0;i<F.length;i++){var e=document.createElement("script");e.text=F[i][1]+"\\n//# sourceURL=/"+F[i][0];window.FWB_N=i+1;document.head.appendChild(e);e.remove()}window.FWB_OK=1})('+JSON.stringify(files).replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029')+');\n';
@@ -34,4 +36,4 @@ let terser=null;try{terser=require('terser')}catch(e){try{terser=require(path.jo
  }
  fs.writeFileSync(path.join(root,'index.html'),out);
  console.log('prod bundle:',files.length,'scripts',raw,'->',min,'bytes, v='+hash);
-})();
+})().catch(e=>{console.error('prod bundle FAILED:',e.message);process.exit(1)});

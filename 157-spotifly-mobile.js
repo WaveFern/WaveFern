@@ -50,6 +50,8 @@ function sync(){try{if(typeof S=='undefined'||!S||typeof sfCur!='function')retur
 setInterval(sync,250);
 /* no accidental zoom: touch-action, plus iOS ignores user-scalable so block pinch gestures and double-tap zoom */
 st.textContent+='html,body{touch-action:manipulation}';
-for(const t of ['gesturestart','gesturechange','gestureend'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+/* pinch zoom is allowed on menus and text (accessibility); while you walk, drive or play it stays blocked so two thumbs never zoom the page */
+const live=()=>{try{return/^(play|drive|rec|golf|build)$/.test(mode)&&!document.querySelector('#ui *')}catch(e){return false}};
+for(const t of ['gesturestart','gesturechange','gestureend'])document.addEventListener(t,e=>{if(live())e.preventDefault()},{passive:false});
 let lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<300&&!/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName||'')))e.preventDefault();lt=n},{passive:false});
 })();

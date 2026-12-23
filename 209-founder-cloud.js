@@ -28,7 +28,7 @@ window.fdClearLeaderboardRow=async function(who){
   for(const k of ['day','lis','str','mon','fame','sg','fol']){try{const sn=await F.getDocs(F.query(F.collection(FBD,'leaderboard'),F.orderBy(k,'desc'),F.limit(100)));sn.forEach(d=>{const x=d.data();if(x&&String(x.a||'').trim().toLowerCase()==w&&!seen.has(d.id)){seen.add(d.id);ids.push(d.id)}})}catch(e){console.warn('lookup '+k,(e&&e.code)||e)}}
   if(!ids.length)return console.warn('No leaderboard row named "'+who+'" found in the top 100 of any tab.')}
  if(ids.some(u=>u!==FBU.uid)&&!admin)return console.warn('Only the admin account can clear another player\'s row.');
- let n=0;for(const u of ids){try{await F.deleteDoc(F.doc(FBD,'leaderboard',u));n++;console.log('Leaderboard row deleted: '+u)}catch(e){console.warn('Could not delete '+u+': '+((e&&e.code)||e)+(e&&e.code=='permission-denied'?'. Publish firebase-rules/v51.3.0/firestore.rules in Firebase console > Firestore > Rules.':''))}}
+ let n=0;for(const u of ids){try{await F.deleteDoc(F.doc(FBD,'leaderboard',u));n++;console.log('Leaderboard row deleted: '+u)}catch(e){console.warn('Could not delete '+u+': '+((e&&e.code)||e)+(e&&e.code=='permission-denied'?'. Publish firebase-rules/current/firestore.rules in Firebase console > Firestore > Rules.':''))}}
  try{if(window.LB&&LB.refresh)LB.refresh()}catch(e){}
  return n};
 /* v51.8.3: fdClearLeaderboardRow() = your own row; fdClearLeaderboardRow('uid') = that account (admin); fdClearLeaderboardRow('TEST') = every row with that display name (admin). The admin also gets an x on each Leaderboard row. */

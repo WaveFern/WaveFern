@@ -1,13 +1,12 @@
 /* Security rules test: runs the Firestore + Realtime Database rules in the Firebase emulators and checks that
    players cannot do what they must not (admin writes, other players' data, founder flags, anonymous abuse, forged friend links...).
-   Run it after ANY change in firebase-rules/. Needs Java and a one-off install OUTSIDE the repo, for example in a scratch folder:
+   Runs in CI before every deploy (.github/workflows/check.yml). By hand it needs Java and a one-off install OUTSIDE the repo, in a scratch folder:
      npm i firebase-tools@13 @firebase/rules-unit-testing@3 firebase@10
-   then, from that folder (firebase.json must point at the rules files; see docs/SECURITY_CHECKLIST.md):
-     RULES_DIR=<repo>/firebase-rules/<latest> npx firebase emulators:exec --only firestore,database --project demo-wf "node <repo>/tools/rules-test.js"
+     NODE_PATH=$PWD/node_modules npx firebase emulators:exec --only firestore,database --project demo-wf --config <repo>/firebase-rules/firebase.json "node <repo>/tools/rules-test.js"
    Uses fake users only (demo project), never touches the real project. Ports: Firestore 8181, Database 9191. */
 const {initializeTestEnvironment,assertSucceeds,assertFails}=require('@firebase/rules-unit-testing');
 const fs=require('fs');
-const RD=process.env.RULES_DIR||require('path').join(__dirname,'..','firebase-rules','v56.0.82'),FSR=RD+'/firestore.rules',DBR=RD+'/database.rules.json';
+const RD=process.env.RULES_DIR||require('path').join(__dirname,'..','firebase-rules','current'),FSR=RD+'/firestore.rules',DBR=RD+'/database.rules.json';
 const ADMIN='wE6oPZIHYifrqBFxzpPse6ripGY2';
 let pass=0,fail=0;
 const T=async(name,p)=>{try{await p;pass++;console.log('ok   ',name)}catch(e){fail++;console.log('FAIL ',name,'-',String(e.message).split('\n')[0])}};
@@ -61,6 +60,11 @@ const T=async(name,p)=>{try{await p;pass++;console.log('ok   ',name)}catch(e){fa
  await T('saves: unsigned FW1- save REFUSED',assertFails(A.doc('saves/userAAAAAAAAAA1').set({code:'FW1-abcdef',day:1,artist:'x',t:now})));
  await T('saves: write other player\'s save REFUSED',assertFails(B.doc('saves/userAAAAAAAAAA1').set({code:'FW4-abcdef',day:1,artist:'x',t:now})));
  await T('saves: read other player\'s save REFUSED',assertFails(B.doc('saves/userAAAAAAAAAA1').get()));
+ await T('saves: delete other player\'s save REFUSED',assertFails(B.doc('saves/userAAAAAAAAAA1').delete()));
+ await T('leaderboard: list without a limit REFUSED',assertFails(A.collection('leaderboard').get()));
+ await T('leaderboard: top 25 accepted',assertSucceeds(A.collection('leaderboard').orderBy('lis','desc').limit(25).get()));
+ await T('leaderboard: limit 5001 REFUSED',assertFails(A.collection('leaderboard').limit(5001).get()));
+ await T('newsletter: anyone can read (console copy must match)',assertSucceeds(U.collection('newsletter').get()));
  await T('saves: list all saves as player REFUSED',assertFails(B.collection('saves').limit(10).get()));
  await T('saves: admin can read any',assertSucceeds(AD.doc('saves/userAAAAAAAAAA1').get()));
  await T('saves: admin can list (limit 100)',assertSucceeds(AD.collection('saves').limit(100).get()));
@@ -152,6 +156,17 @@ const T=async(name,p)=>{try{await p;pass++;console.log('ok   ',name)}catch(e){fa
  await T('rtdb: verified email account can write own presence stamp',assertSucceeds(PVd.ref('f/s/userPPPPPPPPPP4').set(TS)));
  await T('rtdb: UNVERIFIED email account can NOT write presence',assertFails(PUd.ref('f/s/userUUUUUUUUUU5').set(TS)));
  await T('rtdb: UNVERIFIED email account can NOT read friends data',assertFails(PUd.ref('f/l/userUUUUUUUUUU5').get()));
+ await T('saves: player can delete their own save',assertSucceeds(A.doc('saves/userAAAAAAAAAA1').delete()));
+ // ---------- Delete account (acctDelete in 86-vault-cloud.js): everything it removes must be allowed for the owner and nobody else ----------
+ {const D='userDDDDDDDDDD7',E='userEEEEEEEEEE8',dd=g(D),dbD=dd.database(),fsD=dd.firestore(),dbE=g(E).database(),n7=Date.now();
+ await env.withSecurityRulesDisabled(async c=>{await c.database().ref('f').update({['n/dname']:D,['n/ename']:E,['p/'+D]:{h:'dname',t:n7},['l/'+D+'/'+E]:true,['l/'+E+'/'+D]:true,['q/'+D+'/'+E]:{h:'ename',t:n7},['i/'+D+'/'+E]:{c:'ABCDE',b:'x',nm:'x',t:n7},['k/'+D+'/'+E]:{nm:'x',t:n7},['b/'+D+'/'+E]:'x',['s/'+D]:n7,['u/'+D]:{t:n7}});
+  const f=c.firestore();await f.doc('profiles/'+D).set({h:'dname'});await f.doc('usernames/dname').set({uid:D,t:n7});await f.doc('leaderboard/'+D).set({a:'x'});await f.doc('saves/'+D).set({code:'FW4-x'})});
+ for(const p of ['profiles/'+D,'usernames/dname','leaderboard/'+D,'saves/'+D]){await T('delete account: other player can NOT delete '+p,assertFails(B.doc(p).delete()));await T('delete account: owner deletes '+p,assertSucceeds(fsD.doc(p).delete()))}
+ for(const p of ['l/'+E+'/'+D,'l/'+D+'/'+E,'q/'+D+'/'+E,'i/'+D+'/'+E,'k/'+D+'/'+E,'b/'+D,'p/'+D,'n/dname','s/'+D,'u/'+D])await T('delete account: owner deletes f/'+p,assertSucceeds(dbD.ref('f/'+p).remove()));
+ // friend requests carry the sender's own username only
+ const TS=require('firebase/compat/app').default.database.ServerValue.TIMESTAMP;
+ await T('friend request with someone else\'s username REFUSED',assertFails(dbE.ref('f').update({['q/'+D+'/'+E]:{h:'dname2',t:TS},['s/'+E]:TS})));
+ await T('friend request with your own username accepted',assertSucceeds(dbE.ref('f').update({['q/'+D+'/'+E]:{h:'ename',t:TS},['s/'+E]:TS})))}
  console.log(`\n${pass} passed, ${fail} failed`);
  await env.cleanup();process.exit(fail?1:0);
 })().catch(e=>{console.error(e);process.exit(2)});

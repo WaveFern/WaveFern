@@ -22,8 +22,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Single deploy job since we're just deploying
+  # Nothing deploys unless these pass
+  check:
+    uses: ./.github/workflows/check.yml
+    permissions:
+      contents: read
   deploy:
+    needs: check
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -58,18 +63,19 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/tz" terser@5.51.4
           TERSER_DIR="$RUNNER_TEMP/tz" node tools/build-dev-bundle.js
       # One-request script bundle for the live game (fw-bundle.js). Rewrites index.html in the deployed copy only and keeps the original as
-      # index-src.html. If this step fails, the normal ~270 script tags are published unchanged. Must run after the dev bundle step.
+      # index-src.html. A script that does not parse stops the deploy. Must run after the dev bundle step.
       - name: Build production bundle
-        continue-on-error: true
         timeout-minutes: 5
         run: |
           npm install --prefix "$RUNNER_TEMP/tz" terser@5.51.4
           TERSER_DIR="$RUNNER_TEMP/tz" node tools/build-prod-bundle.js
+      # Only what players need goes to _site (no docs, tools, rules or node_modules), plus version.json for the update check.
+      - name: Build the site folder
+        run: node tools/build-site.js
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository
-          path: '.'
+          path: _site
       # Give GitHub a moment to list the just-uploaded artifact (deploy-pages sometimes could not find it right after upload).
       - name: Wait for artifact to be listed
         run: sleep 20

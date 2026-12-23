@@ -23,7 +23,9 @@ const steps=[click('/^Single player$/'),click('/New career/'),click('/Confirm/')
   if(process.env.BREAK)await p.route('**/'+process.env.BREAK,r=>r.fulfill({contentType:'application/javascript',body:'throw new Error("BREAK test")'}));
   p.on('pageerror',e=>errs.push(e.message));
   p.on('console',m=>{if(m.type()=='error'&&!/Failed to load resource|GL Driver/.test(m.text()))errs.push(m.text())});
-  await p.goto(URL);await p.waitForTimeout(12000);
+  await p.goto(URL);
+  /* wait for the loading screen to go (slow machines without a graphics chip can need a minute), then a moment for the menu */
+  await p.waitForFunction(()=>!document.getElementById('load')||document.getElementById('fatal'),null,{timeout:120000,polling:500}).catch(()=>{});await p.waitForTimeout(2000);
   const st=await p.evaluate(()=>({stuck:!!document.getElementById('load'),fatal:!!document.getElementById('fatal'),mode:typeof mode!='undefined'?mode:null}));
   console.log(name+': boot '+JSON.stringify(st));
   if(!st.stuck&&!st.fatal)for(const s of steps){try{await p.evaluate(s)}catch(e){errs.push('step: '+e.message.split('\n')[0])}await p.waitForTimeout(2500)}

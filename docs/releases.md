@@ -1,6 +1,6 @@
 # Releases: quiet patches all week, one drop on release day
 
-**Release day: Thursday.** Everything else ships the moment it is merged. The in-game "New version" notice appears for every new build (patches too, shown as its v2.N number); open tabs check every 20 s while visible and on tab focus.
+**Release day: Thursday.** Everything else ships the moment it is merged. The in-game "New version" notice appears for every new build (patches too, shown as its v2.N number); open tabs check the small `version.json` every 5 minutes while visible and on tab focus. A merge goes live only after `check.yml` passes.
 
 **Before merging a big feature to `main` on any day but Thursday, Claude asks James first ("really merge this now?").** Bug fixes and small tweaks merge any day without asking.
 
