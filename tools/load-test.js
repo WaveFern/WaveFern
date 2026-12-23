@@ -29,6 +29,8 @@ const steps=[click('/^Single player$/'),click('/New career/'),click('/Confirm/')
   const st=await p.evaluate(()=>({stuck:!!document.getElementById('load'),fatal:!!document.getElementById('fatal'),mode:typeof mode!='undefined'?mode:null}));
   console.log(name+': boot '+JSON.stringify(st));
   if(!st.stuck&&!st.fatal)for(const s of steps){try{await p.evaluate(s)}catch(e){errs.push('step: '+e.message.split('\n')[0])}await p.waitForTimeout(2500)}
+  /* built game only: a coding mistake swallowed by an empty catch block is a failure too (fwQ in 00-guard.js) */
+  (await p.evaluate(()=>window.FW_IGNORED?FW_IGNORED():[]).catch(()=>[])).filter(m=>/(Reference|Type|Range|Syntax)Error/.test(m)).forEach(m=>errs.push('ignored error: '+m));
   const uniq=[...new Set(errs)];uniq.forEach(e=>console.log('  '+e.slice(0,300)));
   if(st.stuck||st.fatal||uniq.length)fails++;
   await b.close()}
