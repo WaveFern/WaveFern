@@ -1,0 +1,9 @@
+{
+  "firestore": { "rules": "current/firestore.rules" },
+  "database": { "rules": "current/database.rules.json" },
+  "emulators": {
+    "firestore": { "port": 8181 },
+    "database": { "port": 9191 },
+    "ui": { "enabled": false }
+  }
+}

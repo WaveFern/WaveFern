@@ -3,10 +3,11 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v57.0.65';
+const GAME_VERSION='v57.0.66';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v57.0.65',n:'Mobile fixes: Songbook panel and message toasts no longer draw over menus or the phone, soft keyboard no longer hides touch controls, Advent PRESENT labels fit, bigger Songbook close button'},
+ {v:'v57.0.66',n:'Mobile fixes: Songbook panel and message toasts no longer draw over menus or the phone, soft keyboard no longer hides touch controls, Advent PRESENT labels fit, bigger Songbook close button'},
+ {v:'v57.0.65',n:'Quicker loading (no waiting for the stadium, music downloads when played), Delete account in Settings > Save, safer save loading with a warning when a save fails, new privacy page, and pinch zoom on menus'},
  {v:'v57.0.64',n:'Phones: surf, skate, fishing and golf now have touch controls (joystick, action buttons, golf finger swing)'},
  {v:'v57.0.63',n:'Santa outside the Elf Workshop has Santa\'s Songbook again'},
  {v:'v57.0.62',n:'Mobile: buttons and HUD re-lay out correctly after rotating the phone'},

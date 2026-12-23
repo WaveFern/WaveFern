@@ -44,8 +44,8 @@ page('home','Main Page','meta',{hide:1,body:()=>{const n=PAGES.filter(p=>!p.hide
 
 /* ===================== Getting started ===================== */
 page('first-day','Your first day','start',{e:'',sum:'What to do in your first hour, step by step.',src:['72-tutorial.js','02-data.js'],body:()=>`
-${IB('New career','',[['Cash','$100'],['Energy','100'],['Home','Starter house'],['Phone','Gphone 8'],['Tutorial gift','$150 + small rewards']])}
-<p class=lead>You start as an unknown artist with $100, a starter house with a tiny studio and a laptop. The goal: record songs, release them on WaveFern, and grow from nobody to a global star.</p>
+${IB('New career','',[['Cash','$250'],['Energy','100'],['Home','Starter house'],['Phone','Gphone 8'],['Tutorial gift','$150 + small rewards']])}
+<p class=lead>You start as an unknown artist with $250 (plus $150 from Big Vee in the tutorial), a starter house with a tiny studio and a laptop. The goal: record songs, release them on WaveFern, and grow from nobody to a global star.</p>
 ${H2('Gameplay')}<ol>
 <li>Pick an artist name on the laptop (${K('E')} at the desk, then <b>WaveFern</b>). You cannot record until you have one.</li>
 <li>Walk to the mic in your studio and press ${K('E')}. Pick a genre and play the three ${L('recording','recording minigames')}. Each song costs 15 ${L('days','energy')}.</li>

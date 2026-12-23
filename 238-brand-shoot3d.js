@@ -200,7 +200,7 @@ const css=document.createElement('style');css.textContent=`#b3{position:fixed;in
 #b3 .b3a{display:flex;gap:6px}#b3 .b3a button{flex:1;padding:9px 4px;background:#20252a;border:1px solid #333a40;border-radius:6px;color:#fff;cursor:pointer;font:inherit}#b3 .b3a button.go{background:var(--g,#2ee59d);color:#04120a;font-weight:700}#b3 .b3a button:disabled{opacity:.4;cursor:default}
 @media(max-width:760px){#b3{flex-direction:column}#b3 .b3s{flex:none;height:54vh;padding:6px}#b3 .b3f{height:100%}#b3 .b3p{width:100%;flex:1;border-left:0;border-top:2px solid #000}}`;document.head.appendChild(css);
 const chip=(a,v,t,on,star)=>`<button data-a="${a}" data-v="${v}" class="${on?'on':''}">${t}${star?'<i>★</i>':''}</button>`;
-const slider=(k,l,mn,mx,v)=>`<div class=b3r><span>${l}</span><input type=range data-s="${k}" min="${mn}" max="${mx}" value="${v}"></div>`;
+const slider=(k,l,mn,mx,v)=>`<div class=b3r><span>${l}</span><input type=range aria-label="${l}" data-s="${k}" min="${mn}" max="${mx}" value="${v}"></div>`;
 function panel(){const P=SH.P,o=SH.o,b=BRD.by(o.b),pr=PR[o.b],t=SH.tab;let h='';
  if(t=='pose')h=`<div class=b3l>Pose · brief wants ${o.brief.mood}</div><div class=b3c>${POSES.map((q,i)=>chip('p',i,q.n,P.p==i,q.m==o.brief.mood)).join('')}</div>
   <div class=b3l>Your product</div><div class=b3c>${chip('pr',1,(pr?pr.k=='wear'?'Wear':'Hold':'')+': '+(pr?pr.n:'none'),P.pr)}${chip('pr',0,'No product',!P.pr)}</div>

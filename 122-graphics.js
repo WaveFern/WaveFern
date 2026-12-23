@@ -157,5 +157,5 @@ if(GFX.fpsOn)fpsShow();
 const GFX_STEPS=[['auto','Auto'],['bat','Battery'],['low','Low'],['med','Medium'],['high','High'],['best','Best']];
 const GFX_NAME={bat:'Battery Saver',best:'Best',high:'High',med:'Medium',low:'Low'};
 function gfxSlider(){const i=GFX_STEPS.findIndex(x=>x[0]==GFX.p),v=i<0?3:i,note=GFX.p=='auto'?'Auto, now on '+GFX_NAME[GFX.al]:GFX.p=='custom'?'Custom (move the slider to pick a preset)':GFX_NAME[GFX.p];
- return`<div class=so style="flex-wrap:wrap"><span>Preset<small class=m id=gfxpn>${note}</small></span><input type=range min=0 max=5 step=1 value=${v} style="padding:0" oninput="$('gfxpn').textContent=GFX_STEPS[this.value][1]" onchange="gfxSet('p',GFX_STEPS[this.value][0])">
+ return`<div class=so style="flex-wrap:wrap"><span>Preset<small class=m id=gfxpn>${note}</small></span><input type=range min=0 max=5 step=1 aria-label="Graphics preset" value=${v} style="padding:0" oninput="$('gfxpn').textContent=GFX_STEPS[this.value][1]" onchange="gfxSet('p',GFX_STEPS[this.value][0])">
  <div style="display:flex;justify-content:space-between;width:100%;font-size:11px;opacity:.75">${GFX_STEPS.map(x=>`<span>${x[1]}</span>`).join('')}</div></div>`}
