@@ -44,6 +44,11 @@
  window.fwSoftErr=function(e,where){const m=(where?where+': ':'')+(e&&e.message||e);if(seen[m])return;seen[m]=1;
   try{console.error('[WaveFern] '+m,e)}catch(x){}
   if(!booted&&where&&where!='update'&&where!='render'&&broke.indexOf(where)<0)broke.push(where)};
+ /* errors the code chooses to ignore: the build turns every empty catch block into fwQ(error,'file:line') (tools/build-prod-bundle.js). They are counted, not shown.
+    FW_IGNORED() in the console lists them, most frequent first */
+ const ign=new Map();
+ window.fwQ=function(e,at){try{const k=at+' '+(e&&(e.name?e.name+': '+e.message:e.message)||e);const n=ign.get(k);if(n)ign.set(k,n+1);else if(ign.size<300)ign.set(k,1)}catch(x){}};
+ window.FW_IGNORED=()=>[...ign].sort((a,b)=>b[1]-a[1]).map(([k,n])=>n+'x '+k);
  if(!webglOK())addEventListener('DOMContentLoaded',fail);
  addEventListener('load',()=>setTimeout(()=>{if(!booted&&document.getElementById('load')&&(bad.length||errs.length||typeof THREE==='undefined'||!webglOK()))fail()},4000));
  setTimeout(()=>{if(!booted&&document.getElementById('load'))panel('Still loading…','The game is taking much longer than usual to start. This is often a slow connection or a blocked file.',details()+GL,1)},25000);

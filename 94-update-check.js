@@ -42,3 +42,6 @@ function updGo(){if(UPD.busy)return;UPD.busy=1;try{sessionStorage.setItem('fw_up
 setTimeout(updCheck,5000);setInterval(updCheck,UPD.every);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck()});
 ['focus','pageshow','online'].forEach(e=>addEventListener(e,()=>updCheck()));
+
+/* v57.0.67: sw.js keeps the last game files for faster returns and offline play. Only in the built game, after everything else has settled */
+if(window.FWB_OK&&'serviceWorker' in navigator&&!window.FW_DEV)addEventListener('load',()=>setTimeout(()=>navigator.serviceWorker.register('/sw.js').catch(e=>console.warn('offline copy not available:',e&&e.message)),8000));
