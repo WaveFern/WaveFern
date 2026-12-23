@@ -25,7 +25,9 @@
    vo+=p.count});
   const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.BufferAttribute(pos,3));o.setAttribute('normal',new THREE.BufferAttribute(nor,3));o.setAttribute('uv',new THREE.BufferAttribute(uv,2));if(col)o.setAttribute('color',new THREE.BufferAttribute(col,3));o.setIndex(new THREE.BufferAttribute(idx,1));
   o.computeBoundingSphere();o.computeBoundingBox();return o}
- const ok=o=>o.isMesh&&!o.name&&!Object.keys(o.userData).length&&o.geometry&&o.geometry.isBufferGeometry&&o.geometry.parameters&&o.geometry.attributes.normal&&
+ /* userData.xl is only the "snow pass has looked at this mesh" mark of dev-christmas-v1: since the Christmas build it was on every box, so nothing merged */
+ const free=o=>Object.keys(o.userData).every(k=>k=='xl');
+ const ok=o=>o.isMesh&&!o.name&&free(o)&&o.geometry&&o.geometry.isBufferGeometry&&o.geometry.parameters&&o.geometry.attributes.normal&&
   o.material&&!Array.isArray(o.material)&&o.material.isMeshLambertMaterial&&!o.material.transparent&&o.visible&&!o.children.length;
  const VCM=new Map();/* one vertex-colour material per merged piece, so nothing that touches a piece's material can reach another */
  const mkVC=()=>new THREE.MeshLambertMaterial({vertexColors:true});
@@ -37,6 +39,9 @@
   const one=a.every(o=>o.material===a[0].material),m=new THREE.Mesh(join(a,!one),one?a[0].material:mkVC());m.userData.merged=a.length;
   if(keep)a.forEach(o=>{o.visible=false;o.userData.mgk=1});else a.forEach(o=>g.remove(o));
   g.add(m);return keep?{g,orig:a,m}:a.length-1}
+ /* many small unlit boxes that share a few materials (the Christmas garlands and bulbs): one mesh per material, so blinking by material still works */
+ function mergeByMaterial(g){const by=new Map();g.children.forEach(o=>{const m=o.material;if(o.isMesh&&!o.name&&free(o)&&o.visible&&!o.children.length&&m&&m.isMeshBasicMaterial&&!m.map&&!m.transparent&&o.geometry.attributes.normal){if(!by.has(m))by.set(m,[]);by.get(m).push(o)}});
+  let n=0;by.forEach((a,m)=>{if(a.length<2)return;const x=new THREE.Mesh(join(a,false),m);x.userData.merged=a.length;a.forEach(o=>g.remove(o));g.add(x);n+=a.length-1});return n}
  const NO=/^tv/;
  mkF=function(t){
   const g=new THREE.Group(),f=F[t];f.b.forEach(a=>B(g,...a));
@@ -50,6 +55,7 @@
  const setVis=e=>{e.m.visible=!inside;e.orig.forEach(o=>{o.visible=!!inside})};
  function sweep(){let n=0;
   scene.children.forEach(o=>{if(o.isGroup&&o.name=='devModelsHouse'&&!o.userData.mergedAll){o.userData.mergedAll=1;n+=mergeGroup(o)||0;ST.groups++}});
+  scene.children.forEach(o=>{if(o.name=='xmas-cozy-decor'&&!o.userData.mergedAll){o.userData.mergedAll=1;ST.decor=mergeByMaterial(o)}});
   if(typeof HX!='undefined'&&HX.parent){const walk=g=>g.children.forEach(c=>{if(!c.isGroup||c.userData.mergedAll||(window.FW_DOORP||[]).includes(c))return;
     c.userData.mergedAll=1;const e=mergeGroup(c,true);if(e){SW.push(e);setVis(e);ST.outside=(ST.outside||0)+e.orig.length-1}});walk(HX)}
   for(let i=SW.length-1;i>=0;i--)if(!SW[i].g.parent)SW.splice(i,1);
