@@ -21,7 +21,8 @@
   const k=document.getElementById('fatalKeep');if(k)k.onclick=()=>{d.remove();if(ld&&!booted)ld.style.display='';shown=0};
  }
  function details(){return (bad.length?'Could not load: '+bad.map(esc).join(', ')+'.<br>':'')+(errs.length?'Error: '+esc(errs[0])+'<br>':'')}
- function webglOK(){try{const c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl')))}catch(e){return false}}
+ let glOk;/* asked once; the test canvas gives its WebGL context back (browsers allow only a few) */
+ function webglOK(){if(glOk===undefined)try{const c=document.createElement('canvas'),g=window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl'));glOk=!!g;const x=g&&g.getExtension('WEBGL_lose_context');if(x)x.loseContext()}catch(e){glOk=false}return glOk}
  const GL='Turn on hardware acceleration in your browser settings, update your browser or graphics drivers, then reload. Try Chrome, Edge or Firefox if it still fails.';
  addEventListener('error',e=>{
   const t=e.target;
