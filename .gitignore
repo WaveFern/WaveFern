@@ -3,5 +3,5 @@ graphify-out/
 .claude/worktrees/
 node_modules/
 _site/
-fw-bundle.js
+fw-bundle*.js
 index-src.html
