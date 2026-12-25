@@ -31,11 +31,13 @@ header.mast h1 b{color:var(--red)}
  background:repeating-linear-gradient(135deg,var(--red) 0 8px,#f4f4f4 8px 16px)}
 .cd{border-color:var(--red)}
 /* gentle snowfall over the page, never blocks clicks */
-body::after{content:'';position:fixed;inset:0;z-index:30;pointer-events:none;opacity:.8;
+body::after{content:'';position:fixed;inset:-200px 0;z-index:0;pointer-events:none;opacity:.8;translate:0 var(--snow-y,0px);
  background:
   radial-gradient(2px 2px at 20px 30px,#fff 98%,#0000),radial-gradient(2px 2px at 90px 120px,#fff 98%,#0000),
   radial-gradient(3px 3px at 150px 60px,#fffd 98%,#0000),radial-gradient(2px 2px at 210px 170px,#fff 98%,#0000),
   radial-gradient(3px 3px at 270px 20px,#fffd 98%,#0000),radial-gradient(2px 2px at 330px 100px,#fff 98%,#0000);
  background-size:360px 200px;animation:snow 8s linear infinite}
 @keyframes snow{to{background-position:60px 200px}}
+/* snow sits behind pictures */
+.shot,.fig,.sk-img{position:relative;z-index:1}
 footer::after{content:'Happy holidays from the WaveFern team';display:block;margin-top:10px;color:var(--amb)}
