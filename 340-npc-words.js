@@ -79,7 +79,7 @@ const PL={};Object.keys(LINES).forEach(p=>{PL[p]={};CATS.forEach(k=>PL[p][k]=LIN
 let added=0;['yes','no'].forEach(k=>BUZZ[k].split(',').forEach(p=>{const w=npcNorm(p).map(npcSq);if(!w.length||w.length>6)return;const key=w.join(' ');if(!NPC_TAB.has(key)){NPC_TAB.set(key,{k,s:false,n:w.length});added++}}));
 {const d0=deco;deco=function(a,t){if(typeof t=='string'&&t[0]==MK)return t.slice(1);return d0.apply(this,arguments)}}
 {const rp0=reply;reply=function(m,t){const a=m&&m.a!==undefined?ART[m.a]:null,P=a&&PL[a[5]];if(!P)return rp0.apply(this,arguments);
-  const sv={};CATS.forEach(k=>{if(RB[k]){sv[k]=RB[k];RB[k]=P[k]}});
+  const TP=window.FW_TOPICS?FW_TOPICS.pool(a[5],m,t):null,sv={};CATS.forEach(k=>{if(RB[k]){sv[k]=RB[k];RB[k]=TP&&['gen','q','love','music','laugh','when'].includes(k)?TP:P[k]}});
   try{return rp0.apply(this,arguments)}finally{CATS.forEach(k=>{if(k in sv)RB[k]=sv[k]});
    if(Array.isArray(m.log))m.log.slice(-3).forEach(x=>{if(x&&typeof x.t=='string'&&x.t[0]==MK)x.t=x.t.slice(1)});}}}
 window.FW_WORDS={BUZZ,LINES,added,counts:()=>Object.keys(LINES).map(p=>p+':'+CATS.reduce((n,k)=>n+LINES[p][k].length,0))};
