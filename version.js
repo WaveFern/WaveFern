@@ -3,10 +3,11 @@
    - MAJOR.0.0: the weekly DROP (release day). Held features go live together and a What's new card is added to news-data.js.
    - PATCH: everything else, shipped straight away: bug fixes, small tweaks, dev-only work (quiet numbers).
    - MINOR: no longer bumped (old entries below used it for features). */
-const GAME_VERSION='v57.0.69';
+const GAME_VERSION='v57.0.70';
 const FOLN=x=>Math.round((+x||0)/4); /* v49.87.0: every follower reward is divided by 4 */
 const VERSION_HISTORY=[
- {v:'v57.0.69',n:'Song quality now drives streams per listener and growth (neutral at typical quality)'},
+ {v:'v57.0.70',n:'Song quality now drives streams per listener and growth (neutral at typical quality)'},
+ {v:'v57.0.69',n:'Artists understand 1,500 more yes and no phrases and reply in their own voice: 1,500 new casual lines for each personality (chill, hype, shy, formal, goofy)'},
  {v:'v57.0.68',n:'Smoother at home on High graphics: about a third fewer things to draw each frame, same look'},
  {v:'v57.0.67',n:'The game keeps an offline copy: it opens faster when you come back and still starts without internet'},
  {v:'v57.0.66',n:'Smoother loading screen: the world is built in shorter steps, and updates only download the parts of the game that changed'},
