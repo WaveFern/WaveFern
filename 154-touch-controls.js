@@ -108,7 +108,7 @@ function setLast(v){if(window.WF_LAST==v)return;window.WF_LAST=v;if(v=='touch')e
 window.WF_SETLAST=setLast;/* v55.36.0: the controller code (168-gamepad.js) switches the touch buttons off through this */
 if(coarse())(document.body?enable():addEventListener('DOMContentLoaded',enable));
 addEventListener('pointerdown',e=>{if(e.pointerType=='touch')setLast('touch')},true);
-addEventListener('keydown',e=>{if(e.isTrusted)setLast('kbd')},true);
+addEventListener('keydown',e=>{/* soft keyboards report Unidentified/Process (keyCode 229): that is typing on the phone, not a hardware keyboard */if(e.isTrusted&&e.key!='Unidentified'&&e.key!='Process'&&e.keyCode!=229)setLast('kbd')},true);
 
 /* show the controls only while walking, driving or walking at the awards; keep Run held while it is on */
 const W={map:m=>m=='play',ph:m=>m=='play'&&typeof openPhone=='function',st:m=>m=='play'&&typeof canFurn=='function'&&canFurn(),pz:m=>m=='play'||m=='drive'};

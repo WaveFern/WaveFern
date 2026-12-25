@@ -142,4 +142,14 @@ const mkSong=()=>{try{return mode=='rec'||!!rec||!!document.getElementById('mg')
 {const o0=tutOK;tutOK=function(){return !mkSong()&&o0.apply(this,arguments)}}
 {const c=document.createElement('style');c.id='mvsongcss';c.textContent=`body.mksong :is(#fsgoal,#glc,#tdlg,#tbub,#hkbar,#khint){display:none!important}`;document.head.appendChild(c)}
 setInterval(()=>{try{document.body.classList.toggle('mksong',mkSong())}catch(e){}},200);
+
+/* ---- v2.690 mobile bug pass: overlays that drew over menus, a toast that covered the phone header, clipped Advent labels ---- */
+{const f=document.createElement('style');f.id='mfixcss';f.textContent=`
+body:has(#ui>.box,#pzm,#ph) :is(#sbkp,#sbki){display:none!important}
+body.fwc #sfincb{top:max(8px,env(safe-area-inset-top,0px));right:max(8px,env(safe-area-inset-right,0px))}
+body.fwc .sfinc{width:min(250px,calc(100vw - 16px));padding:6px 8px;font-size:11px;gap:7px}
+body.fwc .sfinc b{font-size:12px}body.fwc .sfinc img{width:22px;height:22px;padding:3px}
+body.fwc:has(#ph) #sfincb,body.fwc:has(#ui>.box) #sfincb{top:auto;bottom:max(10px,env(safe-area-inset-bottom,0px));align-items:center;left:8px;right:8px}
+body.fwc .advd .crl{font-size:8px;letter-spacing:0;padding:1px 3px;max-width:100%;box-sizing:border-box;overflow:hidden;white-space:nowrap}
+`;document.head.appendChild(f)}
 })();
